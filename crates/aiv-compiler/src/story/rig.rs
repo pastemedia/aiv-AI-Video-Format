@@ -42,6 +42,22 @@ struct CameraKey {
 }
 
 impl Camera {
+    pub(super) fn shift(mut self, center: [f64; 2], zoom: f64, duration: f64) -> Self {
+        // Hold the two-shot, ease onto the listener, then hold their reaction.
+        for (t, p, z) in [
+            (0.28, self.center, self.zoom),
+            (0.78, Some(center), Some(zoom)),
+        ] {
+            self.keys.push(CameraKey {
+                at: duration * t,
+                center: p,
+                zoom: z,
+                rotation: None,
+                ease: None,
+            });
+        }
+        self
+    }
     pub(super) fn sweep([w, h]: [f64; 2], duration: f64) -> Self {
         Self {
             center: Some([0.46 * w, h / 2.]),

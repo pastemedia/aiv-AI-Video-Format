@@ -409,6 +409,52 @@ The first command validates without writing a file. The second saves
 Corrections appear on stderr or in the JSON validation result. Keep the
 [compact original](../examples/journey.json) to edit the reusable recipe.
 
+## Direct a conversation
+
+The [two-line example](../examples/quick-director.json) needs no artwork or audio.
+
+```json
+{
+  "title":"Secret",
+  "screenplay":{"style":"comedy","lines":["Mira: Did you tell anyone?","Jo: Only the whole town!"]}
+}
+```
+
+Add `style` inside a structured screenplay. These presets apply across
+the script, including lines expanded from named sequences. By default the
+first line opens wide. Later dialogue with a listener uses the following rules.
+
+| Style | Automatic choices |
+| --- | --- |
+| drama | Close for fear or sorrow, shift for surprise or wonder, otherwise reverse |
+| comedy | Shift for joy or surprise, otherwise keep both actors in frame |
+| intimate | Shift for wonder or sorrow, otherwise close |
+
+A question mark suggests wonder. A trailing ellipsis suggests sorrow.
+An exclamation mark suggests surprise in drama and joy otherwise.
+Other lines default to calm. These are punctuation rules. For precise
+direction, write a structured cue like this one from [The last ferry](../examples/ferry.json).
+
+```json
+{"speaker":"Sol","text":"I rented the lighthouse.","emotion":"joy","reaction":"surprise","duration":2.3}
+```
+
+- Use `emotion` for the speaker and `reaction` for the listener. Both accept
+  calm, joy, fear, anger, sorrow, wonder or surprise. The compiler times
+  face changes and body poses to each line. Choose either `emotion` or
+  `expression`. Speech mouth shapes take precedence while talking.
+- A reaction selects a shift even on the first line. For a wider view,
+  set `shot` to `pair` or `wide`. Use `to` to pick another onstage actor. Include silent listeners in `cast`.
+  A shift holds the two-shot for 28% of the shot, pans and zooms onto
+  the listener by 78%, then holds. Dialogue continues under the move.
+  This changes framing without simulating optical blur.
+- Actors keep their marks and facing across cuts. The last directed
+  expression carries into the next listening shot until a new cue.
+  A solo speaker gets a close-up after the opening. Use `style` for
+  the whole conversation or opt in for one line with `emotion`,
+  `reaction` or `shot` set to `shift`. Single lines default to drama.
+  Existing scripts without these controls retain the original rules.
+
 ## Screenplays
 
 For dialogue, give the model [this short example](../examples/quick-script.json).
@@ -452,7 +498,7 @@ For more control, mix short dialogue with structured cues.
 - Automatic framing opens wide, cuts to a reverse angle for replies to the
   previous speaker, and otherwise pushes in on the speaker. The listener
   defaults to the previous speaker or the nearest other actor still onstage.
-  Override with `to`. Choose `shot` from auto, wide, close, pair or reverse.
+  Override with `to`. Choose `shot` from auto, wide, close, pair, shift or reverse.
   Pair shows two actors. Reverse uses a stylized foreground silhouette on
   the listener's side. Both require a listener.
 - Keep each line under 181 characters. Speech duration follows text length

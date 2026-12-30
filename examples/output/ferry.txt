@@ -1,0 +1,3489 @@
+AIV 1.0
+Title: "The last ferry"
+Size: 1280x720
+FPS: 24
+Duration: 10400ms
+Scene shot1_wide from 0ms to 2100ms
+  Background: #101B30
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #FC6948
+    Gradient: #FFF3D4
+  End
+  Object scenery1 circle
+    Center: 755.1999999999999,208.79999999999998
+    Radius: 90.72px
+    Color: #FFF3D4
+  End
+  Object scenery2 image
+    Center: 640,360
+    Size: 1280,720
+    Asset: Harbor_3d35e20110868271ce7ab1c17bea6132
+  End
+  Object scenery3 image
+    Center: 640,360
+    Size: 1280,720
+    Asset: Harbor_e04ed2f182cb810c5e0c6ed8d8e68b8d
+  End
+  Object scenery4 image
+    Center: 640,360
+    Size: 1280,720
+    Asset: Harbor_fafd5ae1a512c763a617a286ed832459
+  End
+  Object actor_0 group
+    Center: 358.40000000000003,374.40000000000003
+    Scale: 1.296
+  End
+  Object actor_0__pony image
+    Center: -51,-110
+    Parent: actor_0__head
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_7f428e26dcfbdd4c57bdb8dd25ab7c65
+    Rotation: 42
+  End
+  Rotate actor_0__pony from 42 to 46.04673114422915 from 0ms to 123ms ease smooth
+  Rotate actor_0__pony from 46.04673114422915 to 48.34151626966551 from 123ms to 247ms ease smooth
+  Rotate actor_0__pony from 48.34151626966551 to 47.85078335362333 from 247ms to 370ms ease smooth
+  Rotate actor_0__pony from 47.85078335362333 to 44.78362190662646 from 370ms to 494ms ease smooth
+  Rotate actor_0__pony from 44.78362190662646 to 40.52148251659149 from 494ms to 617ms ease smooth
+  Rotate actor_0__pony from 40.52148251659149 to 36.88036042189415 from 617ms to 741ms ease smooth
+  Rotate actor_0__pony from 36.88036042189415 to 35.50021828681506 from 741ms to 864ms ease smooth
+  Rotate actor_0__pony from 35.50021828681506 to 36.969101530855326 from 864ms to 988ms ease smooth
+  Rotate actor_0__pony from 36.969101530855326 to 40.625424627420934 from 988ms to 1111ms ease smooth
+  Rotate actor_0__pony from 40.625424627420934 to 44.911316112042535 from 1111ms to 1235ms ease smooth
+  Rotate actor_0__pony from 44.911316112042535 to 47.896408961825244 from 1235ms to 1358ms ease smooth
+  Rotate actor_0__pony from 47.896408961825244 to 48.30882680079013 from 1358ms to 1482ms ease smooth
+  Rotate actor_0__pony from 48.30882680079013 to 45.96281649009828 from 1482ms to 1605ms ease smooth
+  Rotate actor_0__pony from 45.96281649009828 to 41.857956683455285 from 1605ms to 1729ms ease smooth
+  Rotate actor_0__pony from 41.857956683455285 to 37.84307767271113 from 1729ms to 1852ms ease smooth
+  Rotate actor_0__pony from 37.84307767271113 to 35.62882298660928 from 1852ms to 1976ms ease smooth
+  Rotate actor_0__pony from 35.62882298660928 to 36.22874608038456 from 1976ms to 2100ms ease smooth
+  Object actor_0__tuft image
+    Center: 0,55.3
+    Parent: actor_0__pony
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_aff1a063ef7097ae2a81248cad121c4c
+    Rotation: -15.512804051402927
+  End
+  Rotate actor_0__tuft from -15.512804051402927 to -9.770343201381783 from 0ms to 123ms ease smooth
+  Rotate actor_0__tuft from -9.770343201381783 to -3.209966944505843 from 123ms to 247ms ease smooth
+  Rotate actor_0__tuft from -3.209966944505843 to 1.2135289598138446 from 247ms to 370ms ease smooth
+  Rotate actor_0__tuft from 1.2135289598138446 to 1.6153991374582208 from 370ms to 494ms ease smooth
+  Rotate actor_0__tuft from 1.6153991374582208 to -2.185358880065709 from 494ms to 617ms ease smooth
+  Rotate actor_0__tuft from -2.185358880065709 to -8.569333377087814 from 617ms to 741ms ease smooth
+  Rotate actor_0__tuft from -8.569333377087814 to -14.661180008500054 from 741ms to 864ms ease smooth
+  Rotate actor_0__tuft from -14.661180008500054 to -17.865309220984482 from 864ms to 988ms ease smooth
+  Rotate actor_0__tuft from -17.865309220984482 to -16.738580097168985 from 988ms to 1111ms ease smooth
+  Rotate actor_0__tuft from -16.738580097168985 to -11.761064858194935 from 1111ms to 1235ms ease smooth
+  Rotate actor_0__tuft from -11.761064858194935 to -5.174638107688823 from 1235ms to 1358ms ease smooth
+  Rotate actor_0__tuft from -5.174638107688823 to 0.2143818896781866 from 1358ms to 1482ms ease smooth
+  Rotate actor_0__tuft from 0.2143818896781866 to 1.9787786432494805 from 1482ms to 1605ms ease smooth
+  Rotate actor_0__tuft from 1.9787786432494805 to -0.6332149315011826 from 1605ms to 1729ms ease smooth
+  Rotate actor_0__tuft from -0.6332149315011826 to -6.445156015430147 from 1729ms to 1852ms ease smooth
+  Rotate actor_0__tuft from -6.445156015430147 to -12.980716087041422 from 1852ms to 1976ms ease smooth
+  Rotate actor_0__tuft from -12.980716087041422 to -17.31627127563518 from 1976ms to 2100ms ease smooth
+  Object actor_0__leftLeg image
+    Center: -33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_0__leftLeg from -33,49 to -33,49 from 0ms to 168ms ease smooth
+  Rotate actor_0__leftLeg from -0 to -0 from 0ms to 168ms ease smooth
+  Move actor_0__leftLeg from -33,49 to -33,50.53895742560778 from 168ms to 672ms ease smooth
+  Rotate actor_0__leftLeg from -0 to 9 from 168ms to 672ms ease smooth
+  Move actor_0__leftLeg from -33,50.53895742560778 to -33,49 from 672ms to 2016ms ease smooth
+  Rotate actor_0__leftLeg from 9 to -0 from 672ms to 2016ms ease smooth
+  Object actor_0__rightLeg image
+    Center: 33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_0__rightLeg from 33,49 to 33,49 from 0ms to 168ms ease smooth
+  Rotate actor_0__rightLeg from 0 to 0 from 0ms to 168ms ease smooth
+  Move actor_0__rightLeg from 33,49 to 33,50.53895742560778 from 168ms to 672ms ease smooth
+  Rotate actor_0__rightLeg from 0 to -9 from 168ms to 672ms ease smooth
+  Move actor_0__rightLeg from 33,50.53895742560778 to 33,49 from 672ms to 2016ms ease smooth
+  Rotate actor_0__rightLeg from -9 to 0 from 672ms to 2016ms ease smooth
+  Object actor_0__leftShin image
+    Center: 0,60
+    Parent: actor_0__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_0__leftShin from 0 to 0 from 0ms to 168ms ease smooth
+  Rotate actor_0__leftShin from 0 to -18 from 168ms to 672ms ease smooth
+  Rotate actor_0__leftShin from -18 to 0 from 672ms to 2016ms ease smooth
+  Object actor_0__rightShin image
+    Center: 0,60
+    Parent: actor_0__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_0__rightShin from -0 to -0 from 0ms to 168ms ease smooth
+  Rotate actor_0__rightShin from -0 to 18 from 168ms to 672ms ease smooth
+  Rotate actor_0__rightShin from 18 to -0 from 672ms to 2016ms ease smooth
+  Object actor_0__leftFoot image
+    Center: -7,65
+    Parent: actor_0__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_0__leftFoot from 0 to 0 from 0ms to 168ms ease smooth
+  Rotate actor_0__leftFoot from 0 to 9 from 168ms to 672ms ease smooth
+  Rotate actor_0__leftFoot from 9 to 0 from 672ms to 2016ms ease smooth
+  Object actor_0__rightFoot image
+    Center: 7,65
+    Parent: actor_0__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_0__rightFoot from 0 to 0 from 0ms to 168ms ease smooth
+  Rotate actor_0__rightFoot from 0 to -9 from 168ms to 672ms ease smooth
+  Rotate actor_0__rightFoot from -9 to 0 from 672ms to 2016ms ease smooth
+  Object actor_0__torsoMotion group
+    Center: 0,0
+    Parent: actor_0
+  End
+  Move actor_0__torsoMotion from 0,0 to 0.4032498045677353,-0.8262576909129442 from 0ms to 175ms ease smooth
+  Rotate actor_0__torsoMotion from 0 to -0.1814624120554809 from 0ms to 175ms ease smooth
+  Move actor_0__torsoMotion from 0.4032498045677353,-0.8262576909129442 to 0.7928358015062893,-1.5668500545860664 from 175ms to 350ms ease smooth
+  Rotate actor_0__torsoMotion from -0.1814624120554809 to -0.3567761106778302 from 175ms to 350ms ease smooth
+  Move actor_0__torsoMotion from 0.7928358015062893,-1.5668500545860664 to 1.155557170736165,-2.144993433955586 from 350ms to 525ms ease smooth
+  Rotate actor_0__torsoMotion from -0.3567761106778302 to -0.5200007268312742 from 350ms to 525ms ease smooth
+  Move actor_0__torsoMotion from 1.155557170736165,-2.144993433955586 to 1.4791233793023288,-2.5007466722493294 from 525ms to 700ms ease smooth
+  Rotate actor_0__torsoMotion from -0.5200007268312742 to -0.665605520686048 from 525ms to 700ms ease smooth
+  Move actor_0__torsoMotion from 1.4791233793023288,-2.5007466722493294 to 1.7525706365740814,-2.5972257344861682 from 700ms to 875ms ease smooth
+  Rotate actor_0__torsoMotion from -0.665605520686048 to -0.7886567864583367 from 700ms to 875ms ease smooth
+  Move actor_0__torsoMotion from 1.7525706365740814,-2.5972257344861682 to 1.9666333938077747,-2.424427796451325 from 875ms to 1050ms ease smooth
+  Rotate actor_0__torsoMotion from -0.7886567864583367 to -0.8849850272134986 from 875ms to 1050ms ease smooth
+  Move actor_0__torsoMotion from 1.9666333938077747,-2.424427796451325 to 2.1140583000971422,-2.000268324555485 from 1050ms to 1225ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8849850272134986 to -0.951326235043714 from 1050ms to 1225ms ease smooth
+  Move actor_0__torsoMotion from 2.1140583000971422,-2.000268324555485 to 2.1898499765567623,-1.3687236234811258 from 1225ms to 1400ms ease smooth
+  Rotate actor_0__torsoMotion from -0.951326235043714 to -0.9854324894505431 from 1225ms to 1400ms ease smooth
+  Move actor_0__torsoMotion from 2.1898499765567623,-1.3687236234811258 to 2.1914402808706153,-0.5952714298703483 from 1400ms to 1575ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9854324894505431 to -0.9861481263917768 from 1400ms to 1575ms ease smooth
+  Move actor_0__torsoMotion from 2.1914402808706153,-0.5952714298703483 to 2.118775326807461,0.23989773460458536 from 1575ms to 1750ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9861481263917768 to -0.9534488970633574 from 1575ms to 1750ms ease smooth
+  Move actor_0__torsoMotion from 2.118775326807461,0.23989773460458536 to 1.9743173101140932,1.050194612666926 from 1750ms to 1925ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9534488970633574 to -0.8884427895513419 from 1750ms to 1925ms ease smooth
+  Move actor_0__torsoMotion from 1.9743173101140932,1.050194612666926 to 1.7629610789174863,1.7516086734810488 from 1925ms to 2100ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8884427895513419 to -0.7933324855128688 from 1925ms to 2100ms ease smooth
+  Object actor_0__leftArm image
+    Center: -62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 20
+  End
+  Move actor_0__leftArm from -62,-26 to -62,-26 from 0ms to 168ms ease smooth
+  Rotate actor_0__leftArm from 20 to 20 from 0ms to 168ms ease smooth
+  Move actor_0__leftArm from -62,-26 to -62,-9 from 168ms to 672ms ease smooth
+  Rotate actor_0__leftArm from 20 to 10 from 168ms to 672ms ease smooth
+  Move actor_0__leftArm from -62,-9 to -62,-26 from 672ms to 2016ms ease smooth
+  Rotate actor_0__leftArm from 10 to 20 from 672ms to 2016ms ease smooth
+  Object actor_0__leftForearm image
+    Center: 0,60
+    Parent: actor_0__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -12
+  End
+  Move actor_0__leftForearm from 0,60 to 0,60 from 0ms to 168ms ease smooth
+  Rotate actor_0__leftForearm from -12 to -12 from 0ms to 168ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 168ms to 672ms ease smooth
+  Rotate actor_0__leftForearm from -12 to -20 from 168ms to 672ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 672ms to 2016ms ease smooth
+  Rotate actor_0__leftForearm from -20 to -12 from 672ms to 2016ms ease smooth
+  Object actor_0__leftHand image
+    Center: 0,76
+    Parent: actor_0__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ea0a8403e88b134749dcdab4d33d83e2
+  End
+  Object actor_0__rightArm image
+    Center: 62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -20
+  End
+  Move actor_0__rightArm from 62,-26 to 62,-26 from 0ms to 168ms ease smooth
+  Rotate actor_0__rightArm from -20 to -20 from 0ms to 168ms ease smooth
+  Move actor_0__rightArm from 62,-26 to 62,-9 from 168ms to 672ms ease smooth
+  Rotate actor_0__rightArm from -20 to -10 from 168ms to 672ms ease smooth
+  Move actor_0__rightArm from 62,-9 to 62,-26 from 672ms to 2016ms ease smooth
+  Rotate actor_0__rightArm from -10 to -20 from 672ms to 2016ms ease smooth
+  Object actor_0__rightForearm image
+    Center: 0,60
+    Parent: actor_0__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 12
+  End
+  Move actor_0__rightForearm from 0,60 to 0,60 from 0ms to 168ms ease smooth
+  Rotate actor_0__rightForearm from 12 to 12 from 0ms to 168ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 168ms to 672ms ease smooth
+  Rotate actor_0__rightForearm from 12 to 20 from 168ms to 672ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 672ms to 2016ms ease smooth
+  Rotate actor_0__rightForearm from 20 to 12 from 672ms to 2016ms ease smooth
+  Object actor_0__rightHand image
+    Center: 0,76
+    Parent: actor_0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3a2028bcdc2da5f52e5f23a5e1f2f31b
+  End
+  Object actor_0__body image
+    Center: 0,0
+    Parent: actor_0__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_5e61dbcb693e48900f44c710b9ed8344
+  End
+  Move actor_0__body from 0,0 to 0,0 from 0ms to 168ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 0ms to 168ms ease smooth
+  Move actor_0__body from 0,0 to 0,17 from 168ms to 672ms ease smooth
+  Rotate actor_0__body from 0 to 14 from 168ms to 672ms ease smooth
+  Move actor_0__body from 0,17 to 0,0 from 672ms to 2016ms ease smooth
+  Rotate actor_0__body from 14 to 0 from 672ms to 2016ms ease smooth
+  Object actor_0__head image
+    Center: 0,-49
+    Parent: actor_0__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_e800c3429d1272ecf195fe1c5e94f185
+  End
+  Move actor_0__head from 0,-49 to 0,-49 from 0ms to 168ms ease smooth
+  Rotate actor_0__head from 0 to 0 from 0ms to 168ms ease smooth
+  Move actor_0__head from 0,-49 to -6.3,-32 from 168ms to 672ms ease smooth
+  Rotate actor_0__head from 0 to 21 from 168ms to 672ms ease smooth
+  Move actor_0__head from -6.3,-32 to 0,-49 from 672ms to 2016ms ease smooth
+  Rotate actor_0__head from 21 to 0 from 672ms to 2016ms ease smooth
+  Object actor_0__face group
+    Center: 16,-64
+    Parent: actor_0__head
+    Scale: 0.62
+  End
+  Object actor_0__face__eyes group
+    Center: 10.969117954985663,0.5241609839689084
+    Parent: actor_0__face
+  End
+  Move actor_0__face__eyes from 10.969117954985663,0.5241609839689084 to 10.969676694980647,0.5194041975498844 from 0ms to 50ms ease linear
+  Move actor_0__face__eyes from 10.969676694980647,0.5194041975498844 to 10.971251698925911,0.5057534415626663 from 50ms to 100ms ease linear
+  Move actor_0__face__eyes from 10.971251698925911,0.5057534415626663 to 10.973659916772993,0.48413348954410723 from 100ms to 150ms ease linear
+  Move actor_0__face__eyes from 10.973659916772993,0.48413348954410723 to 10.976690261256605,0.4554652014112312 from 150ms to 200ms ease linear
+  Move actor_0__face__eyes from 10.976690261256605,0.4554652014112312 to 10.980118991789704,0.42066809693072543 from 200ms to 250ms ease linear
+  Move actor_0__face__eyes from 10.980118991789704,0.42066809693072543 to 10.98372322429038,0.38066256371412377 from 250ms to 300ms ease linear
+  Move actor_0__face__eyes from 10.98372322429038,0.38066256371412377 to 10.987292611307579,0.33637165348909825 from 300ms to 350ms ease linear
+  Move actor_0__face__eyes from 10.987292611307579,0.33637165348909825 to 10.990639209338434,0.28872244582464845 from 350ms to 400ms ease linear
+  Move actor_0__face__eyes from 10.990639209338434,0.28872244582464845 to 10.99360552717581,0.2386469803633978 from 400ms to 450ms ease linear
+  Move actor_0__face__eyes from 10.99360552717581,0.2386469803633978 to 10.996070730663,0.18708277715713434 from 450ms to 500ms ease linear
+  Move actor_0__face__eyes from 10.996070730663,0.18708277715713434 to 10.997954965427358,0.13497297994534097 from 500ms to 550ms ease linear
+  Move actor_0__face__eyes from 10.997954965427358,0.13497297994534097 to 10.99922174997987,0.08326616904103559 from 550ms to 600ms ease linear
+  Move actor_0__face__eyes from 10.99922174997987,0.08326616904103559 to 10.999878386876446,0.03291589865450142 from 600ms to 650ms ease linear
+  Move actor_0__face__eyes from 10.999878386876446,0.03291589865450142 to 10.999974339230045,-0.015119982330406394 from 650ms to 700ms ease linear
+  Move actor_0__face__eyes from 10.999974339230045,-0.015119982330406394 to 10.9995975234658,-0.05988016728253907 from 700ms to 750ms ease linear
+  Move actor_0__face__eyes from 10.9995975234658,-0.05988016728253907 to 10.998868476508,-0.10040083251158752 from 750ms to 800ms ease linear
+  Move actor_0__face__eyes from 10.998868476508,-0.10040083251158752 to 10.997932366254165,-0.1357166377631871 from 800ms to 850ms ease linear
+  Move actor_0__face__eyes from 10.997932366254165,-0.1357166377631871 to 10.996948827942049,-0.16486175790538207 from 850ms to 900ms ease linear
+  Move actor_0__face__eyes from 10.996948827942049,-0.16486175790538207 to 10.996079625656067,-0.186870938035295 from 900ms to 950ms ease linear
+  Move actor_0__face__eyes from 10.996079625656067,-0.186870938035295 to 10.99547415770798,-0.2007805905724443 from 950ms to 1000ms ease linear
+  Move actor_0__face__eyes from 10.99547415770798,-0.2007805905724443 to 10.995252847131754,-0.2056299845166917 from 1000ms to 1050ms ease linear
+  Move actor_0__face__eyes from 10.995252847131754,-0.2056299845166917 to 10.99547415770798,-0.2007805905724443 from 1050ms to 1100ms ease linear
+  Move actor_0__face__eyes from 10.99547415770798,-0.2007805905724443 to 10.996079625656067,-0.186870938035295 from 1100ms to 1150ms ease linear
+  Move actor_0__face__eyes from 10.996079625656067,-0.186870938035295 to 10.996948827942049,-0.16486175790538185 from 1150ms to 1200ms ease linear
+  Move actor_0__face__eyes from 10.996948827942049,-0.16486175790538185 to 10.997932366254165,-0.1357166377631871 from 1200ms to 1250ms ease linear
+  Move actor_0__face__eyes from 10.997932366254165,-0.1357166377631871 to 10.998868476508,-0.10040083251158775 from 1250ms to 1300ms ease linear
+  Move actor_0__face__eyes from 10.998868476508,-0.10040083251158775 to 10.9995975234658,-0.05988016728253907 from 1300ms to 1350ms ease linear
+  Move actor_0__face__eyes from 10.9995975234658,-0.05988016728253907 to 10.999974339230045,-0.015119982330406165 from 1350ms to 1400ms ease linear
+  Move actor_0__face__eyes from 10.999974339230045,-0.015119982330406165 to 10.999878386876446,0.03291589865450142 from 1400ms to 1450ms ease linear
+  Move actor_0__face__eyes from 10.999878386876446,0.03291589865450142 to 10.99922174997987,0.08326616904103559 from 1450ms to 1500ms ease linear
+  Move actor_0__face__eyes from 10.99922174997987,0.08326616904103559 to 10.997954965427358,0.1349729799453412 from 1500ms to 1550ms ease linear
+  Move actor_0__face__eyes from 10.997954965427358,0.1349729799453412 to 10.996070730663,0.18708277715713434 from 1550ms to 1600ms ease linear
+  Move actor_0__face__eyes from 10.996070730663,0.18708277715713434 to 10.99360552717581,0.2386469803633978 from 1600ms to 1650ms ease linear
+  Move actor_0__face__eyes from 10.99360552717581,0.2386469803633978 to 10.990639209338434,0.2887224458246487 from 1650ms to 1700ms ease linear
+  Move actor_0__face__eyes from 10.990639209338434,0.2887224458246487 to 10.987292611307579,0.33637165348909837 from 1700ms to 1750ms ease linear
+  Move actor_0__face__eyes from 10.987292611307579,0.33637165348909837 to 10.98372322429038,0.3806625637141238 from 1750ms to 1800ms ease linear
+  Move actor_0__face__eyes from 10.98372322429038,0.3806625637141238 to 10.980118991789704,0.4206680969307254 from 1800ms to 1850ms ease linear
+  Move actor_0__face__eyes from 10.980118991789704,0.4206680969307254 to 10.976690261256605,0.4554652014112309 from 1850ms to 1900ms ease linear
+  Move actor_0__face__eyes from 10.976690261256605,0.4554652014112309 to 10.973659916772993,0.4841334895441073 from 1900ms to 1950ms ease linear
+  Move actor_0__face__eyes from 10.973659916772993,0.4841334895441073 to 10.971251698925911,0.5057534415626663 from 1950ms to 2000ms ease linear
+  Move actor_0__face__eyes from 10.971251698925911,0.5057534415626663 to 10.969676694980647,0.5194041975498844 from 2000ms to 2050ms ease linear
+  Move actor_0__face__eyes from 10.969676694980647,0.5194041975498844 to 10.969117954985663,0.5241609839689084 from 2050ms to 2100ms ease linear
+  Object actor_0__face__rest rect
+    Center: 0,39
+    Parent: actor_0__face
+    Size: 23,4
+    Form: pill
+    Color: #482334
+  End
+  Object actor_0__face__sound1 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 100ms 220ms
+  End
+  Object actor_0__face__sound2 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 220ms 300ms
+  End
+  Object actor_0__face__sound3 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 380ms 460ms
+  End
+  Object actor_0__face__sound4 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_64d73ce882703657dde40c2705555f85
+    Span: 460ms 660ms
+  End
+  Object actor_0__face__sound5 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 660ms 740ms
+  End
+  Object actor_0__face__sound6 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 740ms 820ms
+  End
+  Object actor_0__face__sound7 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_69c0b5271c336638ee444ebdcc33414a
+    Span: 820ms 940ms
+  End
+  Object actor_0__face__sound8 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 940ms 1020ms
+  End
+  Object actor_0__face__sound9 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_69c0b5271c336638ee444ebdcc33414a
+    Span: 1020ms 1100ms
+  End
+  Object actor_0__face__sound10 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_82e328eaf4cf8cab17a3d6d92f66b8fb
+    Span: 1100ms 1180ms
+  End
+  Object actor_0__face__sound11 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_64d73ce882703657dde40c2705555f85
+    Span: 1180ms 1300ms
+  End
+  Object actor_0__face__sound12 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 1300ms 1380ms
+  End
+  Object actor_0__face__sound13 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_206caef836a9040e4d16c9bb878ac1a2
+    Span: 1380ms 1460ms
+  End
+  Object actor_0__face__sound14 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1460ms 1540ms
+  End
+  Object actor_0__face__sound15 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 1540ms 1740ms
+  End
+  Object actor_0__face__sound16 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1740ms 1820ms
+  End
+  Object actor_0__face__look1 image
+    Center: 0,20
+    Parent: actor_0__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_316bb4c59a74ce17c16bab8bf54995a1
+  End
+  Object actor_0__neck group
+    Center: 6,0
+    Parent: actor_0__torsoMotion
+    Rotation: 2
+  End
+  Object actor_1 group
+    Center: 921.5999999999999,374.40000000000003
+    Scale: 1.296
+  End
+  Object actor_1__leftLeg image
+    Center: -33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_1__leftLeg from -33,49 to -33,49 from 0ms to 882ms ease smooth
+  Rotate actor_1__leftLeg from -0 to -0 from 0ms to 882ms ease smooth
+  Move actor_1__leftLeg from -33,49 to -33,50.53895742560778 from 882ms to 1386ms ease smooth
+  Rotate actor_1__leftLeg from -0 to 9 from 882ms to 1386ms ease smooth
+  Move actor_1__leftLeg from -33,50.53895742560778 to -33,49 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__leftLeg from 9 to -0 from 1386ms to 2016ms ease smooth
+  Object actor_1__rightLeg image
+    Center: 33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_1__rightLeg from 33,49 to 33,49 from 0ms to 882ms ease smooth
+  Rotate actor_1__rightLeg from 0 to 0 from 0ms to 882ms ease smooth
+  Move actor_1__rightLeg from 33,49 to 33,50.53895742560778 from 882ms to 1386ms ease smooth
+  Rotate actor_1__rightLeg from 0 to -9 from 882ms to 1386ms ease smooth
+  Move actor_1__rightLeg from 33,50.53895742560778 to 33,49 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__rightLeg from -9 to 0 from 1386ms to 2016ms ease smooth
+  Object actor_1__leftShin image
+    Center: 0,60
+    Parent: actor_1__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_1__leftShin from 0 to 0 from 0ms to 882ms ease smooth
+  Rotate actor_1__leftShin from 0 to -18 from 882ms to 1386ms ease smooth
+  Rotate actor_1__leftShin from -18 to 0 from 1386ms to 2016ms ease smooth
+  Object actor_1__rightShin image
+    Center: 0,60
+    Parent: actor_1__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_1__rightShin from -0 to -0 from 0ms to 882ms ease smooth
+  Rotate actor_1__rightShin from -0 to 18 from 882ms to 1386ms ease smooth
+  Rotate actor_1__rightShin from 18 to -0 from 1386ms to 2016ms ease smooth
+  Object actor_1__leftFoot image
+    Center: -7,65
+    Parent: actor_1__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_1__leftFoot from 0 to 0 from 0ms to 882ms ease smooth
+  Rotate actor_1__leftFoot from 0 to 9 from 882ms to 1386ms ease smooth
+  Rotate actor_1__leftFoot from 9 to 0 from 1386ms to 2016ms ease smooth
+  Object actor_1__rightFoot image
+    Center: 7,65
+    Parent: actor_1__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_1__rightFoot from 0 to 0 from 0ms to 882ms ease smooth
+  Rotate actor_1__rightFoot from 0 to -9 from 882ms to 1386ms ease smooth
+  Rotate actor_1__rightFoot from -9 to 0 from 1386ms to 2016ms ease smooth
+  Object actor_1__torsoMotion group
+    Center: 0,0
+    Parent: actor_1
+  End
+  Move actor_1__torsoMotion from 0,0 to 0.4032498045677353,-0.8262576909129442 from 0ms to 175ms ease smooth
+  Rotate actor_1__torsoMotion from 0 to -0.1814624120554809 from 0ms to 175ms ease smooth
+  Move actor_1__torsoMotion from 0.4032498045677353,-0.8262576909129442 to 0.7928358015062893,-1.5668500545860664 from 175ms to 350ms ease smooth
+  Rotate actor_1__torsoMotion from -0.1814624120554809 to -0.3567761106778302 from 175ms to 350ms ease smooth
+  Move actor_1__torsoMotion from 0.7928358015062893,-1.5668500545860664 to 1.155557170736165,-2.144993433955586 from 350ms to 525ms ease smooth
+  Rotate actor_1__torsoMotion from -0.3567761106778302 to -0.5200007268312742 from 350ms to 525ms ease smooth
+  Move actor_1__torsoMotion from 1.155557170736165,-2.144993433955586 to 1.4791233793023288,-2.5007466722493294 from 525ms to 700ms ease smooth
+  Rotate actor_1__torsoMotion from -0.5200007268312742 to -0.665605520686048 from 525ms to 700ms ease smooth
+  Move actor_1__torsoMotion from 1.4791233793023288,-2.5007466722493294 to 1.7525706365740814,-2.5972257344861682 from 700ms to 875ms ease smooth
+  Rotate actor_1__torsoMotion from -0.665605520686048 to -0.7886567864583367 from 700ms to 875ms ease smooth
+  Move actor_1__torsoMotion from 1.7525706365740814,-2.5972257344861682 to 1.9666333938077747,-2.424427796451325 from 875ms to 1050ms ease smooth
+  Rotate actor_1__torsoMotion from -0.7886567864583367 to -0.8849850272134986 from 875ms to 1050ms ease smooth
+  Move actor_1__torsoMotion from 1.9666333938077747,-2.424427796451325 to 2.1140583000971422,-2.000268324555485 from 1050ms to 1225ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8849850272134986 to -0.951326235043714 from 1050ms to 1225ms ease smooth
+  Move actor_1__torsoMotion from 2.1140583000971422,-2.000268324555485 to 2.1898499765567623,-1.3687236234811258 from 1225ms to 1400ms ease smooth
+  Rotate actor_1__torsoMotion from -0.951326235043714 to -0.9854324894505431 from 1225ms to 1400ms ease smooth
+  Move actor_1__torsoMotion from 2.1898499765567623,-1.3687236234811258 to 2.1914402808706153,-0.5952714298703483 from 1400ms to 1575ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9854324894505431 to -0.9861481263917768 from 1400ms to 1575ms ease smooth
+  Move actor_1__torsoMotion from 2.1914402808706153,-0.5952714298703483 to 2.118775326807461,0.23989773460458536 from 1575ms to 1750ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9861481263917768 to -0.9534488970633574 from 1575ms to 1750ms ease smooth
+  Move actor_1__torsoMotion from 2.118775326807461,0.23989773460458536 to 1.9743173101140932,1.050194612666926 from 1750ms to 1925ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9534488970633574 to -0.8884427895513419 from 1750ms to 1925ms ease smooth
+  Move actor_1__torsoMotion from 1.9743173101140932,1.050194612666926 to 1.7629610789174863,1.7516086734810488 from 1925ms to 2100ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8884427895513419 to -0.7933324855128688 from 1925ms to 2100ms ease smooth
+  Object actor_1__leftArm image
+    Center: -62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 20
+  End
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 0ms to 882ms ease smooth
+  Rotate actor_1__leftArm from 20 to 20 from 0ms to 882ms ease smooth
+  Move actor_1__leftArm from -62,-26 to -62,-9 from 882ms to 1386ms ease smooth
+  Rotate actor_1__leftArm from 20 to 10 from 882ms to 1386ms ease smooth
+  Move actor_1__leftArm from -62,-9 to -62,-26 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__leftArm from 10 to 20 from 1386ms to 2016ms ease smooth
+  Object actor_1__leftForearm image
+    Center: 0,60
+    Parent: actor_1__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -12
+  End
+  Move actor_1__leftForearm from 0,60 to 0,60 from 0ms to 882ms ease smooth
+  Rotate actor_1__leftForearm from -12 to -12 from 0ms to 882ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 882ms to 1386ms ease smooth
+  Rotate actor_1__leftForearm from -12 to -20 from 882ms to 1386ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__leftForearm from -20 to -12 from 1386ms to 2016ms ease smooth
+  Object actor_1__leftHand image
+    Center: 0,76
+    Parent: actor_1__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_44b07d4e685861a8e96b2cca2ff9acb1
+  End
+  Object actor_1__rightArm image
+    Center: 62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -20
+  End
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 0ms to 882ms ease smooth
+  Rotate actor_1__rightArm from -20 to -20 from 0ms to 882ms ease smooth
+  Move actor_1__rightArm from 62,-26 to 62,-9 from 882ms to 1386ms ease smooth
+  Rotate actor_1__rightArm from -20 to -10 from 882ms to 1386ms ease smooth
+  Move actor_1__rightArm from 62,-9 to 62,-26 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__rightArm from -10 to -20 from 1386ms to 2016ms ease smooth
+  Object actor_1__rightForearm image
+    Center: 0,60
+    Parent: actor_1__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 12
+  End
+  Move actor_1__rightForearm from 0,60 to 0,60 from 0ms to 882ms ease smooth
+  Rotate actor_1__rightForearm from 12 to 12 from 0ms to 882ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 882ms to 1386ms ease smooth
+  Rotate actor_1__rightForearm from 12 to 20 from 882ms to 1386ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__rightForearm from 20 to 12 from 1386ms to 2016ms ease smooth
+  Object actor_1__rightHand image
+    Center: 0,76
+    Parent: actor_1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3b8a9cf618acaaeeb41b70ffaf9c68ea
+  End
+  Object actor_1__body image
+    Center: 0,0
+    Parent: actor_1__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_63c8b3c4db9bb2295dd6de355126065f
+  End
+  Move actor_1__body from 0,0 to 0,0 from 0ms to 882ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 0ms to 882ms ease smooth
+  Move actor_1__body from 0,0 to 0,17 from 882ms to 1386ms ease smooth
+  Rotate actor_1__body from 0 to 14 from 882ms to 1386ms ease smooth
+  Move actor_1__body from 0,17 to 0,0 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__body from 14 to 0 from 1386ms to 2016ms ease smooth
+  Object actor_1__head image
+    Center: 0,-49
+    Parent: actor_1__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_b295292c8e4daa53bbb7ff5be9f5560d
+  End
+  Move actor_1__head from 0,-49 to 0,-49 from 0ms to 882ms ease smooth
+  Rotate actor_1__head from 0 to 0 from 0ms to 882ms ease smooth
+  Move actor_1__head from 0,-49 to -6.3,-32 from 882ms to 1386ms ease smooth
+  Rotate actor_1__head from 0 to 21 from 882ms to 1386ms ease smooth
+  Move actor_1__head from -6.3,-32 to 0,-49 from 1386ms to 2016ms ease smooth
+  Rotate actor_1__head from 21 to 0 from 1386ms to 2016ms ease smooth
+  Object actor_1__face group
+    Center: -16,-64
+    Parent: actor_1__head
+    Scale: 0.62
+  End
+  Object actor_1__face__eyes group
+    Center: -10.995252847131754,-0.2056299845166917
+    Parent: actor_1__face
+  End
+  Move actor_1__face__eyes from -10.995252847131754,-0.2056299845166917 to -10.99547415770798,-0.2007805905724443 from 0ms to 50ms ease linear
+  Move actor_1__face__eyes from -10.99547415770798,-0.2007805905724443 to -10.996079625656067,-0.186870938035295 from 50ms to 100ms ease linear
+  Move actor_1__face__eyes from -10.996079625656067,-0.186870938035295 to -10.996948827942049,-0.16486175790538185 from 100ms to 150ms ease linear
+  Move actor_1__face__eyes from -10.996948827942049,-0.16486175790538185 to -10.997932366254165,-0.1357166377631871 from 150ms to 200ms ease linear
+  Move actor_1__face__eyes from -10.997932366254165,-0.1357166377631871 to -10.998868476508,-0.10040083251158775 from 200ms to 250ms ease linear
+  Move actor_1__face__eyes from -10.998868476508,-0.10040083251158775 to -10.9995975234658,-0.05988016728253907 from 250ms to 300ms ease linear
+  Move actor_1__face__eyes from -10.9995975234658,-0.05988016728253907 to -10.999974339230045,-0.015119982330406165 from 300ms to 350ms ease linear
+  Move actor_1__face__eyes from -10.999974339230045,-0.015119982330406165 to -10.999878386876446,0.03291589865450119 from 350ms to 400ms ease linear
+  Move actor_1__face__eyes from -10.999878386876446,0.03291589865450119 to -10.999221749979869,0.08326616904103558 from 400ms to 450ms ease linear
+  Move actor_1__face__eyes from -10.999221749979869,0.08326616904103558 to -10.997954965427358,0.13497297994534097 from 450ms to 500ms ease linear
+  Move actor_1__face__eyes from -10.997954965427358,0.13497297994534097 to -10.996070730663,0.18708277715713434 from 500ms to 550ms ease linear
+  Move actor_1__face__eyes from -10.996070730663,0.18708277715713434 to -10.993605527175811,0.23864698036339818 from 550ms to 600ms ease linear
+  Move actor_1__face__eyes from -10.993605527175811,0.23864698036339818 to -10.990639209338434,0.28872244582464845 from 600ms to 650ms ease linear
+  Move actor_1__face__eyes from -10.990639209338434,0.28872244582464845 to -10.987292611307579,0.33637165348909837 from 650ms to 700ms ease linear
+  Move actor_1__face__eyes from -10.987292611307579,0.33637165348909837 to -10.98372322429038,0.38066256371412377 from 700ms to 750ms ease linear
+  Move actor_1__face__eyes from -10.98372322429038,0.38066256371412377 to -10.980118991789704,0.4206680969307254 from 750ms to 800ms ease linear
+  Move actor_1__face__eyes from -10.980118991789704,0.4206680969307254 to -10.976690261256605,0.4554652014112312 from 800ms to 850ms ease linear
+  Move actor_1__face__eyes from -10.976690261256605,0.4554652014112312 to -10.973659916772993,0.4841334895441073 from 850ms to 900ms ease linear
+  Move actor_1__face__eyes from -10.973659916772993,0.4841334895441073 to -10.971251698925911,0.5057534415626663 from 900ms to 950ms ease linear
+  Move actor_1__face__eyes from -10.971251698925911,0.5057534415626663 to -10.969676694980647,0.5194041975498844 from 950ms to 1000ms ease linear
+  Move actor_1__face__eyes from -10.969676694980647,0.5194041975498844 to -10.969117954985663,0.5241609839689084 from 1000ms to 1050ms ease linear
+  Move actor_1__face__eyes from -10.969117954985663,0.5241609839689084 to -10.969676694980647,0.5194041975498844 from 1050ms to 1100ms ease linear
+  Move actor_1__face__eyes from -10.969676694980647,0.5194041975498844 to -10.971251698925911,0.5057534415626663 from 1100ms to 1150ms ease linear
+  Move actor_1__face__eyes from -10.971251698925911,0.5057534415626663 to -10.973659916772993,0.4841334895441071 from 1150ms to 1200ms ease linear
+  Move actor_1__face__eyes from -10.973659916772993,0.4841334895441071 to -10.976690261256605,0.4554652014112312 from 1200ms to 1250ms ease linear
+  Move actor_1__face__eyes from -10.976690261256605,0.4554652014112312 to -10.980118991789704,0.42066809693072543 from 1250ms to 1300ms ease linear
+  Move actor_1__face__eyes from -10.980118991789704,0.42066809693072543 to -10.98372322429038,0.38066256371412377 from 1300ms to 1350ms ease linear
+  Move actor_1__face__eyes from -10.98372322429038,0.38066256371412377 to -10.987292611307579,0.33637165348909825 from 1350ms to 1400ms ease linear
+  Move actor_1__face__eyes from -10.987292611307579,0.33637165348909825 to -10.990639209338434,0.28872244582464834 from 1400ms to 1450ms ease linear
+  Move actor_1__face__eyes from -10.990639209338434,0.28872244582464834 to -10.993605527175811,0.23864698036339818 from 1450ms to 1500ms ease linear
+  Move actor_1__face__eyes from -10.993605527175811,0.23864698036339818 to -10.996070730663,0.18708277715713406 from 1500ms to 1550ms ease linear
+  Move actor_1__face__eyes from -10.996070730663,0.18708277715713406 to -10.997954965427358,0.13497297994534097 from 1550ms to 1600ms ease linear
+  Move actor_1__face__eyes from -10.997954965427358,0.13497297994534097 to -10.999221749979869,0.0832661690410358 from 1600ms to 1650ms ease linear
+  Move actor_1__face__eyes from -10.999221749979869,0.0832661690410358 to -10.999878386876446,0.03291589865450119 from 1650ms to 1700ms ease linear
+  Move actor_1__face__eyes from -10.999878386876446,0.03291589865450119 to -10.999974339230045,-0.015119982330406394 from 1700ms to 1750ms ease linear
+  Move actor_1__face__eyes from -10.999974339230045,-0.015119982330406394 to -10.9995975234658,-0.059880167282539296 from 1750ms to 1800ms ease linear
+  Move actor_1__face__eyes from -10.9995975234658,-0.059880167282539296 to -10.998868476508,-0.10040083251158752 from 1800ms to 1850ms ease linear
+  Move actor_1__face__eyes from -10.998868476508,-0.10040083251158752 to -10.997932366254165,-0.13571663776318688 from 1850ms to 1900ms ease linear
+  Move actor_1__face__eyes from -10.997932366254165,-0.13571663776318688 to -10.996948827942049,-0.16486175790538207 from 1900ms to 1950ms ease linear
+  Move actor_1__face__eyes from -10.996948827942049,-0.16486175790538207 to -10.996079625656067,-0.186870938035295 from 1950ms to 2000ms ease linear
+  Move actor_1__face__eyes from -10.996079625656067,-0.186870938035295 to -10.99547415770798,-0.2007805905724443 from 2000ms to 2050ms ease linear
+  Move actor_1__face__eyes from -10.99547415770798,-0.2007805905724443 to -10.995252847131754,-0.2056299845166917 from 2050ms to 2100ms ease linear
+  Object actor_1__face__lips1 image
+    Center: 0,20
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_14524ce13b615316ffaa015574325859
+    Span: 0ms 1029ms
+  End
+  Object actor_1__face__look1 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_c9e33971b7006c46269c5e5771845954
+    Span: 0ms 1029ms
+  End
+  Object actor_1__face__lips2 image
+    Center: 0,20
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_f621280b4f9f8267d50598b4aedf2d6a
+    Span: 1029ms 2100ms
+  End
+  Object actor_1__face__look2 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_316bb4c59a74ce17c16bab8bf54995a1
+    Span: 1029ms 2100ms
+  End
+  Object actor_1__neck group
+    Center: -6,0
+    Parent: actor_1__torsoMotion
+    Rotation: -2
+  End
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 744.192,61.2
+    Form: pill
+    Color: #10182C
+    Span: 100ms 1900ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "We missed the last ferry."
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 100ms 1900ms
+  End
+End
+Scene shot2_reverse from 2100ms to 3600ms
+  Background: #101B30
+  Object cameraView group
+    Center: 640,360
+    Scale: 1.8518518518518516
+  End
+  Scale cameraView from 1.8518518518518516 to 1.935185185185185 from 0ms to 1500ms ease smooth
+  Object cameraPan group
+    Center: -838.656,-277.20000000000005
+    Parent: cameraView
+  End
+  Object cameraPlane4593311331947716280 group
+    Center: -663.83872,-350.064
+    Parent: cameraView
+  End
+  Object cameraPlane4598355363530371236 group
+    Center: -691.65056,-338.47200000000004
+    Parent: cameraView
+  End
+  Object cameraPlane4601778099247172813 group
+    Center: -729.3951999999999,-322.74
+    Parent: cameraView
+  End
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #FC6948
+    Gradient: #FFF3D4
+  End
+  Object scenery1 circle
+    Center: 755.1999999999999,208.79999999999998
+    Radius: 90.72px
+    Color: #FFF3D4
+  End
+  Object scenery2 image
+    Center: 640,360
+    Parent: cameraPlane4593311331947716280
+    Size: 1280,720
+    Asset: Harbor_3d35e20110868271ce7ab1c17bea6132
+  End
+  Object scenery3 image
+    Center: 640,360
+    Parent: cameraPlane4598355363530371236
+    Size: 1280,720
+    Asset: Harbor_e04ed2f182cb810c5e0c6ed8d8e68b8d
+  End
+  Object scenery4 image
+    Center: 640,360
+    Parent: cameraPlane4601778099247172813
+    Size: 1280,720
+    Asset: Harbor_fafd5ae1a512c763a617a286ed832459
+  End
+  Object actor_1 group
+    Center: 921.5999999999999,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_1__leftLeg image
+    Center: -33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_1__leftLeg from -33,49 to -33,49 from 0ms to 120ms ease smooth
+  Rotate actor_1__leftLeg from -0 to -0 from 0ms to 120ms ease smooth
+  Move actor_1__leftLeg from -33,49 to -33,51.73154990827429 from 120ms to 480ms ease smooth
+  Rotate actor_1__leftLeg from -0 to 12 from 120ms to 480ms ease smooth
+  Move actor_1__leftLeg from -33,51.73154990827429 to -33,49 from 480ms to 1440ms ease smooth
+  Rotate actor_1__leftLeg from 12 to -0 from 480ms to 1440ms ease smooth
+  Object actor_1__rightLeg image
+    Center: 33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_1__rightLeg from 33,49 to 33,49 from 0ms to 120ms ease smooth
+  Rotate actor_1__rightLeg from 0 to 0 from 0ms to 120ms ease smooth
+  Move actor_1__rightLeg from 33,49 to 33,51.73154990827429 from 120ms to 480ms ease smooth
+  Rotate actor_1__rightLeg from 0 to -12 from 120ms to 480ms ease smooth
+  Move actor_1__rightLeg from 33,51.73154990827429 to 33,49 from 480ms to 1440ms ease smooth
+  Rotate actor_1__rightLeg from -12 to 0 from 480ms to 1440ms ease smooth
+  Object actor_1__leftShin image
+    Center: 0,60
+    Parent: actor_1__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_1__leftShin from 0 to 0 from 0ms to 120ms ease smooth
+  Rotate actor_1__leftShin from 0 to -24 from 120ms to 480ms ease smooth
+  Rotate actor_1__leftShin from -24 to 0 from 480ms to 1440ms ease smooth
+  Object actor_1__rightShin image
+    Center: 0,60
+    Parent: actor_1__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_1__rightShin from -0 to -0 from 0ms to 120ms ease smooth
+  Rotate actor_1__rightShin from -0 to 24 from 120ms to 480ms ease smooth
+  Rotate actor_1__rightShin from 24 to -0 from 480ms to 1440ms ease smooth
+  Object actor_1__leftFoot image
+    Center: -7,65
+    Parent: actor_1__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_1__leftFoot from 0 to 0 from 0ms to 120ms ease smooth
+  Rotate actor_1__leftFoot from 0 to 12 from 120ms to 480ms ease smooth
+  Rotate actor_1__leftFoot from 12 to 0 from 480ms to 1440ms ease smooth
+  Object actor_1__rightFoot image
+    Center: 7,65
+    Parent: actor_1__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_1__rightFoot from 0 to 0 from 0ms to 120ms ease smooth
+  Rotate actor_1__rightFoot from 0 to -12 from 120ms to 480ms ease smooth
+  Rotate actor_1__rightFoot from -12 to 0 from 480ms to 1440ms ease smooth
+  Object actor_1__torsoMotion group
+    Center: 0,0
+    Parent: actor_1
+  End
+  Move actor_1__torsoMotion from 0,0 to 0.3842501363845733,-0.7881969526939132 from 0ms to 167ms ease smooth
+  Rotate actor_1__torsoMotion from 0 to -0.172912561373058 from 0ms to 167ms ease smooth
+  Move actor_1__torsoMotion from 0.3842501363845733,-0.7881969526939132 to 0.7566876209946419,-1.5022119616614529 from 167ms to 333ms ease smooth
+  Rotate actor_1__torsoMotion from -0.172912561373058 to -0.3405094294475889 from 167ms to 333ms ease smooth
+  Move actor_1__torsoMotion from 0.7566876209946419,-1.5022119616614529 to 1.1058629476442978,-2.0748447909286227 from 333ms to 500ms ease smooth
+  Rotate actor_1__torsoMotion from -0.3405094294475889 to -0.49763832643993405 from 333ms to 500ms ease smooth
+  Move actor_1__torsoMotion from 1.1058629476442978,-2.0748447909286227 to 1.4210417374709323,-2.4522015296253215 from 500ms to 667ms ease smooth
+  Rotate actor_1__torsoMotion from -0.49763832643993405 to -0.6394687818619196 from 500ms to 667ms ease smooth
+  Move actor_1__torsoMotion from 1.4210417374709323,-2.4522015296253215 to 1.6925347361623335,-2.5987668712547514 from 667ms to 833ms ease smooth
+  Rotate actor_1__torsoMotion from -0.6394687818619196 to -0.7616406312730502 from 667ms to 833ms ease smooth
+  Move actor_1__torsoMotion from 1.6925347361623335,-2.5987668712547514 to 1.9119956818721622,-2.50074667224933 from 833ms to 1000ms ease smooth
+  Rotate actor_1__torsoMotion from -0.7616406312730502 to -0.860398056842473 from 833ms to 1000ms ease smooth
+  Move actor_1__torsoMotion from 1.9119956818721622,-2.50074667224933 to 2.072677886741916,-2.1673662015749113 from 1000ms to 1167ms ease smooth
+  Rotate actor_1__torsoMotion from -0.860398056842473 to -0.9327050490338622 from 1000ms to 1167ms ease smooth
+  Move actor_1__torsoMotion from 2.072677886741916,-2.1673662015749113 to 2.169641644177486,-1.6300018953246769 from 1167ms to 1333ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9327050490338622 to -0.9763387398798687 from 1167ms to 1333ms ease smooth
+  Move actor_1__torsoMotion from 2.169641644177486,-1.6300018953246769 to 2.1999060857474095,-0.9392283320865976 from 1333ms to 1500ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9763387398798687 to -0.9899577385863343 from 1333ms to 1500ms ease smooth
+  Object actor_1__leftArm image
+    Center: -62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 20
+  End
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 0ms to 120ms ease smooth
+  Rotate actor_1__leftArm from 20 to 20 from 0ms to 120ms ease smooth
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 120ms to 480ms ease smooth
+  Rotate actor_1__leftArm from 20 to 32 from 120ms to 480ms ease smooth
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 480ms to 1440ms ease smooth
+  Rotate actor_1__leftArm from 32 to 20 from 480ms to 1440ms ease smooth
+  Object actor_1__leftForearm image
+    Center: 0,60
+    Parent: actor_1__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -12
+  End
+  Move actor_1__leftForearm from 0,60 to 0,60 from 0ms to 120ms ease smooth
+  Rotate actor_1__leftForearm from -12 to -12 from 0ms to 120ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 120ms to 480ms ease smooth
+  Rotate actor_1__leftForearm from -12 to 65 from 120ms to 480ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 480ms to 1440ms ease smooth
+  Rotate actor_1__leftForearm from 65 to -12 from 480ms to 1440ms ease smooth
+  Object actor_1__leftHand image
+    Center: 0,76
+    Parent: actor_1__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_44b07d4e685861a8e96b2cca2ff9acb1
+  End
+  Object actor_1__rightArm image
+    Center: 62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -20
+  End
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 0ms to 120ms ease smooth
+  Rotate actor_1__rightArm from -20 to -20 from 0ms to 120ms ease smooth
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 120ms to 480ms ease smooth
+  Rotate actor_1__rightArm from -20 to -32 from 120ms to 480ms ease smooth
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 480ms to 1440ms ease smooth
+  Rotate actor_1__rightArm from -32 to -20 from 480ms to 1440ms ease smooth
+  Object actor_1__rightForearm image
+    Center: 0,60
+    Parent: actor_1__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 12
+  End
+  Move actor_1__rightForearm from 0,60 to 0,60 from 0ms to 120ms ease smooth
+  Rotate actor_1__rightForearm from 12 to 12 from 0ms to 120ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 120ms to 480ms ease smooth
+  Rotate actor_1__rightForearm from 12 to -65 from 120ms to 480ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 480ms to 1440ms ease smooth
+  Rotate actor_1__rightForearm from -65 to 12 from 480ms to 1440ms ease smooth
+  Object actor_1__rightHand image
+    Center: 0,76
+    Parent: actor_1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3b8a9cf618acaaeeb41b70ffaf9c68ea
+  End
+  Object actor_1__body image
+    Center: 0,0
+    Parent: actor_1__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_63c8b3c4db9bb2295dd6de355126065f
+  End
+  Move actor_1__body from 0,0 to 0,0 from 0ms to 120ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 0ms to 120ms ease smooth
+  Move actor_1__body from 0,0 to 0,0 from 120ms to 480ms ease smooth
+  Rotate actor_1__body from 0 to -6 from 120ms to 480ms ease smooth
+  Move actor_1__body from 0,0 to 0,0 from 480ms to 1440ms ease smooth
+  Rotate actor_1__body from -6 to 0 from 480ms to 1440ms ease smooth
+  Object actor_1__head image
+    Center: 0,-49
+    Parent: actor_1__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_b295292c8e4daa53bbb7ff5be9f5560d
+  End
+  Move actor_1__head from 0,-49 to 0,-49 from 0ms to 120ms ease smooth
+  Rotate actor_1__head from 0 to 0 from 0ms to 120ms ease smooth
+  Move actor_1__head from 0,-49 to 2.7,-49 from 120ms to 480ms ease smooth
+  Rotate actor_1__head from 0 to -7 from 120ms to 480ms ease smooth
+  Move actor_1__head from 2.7,-49 to 0,-49 from 480ms to 1440ms ease smooth
+  Rotate actor_1__head from -7 to 0 from 480ms to 1440ms ease smooth
+  Object actor_1__face group
+    Center: -16,-64
+    Parent: actor_1__head
+    Scale: 0.62
+  End
+  Object actor_1__face__eyes group
+    Center: -10.995252847131754,-0.2056299845166917
+    Parent: actor_1__face
+  End
+  Move actor_1__face__eyes from -10.995252847131754,-0.2056299845166917 to -10.995676132667764,-0.1962502384805007 from 0ms to 50ms ease linear
+  Move actor_1__face__eyes from -10.995676132667764,-0.1962502384805007 to -10.996760782732093,-0.16986533511466653 from 50ms to 100ms ease linear
+  Move actor_1__face__eyes from -10.996760782732093,-0.16986533511466653 to -10.998128606123348,-0.1291162265632547 from 100ms to 150ms ease linear
+  Move actor_1__face__eyes from -10.998128606123348,-0.1291162265632547 to -10.99934049562772,-0.07665121181307671 from 150ms to 200ms ease linear
+  Move actor_1__face__eyes from -10.99934049562772,-0.07665121181307671 to -10.999974339230045,-0.015119982330406394 from 200ms to 250ms ease linear
+  Move actor_1__face__eyes from -10.999974339230045,-0.015119982330406394 to -10.99968669522987,0.052832006668537296 from 250ms to 300ms ease linear
+  Move actor_1__face__eyes from -10.99968669522987,0.052832006668537296 to -10.998258110962743,0.1245689330049855 from 300ms to 350ms ease linear
+  Move actor_1__face__eyes from -10.998258110962743,0.1245689330049855 to -10.995622227318297,0.19746952628353348 from 350ms to 400ms ease linear
+  Move actor_1__face__eyes from -10.995622227318297,0.19746952628353348 to -10.991879013274726,0.26893103541602753 from 400ms to 450ms ease linear
+  Move actor_1__face__eyes from -10.991879013274726,0.26893103541602753 to -10.987292611307579,0.33637165348909837 from 450ms to 500ms ease linear
+  Move actor_1__face__eyes from -10.987292611307579,0.33637165348909837 to -10.9822743374858,0.39723079073270867 from 500ms to 550ms ease linear
+  Move actor_1__face__eyes from -10.9822743374858,0.39723079073270867 to -10.977351360479714,0.4489666585582563 from 550ms to 600ms ease linear
+  Move actor_1__face__eyes from -10.977351360479714,0.4489666585582563 to -10.973121474222433,0.4890507797491705 from 600ms to 650ms ease linear
+  Move actor_1__face__eyes from -10.973121474222433,0.4890507797491705 to -10.97019417506265,0.5149592642932524 from 650ms to 700ms ease linear
+  Move actor_1__face__eyes from -10.97019417506265,0.5149592642932524 to -10.969117954985663,0.5241609839689084 from 700ms to 750ms ease linear
+  Move actor_1__face__eyes from -10.969117954985663,0.5241609839689084 to -10.97019417506265,0.5149592642932523 from 750ms to 800ms ease linear
+  Move actor_1__face__eyes from -10.97019417506265,0.5149592642932523 to -10.973121474222433,0.4890507797491704 from 800ms to 850ms ease linear
+  Move actor_1__face__eyes from -10.973121474222433,0.4890507797491704 to -10.977351360479714,0.4489666585582563 from 850ms to 900ms ease linear
+  Move actor_1__face__eyes from -10.977351360479714,0.4489666585582563 to -10.9822743374858,0.39723079073270856 from 900ms to 950ms ease linear
+  Move actor_1__face__eyes from -10.9822743374858,0.39723079073270856 to -10.987292611307579,0.33637165348909837 from 950ms to 1000ms ease linear
+  Move actor_1__face__eyes from -10.987292611307579,0.33637165348909837 to -10.991879013274726,0.26893103541602753 from 1000ms to 1050ms ease linear
+  Move actor_1__face__eyes from -10.991879013274726,0.26893103541602753 to -10.995622227318297,0.1974695262835334 from 1050ms to 1100ms ease linear
+  Move actor_1__face__eyes from -10.995622227318297,0.1974695262835334 to -10.998258110962743,0.12456893300498562 from 1100ms to 1150ms ease linear
+  Move actor_1__face__eyes from -10.998258110962743,0.12456893300498562 to -10.99968669522987,0.052832006668537296 from 1150ms to 1200ms ease linear
+  Move actor_1__face__eyes from -10.99968669522987,0.052832006668537296 to -10.999974339230045,-0.015119982330406394 from 1200ms to 1250ms ease linear
+  Move actor_1__face__eyes from -10.999974339230045,-0.015119982330406394 to -10.99934049562772,-0.07665121181307694 from 1250ms to 1300ms ease linear
+  Move actor_1__face__eyes from -10.99934049562772,-0.07665121181307694 to -10.998128606123348,-0.12911622656325494 from 1300ms to 1350ms ease linear
+  Move actor_1__face__eyes from -10.998128606123348,-0.12911622656325494 to -10.996760782732093,-0.16986533511466653 from 1350ms to 1400ms ease linear
+  Move actor_1__face__eyes from -10.996760782732093,-0.16986533511466653 to -10.995676132667764,-0.1962502384805007 from 1400ms to 1450ms ease linear
+  Move actor_1__face__eyes from -10.995676132667764,-0.1962502384805007 to -10.995252847131754,-0.2056299845166917 from 1450ms to 1500ms ease linear
+  Object actor_1__face__rest rect
+    Center: 0,39
+    Parent: actor_1__face
+    Size: 23,4
+    Form: pill
+    Color: #482334
+  End
+  Object actor_1__face__sound1 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 100ms 340ms
+  End
+  Object actor_1__face__sound2 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 340ms 820ms
+  End
+  Object actor_1__face__sound3 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_82e328eaf4cf8cab17a3d6d92f66b8fb
+    Span: 820ms 1060ms
+  End
+  Object actor_1__face__look1 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_c9e33971b7006c46269c5e5771845954
+  End
+  Object actor_1__neck group
+    Center: -6,0
+    Parent: actor_1__torsoMotion
+    Rotation: -2
+  End
+  Object shoulder rect
+    Center: -64.8,705.6
+    Size: 626.4,540
+    Form: ellipse
+    Color: #111832
+    Opacity: 0.94
+  End
+  Object silhouette rect
+    Center: -64.8,309.6
+    Size: 381.6,489.6
+    Form: ellipse
+    Color: #111832
+    Opacity: 0.94
+  End
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 264.77568,61.2
+    Form: pill
+    Color: #10182C
+    Span: 100ms 1300ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "I know."
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 100ms 1300ms
+  End
+End
+Scene shot3_shift from 3600ms to 5900ms
+  Background: #101B30
+  Object cameraView group
+    Center: 640,360
+    Scale: 1.0980138866462137
+  End
+  Scale cameraView from 1.0980138866462137 to 1.0980138866462137 from 0ms to 644ms ease smooth
+  Scale cameraView from 1.0980138866462137 to 1.8518518518518516 from 644ms to 1794ms ease smooth
+  Object cameraPan group
+    Center: -640,-316.08000000000004
+    Parent: cameraView
+  End
+  Move cameraPan from -640,-316.08000000000004 to -640,-316.08000000000004 from 0ms to 644ms ease smooth
+  Move cameraPan from -640,-316.08000000000004 to -838.656,-277.20000000000005 from 644ms to 1794ms ease smooth
+  Object cameraPlane4593311331947716280 group
+    Center: -640,-354.7296
+    Parent: cameraView
+  End
+  Move cameraPlane4593311331947716280 from -640,-354.7296 to -640,-354.7296 from 0ms to 644ms ease smooth
+  Move cameraPlane4593311331947716280 from -640,-354.7296 to -663.83872,-350.064 from 644ms to 1794ms ease smooth
+  Object cameraPlane4598355363530371236 group
+    Center: -640,-348.5808
+    Parent: cameraView
+  End
+  Move cameraPlane4598355363530371236 from -640,-348.5808 to -640,-348.5808 from 0ms to 644ms ease smooth
+  Move cameraPlane4598355363530371236 from -640,-348.5808 to -691.65056,-338.47200000000004 from 644ms to 1794ms ease smooth
+  Object cameraPlane4601778099247172813 group
+    Center: -640,-340.236
+    Parent: cameraView
+  End
+  Move cameraPlane4601778099247172813 from -640,-340.236 to -640,-340.236 from 0ms to 644ms ease smooth
+  Move cameraPlane4601778099247172813 from -640,-340.236 to -729.3951999999999,-322.74 from 644ms to 1794ms ease smooth
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #FC6948
+    Gradient: #FFF3D4
+  End
+  Object scenery1 circle
+    Center: 755.1999999999999,208.79999999999998
+    Radius: 90.72px
+    Color: #FFF3D4
+  End
+  Object scenery2 image
+    Center: 640,360
+    Parent: cameraPlane4593311331947716280
+    Size: 1280,720
+    Asset: Harbor_3d35e20110868271ce7ab1c17bea6132
+  End
+  Object scenery3 image
+    Center: 640,360
+    Parent: cameraPlane4598355363530371236
+    Size: 1280,720
+    Asset: Harbor_e04ed2f182cb810c5e0c6ed8d8e68b8d
+  End
+  Object scenery4 image
+    Center: 640,360
+    Parent: cameraPlane4601778099247172813
+    Size: 1280,720
+    Asset: Harbor_fafd5ae1a512c763a617a286ed832459
+  End
+  Object actor_0 group
+    Center: 358.40000000000003,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_0__pony image
+    Center: -51,-110
+    Parent: actor_0__head
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_7f428e26dcfbdd4c57bdb8dd25ab7c65
+    Rotation: 42
+  End
+  Rotate actor_0__pony from 42 to 45.99090745350755 from 0ms to 121ms ease smooth
+  Rotate actor_0__pony from 45.99090745350755 to 48.30018299318512 from 121ms to 242ms ease smooth
+  Rotate actor_0__pony from 48.30018299318512 to 47.95477688270374 from 242ms to 363ms ease smooth
+  Rotate actor_0__pony from 47.95477688270374 to 45.10023144430066 from 363ms to 484ms ease smooth
+  Rotate actor_0__pony from 45.10023144430066 to 40.939354501664575 from 484ms to 605ms ease smooth
+  Rotate actor_0__pony from 40.939354501664575 to 37.22539729847105 from 605ms to 726ms ease smooth
+  Rotate actor_0__pony from 37.22539729847105 to 35.5232943846305 from 726ms to 847ms ease smooth
+  Rotate actor_0__pony from 35.5232943846305 to 36.55025371695027 from 847ms to 968ms ease smooth
+  Rotate actor_0__pony from 36.55025371695027 to 39.87354975429643 from 968ms to 1089ms ease smooth
+  Rotate actor_0__pony from 39.87354975429643 to 44.0928592016263 from 1089ms to 1210ms ease smooth
+  Rotate actor_0__pony from 44.0928592016263 to 47.43030935614937 from 1210ms to 1331ms ease smooth
+  Rotate actor_0__pony from 47.43030935614937 to 48.47961286190851 from 1331ms to 1452ms ease smooth
+  Rotate actor_0__pony from 48.47961286190851 to 46.79862910724219 from 1452ms to 1573ms ease smooth
+  Rotate actor_0__pony from 46.79862910724219 to 43.095667157546636 from 1573ms to 1694ms ease smooth
+  Rotate actor_0__pony from 43.095667157546636 to 38.931028538940474 from 1694ms to 1815ms ease smooth
+  Rotate actor_0__pony from 38.931028538940474 to 36.05954953670561 from 1815ms to 1936ms ease smooth
+  Rotate actor_0__pony from 36.05954953670561 to 35.69117319920987 from 1936ms to 2057ms ease smooth
+  Rotate actor_0__pony from 35.69117319920987 to 37.98112071678384 from 2057ms to 2178ms ease smooth
+  Rotate actor_0__pony from 37.98112071678384 to 42 from 2178ms to 2300ms ease smooth
+  Object actor_0__tuft image
+    Center: 0,55.3
+    Parent: actor_0__pony
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_aff1a063ef7097ae2a81248cad121c4c
+    Rotation: -15.512804051402927
+  End
+  Rotate actor_0__tuft from -15.512804051402927 to -9.877782157030946 from 0ms to 121ms ease smooth
+  Rotate actor_0__tuft from -9.877782157030946 to -3.4515270809151852 from 121ms to 242ms ease smooth
+  Rotate actor_0__tuft from -3.4515270809151852 to 1.0581570626418664 from 242ms to 363ms ease smooth
+  Rotate actor_0__tuft from 1.0581570626418664 to 1.7510436045317963 from 363ms to 484ms ease smooth
+  Rotate actor_0__tuft from 1.7510436045317963 to -1.6648261476178146 from 484ms to 605ms ease smooth
+  Rotate actor_0__tuft from -1.6648261476178146 to -7.750121501321782 from 605ms to 726ms ease smooth
+  Rotate actor_0__tuft from -7.750121501321782 to -13.940707108646613 from 726ms to 847ms ease smooth
+  Rotate actor_0__tuft from -13.940707108646613 to -17.628081909658043 from 847ms to 968ms ease smooth
+  Rotate actor_0__tuft from -17.628081909658043 to -17.25851226962005 from 968ms to 1089ms ease smooth
+  Rotate actor_0__tuft from -17.25851226962005 to -12.987722195744169 from 1089ms to 1210ms ease smooth
+  Rotate actor_0__tuft from -12.987722195744169 to -6.615276566235229 from 1210ms to 1331ms ease smooth
+  Rotate actor_0__tuft from -6.615276566235229 to -0.826306034852264 from 1331ms to 1452ms ease smooth
+  Rotate actor_0__tuft from -0.826306034852264 to 1.9399151964336436 from 1452ms to 1573ms ease smooth
+  Rotate actor_0__tuft from 1.9399151964336436 to 0.5177961041684096 from 1573ms to 1694ms ease smooth
+  Rotate actor_0__tuft from 0.5177961041684096 to -4.493430961943077 from 1694ms to 1815ms ease smooth
+  Rotate actor_0__tuft from -4.493430961943077 to -10.982206297749975 from 1815ms to 1936ms ease smooth
+  Rotate actor_0__tuft from -10.982206297749975 to -16.214381889678187 from 1936ms to 2057ms ease smooth
+  Rotate actor_0__tuft from -16.214381889678187 to -17.985297881128975 from 2057ms to 2178ms ease smooth
+  Rotate actor_0__tuft from -17.985297881128975 to -15.512804051402927 from 2178ms to 2300ms ease smooth
+  Object actor_0__leftLeg image
+    Center: -33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_0__leftLeg from -33,49 to -33,49 from 0ms to 184ms ease smooth
+  Rotate actor_0__leftLeg from -0 to -0 from 0ms to 184ms ease smooth
+  Move actor_0__leftLeg from -33,49 to -33,49.68476307896584 from 184ms to 736ms ease smooth
+  Rotate actor_0__leftLeg from -0 to 6 from 184ms to 736ms ease smooth
+  Move actor_0__leftLeg from -33,49.68476307896584 to -33,49 from 736ms to 2208ms ease smooth
+  Rotate actor_0__leftLeg from 6 to -0 from 736ms to 2208ms ease smooth
+  Object actor_0__rightLeg image
+    Center: 33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_0__rightLeg from 33,49 to 33,49 from 0ms to 184ms ease smooth
+  Rotate actor_0__rightLeg from 0 to 0 from 0ms to 184ms ease smooth
+  Move actor_0__rightLeg from 33,49 to 33,49.68476307896584 from 184ms to 736ms ease smooth
+  Rotate actor_0__rightLeg from 0 to -6 from 184ms to 736ms ease smooth
+  Move actor_0__rightLeg from 33,49.68476307896584 to 33,49 from 736ms to 2208ms ease smooth
+  Rotate actor_0__rightLeg from -6 to 0 from 736ms to 2208ms ease smooth
+  Object actor_0__leftShin image
+    Center: 0,60
+    Parent: actor_0__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_0__leftShin from 0 to 0 from 0ms to 184ms ease smooth
+  Rotate actor_0__leftShin from 0 to -12 from 184ms to 736ms ease smooth
+  Rotate actor_0__leftShin from -12 to 0 from 736ms to 2208ms ease smooth
+  Object actor_0__rightShin image
+    Center: 0,60
+    Parent: actor_0__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_0__rightShin from -0 to -0 from 0ms to 184ms ease smooth
+  Rotate actor_0__rightShin from -0 to 12 from 184ms to 736ms ease smooth
+  Rotate actor_0__rightShin from 12 to -0 from 736ms to 2208ms ease smooth
+  Object actor_0__leftFoot image
+    Center: -7,65
+    Parent: actor_0__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_0__leftFoot from 0 to 0 from 0ms to 184ms ease smooth
+  Rotate actor_0__leftFoot from 0 to 6 from 184ms to 736ms ease smooth
+  Rotate actor_0__leftFoot from 6 to 0 from 736ms to 2208ms ease smooth
+  Object actor_0__rightFoot image
+    Center: 7,65
+    Parent: actor_0__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_0__rightFoot from 0 to 0 from 0ms to 184ms ease smooth
+  Rotate actor_0__rightFoot from 0 to -6 from 184ms to 736ms ease smooth
+  Rotate actor_0__rightFoot from -6 to 0 from 736ms to 2208ms ease smooth
+  Object actor_0__torsoMotion group
+    Center: 0,0
+    Parent: actor_0
+  End
+  Move actor_0__torsoMotion from 0,0 to 0.40762998413618606,-0.8350134386540919 from 0ms to 177ms ease smooth
+  Rotate actor_0__torsoMotion from 0 to -0.18343349286128374 from 0ms to 177ms ease smooth
+  Move actor_0__torsoMotion from 0.40762998413618606,-0.8350134386540919 to 0.801143392192256,-1.5815576765663395 from 177ms to 354ms ease smooth
+  Rotate actor_0__torsoMotion from -0.18343349286128374 to -0.3605145264865152 from 177ms to 354ms ease smooth
+  Move actor_0__torsoMotion from 0.801143392192256,-1.5815576765663395 to 1.16691251722918,-2.160536774690562 from 354ms to 531ms ease smooth
+  Rotate actor_0__torsoMotion from -0.3605145264865152 to -0.5251106327531311 from 354ms to 531ms ease smooth
+  Move actor_0__torsoMotion from 1.16691251722918,-2.160536774690562 to 1.4922704606323156,-2.5106082256057465 from 531ms to 708ms ease smooth
+  Rotate actor_0__torsoMotion from -0.5251106327531311 to -0.6715217072845421 from 531ms to 708ms ease smooth
+  Move actor_0__torsoMotion from 1.4922704606323156,-2.5106082256057465 to 1.7659497976781033,-2.594682157423216 from 708ms to 885ms ease smooth
+  Rotate actor_0__torsoMotion from -0.6715217072845421 to -0.7946774089551465 from 708ms to 885ms ease smooth
+  Move actor_0__torsoMotion from 1.7659497976781033,-2.594682157423216 to 1.9784727781192202,-2.403850984699669 from 885ms to 1062ms ease smooth
+  Rotate actor_0__torsoMotion from -0.7946774089551465 to -0.8903127501536491 from 885ms to 1062ms ease smooth
+  Move actor_0__torsoMotion from 1.9784727781192202,-2.403850984699669 to 2.122479548807161,-1.9583331620682367 from 1062ms to 1238ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8903127501536491 to -0.9551157969632224 from 1062ms to 1238ms ease smooth
+  Move actor_0__torsoMotion from 2.122479548807161,-1.9583331620682367 to 2.192983031721215,-1.305331050425023 from 1238ms to 1415ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9551157969632224 to -0.9868423642745467 from 1238ms to 1415ms ease smooth
+  Move actor_0__torsoMotion from 2.192983031721215,-1.305331050425023 to 2.1875416307590285,-0.5140298535350486 from 1415ms to 1592ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9868423642745467 to -0.9843937338415628 from 1415ms to 1592ms ease smooth
+  Move actor_0__torsoMotion from 2.1875416307590285,-0.5140298535350486 to 2.1063437863044165,0.3317325151092329 from 1592ms to 1769ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9843937338415628 to -0.9478547038369874 from 1592ms to 1769ms ease smooth
+  Move actor_0__torsoMotion from 2.1063437863044165,0.3317325151092329 to 1.9522014493751976,1.1423480117234044 from 1769ms to 1946ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9478547038369874 to -0.8784906522188389 from 1769ms to 1946ms ease smooth
+  Move actor_0__torsoMotion from 1.9522014493751976,1.1423480117234044 to 1.7304527013469093,1.8319323837019044 from 1946ms to 2123ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8784906522188389 to -0.7787037156061092 from 1946ms to 2123ms ease smooth
+  Move actor_0__torsoMotion from 1.7304527013469093,1.8319323837019044 to 1.4487768916149248,2.327424557523161 from 2123ms to 2300ms ease smooth
+  Rotate actor_0__torsoMotion from -0.7787037156061092 to -0.6519496012267162 from 2123ms to 2300ms ease smooth
+  Object actor_0__leftArm image
+    Center: -62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 20
+  End
+  Move actor_0__leftArm from -62,-26 to -62,-26 from 0ms to 184ms ease smooth
+  Rotate actor_0__leftArm from 20 to 20 from 0ms to 184ms ease smooth
+  Move actor_0__leftArm from -62,-26 to -62,-25 from 184ms to 736ms ease smooth
+  Rotate actor_0__leftArm from 20 to 51 from 184ms to 736ms ease smooth
+  Move actor_0__leftArm from -62,-25 to -62,-26 from 736ms to 2208ms ease smooth
+  Rotate actor_0__leftArm from 51 to 20 from 736ms to 2208ms ease smooth
+  Object actor_0__leftForearm image
+    Center: 0,60
+    Parent: actor_0__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -12
+  End
+  Move actor_0__leftForearm from 0,60 to 0,60 from 0ms to 184ms ease smooth
+  Rotate actor_0__leftForearm from -12 to -12 from 0ms to 184ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 184ms to 736ms ease smooth
+  Rotate actor_0__leftForearm from -12 to 88 from 184ms to 736ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 736ms to 2208ms ease smooth
+  Rotate actor_0__leftForearm from 88 to -12 from 736ms to 2208ms ease smooth
+  Object actor_0__leftHand image
+    Center: 0,76
+    Parent: actor_0__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ea0a8403e88b134749dcdab4d33d83e2
+  End
+  Object actor_0__rightArm image
+    Center: 62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -20
+  End
+  Move actor_0__rightArm from 62,-26 to 62,-26 from 0ms to 184ms ease smooth
+  Rotate actor_0__rightArm from -20 to -20 from 0ms to 184ms ease smooth
+  Move actor_0__rightArm from 62,-26 to 62,-25 from 184ms to 736ms ease smooth
+  Rotate actor_0__rightArm from -20 to -51 from 184ms to 736ms ease smooth
+  Move actor_0__rightArm from 62,-25 to 62,-26 from 736ms to 2208ms ease smooth
+  Rotate actor_0__rightArm from -51 to -20 from 736ms to 2208ms ease smooth
+  Object actor_0__rightForearm image
+    Center: 0,60
+    Parent: actor_0__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 12
+  End
+  Move actor_0__rightForearm from 0,60 to 0,60 from 0ms to 184ms ease smooth
+  Rotate actor_0__rightForearm from 12 to 12 from 0ms to 184ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 184ms to 736ms ease smooth
+  Rotate actor_0__rightForearm from 12 to -88 from 184ms to 736ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 736ms to 2208ms ease smooth
+  Rotate actor_0__rightForearm from -88 to 12 from 736ms to 2208ms ease smooth
+  Object actor_0__rightHand image
+    Center: 0,76
+    Parent: actor_0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3a2028bcdc2da5f52e5f23a5e1f2f31b
+  End
+  Object actor_0__body image
+    Center: 0,0
+    Parent: actor_0__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_5e61dbcb693e48900f44c710b9ed8344
+  End
+  Move actor_0__body from 0,0 to 0,0 from 0ms to 184ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 0ms to 184ms ease smooth
+  Move actor_0__body from 0,0 to 0,1 from 184ms to 736ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 184ms to 736ms ease smooth
+  Move actor_0__body from 0,1 to 0,0 from 736ms to 2208ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 736ms to 2208ms ease smooth
+  Object actor_0__head image
+    Center: 0,-49
+    Parent: actor_0__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_e800c3429d1272ecf195fe1c5e94f185
+  End
+  Move actor_0__head from 0,-49 to 0,-49 from 0ms to 184ms ease smooth
+  Rotate actor_0__head from 0 to 0 from 0ms to 184ms ease smooth
+  Move actor_0__head from 0,-49 to 0,-48 from 184ms to 736ms ease smooth
+  Rotate actor_0__head from 0 to -12 from 184ms to 736ms ease smooth
+  Move actor_0__head from 0,-48 to 0,-49 from 736ms to 2208ms ease smooth
+  Rotate actor_0__head from -12 to 0 from 736ms to 2208ms ease smooth
+  Object actor_0__face group
+    Center: 16,-64
+    Parent: actor_0__head
+    Scale: 0.62
+  End
+  Object actor_0__face__eyes group
+    Center: 10.969117954985663,0.5241609839689084
+    Parent: actor_0__face
+  End
+  Move actor_0__face__eyes from 10.969117954985663,0.5241609839689084 to 10.969585420616164,0.5201842433490217 from 0ms to 50ms ease linear
+  Move actor_0__face__eyes from 10.969585420616164,0.5201842433490217 to 10.970912335825213,0.5087258712557173 from 50ms to 100ms ease linear
+  Move actor_0__face__eyes from 10.970912335825213,0.5087258712557173 to 10.972962816164397,0.49049026509578364 from 100ms to 150ms ease linear
+  Move actor_0__face__eyes from 10.972962816164397,0.49049026509578364 to 10.975579534131027,0.46617877435047256 from 150ms to 200ms ease linear
+  Move actor_0__face__eyes from 10.975579534131027,0.46617877435047256 to 10.978593743156658,0.4364913801024529 from 200ms to 250ms ease linear
+  Move actor_0__face__eyes from 10.978593743156658,0.4364913801024529 to 10.98183420699736,0.4021281717787317 from 250ms to 300ms ease linear
+  Move actor_0__face__eyes from 10.98183420699736,0.4021281717787317 to 10.985135062757008,0.3637905922520403 from 300ms to 350ms ease linear
+  Move actor_0__face__eyes from 10.985135062757008,0.3637905922520403 to 10.988342631783924,0.32218243535078883 from 350ms to 400ms ease linear
+  Move actor_0__face__eyes from 10.988342631783924,0.32218243535078883 to 10.991321180598678,0.27801059111194126 from 400ms to 450ms ease linear
+  Move actor_0__face__eyes from 10.991321180598678,0.27801059111194126 to 10.993957623926791,0.23198554389624446 from 450ms to 500ms ease linear
+  Move actor_0__face__eyes from 10.993957623926791,0.23198554389624446 to 10.996165153871893,0.18482163682107489 from 500ms to 550ms ease linear
+  Move actor_0__face__eyes from 10.996165153871893,0.18482163682107489 to 10.997885773282103,0.13723712283947292 from 550ms to 600ms ease linear
+  Move actor_0__face__eyes from 10.997885773282103,0.13723712283947292 to 10.999091707408741,0.08995402813949525 from 600ms to 650ms ease linear
+  Move actor_0__face__eyes from 10.999091707408741,0.08995402813949525 to 10.999785665972977,0.04369785724988734 from 650ms to 700ms ease linear
+  Move actor_0__face__eyes from 10.999785665972977,0.04369785724988734 to 10.999999927654335,-0.0008028288185469466 from 700ms to 750ms ease linear
+  Move actor_0__face__eyes from 10.999999927654335,-0.0008028288185469466 to 10.999794220682555,-0.04281693004291133 from 750ms to 800ms ease linear
+  Move actor_0__face__eyes from 10.999794220682555,-0.04281693004291133 to 10.999252376523692,-0.0816113911672058 from 800ms to 850ms ease linear
+  Move actor_0__face__eyes from 10.999252376523692,-0.0816113911672058 to 10.998477738470056,-0.11645182675673997 from 850ms to 900ms ease linear
+  Move actor_0__face__eyes from 10.998477738470056,-0.11645182675673997 to 10.997587313150426,-0.14660316909989635 from 900ms to 950ms ease linear
+  Move actor_0__face__eyes from 10.997587313150426,-0.14660316909989635 to 10.996704660478152,-0.1713303295504082 from 950ms to 1000ms ease linear
+  Move actor_0__face__eyes from 10.996704660478152,-0.1713303295504082 to 10.995951526304772,-0.18989887536455363 from 1000ms to 1050ms ease linear
+  Move actor_0__face__eyes from 10.995951526304772,-0.18989887536455363 to 10.995438232068599,-0.20157573794389666 from 1050ms to 1100ms ease linear
+  Move actor_0__face__eyes from 10.995438232068599,-0.20157573794389666 to 10.995252847131754,-0.2056299845166917 from 1100ms to 1150ms ease linear
+  Move actor_0__face__eyes from 10.995252847131754,-0.2056299845166917 to 10.995438232068599,-0.20157573794389666 from 1150ms to 1200ms ease linear
+  Move actor_0__face__eyes from 10.995438232068599,-0.20157573794389666 to 10.995951526304772,-0.18989887536455363 from 1200ms to 1250ms ease linear
+  Move actor_0__face__eyes from 10.995951526304772,-0.18989887536455363 to 10.996704660478152,-0.17133032955040797 from 1250ms to 1300ms ease linear
+  Move actor_0__face__eyes from 10.996704660478152,-0.17133032955040797 to 10.997587313150426,-0.1466031690998966 from 1300ms to 1350ms ease linear
+  Move actor_0__face__eyes from 10.997587313150426,-0.1466031690998966 to 10.998477738470056,-0.11645182675673997 from 1350ms to 1400ms ease linear
+  Move actor_0__face__eyes from 10.998477738470056,-0.11645182675673997 to 10.999252376523692,-0.0816113911672058 from 1400ms to 1450ms ease linear
+  Move actor_0__face__eyes from 10.999252376523692,-0.0816113911672058 to 10.999794220682555,-0.04281693004291133 from 1450ms to 1500ms ease linear
+  Move actor_0__face__eyes from 10.999794220682555,-0.04281693004291133 to 10.999999927654335,-0.0008028288185469466 from 1500ms to 1550ms ease linear
+  Move actor_0__face__eyes from 10.999999927654335,-0.0008028288185469466 to 10.999785665972977,0.04369785724988734 from 1550ms to 1600ms ease linear
+  Move actor_0__face__eyes from 10.999785665972977,0.04369785724988734 to 10.999091707408741,0.08995402813949525 from 1600ms to 1650ms ease linear
+  Move actor_0__face__eyes from 10.999091707408741,0.08995402813949525 to 10.997885773282103,0.1372371228394728 from 1650ms to 1700ms ease linear
+  Move actor_0__face__eyes from 10.997885773282103,0.1372371228394728 to 10.996165153871893,0.18482163682107489 from 1700ms to 1750ms ease linear
+  Move actor_0__face__eyes from 10.996165153871893,0.18482163682107489 to 10.993957623926791,0.23198554389624473 from 1750ms to 1800ms ease linear
+  Move actor_0__face__eyes from 10.993957623926791,0.23198554389624473 to 10.991321180598678,0.2780105911119414 from 1800ms to 1850ms ease linear
+  Move actor_0__face__eyes from 10.991321180598678,0.2780105911119414 to 10.988342631783924,0.32218243535078883 from 1850ms to 1900ms ease linear
+  Move actor_0__face__eyes from 10.988342631783924,0.32218243535078883 to 10.985135062757008,0.3637905922520402 from 1900ms to 1950ms ease linear
+  Move actor_0__face__eyes from 10.985135062757008,0.3637905922520402 to 10.98183420699736,0.4021281717787319 from 1950ms to 2000ms ease linear
+  Move actor_0__face__eyes from 10.98183420699736,0.4021281717787319 to 10.978593743156658,0.4364913801024529 from 2000ms to 2050ms ease linear
+  Move actor_0__face__eyes from 10.978593743156658,0.4364913801024529 to 10.975579534131027,0.46617877435047284 from 2050ms to 2100ms ease linear
+  Move actor_0__face__eyes from 10.975579534131027,0.46617877435047284 to 10.972962816164397,0.49049026509578364 from 2100ms to 2150ms ease linear
+  Move actor_0__face__eyes from 10.972962816164397,0.49049026509578364 to 10.970912335825213,0.5087258712557173 from 2150ms to 2200ms ease linear
+  Move actor_0__face__eyes from 10.970912335825213,0.5087258712557173 to 10.969585420616164,0.5201842433490217 from 2200ms to 2250ms ease linear
+  Move actor_0__face__eyes from 10.969585420616164,0.5201842433490217 to 10.969117954985663,0.5241609839689084 from 2250ms to 2300ms ease linear
+  Object actor_0__face__rest rect
+    Center: 0,39
+    Parent: actor_0__face
+    Size: 23,4
+    Form: pill
+    Color: #482334
+  End
+  Object actor_0__face__sound1 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_69c0b5271c336638ee444ebdcc33414a
+    Span: 100ms 220ms
+  End
+  Object actor_0__face__sound2 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 220ms 340ms
+  End
+  Object actor_0__face__sound3 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 340ms 580ms
+  End
+  Object actor_0__face__sound4 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_82e328eaf4cf8cab17a3d6d92f66b8fb
+    Span: 580ms 700ms
+  End
+  Object actor_0__face__sound5 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 700ms 820ms
+  End
+  Object actor_0__face__sound6 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 820ms 1060ms
+  End
+  Object actor_0__face__sound7 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1060ms 1180ms
+  End
+  Object actor_0__face__sound8 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 1180ms 1300ms
+  End
+  Object actor_0__face__sound9 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1300ms 1420ms
+  End
+  Object actor_0__face__sound10 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 1420ms 1660ms
+  End
+  Object actor_0__face__sound11 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 1660ms 1780ms
+  End
+  Object actor_0__face__sound12 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1900ms 2020ms
+  End
+  Object actor_0__face__look1 image
+    Center: 0,20
+    Parent: actor_0__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_58cb47747c7c193f33282ab80680fd83
+  End
+  Object actor_0__neck group
+    Center: 6,0
+    Parent: actor_0__torsoMotion
+    Rotation: 2
+  End
+  Object actor_1 group
+    Center: 921.5999999999999,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_1__leftLeg image
+    Center: -33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_1__leftLeg from -33,49 to -33,49 from 0ms to 966ms ease smooth
+  Rotate actor_1__leftLeg from -0 to -0 from 0ms to 966ms ease smooth
+  Move actor_1__leftLeg from -33,49 to -33,49.68476307896584 from 966ms to 1518ms ease smooth
+  Rotate actor_1__leftLeg from -0 to 6 from 966ms to 1518ms ease smooth
+  Move actor_1__leftLeg from -33,49.68476307896584 to -33,49 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__leftLeg from 6 to -0 from 1518ms to 2208ms ease smooth
+  Object actor_1__rightLeg image
+    Center: 33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_1__rightLeg from 33,49 to 33,49 from 0ms to 966ms ease smooth
+  Rotate actor_1__rightLeg from 0 to 0 from 0ms to 966ms ease smooth
+  Move actor_1__rightLeg from 33,49 to 33,49.68476307896584 from 966ms to 1518ms ease smooth
+  Rotate actor_1__rightLeg from 0 to -6 from 966ms to 1518ms ease smooth
+  Move actor_1__rightLeg from 33,49.68476307896584 to 33,49 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__rightLeg from -6 to 0 from 1518ms to 2208ms ease smooth
+  Object actor_1__leftShin image
+    Center: 0,60
+    Parent: actor_1__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_1__leftShin from 0 to 0 from 0ms to 966ms ease smooth
+  Rotate actor_1__leftShin from 0 to -12 from 966ms to 1518ms ease smooth
+  Rotate actor_1__leftShin from -12 to 0 from 1518ms to 2208ms ease smooth
+  Object actor_1__rightShin image
+    Center: 0,60
+    Parent: actor_1__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_1__rightShin from -0 to -0 from 0ms to 966ms ease smooth
+  Rotate actor_1__rightShin from -0 to 12 from 966ms to 1518ms ease smooth
+  Rotate actor_1__rightShin from 12 to -0 from 1518ms to 2208ms ease smooth
+  Object actor_1__leftFoot image
+    Center: -7,65
+    Parent: actor_1__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_1__leftFoot from 0 to 0 from 0ms to 966ms ease smooth
+  Rotate actor_1__leftFoot from 0 to 6 from 966ms to 1518ms ease smooth
+  Rotate actor_1__leftFoot from 6 to 0 from 1518ms to 2208ms ease smooth
+  Object actor_1__rightFoot image
+    Center: 7,65
+    Parent: actor_1__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_1__rightFoot from 0 to 0 from 0ms to 966ms ease smooth
+  Rotate actor_1__rightFoot from 0 to -6 from 966ms to 1518ms ease smooth
+  Rotate actor_1__rightFoot from -6 to 0 from 1518ms to 2208ms ease smooth
+  Object actor_1__torsoMotion group
+    Center: 0,0
+    Parent: actor_1
+  End
+  Move actor_1__torsoMotion from 0,0 to 0.40762998413618606,-0.8350134386540919 from 0ms to 177ms ease smooth
+  Rotate actor_1__torsoMotion from 0 to -0.18343349286128374 from 0ms to 177ms ease smooth
+  Move actor_1__torsoMotion from 0.40762998413618606,-0.8350134386540919 to 0.801143392192256,-1.5815576765663395 from 177ms to 354ms ease smooth
+  Rotate actor_1__torsoMotion from -0.18343349286128374 to -0.3605145264865152 from 177ms to 354ms ease smooth
+  Move actor_1__torsoMotion from 0.801143392192256,-1.5815576765663395 to 1.16691251722918,-2.160536774690562 from 354ms to 531ms ease smooth
+  Rotate actor_1__torsoMotion from -0.3605145264865152 to -0.5251106327531311 from 354ms to 531ms ease smooth
+  Move actor_1__torsoMotion from 1.16691251722918,-2.160536774690562 to 1.4922704606323156,-2.5106082256057465 from 531ms to 708ms ease smooth
+  Rotate actor_1__torsoMotion from -0.5251106327531311 to -0.6715217072845421 from 531ms to 708ms ease smooth
+  Move actor_1__torsoMotion from 1.4922704606323156,-2.5106082256057465 to 1.7659497976781033,-2.594682157423216 from 708ms to 885ms ease smooth
+  Rotate actor_1__torsoMotion from -0.6715217072845421 to -0.7946774089551465 from 708ms to 885ms ease smooth
+  Move actor_1__torsoMotion from 1.7659497976781033,-2.594682157423216 to 1.9784727781192202,-2.403850984699669 from 885ms to 1062ms ease smooth
+  Rotate actor_1__torsoMotion from -0.7946774089551465 to -0.8903127501536491 from 885ms to 1062ms ease smooth
+  Move actor_1__torsoMotion from 1.9784727781192202,-2.403850984699669 to 2.122479548807161,-1.9583331620682367 from 1062ms to 1238ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8903127501536491 to -0.9551157969632224 from 1062ms to 1238ms ease smooth
+  Move actor_1__torsoMotion from 2.122479548807161,-1.9583331620682367 to 2.192983031721215,-1.305331050425023 from 1238ms to 1415ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9551157969632224 to -0.9868423642745467 from 1238ms to 1415ms ease smooth
+  Move actor_1__torsoMotion from 2.192983031721215,-1.305331050425023 to 2.1875416307590285,-0.5140298535350486 from 1415ms to 1592ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9868423642745467 to -0.9843937338415628 from 1415ms to 1592ms ease smooth
+  Move actor_1__torsoMotion from 2.1875416307590285,-0.5140298535350486 to 2.1063437863044165,0.3317325151092329 from 1592ms to 1769ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9843937338415628 to -0.9478547038369874 from 1592ms to 1769ms ease smooth
+  Move actor_1__torsoMotion from 2.1063437863044165,0.3317325151092329 to 1.9522014493751976,1.1423480117234044 from 1769ms to 1946ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9478547038369874 to -0.8784906522188389 from 1769ms to 1946ms ease smooth
+  Move actor_1__torsoMotion from 1.9522014493751976,1.1423480117234044 to 1.7304527013469093,1.8319323837019044 from 1946ms to 2123ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8784906522188389 to -0.7787037156061092 from 1946ms to 2123ms ease smooth
+  Move actor_1__torsoMotion from 1.7304527013469093,1.8319323837019044 to 1.4487768916149248,2.327424557523161 from 2123ms to 2300ms ease smooth
+  Rotate actor_1__torsoMotion from -0.7787037156061092 to -0.6519496012267162 from 2123ms to 2300ms ease smooth
+  Object actor_1__leftArm image
+    Center: -62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 20
+  End
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 0ms to 966ms ease smooth
+  Rotate actor_1__leftArm from 20 to 20 from 0ms to 966ms ease smooth
+  Move actor_1__leftArm from -62,-26 to -62,-25 from 966ms to 1518ms ease smooth
+  Rotate actor_1__leftArm from 20 to 51 from 966ms to 1518ms ease smooth
+  Move actor_1__leftArm from -62,-25 to -62,-26 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__leftArm from 51 to 20 from 1518ms to 2208ms ease smooth
+  Object actor_1__leftForearm image
+    Center: 0,60
+    Parent: actor_1__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -12
+  End
+  Move actor_1__leftForearm from 0,60 to 0,60 from 0ms to 966ms ease smooth
+  Rotate actor_1__leftForearm from -12 to -12 from 0ms to 966ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 966ms to 1518ms ease smooth
+  Rotate actor_1__leftForearm from -12 to 88 from 966ms to 1518ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__leftForearm from 88 to -12 from 1518ms to 2208ms ease smooth
+  Object actor_1__leftHand image
+    Center: 0,76
+    Parent: actor_1__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_44b07d4e685861a8e96b2cca2ff9acb1
+  End
+  Object actor_1__rightArm image
+    Center: 62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -20
+  End
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 0ms to 966ms ease smooth
+  Rotate actor_1__rightArm from -20 to -20 from 0ms to 966ms ease smooth
+  Move actor_1__rightArm from 62,-26 to 62,-25 from 966ms to 1518ms ease smooth
+  Rotate actor_1__rightArm from -20 to -51 from 966ms to 1518ms ease smooth
+  Move actor_1__rightArm from 62,-25 to 62,-26 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__rightArm from -51 to -20 from 1518ms to 2208ms ease smooth
+  Object actor_1__rightForearm image
+    Center: 0,60
+    Parent: actor_1__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 12
+  End
+  Move actor_1__rightForearm from 0,60 to 0,60 from 0ms to 966ms ease smooth
+  Rotate actor_1__rightForearm from 12 to 12 from 0ms to 966ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 966ms to 1518ms ease smooth
+  Rotate actor_1__rightForearm from 12 to -88 from 966ms to 1518ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__rightForearm from -88 to 12 from 1518ms to 2208ms ease smooth
+  Object actor_1__rightHand image
+    Center: 0,76
+    Parent: actor_1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3b8a9cf618acaaeeb41b70ffaf9c68ea
+  End
+  Object actor_1__body image
+    Center: 0,0
+    Parent: actor_1__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_63c8b3c4db9bb2295dd6de355126065f
+  End
+  Move actor_1__body from 0,0 to 0,0 from 0ms to 966ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 0ms to 966ms ease smooth
+  Move actor_1__body from 0,0 to 0,1 from 966ms to 1518ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 966ms to 1518ms ease smooth
+  Move actor_1__body from 0,1 to 0,0 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 1518ms to 2208ms ease smooth
+  Object actor_1__head image
+    Center: 0,-49
+    Parent: actor_1__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_b295292c8e4daa53bbb7ff5be9f5560d
+  End
+  Move actor_1__head from 0,-49 to 0,-49 from 0ms to 966ms ease smooth
+  Rotate actor_1__head from 0 to 0 from 0ms to 966ms ease smooth
+  Move actor_1__head from 0,-49 to 0,-48 from 966ms to 1518ms ease smooth
+  Rotate actor_1__head from 0 to -12 from 966ms to 1518ms ease smooth
+  Move actor_1__head from 0,-48 to 0,-49 from 1518ms to 2208ms ease smooth
+  Rotate actor_1__head from -12 to 0 from 1518ms to 2208ms ease smooth
+  Object actor_1__face group
+    Center: -16,-64
+    Parent: actor_1__head
+    Scale: 0.62
+  End
+  Object actor_1__face__eyes group
+    Center: -10.995252847131754,-0.2056299845166917
+    Parent: actor_1__face
+  End
+  Move actor_1__face__eyes from -10.995252847131754,-0.2056299845166917 to -10.995438232068599,-0.20157573794389666 from 0ms to 50ms ease linear
+  Move actor_1__face__eyes from -10.995438232068599,-0.20157573794389666 to -10.995951526304772,-0.18989887536455363 from 50ms to 100ms ease linear
+  Move actor_1__face__eyes from -10.995951526304772,-0.18989887536455363 to -10.996704660478152,-0.1713303295504082 from 100ms to 150ms ease linear
+  Move actor_1__face__eyes from -10.996704660478152,-0.1713303295504082 to -10.997587313150426,-0.1466031690998966 from 150ms to 200ms ease linear
+  Move actor_1__face__eyes from -10.997587313150426,-0.1466031690998966 to -10.998477738470056,-0.11645182675673997 from 200ms to 250ms ease linear
+  Move actor_1__face__eyes from -10.998477738470056,-0.11645182675673997 to -10.999252376523692,-0.0816113911672058 from 250ms to 300ms ease linear
+  Move actor_1__face__eyes from -10.999252376523692,-0.0816113911672058 to -10.999794220682555,-0.04281693004291133 from 300ms to 350ms ease linear
+  Move actor_1__face__eyes from -10.999794220682555,-0.04281693004291133 to -10.999999927654335,-0.0008028288185471763 from 350ms to 400ms ease linear
+  Move actor_1__face__eyes from -10.999999927654335,-0.0008028288185471763 to -10.999785665972977,0.04369785724988734 from 400ms to 450ms ease linear
+  Move actor_1__face__eyes from -10.999785665972977,0.04369785724988734 to -10.999091707408741,0.08995402813949525 from 450ms to 500ms ease linear
+  Move actor_1__face__eyes from -10.999091707408741,0.08995402813949525 to -10.997885773282103,0.1372371228394728 from 500ms to 550ms ease linear
+  Move actor_1__face__eyes from -10.997885773282103,0.1372371228394728 to -10.996165153871893,0.18482163682107475 from 550ms to 600ms ease linear
+  Move actor_1__face__eyes from -10.996165153871893,0.18482163682107475 to -10.993957623926791,0.23198554389624446 from 600ms to 650ms ease linear
+  Move actor_1__face__eyes from -10.993957623926791,0.23198554389624446 to -10.991321180598678,0.2780105911119414 from 650ms to 700ms ease linear
+  Move actor_1__face__eyes from -10.991321180598678,0.2780105911119414 to -10.988342631783924,0.32218243535078883 from 700ms to 750ms ease linear
+  Move actor_1__face__eyes from -10.988342631783924,0.32218243535078883 to -10.985135062757008,0.36379059225204047 from 750ms to 800ms ease linear
+  Move actor_1__face__eyes from -10.985135062757008,0.36379059225204047 to -10.98183420699736,0.4021281717787317 from 800ms to 850ms ease linear
+  Move actor_1__face__eyes from -10.98183420699736,0.4021281717787317 to -10.978593743156658,0.4364913801024529 from 850ms to 900ms ease linear
+  Move actor_1__face__eyes from -10.978593743156658,0.4364913801024529 to -10.975579534131027,0.4661787743504725 from 900ms to 950ms ease linear
+  Move actor_1__face__eyes from -10.975579534131027,0.4661787743504725 to -10.972962816164397,0.49049026509578364 from 950ms to 1000ms ease linear
+  Move actor_1__face__eyes from -10.972962816164397,0.49049026509578364 to -10.970912335825213,0.5087258712557173 from 1000ms to 1050ms ease linear
+  Move actor_1__face__eyes from -10.970912335825213,0.5087258712557173 to -10.969585420616164,0.5201842433490217 from 1050ms to 1100ms ease linear
+  Move actor_1__face__eyes from -10.969585420616164,0.5201842433490217 to -10.969117954985663,0.5241609839689084 from 1100ms to 1150ms ease linear
+  Move actor_1__face__eyes from -10.969117954985663,0.5241609839689084 to -10.969585420616164,0.5201842433490217 from 1150ms to 1200ms ease linear
+  Move actor_1__face__eyes from -10.969585420616164,0.5201842433490217 to -10.970912335825213,0.5087258712557173 from 1200ms to 1250ms ease linear
+  Move actor_1__face__eyes from -10.970912335825213,0.5087258712557173 to -10.972962816164397,0.4904902650957835 from 1250ms to 1300ms ease linear
+  Move actor_1__face__eyes from -10.972962816164397,0.4904902650957835 to -10.975579534131027,0.46617877435047256 from 1300ms to 1350ms ease linear
+  Move actor_1__face__eyes from -10.975579534131027,0.46617877435047256 to -10.978593743156658,0.4364913801024529 from 1350ms to 1400ms ease linear
+  Move actor_1__face__eyes from -10.978593743156658,0.4364913801024529 to -10.98183420699736,0.4021281717787319 from 1400ms to 1450ms ease linear
+  Move actor_1__face__eyes from -10.98183420699736,0.4021281717787319 to -10.985135062757008,0.3637905922520403 from 1450ms to 1500ms ease linear
+  Move actor_1__face__eyes from -10.985135062757008,0.3637905922520403 to -10.988342631783924,0.3221824353507887 from 1500ms to 1550ms ease linear
+  Move actor_1__face__eyes from -10.988342631783924,0.3221824353507887 to -10.991321180598678,0.27801059111194126 from 1550ms to 1600ms ease linear
+  Move actor_1__face__eyes from -10.991321180598678,0.27801059111194126 to -10.993957623926791,0.23198554389624446 from 1600ms to 1650ms ease linear
+  Move actor_1__face__eyes from -10.993957623926791,0.23198554389624446 to -10.996165153871893,0.18482163682107489 from 1650ms to 1700ms ease linear
+  Move actor_1__face__eyes from -10.996165153871893,0.18482163682107489 to -10.997885773282103,0.1372371228394728 from 1700ms to 1750ms ease linear
+  Move actor_1__face__eyes from -10.997885773282103,0.1372371228394728 to -10.999091707408741,0.0899540281394948 from 1750ms to 1800ms ease linear
+  Move actor_1__face__eyes from -10.999091707408741,0.0899540281394948 to -10.999785665972977,0.04369785724988734 from 1800ms to 1850ms ease linear
+  Move actor_1__face__eyes from -10.999785665972977,0.04369785724988734 to -10.999999927654335,-0.0008028288185469466 from 1850ms to 1900ms ease linear
+  Move actor_1__face__eyes from -10.999999927654335,-0.0008028288185469466 to -10.999794220682555,-0.0428169300429111 from 1900ms to 1950ms ease linear
+  Move actor_1__face__eyes from -10.999794220682555,-0.0428169300429111 to -10.999252376523692,-0.0816113911672058 from 1950ms to 2000ms ease linear
+  Move actor_1__face__eyes from -10.999252376523692,-0.0816113911672058 to -10.998477738470056,-0.11645182675673997 from 2000ms to 2050ms ease linear
+  Move actor_1__face__eyes from -10.998477738470056,-0.11645182675673997 to -10.997587313150426,-0.14660316909989682 from 2050ms to 2100ms ease linear
+  Move actor_1__face__eyes from -10.997587313150426,-0.14660316909989682 to -10.996704660478152,-0.1713303295504082 from 2100ms to 2150ms ease linear
+  Move actor_1__face__eyes from -10.996704660478152,-0.1713303295504082 to -10.995951526304772,-0.18989887536455363 from 2150ms to 2200ms ease linear
+  Move actor_1__face__eyes from -10.995951526304772,-0.18989887536455363 to -10.995438232068599,-0.20157573794389666 from 2200ms to 2250ms ease linear
+  Move actor_1__face__eyes from -10.995438232068599,-0.20157573794389666 to -10.995252847131754,-0.2056299845166917 from 2250ms to 2300ms ease linear
+  Object actor_1__face__lips1 image
+    Center: 0,20
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_14524ce13b615316ffaa015574325859
+    Span: 0ms 1127ms
+  End
+  Object actor_1__face__look1 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_c9e33971b7006c46269c5e5771845954
+    Span: 0ms 1127ms
+  End
+  Object actor_1__face__lips2 image
+    Center: 0,20
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_ef309dddf47f7af76bfee0757a04105b
+    Span: 1127ms 2300ms
+  End
+  Object actor_1__face__look2 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_58cb47747c7c193f33282ab80680fd83
+    Span: 1127ms 2300ms
+  End
+  Object actor_1__neck group
+    Center: -6,0
+    Parent: actor_1__torsoMotion
+    Rotation: -2
+  End
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 717.55776,61.2
+    Form: pill
+    Color: #10182C
+    Span: 100ms 2100ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "Then how do we get home?"
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 100ms 2100ms
+  End
+End
+Scene shot4_shift from 5900ms to 8500ms
+  Background: #101B30
+  Object cameraView group
+    Center: 640,360
+    Scale: 1.0980138866462137
+  End
+  Scale cameraView from 1.0980138866462137 to 1.0980138866462137 from 0ms to 728ms ease smooth
+  Scale cameraView from 1.0980138866462137 to 1.8518518518518516 from 728ms to 2028ms ease smooth
+  Object cameraPan group
+    Center: -640,-316.08000000000004
+    Parent: cameraView
+  End
+  Move cameraPan from -640,-316.08000000000004 to -640,-316.08000000000004 from 0ms to 728ms ease smooth
+  Move cameraPan from -640,-316.08000000000004 to -441.34400000000005,-277.20000000000005 from 728ms to 2028ms ease smooth
+  Object cameraPlane4593311331947716280 group
+    Center: -640,-354.7296
+    Parent: cameraView
+  End
+  Move cameraPlane4593311331947716280 from -640,-354.7296 to -640,-354.7296 from 0ms to 728ms ease smooth
+  Move cameraPlane4593311331947716280 from -640,-354.7296 to -616.16128,-350.064 from 728ms to 2028ms ease smooth
+  Object cameraPlane4598355363530371236 group
+    Center: -640,-348.5808
+    Parent: cameraView
+  End
+  Move cameraPlane4598355363530371236 from -640,-348.5808 to -640,-348.5808 from 0ms to 728ms ease smooth
+  Move cameraPlane4598355363530371236 from -640,-348.5808 to -588.34944,-338.47200000000004 from 728ms to 2028ms ease smooth
+  Object cameraPlane4601778099247172813 group
+    Center: -640,-340.236
+    Parent: cameraView
+  End
+  Move cameraPlane4601778099247172813 from -640,-340.236 to -640,-340.236 from 0ms to 728ms ease smooth
+  Move cameraPlane4601778099247172813 from -640,-340.236 to -550.6048000000001,-322.74 from 728ms to 2028ms ease smooth
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #FC6948
+    Gradient: #FFF3D4
+  End
+  Object scenery1 circle
+    Center: 755.1999999999999,208.79999999999998
+    Radius: 90.72px
+    Color: #FFF3D4
+  End
+  Object scenery2 image
+    Center: 640,360
+    Parent: cameraPlane4593311331947716280
+    Size: 1280,720
+    Asset: Harbor_3d35e20110868271ce7ab1c17bea6132
+  End
+  Object scenery3 image
+    Center: 640,360
+    Parent: cameraPlane4598355363530371236
+    Size: 1280,720
+    Asset: Harbor_e04ed2f182cb810c5e0c6ed8d8e68b8d
+  End
+  Object scenery4 image
+    Center: 640,360
+    Parent: cameraPlane4601778099247172813
+    Size: 1280,720
+    Asset: Harbor_fafd5ae1a512c763a617a286ed832459
+  End
+  Object actor_0 group
+    Center: 358.40000000000003,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_0__pony image
+    Center: -51,-110
+    Parent: actor_0__head
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_7f428e26dcfbdd4c57bdb8dd25ab7c65
+    Rotation: 42
+  End
+  Rotate actor_0__pony from 42 to 46.04673114422915 from 0ms to 123ms ease smooth
+  Rotate actor_0__pony from 46.04673114422915 to 48.34151626966551 from 123ms to 247ms ease smooth
+  Rotate actor_0__pony from 48.34151626966551 to 47.8352249002386 from 247ms to 371ms ease smooth
+  Rotate actor_0__pony from 47.8352249002386 to 44.75148822983773 from 371ms to 495ms ease smooth
+  Rotate actor_0__pony from 44.75148822983773 to 40.452406730415724 from 495ms to 619ms ease smooth
+  Rotate actor_0__pony from 40.452406730415724 to 36.85855556982025 from 619ms to 742ms ease smooth
+  Rotate actor_0__pony from 36.85855556982025 to 35.50118842087379 from 742ms to 866ms ease smooth
+  Rotate actor_0__pony from 35.50118842087379 to 37.01437581830806 from 866ms to 990ms ease smooth
+  Rotate actor_0__pony from 37.01437581830806 to 40.729736026425016 from 990ms to 1114ms ease smooth
+  Rotate actor_0__pony from 40.729736026425016 to 45.00617759227224 from 1114ms to 1238ms ease smooth
+  Rotate actor_0__pony from 45.00617759227224 to 47.94045046329438 from 1238ms to 1361ms ease smooth
+  Rotate actor_0__pony from 47.94045046329438 to 48.28233143601534 from 1361ms to 1485ms ease smooth
+  Rotate actor_0__pony from 48.28233143601534 to 45.84927812329744 from 1485ms to 1609ms ease smooth
+  Rotate actor_0__pony from 45.84927812329744 to 41.715981207178885 from 1609ms to 1733ms ease smooth
+  Rotate actor_0__pony from 41.715981207178885 to 37.70813667986461 from 1733ms to 1857ms ease smooth
+  Rotate actor_0__pony from 37.70813667986461 to 35.602205134084876 from 1857ms to 1980ms ease smooth
+  Rotate actor_0__pony from 35.602205134084876 to 36.29547342733261 from 1980ms to 2104ms ease smooth
+  Rotate actor_0__pony from 36.29547342733261 to 39.5084569775538 from 2104ms to 2228ms ease smooth
+  Rotate actor_0__pony from 39.5084569775538 to 43.82196637984896 from 2228ms to 2352ms ease smooth
+  Rotate actor_0__pony from 43.82196637984896 to 47.33070496961175 from 2352ms to 2476ms ease smooth
+  Rotate actor_0__pony from 47.33070496961175 to 48.48484699973851 from 2476ms to 2600ms ease smooth
+  Object actor_0__tuft image
+    Center: 0,55.3
+    Parent: actor_0__pony
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_aff1a063ef7097ae2a81248cad121c4c
+    Rotation: -15.512804051402927
+  End
+  Rotate actor_0__tuft from -15.512804051402927 to -9.770343201381783 from 0ms to 123ms ease smooth
+  Rotate actor_0__tuft from -9.770343201381783 to -3.209966944505843 from 123ms to 247ms ease smooth
+  Rotate actor_0__tuft from -3.209966944505843 to 1.234629989127816 from 247ms to 371ms ease smooth
+  Rotate actor_0__tuft from 1.234629989127816 to 1.6002489778432967 from 371ms to 495ms ease smooth
+  Rotate actor_0__tuft from 1.6002489778432967 to -2.274605543744215 from 495ms to 619ms ease smooth
+  Rotate actor_0__tuft from -2.274605543744215 to -8.623872380799488 from 619ms to 742ms ease smooth
+  Rotate actor_0__tuft from -8.623872380799488 to -14.742281412352916 from 742ms to 866ms ease smooth
+  Rotate actor_0__tuft from -14.742281412352916 to -17.88259416806229 from 866ms to 990ms ease smooth
+  Rotate actor_0__tuft from -17.88259416806229 to -16.657720262523483 from 990ms to 1114ms ease smooth
+  Rotate actor_0__tuft from -16.657720262523483 to -11.608692054572845 from 1114ms to 1238ms ease smooth
+  Rotate actor_0__tuft from -11.608692054572845 to -5.017793702250032 from 1238ms to 1361ms ease smooth
+  Rotate actor_0__tuft from -5.017793702250032 to 0.30675128762567816 from 1361ms to 1485ms ease smooth
+  Rotate actor_0__tuft from 0.30675128762567816 to 1.96216656293379 from 1485ms to 1609ms ease smooth
+  Rotate actor_0__tuft from 1.96216656293379 to -0.7827523106789975 from 1609ms to 1733ms ease smooth
+  Rotate actor_0__tuft from -0.7827523106789975 to -6.7155622186279125 from 1733ms to 1857ms ease smooth
+  Rotate actor_0__tuft from -6.7155622186279125 to -13.169020315249355 from 1857ms to 1980ms ease smooth
+  Rotate actor_0__tuft from -13.169020315249355 to -17.393463086036437 from 1980ms to 2104ms ease smooth
+  Rotate actor_0__tuft from -17.393463086036437 to -17.468770612698314 from 2104ms to 2228ms ease smooth
+  Rotate actor_0__tuft from -17.468770612698314 to -13.361679219191487 from 2228ms to 2352ms ease smooth
+  Rotate actor_0__tuft from -13.361679219191487 to -6.886309799542123 from 2352ms to 2476ms ease smooth
+  Rotate actor_0__tuft from -6.886309799542123 to -0.9028623919806904 from 2476ms to 2600ms ease smooth
+  Object actor_0__leftLeg image
+    Center: -33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_0__leftLeg from -33,49 to -33,49 from 0ms to 1092ms ease smooth
+  Rotate actor_0__leftLeg from -0 to -0 from 0ms to 1092ms ease smooth
+  Move actor_0__leftLeg from -33,49 to -33,49.68476307896584 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__leftLeg from -0 to 6 from 1092ms to 1716ms ease smooth
+  Move actor_0__leftLeg from -33,49.68476307896584 to -33,49 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__leftLeg from 6 to -0 from 1716ms to 2496ms ease smooth
+  Object actor_0__rightLeg image
+    Center: 33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_0__rightLeg from 33,49 to 33,49 from 0ms to 1092ms ease smooth
+  Rotate actor_0__rightLeg from 0 to 0 from 0ms to 1092ms ease smooth
+  Move actor_0__rightLeg from 33,49 to 33,49.68476307896584 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__rightLeg from 0 to -6 from 1092ms to 1716ms ease smooth
+  Move actor_0__rightLeg from 33,49.68476307896584 to 33,49 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__rightLeg from -6 to 0 from 1716ms to 2496ms ease smooth
+  Object actor_0__leftShin image
+    Center: 0,60
+    Parent: actor_0__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_0__leftShin from 0 to 0 from 0ms to 1092ms ease smooth
+  Rotate actor_0__leftShin from 0 to -12 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__leftShin from -12 to 0 from 1716ms to 2496ms ease smooth
+  Object actor_0__rightShin image
+    Center: 0,60
+    Parent: actor_0__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_0__rightShin from -0 to -0 from 0ms to 1092ms ease smooth
+  Rotate actor_0__rightShin from -0 to 12 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__rightShin from 12 to -0 from 1716ms to 2496ms ease smooth
+  Object actor_0__leftFoot image
+    Center: -7,65
+    Parent: actor_0__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_0__leftFoot from 0 to 0 from 0ms to 1092ms ease smooth
+  Rotate actor_0__leftFoot from 0 to 6 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__leftFoot from 6 to 0 from 1716ms to 2496ms ease smooth
+  Object actor_0__rightFoot image
+    Center: 7,65
+    Parent: actor_0__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_0__rightFoot from 0 to 0 from 0ms to 1092ms ease smooth
+  Rotate actor_0__rightFoot from 0 to -6 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__rightFoot from -6 to 0 from 1716ms to 2496ms ease smooth
+  Object actor_0__torsoMotion group
+    Center: 0,0
+    Parent: actor_0
+  End
+  Move actor_0__torsoMotion from 0,0 to 0.39945230982795626,-0.8186609311231204 from 0ms to 173ms ease smooth
+  Rotate actor_0__torsoMotion from 0 to -0.17975353942258032 from 0ms to 173ms ease smooth
+  Move actor_0__torsoMotion from 0.39945230982795626,-0.8186609311231204 to 0.78562535835374,-1.5540393940918433 from 173ms to 347ms ease smooth
+  Rotate actor_0__torsoMotion from -0.17975353942258032 to -0.353531411259183 from 173ms to 347ms ease smooth
+  Move actor_0__torsoMotion from 0.78562535835374,-1.5540393940918433 to 1.145681335673488,-2.1313252555587745 from 347ms to 520ms ease smooth
+  Rotate actor_0__torsoMotion from -0.353531411259183 to -0.5155566010530697 from 347ms to 520ms ease smooth
+  Move actor_0__torsoMotion from 1.145681335673488,-2.1313252555587745 to 1.467650659214759,-2.4917911602223177 from 520ms to 693ms ease smooth
+  Rotate actor_0__torsoMotion from -0.5155566010530697 to -0.6604427966466415 from 520ms to 693ms ease smooth
+  Move actor_0__torsoMotion from 1.467650659214759,-2.4917911602223177 to 1.7408298866055971,-2.5987668712547514 from 693ms to 867ms ease smooth
+  Rotate actor_0__torsoMotion from -0.6604427966466415 to -0.7833734489725187 from 693ms to 867ms ease smooth
+  Move actor_0__torsoMotion from 1.7408298866055971,-2.5987668712547514 to 1.9561375373949041,-2.4413697375991474 from 867ms to 1040ms ease smooth
+  Rotate actor_0__torsoMotion from -0.7833734489725187 to -0.8802618918277069 from 867ms to 1040ms ease smooth
+  Move actor_0__torsoMotion from 1.9561375373949041,-2.4413697375991474 to 2.1064159948037973,-2.0356117872794672 from 1040ms to 1213ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8802618918277069 to -0.9478871976617088 from 1040ms to 1213ms ease smooth
+  Move actor_0__torsoMotion from 2.1064159948037973,-2.0356117872794672 to 2.1866694511853524,-1.4227708219974897 from 1213ms to 1387ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9478871976617088 to -0.9840012530334086 from 1213ms to 1387ms ease smooth
+  Move actor_0__torsoMotion from 2.1866694511853524,-1.4227708219974897 to 2.1942299870120734,-0.6651912217455332 from 1387ms to 1560ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9840012530334086 to -0.987403494155433 from 1387ms to 1560ms ease smooth
+  Move actor_0__torsoMotion from 2.1942299870120734,-0.6651912217455332 to 2.1288462623158164,0.1600583559482506 from 1560ms to 1733ms ease smooth
+  Rotate actor_0__torsoMotion from -0.987403494155433 to -0.9579808180421174 from 1560ms to 1733ms ease smooth
+  Move actor_0__torsoMotion from 2.1288462623158164,0.1600583559482506 to 1.992691872151082,0.9690251791763747 from 1733ms to 1907ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9579808180421174 to -0.8967113424679869 from 1733ms to 1907ms ease smooth
+  Move actor_0__torsoMotion from 1.992691872151082,0.9690251791763747 to 1.790293088315407,1.6794129624656464 from 1907ms to 2080ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8967113424679869 to -0.8056318897419331 from 1907ms to 2080ms ease smooth
+  Move actor_0__torsoMotion from 1.790293088315407,1.6794129624656464 to 1.5283783894573522,2.218953877109622 from 2080ms to 2253ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8056318897419331 to -0.6877702752558085 from 2080ms to 2253ms ease smooth
+  Move actor_0__torsoMotion from 1.5283783894573522,2.218953877109622 to 1.2156547817437222,2.532760365471727 from 2253ms to 2427ms ease smooth
+  Rotate actor_0__torsoMotion from -0.6877702752558085 to -0.547044651784675 from 2253ms to 2427ms ease smooth
+  Move actor_0__torsoMotion from 1.2156547817437222,2.532760365471727 to 0.8625183460082373,2.58890885836709 from 2427ms to 2600ms ease smooth
+  Rotate actor_0__torsoMotion from -0.547044651784675 to -0.38813325570370677 from 2427ms to 2600ms ease smooth
+  Object actor_0__leftArm image
+    Center: -62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 20
+  End
+  Move actor_0__leftArm from -62,-26 to -62,-26 from 0ms to 1092ms ease smooth
+  Rotate actor_0__leftArm from 20 to 20 from 0ms to 1092ms ease smooth
+  Move actor_0__leftArm from -62,-26 to -62,-25 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__leftArm from 20 to 51 from 1092ms to 1716ms ease smooth
+  Move actor_0__leftArm from -62,-25 to -62,-26 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__leftArm from 51 to 20 from 1716ms to 2496ms ease smooth
+  Object actor_0__leftForearm image
+    Center: 0,60
+    Parent: actor_0__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -12
+  End
+  Move actor_0__leftForearm from 0,60 to 0,60 from 0ms to 1092ms ease smooth
+  Rotate actor_0__leftForearm from -12 to -12 from 0ms to 1092ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__leftForearm from -12 to 88 from 1092ms to 1716ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__leftForearm from 88 to -12 from 1716ms to 2496ms ease smooth
+  Object actor_0__leftHand image
+    Center: 0,76
+    Parent: actor_0__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ea0a8403e88b134749dcdab4d33d83e2
+  End
+  Object actor_0__rightArm image
+    Center: 62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -20
+  End
+  Move actor_0__rightArm from 62,-26 to 62,-26 from 0ms to 1092ms ease smooth
+  Rotate actor_0__rightArm from -20 to -20 from 0ms to 1092ms ease smooth
+  Move actor_0__rightArm from 62,-26 to 62,-25 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__rightArm from -20 to -51 from 1092ms to 1716ms ease smooth
+  Move actor_0__rightArm from 62,-25 to 62,-26 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__rightArm from -51 to -20 from 1716ms to 2496ms ease smooth
+  Object actor_0__rightForearm image
+    Center: 0,60
+    Parent: actor_0__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 12
+  End
+  Move actor_0__rightForearm from 0,60 to 0,60 from 0ms to 1092ms ease smooth
+  Rotate actor_0__rightForearm from 12 to 12 from 0ms to 1092ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__rightForearm from 12 to -88 from 1092ms to 1716ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__rightForearm from -88 to 12 from 1716ms to 2496ms ease smooth
+  Object actor_0__rightHand image
+    Center: 0,76
+    Parent: actor_0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3a2028bcdc2da5f52e5f23a5e1f2f31b
+  End
+  Object actor_0__body image
+    Center: 0,0
+    Parent: actor_0__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_5e61dbcb693e48900f44c710b9ed8344
+  End
+  Move actor_0__body from 0,0 to 0,0 from 0ms to 1092ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 0ms to 1092ms ease smooth
+  Move actor_0__body from 0,0 to 0,1 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 1092ms to 1716ms ease smooth
+  Move actor_0__body from 0,1 to 0,0 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 1716ms to 2496ms ease smooth
+  Object actor_0__head image
+    Center: 0,-49
+    Parent: actor_0__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_e800c3429d1272ecf195fe1c5e94f185
+  End
+  Move actor_0__head from 0,-49 to 0,-49 from 0ms to 1092ms ease smooth
+  Rotate actor_0__head from 0 to 0 from 0ms to 1092ms ease smooth
+  Move actor_0__head from 0,-49 to 0,-48 from 1092ms to 1716ms ease smooth
+  Rotate actor_0__head from 0 to -12 from 1092ms to 1716ms ease smooth
+  Move actor_0__head from 0,-48 to 0,-49 from 1716ms to 2496ms ease smooth
+  Rotate actor_0__head from -12 to 0 from 1716ms to 2496ms ease smooth
+  Object actor_0__face group
+    Center: 16,-64
+    Parent: actor_0__head
+    Scale: 0.62
+  End
+  Object actor_0__face__eyes group
+    Center: 10.969117954985663,0.5241609839689084
+    Parent: actor_0__face
+  End
+  Move actor_0__face__eyes from 10.969117954985663,0.5241609839689084 to 10.96948532412941,0.5210383344486224 from 0ms to 50ms ease linear
+  Move actor_0__face__eyes from 10.96948532412941,0.5210383344486224 to 10.970536533152886,0.5119972281944599 from 50ms to 100ms ease linear
+  Move actor_0__face__eyes from 10.970536533152886,0.5119972281944599 to 10.972180633179743,0.4975257416065043 from 100ms to 150ms ease linear
+  Move actor_0__face__eyes from 10.972180633179743,0.4975257416065043 to 10.974312055239631,0.4781098355506582 from 150ms to 200ms ease linear
+  Move actor_0__face__eyes from 10.974312055239631,0.4781098355506582 to 10.976816214315402,0.4542342940423401 from 200ms to 250ms ease linear
+  Move actor_0__face__eyes from 10.976816214315402,0.4542342940423401 to 10.979574582870613,0.42638357173688424 from 250ms to 300ms ease linear
+  Move actor_0__face__eyes from 10.979574582870613,0.42638357173688424 to 10.982469248391146,0.3950425356216583 from 300ms to 350ms ease linear
+  Move actor_0__face__eyes from 10.982469248391146,0.3950425356216583 to 10.985386963909765,0.36069709144392137 from 350ms to 400ms ease linear
+  Move actor_0__face__eyes from 10.985386963909765,0.36069709144392137 to 10.98822269553004,0.3238346899789972 from 400ms to 450ms ease linear
+  Move actor_0__face__eyes from 10.98822269553004,0.3238346899789972 to 10.990882666660951,0.28494471229572615 from 450ms to 500ms ease linear
+  Move actor_0__face__eyes from 10.990882666660951,0.28494471229572615 to 10.993286895037338,0.24451873673946617 from 500ms to 550ms ease linear
+  Move actor_0__face__eyes from 10.993286895037338,0.24451873673946617 to 10.995371215646239,0.20305069343766502 from 550ms to 600ms ease linear
+  Move actor_0__face__eyes from 10.995371215646239,0.20305069343766502 to 10.997088780406752,0.1610369147337455 from 600ms to 650ms ease linear
+  Move actor_0__face__eyes from 10.997088780406752,0.1610369147337455 to 10.998411023853885,0.11897609205281227 from 650ms to 700ms ease linear
+  Move actor_0__face__eyes from 10.998411023853885,0.11897609205281227 to 10.99932808313928,0.07736915126773858 from 700ms to 750ms ease linear
+  Move actor_0__face__eyes from 10.99932808313928,0.07736915126773858 to 10.999848660359536,0.036719059628548614 from 750ms to 800ms ease linear
+  Move actor_0__face__eyes from 10.999848660359536,0.036719059628548614 to 10.999999315525372,-0.0024694223016423497 from 800ms to 850ms ease linear
+  Move actor_0__face__eyes from 10.999999315525372,-0.0024694223016423497 to 10.999823179356724,-0.0396900305402636 from 850ms to 900ms ease linear
+  Move actor_0__face__eyes from 10.999823179356724,-0.0396900305402636 to 10.99937807649052,-0.07443531722872815 from 900ms to 950ms ease linear
+  Move actor_0__face__eyes from 10.99937807649052,-0.07443531722872815 to 10.998734051581172,-0.10619698937580073 from 950ms to 1000ms ease linear
+  Move actor_0__face__eyes from 10.998734051581172,-0.10619698937580073 to 10.9979702931232,-0.1344662588603581 from 1000ms to 1050ms ease linear
+  Move actor_0__face__eyes from 10.9979702931232,-0.1344662588603581 to 10.99717145260332,-0.1587341990648652 from 1050ms to 1100ms ease linear
+  Move actor_0__face__eyes from 10.99717145260332,-0.1587341990648652 to 10.996423359780689,-0.17849210763415632 from 1100ms to 1150ms ease linear
+  Move actor_0__face__eyes from 10.996423359780689,-0.17849210763415632 to 10.99580813850055,-0.19323187978017795 from 1150ms to 1200ms ease linear
+  Move actor_0__face__eyes from 10.99580813850055,-0.19323187978017795 to 10.995398731491724,-0.2024464022528496 from 1200ms to 1250ms ease linear
+  Move actor_0__face__eyes from 10.995398731491724,-0.2024464022528496 to 10.995252847131754,-0.2056299845166917 from 1250ms to 1300ms ease linear
+  Move actor_0__face__eyes from 10.995252847131754,-0.2056299845166917 to 10.995398731491724,-0.20244640225284985 from 1300ms to 1350ms ease linear
+  Move actor_0__face__eyes from 10.995398731491724,-0.20244640225284985 to 10.99580813850055,-0.19323187978017795 from 1350ms to 1400ms ease linear
+  Move actor_0__face__eyes from 10.99580813850055,-0.19323187978017795 to 10.996423359780689,-0.17849210763415632 from 1400ms to 1450ms ease linear
+  Move actor_0__face__eyes from 10.996423359780689,-0.17849210763415632 to 10.99717145260332,-0.1587341990648652 from 1450ms to 1500ms ease linear
+  Move actor_0__face__eyes from 10.99717145260332,-0.1587341990648652 to 10.9979702931232,-0.1344662588603581 from 1500ms to 1550ms ease linear
+  Move actor_0__face__eyes from 10.9979702931232,-0.1344662588603581 to 10.998734051581172,-0.10619698937580073 from 1550ms to 1600ms ease linear
+  Move actor_0__face__eyes from 10.998734051581172,-0.10619698937580073 to 10.99937807649052,-0.07443531722872837 from 1600ms to 1650ms ease linear
+  Move actor_0__face__eyes from 10.99937807649052,-0.07443531722872837 to 10.999823179356724,-0.0396900305402636 from 1650ms to 1700ms ease linear
+  Move actor_0__face__eyes from 10.999823179356724,-0.0396900305402636 to 10.999999315525372,-0.002469422301642579 from 1700ms to 1750ms ease linear
+  Move actor_0__face__eyes from 10.999999315525372,-0.002469422301642579 to 10.999848660359536,0.03671905962854884 from 1750ms to 1800ms ease linear
+  Move actor_0__face__eyes from 10.999848660359536,0.03671905962854884 to 10.99932808313928,0.07736915126773834 from 1800ms to 1850ms ease linear
+  Move actor_0__face__eyes from 10.99932808313928,0.07736915126773834 to 10.998411023853885,0.11897609205281216 from 1850ms to 1900ms ease linear
+  Move actor_0__face__eyes from 10.998411023853885,0.11897609205281216 to 10.997088780406752,0.1610369147337458 from 1900ms to 1950ms ease linear
+  Move actor_0__face__eyes from 10.997088780406752,0.1610369147337458 to 10.995371215646239,0.20305069343766502 from 1950ms to 2000ms ease linear
+  Move actor_0__face__eyes from 10.995371215646239,0.20305069343766502 to 10.993286895037338,0.24451873673946625 from 2000ms to 2050ms ease linear
+  Move actor_0__face__eyes from 10.993286895037338,0.24451873673946625 to 10.990882666660951,0.28494471229572627 from 2050ms to 2100ms ease linear
+  Move actor_0__face__eyes from 10.990882666660951,0.28494471229572627 to 10.98822269553004,0.3238346899789971 from 2100ms to 2150ms ease linear
+  Move actor_0__face__eyes from 10.98822269553004,0.3238346899789971 to 10.985386963909765,0.3606970914439214 from 2150ms to 2200ms ease linear
+  Move actor_0__face__eyes from 10.985386963909765,0.3606970914439214 to 10.982469248391146,0.3950425356216582 from 2200ms to 2250ms ease linear
+  Move actor_0__face__eyes from 10.982469248391146,0.3950425356216582 to 10.979574582870613,0.4263835717368843 from 2250ms to 2300ms ease linear
+  Move actor_0__face__eyes from 10.979574582870613,0.4263835717368843 to 10.976816214315402,0.45423429404234017 from 2300ms to 2350ms ease linear
+  Move actor_0__face__eyes from 10.976816214315402,0.45423429404234017 to 10.974312055239631,0.4781098355506584 from 2350ms to 2400ms ease linear
+  Move actor_0__face__eyes from 10.974312055239631,0.4781098355506584 to 10.972180633179743,0.4975257416065043 from 2400ms to 2450ms ease linear
+  Move actor_0__face__eyes from 10.972180633179743,0.4975257416065043 to 10.970536533152886,0.5119972281944599 from 2450ms to 2500ms ease linear
+  Move actor_0__face__eyes from 10.970536533152886,0.5119972281944599 to 10.96948532412941,0.5210383344486224 from 2500ms to 2550ms ease linear
+  Move actor_0__face__eyes from 10.96948532412941,0.5210383344486224 to 10.969117954985663,0.5241609839689084 from 2550ms to 2600ms ease linear
+  Object actor_0__face__lips1 image
+    Center: 0,20
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_ef309dddf47f7af76bfee0757a04105b
+    Span: 0ms 1274ms
+  End
+  Object actor_0__face__look1 image
+    Center: 0,20
+    Parent: actor_0__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_58cb47747c7c193f33282ab80680fd83
+    Span: 0ms 1274ms
+  End
+  Object actor_0__face__lips2 image
+    Center: 0,20
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_6607c451b8d131e3c2d150288c900535
+    Span: 1274ms 2600ms
+  End
+  Object actor_0__face__look2 image
+    Center: 0,20
+    Parent: actor_0__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_8c8a7e1f3ef14ea23a63ad6ca5120904
+    Span: 1274ms 2600ms
+  End
+  Object actor_0__neck group
+    Center: 6,0
+    Parent: actor_0__torsoMotion
+    Rotation: 2
+  End
+  Object actor_1 group
+    Center: 921.5999999999999,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_1__leftLeg image
+    Center: -33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_1__leftLeg from -33,49 to -33,49 from 0ms to 208ms ease smooth
+  Rotate actor_1__leftLeg from -0 to -0 from 0ms to 208ms ease smooth
+  Move actor_1__leftLeg from -33,49 to -33,53.84228800771014 from 208ms to 832ms ease smooth
+  Rotate actor_1__leftLeg from -0 to 16 from 208ms to 832ms ease smooth
+  Move actor_1__leftLeg from -33,53.84228800771014 to -33,49 from 832ms to 2496ms ease smooth
+  Rotate actor_1__leftLeg from 16 to -0 from 832ms to 2496ms ease smooth
+  Object actor_1__rightLeg image
+    Center: 33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_1__rightLeg from 33,49 to 33,49 from 0ms to 208ms ease smooth
+  Rotate actor_1__rightLeg from 0 to 0 from 0ms to 208ms ease smooth
+  Move actor_1__rightLeg from 33,49 to 33,53.84228800771014 from 208ms to 832ms ease smooth
+  Rotate actor_1__rightLeg from 0 to -16 from 208ms to 832ms ease smooth
+  Move actor_1__rightLeg from 33,53.84228800771014 to 33,49 from 832ms to 2496ms ease smooth
+  Rotate actor_1__rightLeg from -16 to 0 from 832ms to 2496ms ease smooth
+  Object actor_1__leftShin image
+    Center: 0,60
+    Parent: actor_1__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_1__leftShin from 0 to 0 from 0ms to 208ms ease smooth
+  Rotate actor_1__leftShin from 0 to -32 from 208ms to 832ms ease smooth
+  Rotate actor_1__leftShin from -32 to 0 from 832ms to 2496ms ease smooth
+  Object actor_1__rightShin image
+    Center: 0,60
+    Parent: actor_1__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_1__rightShin from -0 to -0 from 0ms to 208ms ease smooth
+  Rotate actor_1__rightShin from -0 to 32 from 208ms to 832ms ease smooth
+  Rotate actor_1__rightShin from 32 to -0 from 832ms to 2496ms ease smooth
+  Object actor_1__leftFoot image
+    Center: -7,65
+    Parent: actor_1__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_1__leftFoot from 0 to 0 from 0ms to 208ms ease smooth
+  Rotate actor_1__leftFoot from 0 to 16 from 208ms to 832ms ease smooth
+  Rotate actor_1__leftFoot from 16 to 0 from 832ms to 2496ms ease smooth
+  Object actor_1__rightFoot image
+    Center: 7,65
+    Parent: actor_1__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_1__rightFoot from 0 to 0 from 0ms to 208ms ease smooth
+  Rotate actor_1__rightFoot from 0 to -16 from 208ms to 832ms ease smooth
+  Rotate actor_1__rightFoot from -16 to 0 from 832ms to 2496ms ease smooth
+  Object actor_1__torsoMotion group
+    Center: 0,0
+    Parent: actor_1
+  End
+  Move actor_1__torsoMotion from 0,0 to 0.39945230982795626,-0.8186609311231204 from 0ms to 173ms ease smooth
+  Rotate actor_1__torsoMotion from 0 to -0.17975353942258032 from 0ms to 173ms ease smooth
+  Move actor_1__torsoMotion from 0.39945230982795626,-0.8186609311231204 to 0.78562535835374,-1.5540393940918433 from 173ms to 347ms ease smooth
+  Rotate actor_1__torsoMotion from -0.17975353942258032 to -0.353531411259183 from 173ms to 347ms ease smooth
+  Move actor_1__torsoMotion from 0.78562535835374,-1.5540393940918433 to 1.145681335673488,-2.1313252555587745 from 347ms to 520ms ease smooth
+  Rotate actor_1__torsoMotion from -0.353531411259183 to -0.5155566010530697 from 347ms to 520ms ease smooth
+  Move actor_1__torsoMotion from 1.145681335673488,-2.1313252555587745 to 1.467650659214759,-2.4917911602223177 from 520ms to 693ms ease smooth
+  Rotate actor_1__torsoMotion from -0.5155566010530697 to -0.6604427966466415 from 520ms to 693ms ease smooth
+  Move actor_1__torsoMotion from 1.467650659214759,-2.4917911602223177 to 1.7408298866055971,-2.5987668712547514 from 693ms to 867ms ease smooth
+  Rotate actor_1__torsoMotion from -0.6604427966466415 to -0.7833734489725187 from 693ms to 867ms ease smooth
+  Move actor_1__torsoMotion from 1.7408298866055971,-2.5987668712547514 to 1.9561375373949041,-2.4413697375991474 from 867ms to 1040ms ease smooth
+  Rotate actor_1__torsoMotion from -0.7833734489725187 to -0.8802618918277069 from 867ms to 1040ms ease smooth
+  Move actor_1__torsoMotion from 1.9561375373949041,-2.4413697375991474 to 2.1064159948037973,-2.0356117872794672 from 1040ms to 1213ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8802618918277069 to -0.9478871976617088 from 1040ms to 1213ms ease smooth
+  Move actor_1__torsoMotion from 2.1064159948037973,-2.0356117872794672 to 2.1866694511853524,-1.4227708219974897 from 1213ms to 1387ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9478871976617088 to -0.9840012530334086 from 1213ms to 1387ms ease smooth
+  Move actor_1__torsoMotion from 2.1866694511853524,-1.4227708219974897 to 2.1942299870120734,-0.6651912217455332 from 1387ms to 1560ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9840012530334086 to -0.987403494155433 from 1387ms to 1560ms ease smooth
+  Move actor_1__torsoMotion from 2.1942299870120734,-0.6651912217455332 to 2.1288462623158164,0.1600583559482506 from 1560ms to 1733ms ease smooth
+  Rotate actor_1__torsoMotion from -0.987403494155433 to -0.9579808180421174 from 1560ms to 1733ms ease smooth
+  Move actor_1__torsoMotion from 2.1288462623158164,0.1600583559482506 to 1.992691872151082,0.9690251791763747 from 1733ms to 1907ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9579808180421174 to -0.8967113424679869 from 1733ms to 1907ms ease smooth
+  Move actor_1__torsoMotion from 1.992691872151082,0.9690251791763747 to 1.790293088315407,1.6794129624656464 from 1907ms to 2080ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8967113424679869 to -0.8056318897419331 from 1907ms to 2080ms ease smooth
+  Move actor_1__torsoMotion from 1.790293088315407,1.6794129624656464 to 1.5283783894573522,2.218953877109622 from 2080ms to 2253ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8056318897419331 to -0.6877702752558085 from 2080ms to 2253ms ease smooth
+  Move actor_1__torsoMotion from 1.5283783894573522,2.218953877109622 to 1.2156547817437222,2.532760365471727 from 2253ms to 2427ms ease smooth
+  Rotate actor_1__torsoMotion from -0.6877702752558085 to -0.547044651784675 from 2253ms to 2427ms ease smooth
+  Move actor_1__torsoMotion from 1.2156547817437222,2.532760365471727 to 0.8625183460082373,2.58890885836709 from 2427ms to 2600ms ease smooth
+  Rotate actor_1__torsoMotion from -0.547044651784675 to -0.38813325570370677 from 2427ms to 2600ms ease smooth
+  Object actor_1__leftArm image
+    Center: -62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 20
+  End
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 0ms to 208ms ease smooth
+  Rotate actor_1__leftArm from 20 to 20 from 0ms to 208ms ease smooth
+  Move actor_1__leftArm from -62,-26 to -62,-34 from 208ms to 832ms ease smooth
+  Rotate actor_1__leftArm from 20 to 125 from 208ms to 832ms ease smooth
+  Move actor_1__leftArm from -62,-34 to -62,-26 from 832ms to 2496ms ease smooth
+  Rotate actor_1__leftArm from 125 to 20 from 832ms to 2496ms ease smooth
+  Object actor_1__leftForearm image
+    Center: 0,60
+    Parent: actor_1__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -12
+  End
+  Move actor_1__leftForearm from 0,60 to 0,60 from 0ms to 208ms ease smooth
+  Rotate actor_1__leftForearm from -12 to -12 from 0ms to 208ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 208ms to 832ms ease smooth
+  Rotate actor_1__leftForearm from -12 to 35 from 208ms to 832ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 832ms to 2496ms ease smooth
+  Rotate actor_1__leftForearm from 35 to -12 from 832ms to 2496ms ease smooth
+  Object actor_1__leftHand image
+    Center: 0,76
+    Parent: actor_1__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_44b07d4e685861a8e96b2cca2ff9acb1
+  End
+  Object actor_1__rightArm image
+    Center: 62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -20
+  End
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 0ms to 208ms ease smooth
+  Rotate actor_1__rightArm from -20 to -20 from 0ms to 208ms ease smooth
+  Move actor_1__rightArm from 62,-26 to 62,-34 from 208ms to 832ms ease smooth
+  Rotate actor_1__rightArm from -20 to -125 from 208ms to 832ms ease smooth
+  Move actor_1__rightArm from 62,-34 to 62,-26 from 832ms to 2496ms ease smooth
+  Rotate actor_1__rightArm from -125 to -20 from 832ms to 2496ms ease smooth
+  Object actor_1__rightForearm image
+    Center: 0,60
+    Parent: actor_1__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 12
+  End
+  Move actor_1__rightForearm from 0,60 to 0,60 from 0ms to 208ms ease smooth
+  Rotate actor_1__rightForearm from 12 to 12 from 0ms to 208ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 208ms to 832ms ease smooth
+  Rotate actor_1__rightForearm from 12 to -35 from 208ms to 832ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 832ms to 2496ms ease smooth
+  Rotate actor_1__rightForearm from -35 to 12 from 832ms to 2496ms ease smooth
+  Object actor_1__rightHand image
+    Center: 0,76
+    Parent: actor_1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3b8a9cf618acaaeeb41b70ffaf9c68ea
+  End
+  Object actor_1__body image
+    Center: 0,0
+    Parent: actor_1__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_63c8b3c4db9bb2295dd6de355126065f
+  End
+  Move actor_1__body from 0,0 to 0,0 from 0ms to 208ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 0ms to 208ms ease smooth
+  Move actor_1__body from 0,0 to 0,-8 from 208ms to 832ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 208ms to 832ms ease smooth
+  Move actor_1__body from 0,-8 to 0,0 from 832ms to 2496ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 832ms to 2496ms ease smooth
+  Object actor_1__head image
+    Center: 0,-49
+    Parent: actor_1__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_b295292c8e4daa53bbb7ff5be9f5560d
+  End
+  Move actor_1__head from 0,-49 to 0,-49 from 0ms to 208ms ease smooth
+  Rotate actor_1__head from 0 to 0 from 0ms to 208ms ease smooth
+  Move actor_1__head from 0,-49 to 0,-57 from 208ms to 832ms ease smooth
+  Rotate actor_1__head from 0 to -5 from 208ms to 832ms ease smooth
+  Move actor_1__head from 0,-57 to 0,-49 from 832ms to 2496ms ease smooth
+  Rotate actor_1__head from -5 to 0 from 832ms to 2496ms ease smooth
+  Object actor_1__face group
+    Center: -16,-64
+    Parent: actor_1__head
+    Scale: 0.62
+  End
+  Object actor_1__face__eyes group
+    Center: -10.995252847131754,-0.2056299845166917
+    Parent: actor_1__face
+  End
+  Move actor_1__face__eyes from -10.995252847131754,-0.2056299845166917 to -10.995398731491724,-0.20244640225284985 from 0ms to 50ms ease linear
+  Move actor_1__face__eyes from -10.995398731491724,-0.20244640225284985 to -10.99580813850055,-0.19323187978017795 from 50ms to 100ms ease linear
+  Move actor_1__face__eyes from -10.99580813850055,-0.19323187978017795 to -10.996423359780689,-0.17849210763415632 from 100ms to 150ms ease linear
+  Move actor_1__face__eyes from -10.996423359780689,-0.17849210763415632 to -10.99717145260332,-0.1587341990648652 from 150ms to 200ms ease linear
+  Move actor_1__face__eyes from -10.99717145260332,-0.1587341990648652 to -10.9979702931232,-0.1344662588603581 from 200ms to 250ms ease linear
+  Move actor_1__face__eyes from -10.9979702931232,-0.1344662588603581 to -10.998734051581172,-0.10619698937580073 from 250ms to 300ms ease linear
+  Move actor_1__face__eyes from -10.998734051581172,-0.10619698937580073 to -10.99937807649052,-0.07443531722872815 from 300ms to 350ms ease linear
+  Move actor_1__face__eyes from -10.99937807649052,-0.07443531722872815 to -10.999823179356724,-0.0396900305402636 from 350ms to 400ms ease linear
+  Move actor_1__face__eyes from -10.999823179356724,-0.0396900305402636 to -10.999999315525372,-0.0024694223016423497 from 400ms to 450ms ease linear
+  Move actor_1__face__eyes from -10.999999315525372,-0.0024694223016423497 to -10.999848660359536,0.036719059628548614 from 450ms to 500ms ease linear
+  Move actor_1__face__eyes from -10.999848660359536,0.036719059628548614 to -10.99932808313928,0.07736915126773834 from 500ms to 550ms ease linear
+  Move actor_1__face__eyes from -10.99932808313928,0.07736915126773834 to -10.998411023853885,0.11897609205281227 from 550ms to 600ms ease linear
+  Move actor_1__face__eyes from -10.998411023853885,0.11897609205281227 to -10.997088780406752,0.1610369147337458 from 600ms to 650ms ease linear
+  Move actor_1__face__eyes from -10.997088780406752,0.1610369147337458 to -10.995371215646239,0.20305069343766502 from 650ms to 700ms ease linear
+  Move actor_1__face__eyes from -10.995371215646239,0.20305069343766502 to -10.993286895037338,0.24451873673946603 from 700ms to 750ms ease linear
+  Move actor_1__face__eyes from -10.993286895037338,0.24451873673946603 to -10.990882666660951,0.28494471229572627 from 750ms to 800ms ease linear
+  Move actor_1__face__eyes from -10.990882666660951,0.28494471229572627 to -10.98822269553004,0.3238346899789972 from 800ms to 850ms ease linear
+  Move actor_1__face__eyes from -10.98822269553004,0.3238346899789972 to -10.985386963909765,0.3606970914439214 from 850ms to 900ms ease linear
+  Move actor_1__face__eyes from -10.985386963909765,0.3606970914439214 to -10.982469248391146,0.3950425356216582 from 900ms to 950ms ease linear
+  Move actor_1__face__eyes from -10.982469248391146,0.3950425356216582 to -10.979574582870613,0.4263835717368841 from 950ms to 1000ms ease linear
+  Move actor_1__face__eyes from -10.979574582870613,0.4263835717368841 to -10.976816214315402,0.45423429404234017 from 1000ms to 1050ms ease linear
+  Move actor_1__face__eyes from -10.976816214315402,0.45423429404234017 to -10.974312055239631,0.4781098355506582 from 1050ms to 1100ms ease linear
+  Move actor_1__face__eyes from -10.974312055239631,0.4781098355506582 to -10.972180633179743,0.4975257416065043 from 1100ms to 1150ms ease linear
+  Move actor_1__face__eyes from -10.972180633179743,0.4975257416065043 to -10.970536533152886,0.5119972281944599 from 1150ms to 1200ms ease linear
+  Move actor_1__face__eyes from -10.970536533152886,0.5119972281944599 to -10.96948532412941,0.5210383344486222 from 1200ms to 1250ms ease linear
+  Move actor_1__face__eyes from -10.96948532412941,0.5210383344486222 to -10.969117954985663,0.5241609839689084 from 1250ms to 1300ms ease linear
+  Move actor_1__face__eyes from -10.969117954985663,0.5241609839689084 to -10.96948532412941,0.5210383344486224 from 1300ms to 1350ms ease linear
+  Move actor_1__face__eyes from -10.96948532412941,0.5210383344486224 to -10.970536533152886,0.5119972281944599 from 1350ms to 1400ms ease linear
+  Move actor_1__face__eyes from -10.970536533152886,0.5119972281944599 to -10.972180633179743,0.49752574160650415 from 1400ms to 1450ms ease linear
+  Move actor_1__face__eyes from -10.972180633179743,0.49752574160650415 to -10.974312055239631,0.4781098355506582 from 1450ms to 1500ms ease linear
+  Move actor_1__face__eyes from -10.974312055239631,0.4781098355506582 to -10.976816214315402,0.45423429404234 from 1500ms to 1550ms ease linear
+  Move actor_1__face__eyes from -10.976816214315402,0.45423429404234 to -10.979574582870613,0.42638357173688424 from 1550ms to 1600ms ease linear
+  Move actor_1__face__eyes from -10.979574582870613,0.42638357173688424 to -10.982469248391146,0.3950425356216585 from 1600ms to 1650ms ease linear
+  Move actor_1__face__eyes from -10.982469248391146,0.3950425356216585 to -10.985386963909765,0.36069709144392137 from 1650ms to 1700ms ease linear
+  Move actor_1__face__eyes from -10.985386963909765,0.36069709144392137 to -10.98822269553004,0.3238346899789972 from 1700ms to 1750ms ease linear
+  Move actor_1__face__eyes from -10.98822269553004,0.3238346899789972 to -10.990882666660951,0.28494471229572604 from 1750ms to 1800ms ease linear
+  Move actor_1__face__eyes from -10.990882666660951,0.28494471229572604 to -10.993286895037338,0.24451873673946617 from 1800ms to 1850ms ease linear
+  Move actor_1__face__eyes from -10.993286895037338,0.24451873673946617 to -10.995371215646239,0.2030506934376651 from 1850ms to 1900ms ease linear
+  Move actor_1__face__eyes from -10.995371215646239,0.2030506934376651 to -10.997088780406752,0.1610369147337455 from 1900ms to 1950ms ease linear
+  Move actor_1__face__eyes from -10.997088780406752,0.1610369147337455 to -10.998411023853885,0.11897609205281227 from 1950ms to 2000ms ease linear
+  Move actor_1__face__eyes from -10.998411023853885,0.11897609205281227 to -10.99932808313928,0.07736915126773834 from 2000ms to 2050ms ease linear
+  Move actor_1__face__eyes from -10.99932808313928,0.07736915126773834 to -10.999848660359536,0.036719059628548614 from 2050ms to 2100ms ease linear
+  Move actor_1__face__eyes from -10.999848660359536,0.036719059628548614 to -10.999999315525372,-0.0024694223016423497 from 2100ms to 2150ms ease linear
+  Move actor_1__face__eyes from -10.999999315525372,-0.0024694223016423497 to -10.999823179356724,-0.0396900305402636 from 2150ms to 2200ms ease linear
+  Move actor_1__face__eyes from -10.999823179356724,-0.0396900305402636 to -10.99937807649052,-0.07443531722872815 from 2200ms to 2250ms ease linear
+  Move actor_1__face__eyes from -10.99937807649052,-0.07443531722872815 to -10.998734051581172,-0.10619698937580097 from 2250ms to 2300ms ease linear
+  Move actor_1__face__eyes from -10.998734051581172,-0.10619698937580097 to -10.9979702931232,-0.1344662588603581 from 2300ms to 2350ms ease linear
+  Move actor_1__face__eyes from -10.9979702931232,-0.1344662588603581 to -10.99717145260332,-0.1587341990648654 from 2350ms to 2400ms ease linear
+  Move actor_1__face__eyes from -10.99717145260332,-0.1587341990648654 to -10.996423359780689,-0.17849210763415632 from 2400ms to 2450ms ease linear
+  Move actor_1__face__eyes from -10.996423359780689,-0.17849210763415632 to -10.99580813850055,-0.19323187978017795 from 2450ms to 2500ms ease linear
+  Move actor_1__face__eyes from -10.99580813850055,-0.19323187978017795 to -10.995398731491724,-0.20244640225284985 from 2500ms to 2550ms ease linear
+  Move actor_1__face__eyes from -10.995398731491724,-0.20244640225284985 to -10.995252847131754,-0.2056299845166917 from 2550ms to 2600ms ease linear
+  Object actor_1__face__rest rect
+    Center: 0,39
+    Parent: actor_1__face
+    Size: 23,4
+    Form: pill
+    Color: #482334
+  End
+  Object actor_1__face__sound1 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 100ms 260ms
+  End
+  Object actor_1__face__sound2 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 260ms 380ms
+  End
+  Object actor_1__face__sound3 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 380ms 500ms
+  End
+  Object actor_1__face__sound4 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 500ms 780ms
+  End
+  Object actor_1__face__sound5 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 780ms 900ms
+  End
+  Object actor_1__face__sound6 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 900ms 1020ms
+  End
+  Object actor_1__face__sound7 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_69c0b5271c336638ee444ebdcc33414a
+    Span: 1020ms 1140ms
+  End
+  Object actor_1__face__sound8 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1140ms 1260ms
+  End
+  Object actor_1__face__sound9 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_69c0b5271c336638ee444ebdcc33414a
+    Span: 1260ms 1420ms
+  End
+  Object actor_1__face__sound10 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1420ms 1540ms
+  End
+  Object actor_1__face__sound11 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 1540ms 1780ms
+  End
+  Object actor_1__face__sound12 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_69c0b5271c336638ee444ebdcc33414a
+    Span: 1780ms 1940ms
+  End
+  Object actor_1__face__sound13 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_82e328eaf4cf8cab17a3d6d92f66b8fb
+    Span: 1940ms 2060ms
+  End
+  Object actor_1__face__sound14 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_64d73ce882703657dde40c2705555f85
+    Span: 2060ms 2180ms
+  End
+  Object actor_1__face__sound15 image
+    Center: 0,39
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 2180ms 2300ms
+  End
+  Object actor_1__face__look1 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_82f9154774b562bbe3530aad122d061b
+  End
+  Object actor_1__neck group
+    Center: -6,0
+    Parent: actor_1__torsoMotion
+    Rotation: -2
+  End
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 717.55776,61.2
+    Form: pill
+    Color: #10182C
+    Span: 100ms 2400ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "I rented the lighthouse."
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 100ms 2400ms
+  End
+End
+Scene shot5_pair from 8500ms to 10400ms
+  Background: #101B30
+  Object cameraView group
+    Center: 640,360
+    Scale: 1.0980138866462137
+  End
+  Object cameraPan group
+    Center: -640,-316.08000000000004
+    Parent: cameraView
+  End
+  Object cameraPlane4593311331947716280 group
+    Center: -640,-354.7296
+    Parent: cameraView
+  End
+  Object cameraPlane4598355363530371236 group
+    Center: -640,-348.5808
+    Parent: cameraView
+  End
+  Object cameraPlane4601778099247172813 group
+    Center: -640,-340.236
+    Parent: cameraView
+  End
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #FC6948
+    Gradient: #FFF3D4
+  End
+  Object scenery1 circle
+    Center: 755.1999999999999,208.79999999999998
+    Radius: 90.72px
+    Color: #FFF3D4
+  End
+  Object scenery2 image
+    Center: 640,360
+    Parent: cameraPlane4593311331947716280
+    Size: 1280,720
+    Asset: Harbor_3d35e20110868271ce7ab1c17bea6132
+  End
+  Object scenery3 image
+    Center: 640,360
+    Parent: cameraPlane4598355363530371236
+    Size: 1280,720
+    Asset: Harbor_e04ed2f182cb810c5e0c6ed8d8e68b8d
+  End
+  Object scenery4 image
+    Center: 640,360
+    Parent: cameraPlane4601778099247172813
+    Size: 1280,720
+    Asset: Harbor_fafd5ae1a512c763a617a286ed832459
+  End
+  Object actor_0 group
+    Center: 358.40000000000003,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_0__pony image
+    Center: -51,-110
+    Parent: actor_0__head
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_7f428e26dcfbdd4c57bdb8dd25ab7c65
+    Rotation: 42
+  End
+  Rotate actor_0__pony from 42 to 45.90628051991396 from 0ms to 118ms ease smooth
+  Rotate actor_0__pony from 45.90628051991396 to 48.254148284048426 from 118ms to 237ms ease smooth
+  Rotate actor_0__pony from 48.254148284048426 to 48.050061323528 from 237ms to 356ms ease smooth
+  Rotate actor_0__pony from 48.050061323528 to 45.377295675230314 from 356ms to 475ms ease smooth
+  Rotate actor_0__pony from 45.377295675230314 to 41.36178413939582 from 475ms to 593ms ease smooth
+  Rotate actor_0__pony from 41.36178413939582 to 37.5763984362702 from 593ms to 712ms ease smooth
+  Rotate actor_0__pony from 37.5763984362702 to 35.596027644502506 from 712ms to 831ms ease smooth
+  Rotate actor_0__pony from 35.596027644502506 to 36.22874608038456 from 831ms to 950ms ease smooth
+  Rotate actor_0__pony from 36.22874608038456 to 39.18432751126514 from 950ms to 1068ms ease smooth
+  Rotate actor_0__pony from 39.18432751126514 to 43.30507374401744 from 1068ms to 1187ms ease smooth
+  Rotate actor_0__pony from 43.30507374401744 to 46.89329516990468 from 1187ms to 1306ms ease smooth
+  Rotate actor_0__pony from 46.89329516990468 to 48.48484699973851 from 1306ms to 1425ms ease smooth
+  Rotate actor_0__pony from 48.48484699973851 to 47.449746283049734 from 1425ms to 1543ms ease smooth
+  Rotate actor_0__pony from 47.449746283049734 to 44.19344090122453 from 1543ms to 1662ms ease smooth
+  Rotate actor_0__pony from 44.19344090122453 to 40.04211966481716 from 1662ms to 1781ms ease smooth
+  Rotate actor_0__pony from 40.04211966481716 to 36.68969569543212 from 1781ms to 1900ms ease smooth
+  Object actor_0__tuft image
+    Center: 0,55.3
+    Parent: actor_0__pony
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_aff1a063ef7097ae2a81248cad121c4c
+    Rotation: -15.512804051402927
+  End
+  Rotate actor_0__tuft from -15.512804051402927 to -10.038516185438525 from 0ms to 118ms ease smooth
+  Rotate actor_0__tuft from -10.038516185438525 to -3.696481458276134 from 118ms to 237ms ease smooth
+  Rotate actor_0__tuft from -3.696481458276134 to 0.8895372653637086 from 237ms to 356ms ease smooth
+  Rotate actor_0__tuft from 0.8895372653637086 to 1.8482520630314436 from 356ms to 475ms ease smooth
+  Rotate actor_0__tuft from 1.8482520630314436 to -1.1715160093293502 from 475ms to 593ms ease smooth
+  Rotate actor_0__tuft from -1.1715160093293502 to -6.986926917433959 from 593ms to 712ms ease smooth
+  Rotate actor_0__tuft from -6.986926917433959 to -13.215714119488792 from 712ms to 831ms ease smooth
+  Rotate actor_0__tuft from -13.215714119488792 to -17.31627127563518 from 831ms to 950ms ease smooth
+  Rotate actor_0__tuft from -17.31627127563518 to -17.630262265089563 from 950ms to 1068ms ease smooth
+  Rotate actor_0__tuft from -17.630262265089563 to -14.034697141660159 from 1068ms to 1187ms ease smooth
+  Rotate actor_0__tuft from -14.034697141660159 to -7.976722560847048 from 1187ms to 1306ms ease smooth
+  Rotate actor_0__tuft from -7.976722560847048 to -1.9282461511879117 from 1306ms to 1425ms ease smooth
+  Rotate actor_0__tuft from -1.9282461511879117 to 1.6280819096580412 from 1425ms to 1543ms ease smooth
+  Rotate actor_0__tuft from 1.6280819096580412 to 1.2992515942253124 from 1543ms to 1662ms ease smooth
+  Rotate actor_0__tuft from 1.2992515942253124 to -2.8240632719120686 from 1662ms to 1781ms ease smooth
+  Rotate actor_0__tuft from -2.8240632719120686 to -9.059377340474578 from 1781ms to 1900ms ease smooth
+  Object actor_0__leftLeg image
+    Center: -33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_0__leftLeg from -33,49 to -33,49 from 0ms to 152ms ease smooth
+  Rotate actor_0__leftLeg from -0 to -0 from 0ms to 152ms ease smooth
+  Move actor_0__leftLeg from -33,49 to -33,53.84228800771014 from 152ms to 608ms ease smooth
+  Rotate actor_0__leftLeg from -0 to 16 from 152ms to 608ms ease smooth
+  Move actor_0__leftLeg from -33,53.84228800771014 to -33,49 from 608ms to 1824ms ease smooth
+  Rotate actor_0__leftLeg from 16 to -0 from 608ms to 1824ms ease smooth
+  Object actor_0__rightLeg image
+    Center: 33,49
+    Parent: actor_0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_0__rightLeg from 33,49 to 33,49 from 0ms to 152ms ease smooth
+  Rotate actor_0__rightLeg from 0 to 0 from 0ms to 152ms ease smooth
+  Move actor_0__rightLeg from 33,49 to 33,53.84228800771014 from 152ms to 608ms ease smooth
+  Rotate actor_0__rightLeg from 0 to -16 from 152ms to 608ms ease smooth
+  Move actor_0__rightLeg from 33,53.84228800771014 to 33,49 from 608ms to 1824ms ease smooth
+  Rotate actor_0__rightLeg from -16 to 0 from 608ms to 1824ms ease smooth
+  Object actor_0__leftShin image
+    Center: 0,60
+    Parent: actor_0__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_0__leftShin from 0 to 0 from 0ms to 152ms ease smooth
+  Rotate actor_0__leftShin from 0 to -32 from 152ms to 608ms ease smooth
+  Rotate actor_0__leftShin from -32 to 0 from 608ms to 1824ms ease smooth
+  Object actor_0__rightShin image
+    Center: 0,60
+    Parent: actor_0__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_0__rightShin from -0 to -0 from 0ms to 152ms ease smooth
+  Rotate actor_0__rightShin from -0 to 32 from 152ms to 608ms ease smooth
+  Rotate actor_0__rightShin from 32 to -0 from 608ms to 1824ms ease smooth
+  Object actor_0__leftFoot image
+    Center: -7,65
+    Parent: actor_0__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_0__leftFoot from 0 to 0 from 0ms to 152ms ease smooth
+  Rotate actor_0__leftFoot from 0 to 16 from 152ms to 608ms ease smooth
+  Rotate actor_0__leftFoot from 16 to 0 from 608ms to 1824ms ease smooth
+  Object actor_0__rightFoot image
+    Center: 7,65
+    Parent: actor_0__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_0__rightFoot from 0 to 0 from 0ms to 152ms ease smooth
+  Rotate actor_0__rightFoot from 0 to -16 from 152ms to 608ms ease smooth
+  Rotate actor_0__rightFoot from -16 to 0 from 608ms to 1824ms ease smooth
+  Object actor_0__torsoMotion group
+    Center: 0,0
+    Parent: actor_0
+  End
+  Move actor_0__torsoMotion from 0,0 to 0.398071096788294,-0.8158965437453791 from 0ms to 173ms ease smooth
+  Rotate actor_0__torsoMotion from 0 to -0.1791319935547323 from 0ms to 173ms ease smooth
+  Move actor_0__torsoMotion from 0.398071096788294,-0.8158965437453791 to 0.7830009729714401,-1.549366326170988 from 173ms to 345ms ease smooth
+  Rotate actor_0__torsoMotion from -0.1791319935547323 to -0.35235043783714803 from 173ms to 345ms ease smooth
+  Move actor_0__torsoMotion from 0.7830009729714401,-1.549366326170988 to 1.1420822291395154,-2.1263098316522986 from 345ms to 518ms ease smooth
+  Rotate actor_0__torsoMotion from -0.35235043783714803 to -0.5139370031127819 from 345ms to 518ms ease smooth
+  Move actor_0__torsoMotion from 1.1420822291395154,-2.1263098316522986 to 1.4634607868614302,-2.488440767661345 from 518ms to 691ms ease smooth
+  Rotate actor_0__torsoMotion from -0.5139370031127819 to -0.6585573540876436 from 518ms to 691ms ease smooth
+  Move actor_0__torsoMotion from 1.4634607868614302,-2.488440767661345 to 1.7365272184272544,-2.599174495547864 from 691ms to 864ms ease smooth
+  Rotate actor_0__torsoMotion from -0.6585573540876436 to -0.7814372482922645 from 691ms to 864ms ease smooth
+  Move actor_0__torsoMotion from 1.7365272184272544,-2.599174495547864 to 1.9522669878759027,-2.447324030113157 from 864ms to 1036ms ease smooth
+  Rotate actor_0__torsoMotion from -0.7814372482922645 to -0.8785201445441563 from 864ms to 1036ms ease smooth
+  Move actor_0__torsoMotion from 1.9522669878759027,-2.447324030113157 to 2.103558041065533,-2.0482302159368855 from 1036ms to 1209ms ease smooth
+  Rotate actor_0__torsoMotion from -0.8785201445441563 to -0.9466011184794898 from 1036ms to 1209ms ease smooth
+  Move actor_0__torsoMotion from 2.103558041065533,-2.0482302159368855 to 2.185405920670329,-1.4422119032672638 from 1209ms to 1382ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9466011184794898 to -0.9834326643016481 from 1209ms to 1382ms ease smooth
+  Move actor_0__torsoMotion from 2.185405920670329,-1.4422119032672638 to 2.1951086444297645,-0.6904926959996107 from 1382ms to 1555ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9834326643016481 to -0.987798889993394 from 1382ms to 1555ms ease smooth
+  Move actor_0__torsoMotion from 2.1951086444297645,-0.6904926959996107 to 2.132345903649181,0.1309842239125068 from 1555ms to 1727ms ease smooth
+  Rotate actor_0__torsoMotion from -0.987798889993394 to -0.9595556566421316 from 1555ms to 1727ms ease smooth
+  Move actor_0__torsoMotion from 2.132345903649181,0.1309842239125068 to 1.9991896373089157,0.9392283320865981 from 1727ms to 1900ms ease smooth
+  Rotate actor_0__torsoMotion from -0.9595556566421316 to -0.8996353367890121 from 1727ms to 1900ms ease smooth
+  Object actor_0__leftArm image
+    Center: -62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 20
+  End
+  Move actor_0__leftArm from -62,-26 to -62,-26 from 0ms to 152ms ease smooth
+  Rotate actor_0__leftArm from 20 to 20 from 0ms to 152ms ease smooth
+  Move actor_0__leftArm from -62,-26 to -62,-34 from 152ms to 608ms ease smooth
+  Rotate actor_0__leftArm from 20 to 125 from 152ms to 608ms ease smooth
+  Move actor_0__leftArm from -62,-34 to -62,-26 from 608ms to 1824ms ease smooth
+  Rotate actor_0__leftArm from 125 to 20 from 608ms to 1824ms ease smooth
+  Object actor_0__leftForearm image
+    Center: 0,60
+    Parent: actor_0__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -12
+  End
+  Move actor_0__leftForearm from 0,60 to 0,60 from 0ms to 152ms ease smooth
+  Rotate actor_0__leftForearm from -12 to -12 from 0ms to 152ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 152ms to 608ms ease smooth
+  Rotate actor_0__leftForearm from -12 to 35 from 152ms to 608ms ease smooth
+  Move actor_0__leftForearm from 0,60 to 0,60 from 608ms to 1824ms ease smooth
+  Rotate actor_0__leftForearm from 35 to -12 from 608ms to 1824ms ease smooth
+  Object actor_0__leftHand image
+    Center: 0,76
+    Parent: actor_0__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ea0a8403e88b134749dcdab4d33d83e2
+  End
+  Object actor_0__rightArm image
+    Center: 62,-26
+    Parent: actor_0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: -20
+  End
+  Move actor_0__rightArm from 62,-26 to 62,-26 from 0ms to 152ms ease smooth
+  Rotate actor_0__rightArm from -20 to -20 from 0ms to 152ms ease smooth
+  Move actor_0__rightArm from 62,-26 to 62,-34 from 152ms to 608ms ease smooth
+  Rotate actor_0__rightArm from -20 to -125 from 152ms to 608ms ease smooth
+  Move actor_0__rightArm from 62,-34 to 62,-26 from 608ms to 1824ms ease smooth
+  Rotate actor_0__rightArm from -125 to -20 from 608ms to 1824ms ease smooth
+  Object actor_0__rightForearm image
+    Center: 0,60
+    Parent: actor_0__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_3ed66252971a0b665ad3beeadd555d00
+    Rotation: 12
+  End
+  Move actor_0__rightForearm from 0,60 to 0,60 from 0ms to 152ms ease smooth
+  Rotate actor_0__rightForearm from 12 to 12 from 0ms to 152ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 152ms to 608ms ease smooth
+  Rotate actor_0__rightForearm from 12 to -35 from 152ms to 608ms ease smooth
+  Move actor_0__rightForearm from 0,60 to 0,60 from 608ms to 1824ms ease smooth
+  Rotate actor_0__rightForearm from -35 to 12 from 608ms to 1824ms ease smooth
+  Object actor_0__rightHand image
+    Center: 0,76
+    Parent: actor_0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3a2028bcdc2da5f52e5f23a5e1f2f31b
+  End
+  Object actor_0__body image
+    Center: 0,0
+    Parent: actor_0__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_5e61dbcb693e48900f44c710b9ed8344
+  End
+  Move actor_0__body from 0,0 to 0,0 from 0ms to 152ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 0ms to 152ms ease smooth
+  Move actor_0__body from 0,0 to 0,-8 from 152ms to 608ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 152ms to 608ms ease smooth
+  Move actor_0__body from 0,-8 to 0,0 from 608ms to 1824ms ease smooth
+  Rotate actor_0__body from 0 to 0 from 608ms to 1824ms ease smooth
+  Object actor_0__head image
+    Center: 0,-49
+    Parent: actor_0__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_e800c3429d1272ecf195fe1c5e94f185
+  End
+  Move actor_0__head from 0,-49 to 0,-49 from 0ms to 152ms ease smooth
+  Rotate actor_0__head from 0 to 0 from 0ms to 152ms ease smooth
+  Move actor_0__head from 0,-49 to 0,-57 from 152ms to 608ms ease smooth
+  Rotate actor_0__head from 0 to -5 from 152ms to 608ms ease smooth
+  Move actor_0__head from 0,-57 to 0,-49 from 608ms to 1824ms ease smooth
+  Rotate actor_0__head from -5 to 0 from 608ms to 1824ms ease smooth
+  Object actor_0__face group
+    Center: 16,-64
+    Parent: actor_0__head
+    Scale: 0.62
+  End
+  Object actor_0__face__eyes group
+    Center: 10.969117954985663,0.5241609839689084
+    Parent: actor_0__face
+  End
+  Move actor_0__face__eyes from 10.969117954985663,0.5241609839689084 to 10.969797493843357,0.5183700157393586 from 0ms to 50ms ease linear
+  Move actor_0__face__eyes from 10.969797493843357,0.5183700157393586 to 10.97169621561987,0.5018332133410633 from 50ms to 100ms ease linear
+  Move actor_0__face__eyes from 10.97169621561987,0.5018332133410633 to 10.974560138831782,0.47579822620346485 from 100ms to 150ms ease linear
+  Move actor_0__face__eyes from 10.974560138831782,0.47579822620346485 to 10.978098405616867,0.4415076951776222 from 150ms to 200ms ease linear
+  Move actor_0__face__eyes from 10.978098405616867,0.4415076951776222 to 10.982007837820422,0.4002033434846277 from 200ms to 250ms ease linear
+  Move actor_0__face__eyes from 10.982007837820422,0.4002033434846277 to 10.985994104951706,0.35312937217188295 from 250ms to 300ms ease linear
+  Move actor_0__face__eyes from 10.985994104951706,0.35312937217188295 to 10.989789572561943,0.3015350861487979 from 300ms to 350ms ease linear
+  Move actor_0__face__eyes from 10.989789572561943,0.3015350861487979 to 10.993167842530122,0.24667673013698874 from 350ms to 400ms ease linear
+  Move actor_0__face__eyes from 10.993167842530122,0.24667673013698874 to 10.995954950770228,0.18981855866719924 from 400ms to 450ms ease linear
+  Move actor_0__face__eyes from 10.995954950770228,0.18981855866719924 to 10.998037153306248,0.1322332009132804 from 450ms to 500ms ease linear
+  Move actor_0__face__eyes from 10.998037153306248,0.1322332009132804 to 10.99936520850102,0.07520140949798737 from 500ms to 550ms ease linear
+  Move actor_0__face__eyes from 10.99936520850102,0.07520140949798737 to 10.999955051191552,0.02001130187046416 from 550ms to 600ms ease linear
+  Move actor_0__face__eyes from 10.999955051191552,0.02001130187046416 to 10.999884753044558,-0.032042787401122784 from 600ms to 650ms ease linear
+  Move actor_0__face__eyes from 10.999884753044558,-0.032042787401122784 to 10.999287671868744,-0.07966172605351364 from 650ms to 700ms ease linear
+  Move actor_0__face__eyes from 10.999287671868744,-0.07966172605351364 to 10.998341710048692,-0.12154317061693232 from 700ms to 750ms ease linear
+  Move actor_0__face__eyes from 10.998341710048692,-0.12154317061693232 to 10.997254627838288,-0.15638324068375908 from 750ms to 800ms ease linear
+  Move actor_0__face__eyes from 10.997254627838288,-0.15638324068375908 to 10.996245390256576,-0.18287824034491637 from 800ms to 850ms ease linear
+  Move actor_0__face__eyes from 10.996245390256576,-0.18287824034491637 to 10.995521566385705,-0.1997264384100731 from 850ms to 900ms ease linear
+  Move actor_0__face__eyes from 10.995521566385705,-0.1997264384100731 to 10.995252847131754,-0.2056299845166917 from 900ms to 950ms ease linear
+  Move actor_0__face__eyes from 10.995252847131754,-0.2056299845166917 to 10.995521566385705,-0.19972643841007284 from 950ms to 1000ms ease linear
+  Move actor_0__face__eyes from 10.995521566385705,-0.19972643841007284 to 10.996245390256576,-0.18287824034491637 from 1000ms to 1050ms ease linear
+  Move actor_0__face__eyes from 10.996245390256576,-0.18287824034491637 to 10.997254627838288,-0.1563832406837593 from 1050ms to 1100ms ease linear
+  Move actor_0__face__eyes from 10.997254627838288,-0.1563832406837593 to 10.998341710048692,-0.12154317061693232 from 1100ms to 1150ms ease linear
+  Move actor_0__face__eyes from 10.998341710048692,-0.12154317061693232 to 10.999287671868744,-0.07966172605351388 from 1150ms to 1200ms ease linear
+  Move actor_0__face__eyes from 10.999287671868744,-0.07966172605351388 to 10.999884753044558,-0.032042787401122784 from 1200ms to 1250ms ease linear
+  Move actor_0__face__eyes from 10.999884753044558,-0.032042787401122784 to 10.999955051191552,0.02001130187046439 from 1250ms to 1300ms ease linear
+  Move actor_0__face__eyes from 10.999955051191552,0.02001130187046439 to 10.99936520850102,0.07520140949798737 from 1300ms to 1350ms ease linear
+  Move actor_0__face__eyes from 10.99936520850102,0.07520140949798737 to 10.998037153306248,0.1322332009132804 from 1350ms to 1400ms ease linear
+  Move actor_0__face__eyes from 10.998037153306248,0.1322332009132804 to 10.995954950770228,0.18981855866719924 from 1400ms to 1450ms ease linear
+  Move actor_0__face__eyes from 10.995954950770228,0.18981855866719924 to 10.993167842530122,0.24667673013698874 from 1450ms to 1500ms ease linear
+  Move actor_0__face__eyes from 10.993167842530122,0.24667673013698874 to 10.989789572561943,0.3015350861487979 from 1500ms to 1550ms ease linear
+  Move actor_0__face__eyes from 10.989789572561943,0.3015350861487979 to 10.985994104951706,0.35312937217188267 from 1550ms to 1600ms ease linear
+  Move actor_0__face__eyes from 10.985994104951706,0.35312937217188267 to 10.982007837820422,0.4002033434846275 from 1600ms to 1650ms ease linear
+  Move actor_0__face__eyes from 10.982007837820422,0.4002033434846275 to 10.978098405616867,0.4415076951776223 from 1650ms to 1700ms ease linear
+  Move actor_0__face__eyes from 10.978098405616867,0.4415076951776223 to 10.974560138831782,0.47579822620346485 from 1700ms to 1750ms ease linear
+  Move actor_0__face__eyes from 10.974560138831782,0.47579822620346485 to 10.97169621561987,0.5018332133410632 from 1750ms to 1800ms ease linear
+  Move actor_0__face__eyes from 10.97169621561987,0.5018332133410632 to 10.969797493843357,0.5183700157393586 from 1800ms to 1850ms ease linear
+  Move actor_0__face__eyes from 10.969797493843357,0.5183700157393586 to 10.969117954985663,0.5241609839689084 from 1850ms to 1900ms ease linear
+  Object actor_0__face__rest rect
+    Center: 0,39
+    Parent: actor_0__face
+    Size: 23,4
+    Form: pill
+    Color: #482334
+  End
+  Object actor_0__face__sound1 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 100ms 260ms
+  End
+  Object actor_0__face__sound2 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_82e328eaf4cf8cab17a3d6d92f66b8fb
+    Span: 260ms 380ms
+  End
+  Object actor_0__face__sound3 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 380ms 500ms
+  End
+  Object actor_0__face__sound4 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 500ms 620ms
+  End
+  Object actor_0__face__sound5 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 740ms 860ms
+  End
+  Object actor_0__face__sound6 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1100ms 1220ms
+  End
+  Object actor_0__face__sound7 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_0257982edd04bf0415dd9327adf1833b
+    Span: 1220ms 1340ms
+  End
+  Object actor_0__face__sound8 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_c17c1a8e7cf6236f8e286005e57865d5
+    Span: 1340ms 1460ms
+  End
+  Object actor_0__face__sound9 image
+    Center: 0,39
+    Parent: actor_0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_fc728f71b62a08f3c95e747ca3c22555
+    Span: 1460ms 1580ms
+  End
+  Object actor_0__face__look1 image
+    Center: 0,20
+    Parent: actor_0__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_82f9154774b562bbe3530aad122d061b
+  End
+  Object actor_0__neck group
+    Center: 6,0
+    Parent: actor_0__torsoMotion
+    Rotation: 2
+  End
+  Object actor_1 group
+    Center: 921.5999999999999,374.40000000000003
+    Parent: cameraPan
+    Scale: 1.296
+  End
+  Object actor_1__leftLeg image
+    Center: -33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move actor_1__leftLeg from -33,49 to -33,49 from 0ms to 798ms ease smooth
+  Rotate actor_1__leftLeg from -0 to -0 from 0ms to 798ms ease smooth
+  Move actor_1__leftLeg from -33,49 to -33,53.84228800771014 from 798ms to 1254ms ease smooth
+  Rotate actor_1__leftLeg from -0 to 16 from 798ms to 1254ms ease smooth
+  Move actor_1__leftLeg from -33,53.84228800771014 to -33,49 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__leftLeg from 16 to -0 from 1254ms to 1824ms ease smooth
+  Object actor_1__rightLeg image
+    Center: 33,49
+    Parent: actor_1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move actor_1__rightLeg from 33,49 to 33,49 from 0ms to 798ms ease smooth
+  Rotate actor_1__rightLeg from 0 to 0 from 0ms to 798ms ease smooth
+  Move actor_1__rightLeg from 33,49 to 33,53.84228800771014 from 798ms to 1254ms ease smooth
+  Rotate actor_1__rightLeg from 0 to -16 from 798ms to 1254ms ease smooth
+  Move actor_1__rightLeg from 33,53.84228800771014 to 33,49 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__rightLeg from -16 to 0 from 1254ms to 1824ms ease smooth
+  Object actor_1__leftShin image
+    Center: 0,60
+    Parent: actor_1__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate actor_1__leftShin from 0 to 0 from 0ms to 798ms ease smooth
+  Rotate actor_1__leftShin from 0 to -32 from 798ms to 1254ms ease smooth
+  Rotate actor_1__leftShin from -32 to 0 from 1254ms to 1824ms ease smooth
+  Object actor_1__rightShin image
+    Center: 0,60
+    Parent: actor_1__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate actor_1__rightShin from -0 to -0 from 0ms to 798ms ease smooth
+  Rotate actor_1__rightShin from -0 to 32 from 798ms to 1254ms ease smooth
+  Rotate actor_1__rightShin from 32 to -0 from 1254ms to 1824ms ease smooth
+  Object actor_1__leftFoot image
+    Center: -7,65
+    Parent: actor_1__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate actor_1__leftFoot from 0 to 0 from 0ms to 798ms ease smooth
+  Rotate actor_1__leftFoot from 0 to 16 from 798ms to 1254ms ease smooth
+  Rotate actor_1__leftFoot from 16 to 0 from 1254ms to 1824ms ease smooth
+  Object actor_1__rightFoot image
+    Center: 7,65
+    Parent: actor_1__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate actor_1__rightFoot from 0 to 0 from 0ms to 798ms ease smooth
+  Rotate actor_1__rightFoot from 0 to -16 from 798ms to 1254ms ease smooth
+  Rotate actor_1__rightFoot from -16 to 0 from 1254ms to 1824ms ease smooth
+  Object actor_1__torsoMotion group
+    Center: 0,0
+    Parent: actor_1
+  End
+  Move actor_1__torsoMotion from 0,0 to 0.398071096788294,-0.8158965437453791 from 0ms to 173ms ease smooth
+  Rotate actor_1__torsoMotion from 0 to -0.1791319935547323 from 0ms to 173ms ease smooth
+  Move actor_1__torsoMotion from 0.398071096788294,-0.8158965437453791 to 0.7830009729714401,-1.549366326170988 from 173ms to 345ms ease smooth
+  Rotate actor_1__torsoMotion from -0.1791319935547323 to -0.35235043783714803 from 173ms to 345ms ease smooth
+  Move actor_1__torsoMotion from 0.7830009729714401,-1.549366326170988 to 1.1420822291395154,-2.1263098316522986 from 345ms to 518ms ease smooth
+  Rotate actor_1__torsoMotion from -0.35235043783714803 to -0.5139370031127819 from 345ms to 518ms ease smooth
+  Move actor_1__torsoMotion from 1.1420822291395154,-2.1263098316522986 to 1.4634607868614302,-2.488440767661345 from 518ms to 691ms ease smooth
+  Rotate actor_1__torsoMotion from -0.5139370031127819 to -0.6585573540876436 from 518ms to 691ms ease smooth
+  Move actor_1__torsoMotion from 1.4634607868614302,-2.488440767661345 to 1.7365272184272544,-2.599174495547864 from 691ms to 864ms ease smooth
+  Rotate actor_1__torsoMotion from -0.6585573540876436 to -0.7814372482922645 from 691ms to 864ms ease smooth
+  Move actor_1__torsoMotion from 1.7365272184272544,-2.599174495547864 to 1.9522669878759027,-2.447324030113157 from 864ms to 1036ms ease smooth
+  Rotate actor_1__torsoMotion from -0.7814372482922645 to -0.8785201445441563 from 864ms to 1036ms ease smooth
+  Move actor_1__torsoMotion from 1.9522669878759027,-2.447324030113157 to 2.103558041065533,-2.0482302159368855 from 1036ms to 1209ms ease smooth
+  Rotate actor_1__torsoMotion from -0.8785201445441563 to -0.9466011184794898 from 1036ms to 1209ms ease smooth
+  Move actor_1__torsoMotion from 2.103558041065533,-2.0482302159368855 to 2.185405920670329,-1.4422119032672638 from 1209ms to 1382ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9466011184794898 to -0.9834326643016481 from 1209ms to 1382ms ease smooth
+  Move actor_1__torsoMotion from 2.185405920670329,-1.4422119032672638 to 2.1951086444297645,-0.6904926959996107 from 1382ms to 1555ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9834326643016481 to -0.987798889993394 from 1382ms to 1555ms ease smooth
+  Move actor_1__torsoMotion from 2.1951086444297645,-0.6904926959996107 to 2.132345903649181,0.1309842239125068 from 1555ms to 1727ms ease smooth
+  Rotate actor_1__torsoMotion from -0.987798889993394 to -0.9595556566421316 from 1555ms to 1727ms ease smooth
+  Move actor_1__torsoMotion from 2.132345903649181,0.1309842239125068 to 1.9991896373089157,0.9392283320865981 from 1727ms to 1900ms ease smooth
+  Rotate actor_1__torsoMotion from -0.9595556566421316 to -0.8996353367890121 from 1727ms to 1900ms ease smooth
+  Object actor_1__leftArm image
+    Center: -62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 20
+  End
+  Move actor_1__leftArm from -62,-26 to -62,-26 from 0ms to 798ms ease smooth
+  Rotate actor_1__leftArm from 20 to 20 from 0ms to 798ms ease smooth
+  Move actor_1__leftArm from -62,-26 to -62,-34 from 798ms to 1254ms ease smooth
+  Rotate actor_1__leftArm from 20 to 125 from 798ms to 1254ms ease smooth
+  Move actor_1__leftArm from -62,-34 to -62,-26 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__leftArm from 125 to 20 from 1254ms to 1824ms ease smooth
+  Object actor_1__leftForearm image
+    Center: 0,60
+    Parent: actor_1__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -12
+  End
+  Move actor_1__leftForearm from 0,60 to 0,60 from 0ms to 798ms ease smooth
+  Rotate actor_1__leftForearm from -12 to -12 from 0ms to 798ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 798ms to 1254ms ease smooth
+  Rotate actor_1__leftForearm from -12 to 35 from 798ms to 1254ms ease smooth
+  Move actor_1__leftForearm from 0,60 to 0,60 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__leftForearm from 35 to -12 from 1254ms to 1824ms ease smooth
+  Object actor_1__leftHand image
+    Center: 0,76
+    Parent: actor_1__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_44b07d4e685861a8e96b2cca2ff9acb1
+  End
+  Object actor_1__rightArm image
+    Center: 62,-26
+    Parent: actor_1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: -20
+  End
+  Move actor_1__rightArm from 62,-26 to 62,-26 from 0ms to 798ms ease smooth
+  Rotate actor_1__rightArm from -20 to -20 from 0ms to 798ms ease smooth
+  Move actor_1__rightArm from 62,-26 to 62,-34 from 798ms to 1254ms ease smooth
+  Rotate actor_1__rightArm from -20 to -125 from 798ms to 1254ms ease smooth
+  Move actor_1__rightArm from 62,-34 to 62,-26 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__rightArm from -125 to -20 from 1254ms to 1824ms ease smooth
+  Object actor_1__rightForearm image
+    Center: 0,60
+    Parent: actor_1__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_9f74e69de1cc084653d45f13fe2ab368
+    Rotation: 12
+  End
+  Move actor_1__rightForearm from 0,60 to 0,60 from 0ms to 798ms ease smooth
+  Rotate actor_1__rightForearm from 12 to 12 from 0ms to 798ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 798ms to 1254ms ease smooth
+  Rotate actor_1__rightForearm from 12 to -35 from 798ms to 1254ms ease smooth
+  Move actor_1__rightForearm from 0,60 to 0,60 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__rightForearm from -35 to 12 from 1254ms to 1824ms ease smooth
+  Object actor_1__rightHand image
+    Center: 0,76
+    Parent: actor_1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_3b8a9cf618acaaeeb41b70ffaf9c68ea
+  End
+  Object actor_1__body image
+    Center: 0,0
+    Parent: actor_1__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_63c8b3c4db9bb2295dd6de355126065f
+  End
+  Move actor_1__body from 0,0 to 0,0 from 0ms to 798ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 0ms to 798ms ease smooth
+  Move actor_1__body from 0,0 to 0,-8 from 798ms to 1254ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 798ms to 1254ms ease smooth
+  Move actor_1__body from 0,-8 to 0,0 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__body from 0 to 0 from 1254ms to 1824ms ease smooth
+  Object actor_1__head image
+    Center: 0,-49
+    Parent: actor_1__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_b295292c8e4daa53bbb7ff5be9f5560d
+  End
+  Move actor_1__head from 0,-49 to 0,-49 from 0ms to 798ms ease smooth
+  Rotate actor_1__head from 0 to 0 from 0ms to 798ms ease smooth
+  Move actor_1__head from 0,-49 to 0,-57 from 798ms to 1254ms ease smooth
+  Rotate actor_1__head from 0 to -5 from 798ms to 1254ms ease smooth
+  Move actor_1__head from 0,-57 to 0,-49 from 1254ms to 1824ms ease smooth
+  Rotate actor_1__head from -5 to 0 from 1254ms to 1824ms ease smooth
+  Object actor_1__face group
+    Center: -16,-64
+    Parent: actor_1__head
+    Scale: 0.62
+  End
+  Object actor_1__face__eyes group
+    Center: -10.995252847131754,-0.2056299845166917
+    Parent: actor_1__face
+  End
+  Move actor_1__face__eyes from -10.995252847131754,-0.2056299845166917 to -10.995521566385705,-0.1997264384100731 from 0ms to 50ms ease linear
+  Move actor_1__face__eyes from -10.995521566385705,-0.1997264384100731 to -10.996245390256576,-0.1828782403449166 from 50ms to 100ms ease linear
+  Move actor_1__face__eyes from -10.996245390256576,-0.1828782403449166 to -10.997254627838288,-0.1563832406837593 from 100ms to 150ms ease linear
+  Move actor_1__face__eyes from -10.997254627838288,-0.1563832406837593 to -10.998341710048692,-0.12154317061693232 from 150ms to 200ms ease linear
+  Move actor_1__face__eyes from -10.998341710048692,-0.12154317061693232 to -10.999287671868744,-0.07966172605351388 from 200ms to 250ms ease linear
+  Move actor_1__face__eyes from -10.999287671868744,-0.07966172605351388 to -10.999884753044558,-0.032042787401122784 from 250ms to 300ms ease linear
+  Move actor_1__face__eyes from -10.999884753044558,-0.032042787401122784 to -10.999955051191552,0.02001130187046416 from 300ms to 350ms ease linear
+  Move actor_1__face__eyes from -10.999955051191552,0.02001130187046416 to -10.99936520850102,0.07520140949798737 from 350ms to 400ms ease linear
+  Move actor_1__face__eyes from -10.99936520850102,0.07520140949798737 to -10.998037153306248,0.1322332009132804 from 400ms to 450ms ease linear
+  Move actor_1__face__eyes from -10.998037153306248,0.1322332009132804 to -10.995954950770228,0.18981855866719924 from 450ms to 500ms ease linear
+  Move actor_1__face__eyes from -10.995954950770228,0.18981855866719924 to -10.993167842530122,0.2466767301369886 from 500ms to 550ms ease linear
+  Move actor_1__face__eyes from -10.993167842530122,0.2466767301369886 to -10.989789572561943,0.3015350861487978 from 550ms to 600ms ease linear
+  Move actor_1__face__eyes from -10.989789572561943,0.3015350861487978 to -10.985994104951706,0.3531293721718828 from 600ms to 650ms ease linear
+  Move actor_1__face__eyes from -10.985994104951706,0.3531293721718828 to -10.982007837820422,0.4002033434846275 from 650ms to 700ms ease linear
+  Move actor_1__face__eyes from -10.982007837820422,0.4002033434846275 to -10.978098405616867,0.4415076951776223 from 700ms to 750ms ease linear
+  Move actor_1__face__eyes from -10.978098405616867,0.4415076951776223 to -10.974560138831782,0.4757982262034647 from 750ms to 800ms ease linear
+  Move actor_1__face__eyes from -10.974560138831782,0.4757982262034647 to -10.97169621561987,0.5018332133410632 from 800ms to 850ms ease linear
+  Move actor_1__face__eyes from -10.97169621561987,0.5018332133410632 to -10.969797493843357,0.5183700157393586 from 850ms to 900ms ease linear
+  Move actor_1__face__eyes from -10.969797493843357,0.5183700157393586 to -10.969117954985663,0.5241609839689084 from 900ms to 950ms ease linear
+  Move actor_1__face__eyes from -10.969117954985663,0.5241609839689084 to -10.969797493843357,0.5183700157393585 from 950ms to 1000ms ease linear
+  Move actor_1__face__eyes from -10.969797493843357,0.5183700157393585 to -10.97169621561987,0.5018332133410632 from 1000ms to 1050ms ease linear
+  Move actor_1__face__eyes from -10.97169621561987,0.5018332133410632 to -10.974560138831782,0.47579822620346485 from 1050ms to 1100ms ease linear
+  Move actor_1__face__eyes from -10.974560138831782,0.47579822620346485 to -10.978098405616867,0.4415076951776223 from 1100ms to 1150ms ease linear
+  Move actor_1__face__eyes from -10.978098405616867,0.4415076951776223 to -10.982007837820422,0.4002033434846277 from 1150ms to 1200ms ease linear
+  Move actor_1__face__eyes from -10.982007837820422,0.4002033434846277 to -10.985994104951706,0.3531293721718828 from 1200ms to 1250ms ease linear
+  Move actor_1__face__eyes from -10.985994104951706,0.3531293721718828 to -10.989789572561943,0.3015350861487978 from 1250ms to 1300ms ease linear
+  Move actor_1__face__eyes from -10.989789572561943,0.3015350861487978 to -10.993167842530122,0.24667673013698874 from 1300ms to 1350ms ease linear
+  Move actor_1__face__eyes from -10.993167842530122,0.24667673013698874 to -10.995954950770228,0.18981855866719924 from 1350ms to 1400ms ease linear
+  Move actor_1__face__eyes from -10.995954950770228,0.18981855866719924 to -10.998037153306248,0.1322332009132804 from 1400ms to 1450ms ease linear
+  Move actor_1__face__eyes from -10.998037153306248,0.1322332009132804 to -10.99936520850102,0.07520140949798737 from 1450ms to 1500ms ease linear
+  Move actor_1__face__eyes from -10.99936520850102,0.07520140949798737 to -10.999955051191552,0.02001130187046416 from 1500ms to 1550ms ease linear
+  Move actor_1__face__eyes from -10.999955051191552,0.02001130187046416 to -10.999884753044558,-0.032042787401122555 from 1550ms to 1600ms ease linear
+  Move actor_1__face__eyes from -10.999884753044558,-0.032042787401122555 to -10.999287671868744,-0.07966172605351364 from 1600ms to 1650ms ease linear
+  Move actor_1__face__eyes from -10.999287671868744,-0.07966172605351364 to -10.998341710048692,-0.12154317061693232 from 1650ms to 1700ms ease linear
+  Move actor_1__face__eyes from -10.998341710048692,-0.12154317061693232 to -10.997254627838288,-0.1563832406837593 from 1700ms to 1750ms ease linear
+  Move actor_1__face__eyes from -10.997254627838288,-0.1563832406837593 to -10.996245390256576,-0.18287824034491637 from 1750ms to 1800ms ease linear
+  Move actor_1__face__eyes from -10.996245390256576,-0.18287824034491637 to -10.995521566385705,-0.1997264384100731 from 1800ms to 1850ms ease linear
+  Move actor_1__face__eyes from -10.995521566385705,-0.1997264384100731 to -10.995252847131754,-0.2056299845166917 from 1850ms to 1900ms ease linear
+  Object actor_1__face__lips1 image
+    Center: 0,20
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_57bcb11d6727c70679c3a714f3b1309b
+    Span: 0ms 931ms
+  End
+  Object actor_1__face__look1 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_82f9154774b562bbe3530aad122d061b
+    Span: 0ms 931ms
+  End
+  Object actor_1__face__lips2 image
+    Center: 0,20
+    Parent: actor_1__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_57bcb11d6727c70679c3a714f3b1309b
+    Span: 931ms 1900ms
+  End
+  Object actor_1__face__look2 image
+    Center: 0,20
+    Parent: actor_1__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_82f9154774b562bbe3530aad122d061b
+    Span: 931ms 1900ms
+  End
+  Object actor_1__neck group
+    Center: -6,0
+    Parent: actor_1__torsoMotion
+    Rotation: -2
+  End
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 477.84960000000007,61.2
+    Form: pill
+    Color: #10182C
+    Span: 100ms 1700ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "You remembered!"
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 100ms 1700ms
+  End
+End

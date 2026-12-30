@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Direct a conversation from dialogue
+
+Open **AI story → Director demo** in Studio. In *The last ferry*, the camera
+moves to Nia as Sol reveals his surprise. A single screenplay controls
+the actors, captions and camera across five shots.
+
+[Watch the short](examples/output/ferry.mp4) · [AIV](examples/output/ferry.aiv) ·
+[Screenplay](examples/ferry.json) · [Directing guide](docs/ai.md#direct-a-conversation)
+
+![Nia reacts at sunset on the pier](examples/output/ferry.png)
+
 ## Turn a star into a heart
 
 Choose **AI story → Tween demo** to open Gust. A single list of shape
@@ -257,7 +268,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 24** is available for testing. The format is
+**Desktop 1.0 release candidate 25** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -397,5 +408,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC24 reads the 0.1 through 0.5 samples and RC1–RC23 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC25 reads the 0.1 through 0.5 samples and RC1–RC24 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

@@ -118,3 +118,80 @@ fn six_default_actors_have_distinct_costumes() {
         .collect();
     assert_eq!(bodies.len(), 6);
 }
+
+#[test]
+fn style_choices_and_face_continuity() {
+    for (style, expected) in [
+        ("comedy", "pair"),
+        ("drama", "reverse"),
+        ("intimate", "close"),
+    ] {
+        let p = compile(json!({"style":style,"lines":["A: One.","B: Two."]})).unwrap();
+        assert_eq!(p.movie.scenes[1].id, format!("shot2_{expected}"));
+    }
+    let p = compile(json!({"style":"drama","cast":["A","B"],"lines":[
+        {"speaker":"A","text":"Really?","emotion":"fear","reaction":"surprise"},
+        {"speaker":"A","text":"Yes.","shot":"pair","reaction":"joy"}
+    ]}))
+    .unwrap();
+    let asset = |i: usize, name: &str| {
+        let node = p.movie.scenes[i]
+            .nodes
+            .iter()
+            .find(|n| n.id == name)
+            .unwrap();
+        let aiv_ir::Shape::Image { asset, .. } = &node.shape else {
+            panic!("missing face")
+        };
+        asset.clone()
+    };
+    assert_eq!(
+        asset(0, "actor_1__face__look2"),
+        asset(1, "actor_1__face__look1")
+    );
+    assert_ne!(
+        asset(1, "actor_1__face__look1"),
+        asset(1, "actor_1__face__look2")
+    );
+}
+
+#[test]
+fn shift_follows_listener_and_preserves_recording() {
+    let script = json!({"title":"Gift","screenplay":{"cast":["Stella","Pip","Jay"],"style":"intimate",
+        "lines":[{"speaker":"Stella","to":"Jay","voice":"gift","text":"I saved you a star.","reaction":"joy"}]}});
+    let p = story::compile(&script.to_string(), |_| {
+        Ok(include_bytes!("../../../examples/gift.wav").to_vec())
+    })
+    .unwrap();
+    let s = &p.movie.scenes[0];
+    assert_eq!(s.id, "shot1_shift");
+    assert_eq!(s.end, 2685 * 48);
+    assert!(!s.nodes.iter().any(|n| n.id == "actor_1"));
+    let pose = |id: &str, t: f64| {
+        let i = s.nodes.iter().position(|n| n.id == id).unwrap();
+        s.poses(t * s.end as f64).unwrap()[i]
+    };
+    assert!(pose("actor_2", 0.9).scale > pose("actor_2", 0.).scale);
+    assert!(pose("actor_2", 0.9).joint[0] < pose("actor_2", 0.).joint[0]);
+    for t in [0.1, 0.5, 0.9] {
+        assert!(pose("actor_0", t).joint[0] < pose("actor_2", t).joint[0]);
+        assert_eq!(pose("caption1", t).joint, pose("caption1", 0.1).joint);
+    }
+    assert_eq!(pose("actor_2", 0.).joint, pose("actor_2", 0.25).joint);
+    assert_eq!(pose("actor_2", 0.8).joint, pose("actor_2", 0.95).joint);
+}
+
+#[test]
+fn reject_conflicting_performances_and_missing_listeners() {
+    for s in [
+        json!({"style":"unknown","lines":["A: Hello."]}),
+        json!({"lines":[{"speaker":"A","text":"Hello.","emotion":"angry"}]}),
+        json!({"lines":[{"speaker":"A","text":"Hello.","shot":"shift"}]}),
+        json!({"lines":[{"speaker":"A","text":"Hello.","reaction":"joy"}]}),
+        json!({"lines":[{"speaker":"A","text":"Hello.","emotion":"anger","expression":"happy"}]}),
+        json!({"cast":["A","B"],"lines":[{"speaker":"A","text":"Hello.","reaction":"joy","shot":"close"}]}),
+        json!({"cast":["A","B"],"lines":["EXIT B",{"speaker":"A","text":"Hello.","reaction":"joy"}]}),
+    ] {
+        assert!(compile(s).is_err());
+    }
+}

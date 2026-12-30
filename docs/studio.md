@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Direct dialogue
+
+Open **AI story → Director demo → Preview**. Change the screenplay style
+from `drama` to `comedy` to compare the framing of Sol’s first reply.
+On the lighthouse line, try `reaction` set to `joy`. Apply the screenplay
+and inspect the cameraView and cameraPan keys in shot4_shift.
+Keep the JSON for edits to the dialogue and presets.
+
 ## Preview a shape sequence
 
 Choose **AI story → Tween demo → Preview**. Change `heart` to `circle`

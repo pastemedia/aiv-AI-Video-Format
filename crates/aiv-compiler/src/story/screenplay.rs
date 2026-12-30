@@ -1,6 +1,8 @@
 //! Lower a short script into ordinary independent shots before storyboard expansion.
 use super::*;
 mod action;
+mod performance;
+use performance::{Emotion, Style};
 use std::collections::BTreeMap;
 
 #[derive(Deserialize)]
@@ -12,6 +14,7 @@ pub(super) enum Script {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Director {
+    style: Option<Style>,
     cast: Option<Vec<String>>,
     environment: Option<String>,
     look: Option<String>,
@@ -34,6 +37,7 @@ enum Shot {
     Wide,
     Close,
     Reverse,
+    Shift,
     Pair,
 }
 #[derive(Clone, Copy, Deserialize)]
@@ -45,6 +49,8 @@ enum Side {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Speech {
+    emotion: Option<Emotion>,
+    reaction: Option<Emotion>,
     speaker: String,
     text: String,
     to: Option<String>,
@@ -151,6 +157,15 @@ impl Cue {
             *self = Self::parse_line(text)?;
         }
         if let Self::Speak(s) = self {
+            ensure!(
+                s.emotion.is_none() || s.expression.is_none(),
+                "choose emotion or expression"
+            );
+            ensure!(
+                s.reaction.is_none()
+                    || matches!(s.shot, Shot::Auto | Shot::Wide | Shot::Pair | Shot::Shift),
+                "reaction needs a visible listener"
+            );
             ensure!(
                 !s.text.trim().is_empty() && s.text.chars().count() <= 180,
                 "use 1–180 characters per line"
@@ -271,6 +286,8 @@ pub(super) fn plan(
         }
     }
     let mut stage = Stage {
+        style: d.style,
+        faces: vec![None; cast.len()],
         wardrobe: cast.clone(),
         props: BTreeMap::new(),
         cast,
@@ -309,6 +326,8 @@ pub(super) fn plan(
 }
 
 struct Stage {
+    style: Option<Style>,
+    faces: Vec<Option<String>>,
     wardrobe: Vec<String>,
     props: BTreeMap<String, action::Location>,
     cast: Vec<String>,
@@ -375,6 +394,7 @@ impl Stage {
                         .min_by_key(|&i| i.abs_diff(actor))
                 })
         };
+        let performance = speech.and_then(|s| s.performance(self.style, listener.is_some()));
         let mut dialogue = vec![];
         let (shot, duration, expression, side) = match cue {
             Cue::Enter { side, duration, .. } | Cue::Exit { side, duration, .. } => {
@@ -400,17 +420,25 @@ impl Stage {
                     (40..=12000).contains(&len),
                     "speech must last 0.04–12 seconds"
                 );
-                let shot = match s.shot {
-                    Shot::Auto if index == 0 => Shot::Wide,
-                    Shot::Auto
+                ensure!(
+                    s.reaction.is_none() || listener.is_some(),
+                    "reaction requires another onstage actor"
+                );
+                let shot = match (s.shot, performance) {
+                    (Shot::Auto, _) if s.reaction.is_some() => Shot::Shift,
+                    (Shot::Auto, Some((style, mood, _))) => {
+                        style.shot(index, listener.is_some(), mood)
+                    }
+                    (Shot::Auto, _) if index == 0 => Shot::Wide,
+                    (Shot::Auto, _)
                         if self
                             .previous
                             .is_some_and(|prev| prev != actor && Some(prev) == listener) =>
                     {
                         Shot::Reverse
                     }
-                    Shot::Auto => Shot::Close,
-                    other => other,
+                    (Shot::Auto, _) => Shot::Close,
+                    (other, _) => other,
                 };
                 dialogue.push(direction::Line {
                     speaker: format!("actor_{actor}"),
@@ -436,14 +464,20 @@ impl Stage {
         let mut layers = vec![];
         let camera = match shot {
             Shot::Wide => None,
-            Shot::Pair => {
-                let other = self.mark(listener.context("pair needs a listener")?);
+            Shot::Pair | Shot::Shift => {
+                let other = self.mark(listener.context("pair or shift needs a listener")?);
                 let z = (w * 0.85 / ((x - other[0]).abs() + scale * 330.)).min(h / (scale * 375.));
-                Some(rig::Camera::shot(
-                    [(x + other[0]) / 2., y - 45. * scale],
-                    z,
-                    None,
-                ))
+                let pair = rig::Camera::shot([(x + other[0]) / 2., y - 45. * scale], z, None);
+                Some(if shot == Shot::Shift {
+                    let zoom = (h / 300.).min(w / 250.) / scale;
+                    pair.shift(
+                        [other[0] - facing * 0.12 * w / zoom, other[1] - 75. * scale],
+                        zoom,
+                        duration,
+                    )
+                } else {
+                    pair
+                })
             }
             Shot::Close | Shot::Reverse => {
                 if shot == Shot::Reverse {
@@ -462,7 +496,7 @@ impl Stage {
         for &i in &self.active {
             if i != actor
                 && (matches!(shot, Shot::Close | Shot::Reverse)
-                    || shot == Shot::Pair && Some(i) != listener)
+                    || matches!(shot, Shot::Pair | Shot::Shift) && Some(i) != listener)
             {
                 continue;
             }
@@ -478,6 +512,23 @@ impl Stage {
                 expression: if i == actor { expression.clone() } else { None },
                 ..Default::default()
             };
+            if self.style.is_some() || performance.is_some() {
+                layer.expression = layer.expression.or_else(|| self.faces[i].clone());
+                if let Some((_, mood, response)) = performance {
+                    if i == actor {
+                        mood.play(&mut layer, duration, false, expression.as_deref());
+                    } else if Some(i) == listener
+                        && let Some(reaction) = response
+                    {
+                        reaction.play(&mut layer, duration, true, None);
+                    }
+                }
+                self.faces[i] = layer
+                    .expressions
+                    .last()
+                    .map(|e| e.name.clone())
+                    .or_else(|| layer.expression.clone());
+            }
             if let Some(j) = target {
                 let p = self.mark(j);
                 layer.head = Some(if j < i {
@@ -518,6 +569,7 @@ impl Stage {
                 Shot::Close => "close",
                 Shot::Reverse => "reverse",
                 Shot::Pair => "pair",
+                Shot::Shift => "shift",
                 Shot::Auto => unreachable!(),
             },
         };

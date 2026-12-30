@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.25
+
+Adds screenplay directing presets, emotional poses, expression continuity
+and a camera shift onto the listener. Includes The last ferry in Studio
+and accepts files written by RC24.
+
 ## 1.0.0-rc.24
 
 Adds reusable shape sequences with automatic interpolation between

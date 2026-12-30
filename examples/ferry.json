@@ -1,0 +1,20 @@
+{
+  "title":"The last ferry",
+  "fps":24,
+  "illustration":"coastal",
+  "characters":[
+    {"id":"Nia","human":{"hair":"ponytail","shirt":"#DE5650","outfit":"jacket","skin":"#BA7249","wind":0.5}},
+    {"id":"Sol","human":{"hair":"quiff","shirt":"{{water}}","outfit":"sailor","skin":"#F2AA76"}}
+  ],
+  "environments":[{"id":"pier","landscape":"harbor","time":"sunset","seed":12}],
+  "screenplay":{
+    "style":"drama","environment":"pier","cast":["Nia","Sol"],
+    "lines":[
+      {"speaker":"Nia","text":"We missed the last ferry.","emotion":"sorrow","duration":1.8},
+      {"speaker":"Sol","text":"I know.","emotion":"calm","duration":1.2},
+      {"speaker":"Nia","text":"Then how do we get home?","duration":2},
+      {"speaker":"Sol","text":"I rented the lighthouse.","emotion":"joy","reaction":"surprise","duration":2.3},
+      {"speaker":"Nia","text":"You remembered!","emotion":"joy","shot":"pair","duration":1.6}
+    ]
+  }
+}

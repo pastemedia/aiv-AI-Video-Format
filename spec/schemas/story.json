@@ -590,6 +590,13 @@
             "look": {
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "style": {
+              "enum": [
+                "drama",
+                "comedy",
+                "intimate"
+              ]
             }
           }
         }
@@ -3255,7 +3262,8 @@
                 "wide",
                 "close",
                 "pair",
-                "reverse"
+                "reverse",
+                "shift"
               ]
             },
             "expression": {
@@ -3272,6 +3280,28 @@
               "type": "number",
               "minimum": 0.04,
               "maximum": 12
+            },
+            "emotion": {
+              "enum": [
+                "calm",
+                "joy",
+                "fear",
+                "anger",
+                "sorrow",
+                "wonder",
+                "surprise"
+              ]
+            },
+            "reaction": {
+              "enum": [
+                "calm",
+                "joy",
+                "fear",
+                "anger",
+                "sorrow",
+                "wonder",
+                "surprise"
+              ]
             }
           },
           "not": {
@@ -3279,7 +3309,36 @@
               "duration",
               "voice"
             ]
-          }
+          },
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "emotion",
+                  "expression"
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "reaction"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "shot": {
+                    "enum": [
+                      "auto",
+                      "pair",
+                      "wide",
+                      "shift"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "object",
