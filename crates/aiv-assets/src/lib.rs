@@ -246,3 +246,18 @@ pub fn still_image(bytes: Vec<u8>) -> Result<Vec<u8>> {
     }
     Ok(pix.encode_png()?)
 }
+
+/// Measure a caption run with the same shaper and bundled font as playback.
+pub fn advance_em(alias: &str, text: &str) -> Result<f64> {
+    let face = rustybuzz::Face::from_slice(font(alias)?, 0).context("font")?;
+    let mut buf = rustybuzz::UnicodeBuffer::new();
+    buf.push_str(text);
+    buf.guess_segment_properties();
+    let run = rustybuzz::shape(&face, &[], buf);
+    Ok(run
+        .glyph_positions()
+        .iter()
+        .map(|p| f64::from(p.x_advance))
+        .sum::<f64>()
+        / f64::from(face.units_per_em()))
+}

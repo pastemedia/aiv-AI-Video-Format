@@ -39,6 +39,7 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    voices: Option<std::collections::BTreeMap<String, Vec<String>>>,
     #[serde(default, rename = "facePresets")]
     face_presets: Vec<rig::facial::Preset>,
     #[serde(default)]
@@ -564,6 +565,7 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
         let expanded = serde_json::from_str(&plan.storyboard)?;
         Ok((expanded, Some(plan)))
     } else {
+        ensure!(story.voices.is_none(), "voices requires Cast directions");
         ensure!(story.recipes.is_none(), "recipes require directions");
         Ok((story, None))
     }
@@ -588,9 +590,27 @@ pub fn compile_with_plan(
     input: &str,
     mut load: impl FnMut(&str) -> Result<Vec<u8>>,
 ) -> Result<(super::Project, Option<Plan>)> {
-    let (mut story, plan) = parse(input)?;
+    let (mut story, mut plan) = parse(input)?;
     let mut voices = Assets::new();
     let source = source(&mut story, &mut voices, &mut load)?;
+    if let Some(plan) = plan.as_mut() {
+        let mut board: serde_json::Value = serde_json::from_str(&plan.storyboard)?;
+        for (i, scene) in story.scenes.iter().enumerate() {
+            if board["scenes"][i]["sequence"].is_object() {
+                board["scenes"][i]["duration"] = scene.duration.into();
+                if let Some(note) = plan.shots.get_mut(i)
+                    && let Some((prefix, _)) = note.rsplit_once(" · ")
+                {
+                    *note = format!("{prefix} · {:.2}s", scene.duration);
+                }
+            }
+        }
+        plan.storyboard = serde_json::to_string_pretty(&board)?;
+        ensure!(
+            plan.storyboard.len() <= 1024 * 1024,
+            "expanded storyboard exceeds 1 MiB"
+        );
+    }
     let movie = aiv_language::parse(&source)?;
     let mut inline = Assets::new();
     for (i, art) in story.art.into_iter().enumerate() {
@@ -688,6 +708,7 @@ fn source(
     );
     let mut body = String::new();
     let mut clock = 0;
+    locomotion::ensemble::sequence::time_voices(story, voices, load)?;
     templates::expand(story)?;
     locomotion::ensemble::prepare(story, size)?;
     choreography::prepare(story, size)?;

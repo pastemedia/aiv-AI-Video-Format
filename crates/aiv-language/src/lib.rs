@@ -124,24 +124,7 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         "text" => {
             let value: String = serde_json::from_str(get(&mut p, "text")?)?;
             ensure!(value.len() <= 4096, "text budget exceeded");
-            let font = if value
-                .chars()
-                .any(|c| ('\u{abc0}'..='\u{abff}').contains(&c))
-            {
-                "MeeteiMayek"
-            } else if value
-                .chars()
-                .any(|c| ('\u{0980}'..='\u{09ff}').contains(&c))
-            {
-                "Bengali"
-            } else if value
-                .chars()
-                .any(|c| ('\u{0900}'..='\u{097f}').contains(&c))
-            {
-                "Devanagari"
-            } else {
-                "Latin"
-            };
+            let font = text_font(&value);
             Shape::Text {
                 value,
                 size: px(get(&mut p, "fontsize")?)?,
@@ -656,4 +639,26 @@ fn clip(words: &[&str], duration: u64) -> Result<Clip> {
         fade_in,
         fade_out,
     })
+}
+
+/// Select the embedded face used by an editable text node.
+pub fn text_font(value: &str) -> &'static str {
+    if value
+        .chars()
+        .any(|c| ('\u{abc0}'..='\u{abff}').contains(&c))
+    {
+        "MeeteiMayek"
+    } else if value
+        .chars()
+        .any(|c| ('\u{0980}'..='\u{09ff}').contains(&c))
+    {
+        "Bengali"
+    } else if value
+        .chars()
+        .any(|c| ('\u{0900}'..='\u{097f}').contains(&c))
+    {
+        "Devanagari"
+    } else {
+        "Latin"
+    }
 }

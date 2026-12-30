@@ -91,7 +91,6 @@ pub(super) fn install(story: &Story, assets: &mut Assets) -> Result<BTreeSet<Str
 
 pub(super) fn prepare(
     s: &mut Scene,
-    size: [u32; 2],
     presets: &[Preset],
     bpm: f64,
     assets: &mut Assets,
@@ -199,7 +198,6 @@ pub(super) fn prepare(
                     let j = j as u64;
                     direction::caption(
                         &mut titles,
-                        size.map(|v| v as f64 / 2.),
                         "subtitle",
                         captions,
                         line,

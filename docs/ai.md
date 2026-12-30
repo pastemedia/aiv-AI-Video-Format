@@ -8,8 +8,8 @@ to share. No model is used during compilation or playback.
 
 In Studio, paste the following lines into **Video brief**, then choose
 **Use script → Preview**. A model can generate this plain text directly.
-Action phrases use a small English vocabulary. Automatic captions use the
-default Latin font. Unsupported characters produce a missing glyph error.
+Action phrases use a small English vocabulary. Dialogue captions can mix Latin, Devanagari, Bengali and Meetei Mayek.
+Use ASCII actor names. Unsupported characters produce a missing glyph error.
 
 ```text
 Cast Nia and Bo
@@ -59,8 +59,43 @@ title, frame rate, canvas or custom human characters, put the script in
 
 The expanded `sequence.actions` array accepts a dialogue object such as
 `{"speaker":"Nia","text":"Hi!","emotion":"happy"}` alongside action
-names. These entries replace separate scene dialogue. If you edit the
-scene duration, the compiler rescales all beat lengths proportionally.
+names. These entries replace separate scene dialogue. Without recordings,
+editing the scene duration rescales all beat lengths proportionally.
+
+## Mix scripts and attach voices
+
+Try [Greetings](../examples/quick-voice.json) with no recordings or
+[Chime](../examples/chime.json) with two English recordings and bilingual
+captions. Supply your own translations. The compiler does no translation,
+speech synthesis or speech recognition.
+
+```json
+{"title":"Welcome","voices":{"Nia":["hello"]},
+ "directions":"Cast Nia and Bo\nNia: Hello! नमस्ते!\nBo: নমস্কার!"}
+```
+
+Place `hello.wav` in your assets folder. Use 48 kHz PCM16 WAV clips
+lasting 40 ms to 12 seconds. In Cast JSON, include exactly one alias for
+each line spoken by a listed actor, in order across scenes. Leave a speaker
+out for silent lip animation. Unknown names and extra or missing clips fail.
+
+```sh
+aiv story examples/chime.json --assets examples --out chime.aiv
+aiv story examples/chime.json --assets examples --out expanded.json
+```
+
+Expansion puts `"voice":"gift"` directly on the corresponding speech action.
+You can also add it there by hand to voice just one line. In sequences with
+recordings, the compiler sets scene length automatically. Each recording
+gets its own duration plus 160 ms, with a minimum beat of 750 ms. Other
+beats keep their usual lengths. Captions follow the recording and the
+mouth closes during detected pauses. Mouth shapes are estimates based on
+the caption spelling. For precise phoneme input, use scene dialogue.
+
+Automatic dialogue and transcript captions use measured glyph advances,
+wrap at a space into up to two lines, and shrink to fit. Mixed scripts
+become separate editable text objects. Keep regular title layers to one
+script per layer. Fonts and audio travel inside the compiled AIV.
 
 ## Automatic camera shots
 

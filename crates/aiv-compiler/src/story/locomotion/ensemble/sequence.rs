@@ -20,13 +20,18 @@ enum CueLine {
         speaker: String,
         text: String,
         emotion: Option<String>,
+        voice: Option<String>,
+        #[serde(skip)]
+        clip_ms: Option<u64>,
     },
 }
 impl CueLine {
     fn weight(&self) -> u64 {
         match self {
             Self::Action(_) => 1600,
-            Self::Speech { text, .. } => speech_ms(text),
+            Self::Speech { text, clip_ms, .. } => {
+                clip_ms.map_or_else(|| speech_ms(text), |len| (len + 160).max(750))
+            }
         }
     }
 }
@@ -61,6 +66,55 @@ fn gap(close: bool) -> f64 {
 }
 fn side(i: usize) -> f64 {
     if i == 0 { 1. } else { -1. }
+}
+
+// Resolve recordings before any other pass derives keys from scene length.
+pub(in crate::story) fn time_voices(
+    story: &mut Story,
+    voices: &mut Assets,
+    load: &mut impl FnMut(&str) -> Result<Vec<u8>>,
+) -> Result<()> {
+    let mut budget = voices.values().map(Vec::len).sum::<usize>();
+    let mut lengths = std::collections::BTreeMap::new();
+    for scene in &mut story.scenes {
+        let Some(plan) = &mut scene.sequence else {
+            continue;
+        };
+        ensure!((1..=8).contains(&plan.actions.len()), "use 1–8 actions");
+        let mut voiced = false;
+        for cue in &mut plan.actions {
+            let CueLine::Speech {
+                voice: Some(alias),
+                clip_ms,
+                ..
+            } = cue
+            else {
+                continue;
+            };
+            name(Some(alias), "", 0)?;
+            if !voices.contains_key(alias) {
+                let bytes = load(alias).with_context(|| format!("missing voice {alias}"))?;
+                budget += bytes.len();
+                ensure!(budget <= 64 * 1024 * 1024, "voice budget exceeded");
+                voices.insert(alias.clone(), bytes);
+            }
+            if !lengths.contains_key(alias) {
+                lengths.insert(
+                    alias.clone(),
+                    direction::envelope(&voices[alias])
+                        .with_context(|| format!("voice {alias}"))?
+                        .len,
+                );
+            }
+            *clip_ms = Some(lengths[alias]);
+            voiced = true;
+        }
+        if voiced {
+            ms(scene.duration)?;
+            scene.duration = plan.actions.iter().map(CueLine::weight).sum::<u64>() as f64 / 1000.;
+        }
+    }
+    Ok(())
 }
 
 impl Plan {
@@ -171,6 +225,8 @@ impl Plan {
                     speaker,
                     text,
                     emotion,
+                    voice,
+                    ..
                 } => {
                     let index = memory
                         .cast
@@ -202,10 +258,10 @@ impl Plan {
                     s.dialogue.push(direction::Line {
                         speaker,
                         text,
-                        voice: None,
+                        voice: voice.clone(),
                         phonemes: None,
                         at: Some(start as f64 / 1000.),
-                        duration: Some((time(15) - start) as f64 / 1000.),
+                        duration: voice.is_none().then_some((time(15) - start) as f64 / 1000.),
                     });
                     (Talk, Some(index))
                 }

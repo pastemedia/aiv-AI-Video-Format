@@ -378,7 +378,7 @@ pub(super) fn plan(
         serde_json::from_value(obj.remove("characters").unwrap_or(json!([])))?;
     let mut envs: Vec<Value> = vec![];
     let mut notes = vec![];
-    let scenes: Vec<_> = if script {
+    let mut scenes: Vec<_> = if script {
         cast::expand(lines, size, &mut reader, &mut envs, &mut notes)?
     } else if prose {
         narrative::expand(
@@ -396,6 +396,33 @@ pub(super) fn plan(
             .map(|(i, s)| s.emit(i + 1, size.map(f64::from), &mut cast, &mut envs))
             .collect()
     };
+    if let Some(raw) = obj.remove("voices") {
+        ensure!(script, "voices requires Cast directions");
+        let mut queues: BTreeMap<String, std::collections::VecDeque<String>> =
+            serde_json::from_value(raw)?;
+        ensure!(
+            !queues.is_empty() && queues.values().all(|v| !v.is_empty()),
+            "supply at least one clip per voice"
+        );
+        for scene in &mut scenes {
+            for cue in scene["sequence"]["actions"]
+                .as_array_mut()
+                .context("missing actions")?
+            {
+                if let Some(speaker) = cue["speaker"].as_str()
+                    && let Some(queue) = queues.get_mut(speaker)
+                {
+                    let clip = queue
+                        .pop_front()
+                        .with_context(|| format!("missing voice clip for {speaker}"))?;
+                    cue["voice"] = json!(clip);
+                }
+            }
+        }
+        for (speaker, queue) in queues {
+            ensure!(queue.is_empty(), "unused voice clip for {speaker}");
+        }
+    }
     let mut settings: Vec<Value> =
         serde_json::from_value(obj.remove("environments").unwrap_or(json!([])))?;
     settings.extend(envs);

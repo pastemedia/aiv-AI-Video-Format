@@ -3,6 +3,7 @@ Use this pattern. Put one instruction on each line using escaped newlines.
 
 {"title":"Welcome","recipes":{"arrival":"Mira walks right\nZoom in"},"directions":"Scene forest at sunset\nTitle Welcome home\nUse arrival\nScene city at night for 3s\nMira waves\nRemy cheers"}
 
+- Keep Cast names ASCII. Dialogue may mix Latin, Devanagari, Bengali and Meetei Mayek. Use short lines without emoji. Example "Nia: Welcome! नमस्ते!" Only if given recordings, add a top-level "voices":{"Nia":["welcome","bye"]} to Cast JSON. Supply one local WAV alias per Nia line in order, without paths or extensions. Omit speakers with no audio.
 - For a conversation between two actors, use Cast directions. Example {"title":"A star","directions":"Cast Nia and Bo\nScene harbor at sunset\nThey meet.\nNia (curious): Remember our first voyage?\nNia gives Bo a star.\nThey react."} Start with Cast Name and Name. Use Scene forest, harbor, city or mountains at day, sunset or night. Use Name (happy): words or Name: words, up to 120 characters per line. Moods include happy, sad, angry, curious, surprised and neutral. Actions are They meet, They wait, They part, They react, They shake hands or Name gives Name a ball, star or box. Use one object per script. Only the holder can pass it back. Omit handshakes when using an object. Scene changes preserve the pair and holder. Use escaped newlines and omit recipes.
 
 Alternatively, write a short story in controlled English. Choose either this style or the Scene commands below.

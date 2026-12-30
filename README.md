@@ -11,6 +11,15 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Multilingual Cast dialogue
+
+[Watch Chime](examples/output/chime.mp4) · [Open the AIV](examples/output/chime.aiv) ·
+[Edit the JSON](examples/chime.json) · [Voice guide](docs/ai.md#mix-scripts-and-attach-voices)
+
+Use **AI story → Multilingual demo** in Studio. Chime pairs English voice
+clips with Hindi and Bengali captions. Try [Greetings](examples/quick-voice.json)
+for a silent example that includes Meetei Mayek.
+
 ## Make a video with a text model
 
 Open **AI story** in Studio, describe the video and copy the prompt into
@@ -394,7 +403,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 37** is available for testing. The format is
+**Desktop 1.0 release candidate 38** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -534,5 +543,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC37 reads the 0.1 through 0.5 samples and RC1–RC36 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC38 reads the 0.1 through 0.5 samples and RC1–RC37 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

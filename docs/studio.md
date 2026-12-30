@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview multilingual dialogue
+
+Choose **AI story → Multilingual demo → Preview** to load Chime with
+its two local recordings. **Expand scenes** shows the recording on each
+speech action. **Apply storyboard** creates editable caption layers.
+For your own Cast JSON, attach matching WAV files before previewing.
+See [voice queues and supported scripts](ai.md#mix-scripts-and-attach-voices).
+
 ## Compile a Cast script
 
 Choose **AI story → Cast script demo → Preview**. Use **Expand scenes**

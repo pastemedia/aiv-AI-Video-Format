@@ -1,0 +1,6 @@
+{
+  "title": "Chime",
+  "fps": 24,
+  "voices": {"Stella": ["gift"], "Pip": ["thanks"]},
+  "directions": "Cast Stella and Pip\nScene harbor at sunset\nThey meet.\nStella (happy): Pip, I saved this star for you. पिप, मैंने यह तारा तुम्हारे लिए रखा था।\nStella gives Pip a star.\nPip (surprised): For me? Wow. Thank you, Stella! আমার জন্য? বাহ! ধন্যবাদ, স্টেলা!\nThey react."
+}

@@ -151,6 +151,14 @@ fn phones(line: &Line) -> Result<Vec<&'static str>> {
                 p
             } else {
                 match c {
+                    'प' | 'ब' | 'म' | 'প' | 'ব' | 'ম' | 'ꯄ' | 'ꯕ' | 'ꯃ' => "M",
+                    'उ' | 'ऊ' | 'ु' | 'ू' | 'ओ' | 'ो' | 'ौ' | 'উ' | 'ঊ' | 'ু' | 'ূ' | 'ও' | 'ো'
+                    | 'ৌ' | 'ꯨ' | 'ꯣ' => "UW",
+                    'इ' | 'ई' | 'ि' | 'ी' | 'ए' | 'े' | 'ै' | 'ই' | 'ঈ' | 'ি' | 'ী' | 'এ' | 'ে'
+                    | 'ৈ' | 'ꯤ' | 'ꯦ' => "IY",
+                    'स' | 'श' | 'স' | 'শ' | 'ꯁ' => "S",
+                    'ल' | 'ল' | 'ꯂ' => "L",
+                    '।' | '॥' | '꯫' => "SIL",
                     'a' => "AE",
                     'i' => "IH",
                     'e' => "EH",
@@ -298,7 +306,7 @@ pub(super) fn prepare(
             s.clips.push((alias.clone(), start, end));
         }
         if s.captions.unwrap_or(true) {
-            caption(&mut titles, middle, "caption", i, &line.text, start, end);
+            caption(&mut titles, "caption", i, &line.text, start, end);
         }
         cursor = end;
     }
@@ -343,21 +351,12 @@ pub(super) fn prepare(
     }
     // Each caption is a backing plate followed by its text. Assign overlapping
     // transcripts to separate rows, including mixed narration and dialogue.
-    let mut pairs: Vec<_> = titles.chunks_exact_mut(2).collect();
+    let mut pairs: Vec<_> = titles.chunks_exact(2).collect();
     pairs.sort_by(|a, b| a[0].start.partial_cmp(&b[0].start).unwrap());
     let mut free_at = [0.; 9];
     for pair in pairs {
-        let start = pair[0].start.unwrap();
-        let row = free_at
-            .iter()
-            .position(|&t| t <= start)
-            .context("too many simultaneous captions")?;
-        free_at[row] = pair[0].end.unwrap();
-        for layer in pair {
-            layer.center.as_mut().unwrap()[1] -= row as f64 * middle[1] * 0.2;
-        }
+        captions::place(&mut s.layers, &pair[0], &pair[1], middle, &mut free_at)?;
     }
-    s.layers.extend(titles);
     Ok(())
 }
 
@@ -636,25 +635,21 @@ fn rotation(t: u64, a: f64) -> Key {
     }
 }
 
+mod captions;
 pub(super) fn caption(
     titles: &mut Vec<Layer>,
-    middle: [f64; 2],
     prefix: &str,
     i: usize,
     text: &str,
     start: u64,
     end: u64,
 ) {
-    let y = middle[1] * 1.82;
-    let h = middle[1] * 0.17;
-    let width = (middle[0] * 1.85).min((text.chars().count() as f64 * 0.68 + 2.) * h * 0.64);
-    let font = (width / (text.chars().count() as f64 * 0.68 + 2.)).max(1.);
     let base = Layer {
         fixed: true,
         depth: i32::MAX,
         start: Some(start as f64 / 1000.),
         end: Some(end as f64 / 1000.),
-        center: Some([middle[0], y]),
+
         ..Default::default()
     };
     titles.push(Layer {
@@ -662,14 +657,14 @@ pub(super) fn caption(
         kind: "pill".into(),
         color: Some("#10182C".into()),
         opacity: Some(0.9),
-        size: Some([width, h]),
+
         ..base.clone()
     });
     titles.push(Layer {
         id: Some(format!("{prefix}{}", i + 1)),
         kind: "text".into(),
         text: Some(text.to_owned()),
-        font: Some(font),
+
         ..base
     });
 }

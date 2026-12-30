@@ -1,5 +1,7 @@
-Omega AIV Desktop 1.0 RC37 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, forty compiled examples and guides.
+Omega AIV Desktop 1.0 RC38 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, forty-one compiled examples and guides.
+Choose Multilingual demo for Chime. Mix scripts in automatic captions
+and assign local WAV recordings to Cast speakers in dialogue order.
 Choose Cast script demo for Keepsake. Write dialogue, emotions, locations
 and two-person actions as plain text, then expand them into scene JSON.
 Choose Auto camera demo for Glow. Select calm, balanced or brisk pacing
@@ -41,7 +43,7 @@ supported English phrases, review the suggested shots and expand them into
 editable scenes. Dialogue has captions and mouth animation without recorded speech.
 Choose Dance demo for Ripple. Stage up to six characters, stagger a sequence
 of moves, and add a camera sweep or push. Customize human characters with
-glasses, a swinging scarf and an artwork badge. RC37 opens RC36 projects.
+glasses, a swinging scarf and an artwork badge. RC38 opens RC37 projects.
 Use the CLI to check required features, recover damaged compiled instructions
 and time maps, or benchmark frame rendering. Try examples/output/focus.aiv
 for a two-hour timer. See docs/recovery.md for limits and commands.
@@ -84,7 +86,7 @@ mouth shapes and a tracking camera. Text-only lines animate silently.
 Choose Voice demo for a custom character with audio-driven lip sync, walking,
 eye tracking and two-link arm motion. Use a local 48 kHz PCM16 WAV for your own dialogue.
 Choose Character demo in AI story for a rigged SVG character, expressions,
-reusable scenery and two animated camera shots. Use RC37 to open these files.
+reusable scenery and two animated camera shots. Use RC38 to open these files.
 
 Use AI story in Studio to copy instructions into your preferred text model
 and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add media. Edit vector forms

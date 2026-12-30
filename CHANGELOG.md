@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.38
+
+Adds mixed-script automatic captions, two-line layout and Cast voice queues.
+Recorded speech sets sequence timing. Includes Chime and opens RC37 files.
+
 ## 1.0.0-rc.37
 
 Adds plain-text Cast scripts, timed dialogue in action sequences and

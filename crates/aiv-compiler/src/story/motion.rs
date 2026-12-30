@@ -308,7 +308,6 @@ pub(super) fn prepare(
             .with_context(|| format!("scenes[{si}].physics"))?;
         let titles = sound::prepare(
             scene,
-            size,
             &story.audio_presets,
             story.bpm.unwrap_or(120.),
             voices,

@@ -1303,6 +1303,23 @@
           "mood"
         ]
       }
+    },
+    "voices": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 2,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        }
+      }
     }
   },
   "$defs": {
@@ -4071,6 +4088,10 @@
                           "curious",
                           "sleepy"
                         ]
+                      },
+                      "voice": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                       }
                     }
                   }
@@ -4809,5 +4830,19 @@
     "recipes": [
       "directions"
     ]
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "voices"
+        ]
+      },
+      "then": {
+        "required": [
+          "directions"
+        ]
+      }
+    }
+  ]
 }

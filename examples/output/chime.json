@@ -1,0 +1,59 @@
+{
+  "characters": [],
+  "environments": [
+    {
+      "id": "setting_harbor_sunset",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "sunset"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 10.15,
+      "environment": "setting_harbor_sunset",
+      "layers": [
+        {
+          "color": "#FFF28D",
+          "gradient": "#FFA120",
+          "id": "parcel",
+          "kind": "star",
+          "size": [
+            79.68,
+            79.68
+          ]
+        }
+      ],
+      "sequence": {
+        "actions": [
+          "meet",
+          {
+            "emotion": "happy",
+            "speaker": "Stella",
+            "text": "Pip, I saved this star for you. पिप, मैंने यह तारा तुम्हारे लिए रखा था।",
+            "voice": "gift"
+          },
+          "pass",
+          {
+            "emotion": "surprised",
+            "speaker": "Pip",
+            "text": "For me? Wow. Thank you, Stella! আমার জন্য? বাহ! ধন্যবাদ, স্টেলা!",
+            "voice": "thanks"
+          },
+          "react"
+        ],
+        "cast": [
+          "Stella",
+          "Pip"
+        ],
+        "object": "parcel",
+        "owner": "Stella"
+      }
+    }
+  ],
+  "title": "Chime"
+}

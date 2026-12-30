@@ -880,3 +880,70 @@ fn cast_scripts_split_preserve_text_and_validate_ownership() {
     }
     assert!(story::expand("Cast Lin and Lin\nThey wait.").is_err());
 }
+
+#[test]
+fn multilingual_recordings_drive_cast_and_round_trip() {
+    let input = include_str!("../../../examples/chime.json");
+    let load = |name: &str| {
+        Ok(match name {
+            "gift" => include_bytes!("../../../examples/gift.wav").to_vec(),
+            "thanks" => include_bytes!("../../../examples/thanks.wav").to_vec(),
+            _ => panic!("unexpected asset {name}"),
+        })
+    };
+    let (movie, plan) = story::compile_with_plan(input, load).unwrap();
+    let plan = plan.unwrap();
+    let board: Value = serde_json::from_str(&plan.storyboard).unwrap();
+    assert!(board.get("voices").is_none());
+    let scene = &board["scenes"][0];
+    assert_eq!(scene["duration"], 10.15);
+    assert_eq!(scene["sequence"]["actions"][1]["voice"], "gift");
+    assert_eq!(scene["sequence"]["actions"][3]["voice"], "thanks");
+    assert!(plan.shots[0].ends_with("10.15s"));
+    for key in ["gift", "thanks", "@Latin", "@Devanagari", "@Bengali"] {
+        assert!(movie.assets.contains_key(key), "{key}");
+    }
+    assert!(movie.source.contains("caption1__run2"));
+    let bytes = movie.encode().unwrap();
+    assert_eq!(
+        bytes,
+        story::compile(&plan.storyboard, load)
+            .unwrap()
+            .encode()
+            .unwrap()
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("local.aiv");
+    std::fs::write(&file, bytes).unwrap();
+    let other = open(&file).unwrap();
+    for t in [7., 2., 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&movie).data(), frame(&other).data());
+    }
+    let p =
+        compile(serde_json::from_str(include_str!("../../../examples/quick-voice.json")).unwrap())
+            .unwrap();
+    assert!(p.assets.contains_key("@MeeteiMayek"));
+}
+
+#[test]
+fn cast_rejects_bad_voice_queues_and_unsupported_glyphs() {
+    let mut v = json!({"title":"Voices","directions":"Cast Ann and Ben\nAnn: One.\nAnn: Two."});
+    for bad in [
+        json!({}),
+        json!({"Ann":[]}),
+        json!({"Ann":["one"]}),
+        json!({"Ann":["a","b","c"]}),
+        json!({"Bob":["one"]}),
+        json!({"Ann":["../one","two"]}),
+    ] {
+        v["voices"] = bad;
+        assert!(compile(v.clone()).is_err());
+    }
+    v["voices"] = json!({"Ann":["bad","bad"]});
+    assert!(story::compile(&v.to_string(), |_| Ok(vec![1, 2])).is_err());
+    assert!(story::compile(&v.to_string(), |_| anyhow::bail!("missing")).is_err());
+    assert!(
+        compile(json!({"title":"Unsupported","directions":"Cast Ann and Ben\nAnn: 你好"})).is_err()
+    );
+}
