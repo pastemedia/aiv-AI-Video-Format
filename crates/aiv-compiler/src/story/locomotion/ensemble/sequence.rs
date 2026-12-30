@@ -20,6 +20,15 @@ pub(in crate::story) struct Plan {
 #[serde(untagged, deny_unknown_fields)]
 enum CueLine {
     Action(Beat),
+    Give {
+        pass: String,
+    },
+    SitDown {
+        sit: String,
+    },
+    StandUp {
+        stand: String,
+    },
     Arrival {
         enter: String,
     },
@@ -39,7 +48,12 @@ enum CueLine {
 impl CueLine {
     fn weight(&self) -> u64 {
         match self {
-            Self::Action(_) | Self::Arrival { .. } | Self::Departure { .. } => 1600,
+            Self::Action(_)
+            | Self::Arrival { .. }
+            | Self::Departure { .. }
+            | Self::Give { .. }
+            | Self::SitDown { .. }
+            | Self::StandUp { .. } => 1600,
             Self::Speech { text, clip_ms, .. } => {
                 clip_ms.map_or_else(|| speech_ms(text), |len| (len + 160).max(750))
             }
@@ -52,6 +66,8 @@ pub(in crate::story) fn speech_ms(text: &str) -> u64 {
 #[derive(Deserialize, Copy, Clone, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Beat {
+    Sit,
+    Stand,
     Enter,
     Exit,
     Meet,
@@ -127,6 +143,7 @@ impl Gesture {
 pub(super) struct Memory {
     cast: Vec<String>,
     present: Vec<bool>,
+    seated: Vec<bool>,
     costumes: Vec<Option<String>>,
     object: Option<Layer>,
     owner: usize,
@@ -277,10 +294,7 @@ impl Plan {
                 (2..=6).contains(&cast.len()),
                 "sequence requires 2–6 actors"
             );
-            ensure!(
-                cast.len() == 2 || self.object.is_none(),
-                "handoffs require a pair"
-            );
+
             ensure!(
                 self.object.is_none() || self.absent.is_empty(),
                 "entrances need free hands"
@@ -300,6 +314,7 @@ impl Plan {
             );
             let object = self.object.map(|id| take_object(s, &id)).transpose()?;
             Memory {
+                seated: vec![false; cast.len()],
                 present: cast.iter().map(|id| !self.absent.contains(id)).collect(),
                 costumes: vec![None; cast.len()],
                 cast,
@@ -357,7 +372,7 @@ impl Plan {
                     Facing::Right
                 } else if i == count - 1 {
                     Facing::Left
-                } else if i * 2 + 1 == count {
+                } else if i * 2 + 1 == count || memory.object.is_some() {
                     Facing::Front
                 } else if side(i) > 0. {
                     Facing::ThreeRight
@@ -372,6 +387,11 @@ impl Plan {
                 },
                 ..Default::default()
             })
+            .collect();
+        let mut chairs: Vec<_> = memory
+            .seated
+            .iter()
+            .map(|&v| v.then_some(memory.close))
             .collect();
         let mut object = memory.object.clone();
         let weighted = self
@@ -395,6 +415,7 @@ impl Plan {
                     duration * (j as u64 * TICKS + k) / (n * TICKS)
                 }
             };
+            let mut recipient = None;
             let mut crossing = None;
             let (beat, speaking) = match cue {
                 CueLine::Arrival { enter } => {
@@ -404,6 +425,18 @@ impl Plan {
                 CueLine::Departure { exit } => {
                     crossing = Some(exit);
                     (Exit, None)
+                }
+                CueLine::Give { pass } => {
+                    recipient = Some(pass);
+                    (Pass, None)
+                }
+                CueLine::SitDown { sit } => {
+                    crossing = Some(sit);
+                    (Sit, None)
+                }
+                CueLine::StandUp { stand } => {
+                    crossing = Some(stand);
+                    (Stand, None)
                 }
                 CueLine::Action(b) => (b, None),
                 CueLine::Speech {
@@ -468,6 +501,76 @@ impl Plan {
                     (Talk, Some((index, pose)))
                 }
             };
+            let mut seated = memory.seated.clone();
+            if matches!(beat, Sit | Stand) {
+                let sitting = beat == Sit;
+                for (i, id) in memory.cast.iter().enumerate() {
+                    if memory.present[i] && crossing.as_ref().is_none_or(|who| who == id) {
+                        seated[i] = sitting;
+                        if sitting {
+                            ensure!(
+                                chairs[i].is_none_or(|close| close == memory.close),
+                                "use a new scene to reposition a chair"
+                            );
+                            chairs[i] = Some(memory.close);
+                        }
+                    }
+                }
+                ensure!(
+                    seated != memory.seated,
+                    "sit or stand needs an onstage actor changing posture"
+                );
+            } else if matches!(beat, Meet | Part | Pass | Handshake | Enter | Exit) {
+                ensure!(
+                    !memory.seated.contains(&true),
+                    "stand before moving or exchanging an object"
+                );
+            }
+            let receiver = if beat == Pass {
+                let i = if let Some(id) = recipient {
+                    memory
+                        .cast
+                        .iter()
+                        .position(|name| name == &id)
+                        .context("unknown pass recipient")?
+                } else {
+                    ensure!(pair, "name a group recipient with pass");
+                    1 - memory.owner
+                };
+                ensure!(i.abs_diff(memory.owner) == 1, "pass to an adjacent actor");
+                i
+            } else {
+                memory.owner
+            };
+            if !pair {
+                let focus = speaking
+                    .map(|(i, _)| i)
+                    .or((beat == Pass).then_some(receiver));
+                for (i, actor) in actors.iter_mut().enumerate() {
+                    let target = focus.map(|f| {
+                        if f != i {
+                            f
+                        } else {
+                            (0..count)
+                                .filter(|j| *j != i && memory.present[*j])
+                                .min_by_key(|j| j.abs_diff(i))
+                                .unwrap_or(i)
+                        }
+                    });
+                    let x = target.map_or(0., |j| (j as f64 - i as f64).clamp(-1., 1.) * 0.85);
+                    let down = if beat == Pass {
+                        0.8
+                    } else {
+                        target.map_or(0., |j| {
+                            (f64::from(u8::from(seated[j])) - f64::from(u8::from(seated[i]))) * 0.5
+                        })
+                    };
+                    actor
+                        .facial
+                        .get_or_insert_with(Default::default)
+                        .glance(start, end, x, down);
+                }
+            }
             let mut next = memory.present.clone();
             if matches!(beat, Enter | Exit) {
                 ensure!(object.is_none(), "entrances and exits need free hands");
@@ -504,11 +607,14 @@ impl Plan {
             match beat {
                 Pass | Handshake => {
                     let start = if moving { 8 } else { 0 };
+                    let focus = (slot(memory.owner, true, true)[0]
+                        + slot(if beat == Handshake { 1 } else { receiver }, true, true)[0])
+                        / 2.;
                     s.cuts
-                        .push((time(start), Shot::Detail([mid, y + 20. * scale], scale)));
+                        .push((time(start), Shot::Detail([focus, y + 20. * scale], scale)));
                     s.cuts.push((time(TICKS), Shot::Wide));
                 }
-                Meet | Part | Enter | Exit => s.cuts.push((time(0), Shot::Wide)),
+                Meet | Part | Enter | Exit | Sit | Stand => s.cuts.push((time(0), Shot::Wide)),
                 _ => {}
             }
             if beat == React {
@@ -589,9 +695,19 @@ impl Plan {
                     } else {
                         Sample::default()
                     };
+                    let sit_amount = match (memory.seated[i], seated[i]) {
+                        (true, true) => 1.,
+                        (false, true) => smooth(t),
+                        (true, false) => 1. - smooth(t),
+                        _ => 0.,
+                    };
+                    if sit_amount > 0. {
+                        p = p.mix(posture(Action::Sit, dir), sit_amount);
+                    }
                     let holder = i == memory.owner;
                     let mut hand = [58., 36.];
                     match beat {
+                        Pass if !pair => {}
                         Pass if !approach || walk >= 1. => {
                             let [x, dy] = parcel(u);
                             hand = [108. + if holder { x } else { -x }, dy];
@@ -632,8 +748,52 @@ impl Plan {
                         }
                         _ => {}
                     }
+                    if !pair && object.is_some() && (holder || i == receiver) {
+                        let rest = |j: usize| {
+                            if j == 0 {
+                                58.
+                            } else if j == count - 1 {
+                                -58.
+                            } else {
+                                0.
+                            }
+                        };
+                        let mut x = rest(memory.owner);
+                        let mut dy = 36.;
+                        let mut weight = if holder { 1. } else { 0. };
+                        let mut free = 1.;
+                        if beat == Pass && (!approach || walk >= 1.) {
+                            let distance = (receiver as f64 - memory.owner as f64) * 205.;
+                            let a = smooth((u - 0.08) / 0.36);
+                            let b = smooth((u - 0.56) / 0.36);
+                            x = lerp(lerp(x, distance / 2., a), distance + rest(receiver), b);
+                            dy -= 18. * (a - b);
+                            weight = if holder {
+                                1. - smooth((u - 0.56) / 0.18)
+                            } else {
+                                smooth((u - 0.26) / 0.18)
+                            };
+                            free = if holder { 1. - a } else { b };
+                            if !holder {
+                                x -= distance;
+                            }
+                        }
+                        hand = [x * dir, dy];
+                        if i == 0 || i == count - 1 {
+                            reach(&mut p, dir, hand, weight);
+                        } else {
+                            for (arm, sign) in [-1., 1.].into_iter().enumerate() {
+                                let w = if x * sign < 0. { free } else { 1. };
+                                p.arms[arm] = blend(
+                                    p.arms[arm],
+                                    motion::solve([x - sign * 62., dy + 26.], sign),
+                                    weight * w,
+                                );
+                            }
+                        }
+                    }
                     if holder && let Some(prop) = &mut object {
-                        if beat != Pass || (approach && walk < 1.) {
+                        if pair && (beat != Pass || (approach && walk < 1.)) {
                             reach(&mut p, dir, hand, 1.);
                         }
                         let center = Some([
@@ -651,7 +811,10 @@ impl Plan {
                             })
                         }
                     }
-                    if at == 0 {
+                    if at == 0 && memory.seated[i] {
+                        p.emit(l, origin, scale, at, dir);
+                        l.center = l.keys.pop().unwrap().center;
+                    } else if at == 0 {
                         l.stride_frames.push(Frame {
                             arms: p.arms,
                             ..Default::default()
@@ -661,10 +824,26 @@ impl Plan {
                     }
                 }
             }
+            memory.seated = seated;
             memory.present = next;
             memory.close = close;
             if beat == Pass {
-                memory.owner = 1 - memory.owner;
+                memory.owner = receiver;
+            }
+        }
+        for (i, needed) in chairs.into_iter().enumerate() {
+            if let Some(close) = needed {
+                s.layers.push(Layer {
+                    kind: "prop".into(),
+                    prop: Some(props::Kind::Chair),
+                    id: Some(format!("seat{}", i + 1)),
+                    center: Some([
+                        slot(i, close, true)[0] - 58. * side(i) * scale,
+                        memory.floor - 67.5 * scale,
+                    ]),
+                    size: Some([106. * scale, 135. * scale]),
+                    ..Default::default()
+                });
             }
         }
         s.layers.extend(actors);

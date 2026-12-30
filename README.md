@@ -11,6 +11,15 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Seated dialogue and group handoffs
+
+[Watch Roundtable](examples/output/roundtable.mp4) · [Open the AIV](examples/output/roundtable.aiv) ·
+[Edit the JSON](examples/roundtable.json) · [Script guide](docs/ai.md#seated-conversations-and-group-handoffs)
+
+Choose **AI story → Seating demo**. Use `They sit.` for automatic chairs,
+then `They stand.` before a handoff. With `Cast Ari, Bea, Max`, the line
+`Ari gives Max a star.` sends the star through Bea's hands.
+
 ## Group conversations
 
 [Watch Crew](examples/output/crew.mp4) · [Open the AIV](examples/output/crew.aiv) ·
@@ -421,7 +430,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 40** is available for testing. The format is
+**Desktop 1.0 release candidate 41** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -561,5 +570,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC40 reads the 0.1 through 0.5 samples and RC1–RC39 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC41 reads the 0.1 through 0.5 samples and RC1–RC40 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

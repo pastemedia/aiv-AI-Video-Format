@@ -89,7 +89,7 @@ the whole group. See [Roll call](../examples/quick-group.json).
 An actor whose first entrance or exit is an entrance starts offstage,
 even when it comes after a location change. Other actors start onstage.
 A repeated entrance or exit that changes nobody's position fails, as
-does a speech cue for an absent actor. Keep handshakes and gifts to two
+does a speech cue for an absent actor. Keep handshakes to two
 actors. Use sequences without props for entrances and exits.
 
 Each crossing takes one action beat. In expanded JSON, use
@@ -98,6 +98,43 @@ Each crossing takes one action beat. In expanded JSON, use
 and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
+
+## Seated conversations and group handoffs
+
+Try [Roundtable](../examples/roundtable.json) or
+[Save a seat](../examples/quick-seat.json). In Studio, choose **AI story →
+Seating demo** to see three actors sit, talk and pass a star.
+
+```text
+Cast Ari, Bea, Max
+Scene forest at sunset
+They sit.
+Ari (curious): Who found the star?
+Bea (happy): Max did!
+Scene forest at night
+They stand.
+Ari gives Max a star.
+Max (happy): Let's put it back in the sky!
+```
+
+- Use `Bea sits.` or `Bea stands.` for one actor. `They sit.` and
+  `They stand.` affect everyone onstage. At least one actor must change
+  posture. The compiler adds a chair behind each participating actor.
+  A continued scene keeps the seated pose until the actor stands.
+- Stand everyone up before moving or exchanging a prop. Use a new scene
+  to reposition chairs. To walk to a specific chair or bench in a custom
+  set, use `goTo` on a character layer.
+- In a group, listeners look toward the speaker. The speaker looks at a
+  nearby listener. The gaze shifts toward the recipient during a handoff.
+- Give one star, ball or box to anyone in the cast. In this example the
+  star goes from Ari to Bea and then from Bea to Max. Each step takes
+  one beat. The holder and object carry across automatic cuts. Only the
+  current holder can give it away.
+- In expanded JSON use `"sit"`, `"stand"`, `{"sit":"Bea"}` or
+  `{"stand":"Bea"}` in `sequence.actions`. For groups specify adjacent
+  recipients in order, for example `[{"pass":"Bea"},{"pass":"Max"}]`.
+  Supply the prop layer ID in `sequence.object` and the original holder
+  in `sequence.owner`. Pairs can still use `"pass"`.
 
 ## Recurring actors and costume changes
 
@@ -343,6 +380,10 @@ pixels below the starting center. To guide it, use these rectangle hints.
 - A box resting on the floor triggers a jump. Use `"surface":"obstacle"`
   to mark a prop too. Allow 60 pixels of space each side, at most 180
   pixels of width and 145 of height. These distances scale with the actor.
+  When two low obstacles leave too little landing space, the route planner
+  combines them into one jump if the total span including clearance fits
+  within 300 scaled pixels. This applies to static obstacles on a side-view
+  route. Wider clusters require a different layout.
 - A repeated rectangle with `"count":4,"step":[60,-30],"size":[60,140]`
   forms four touching treads. The first top is 30 above the lower floor.
   The reverse route descends. Use `"surface":"stairs"` to require a valid

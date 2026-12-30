@@ -1053,7 +1053,7 @@ fn cast_group_validates_presence_across_cuts() {
         "Cast A, B, A\nThey enter.",
         "Cast A, B, C\nC: Too early.\nScene city at night\nC enters.",
         "Cast A, B, C\nC exits.\nScene forest at day\nC: Too late.",
-        "Cast A, B, C\nA gives B a star.",
+        "Cast A, B, C\nA gives B a star.\nA gives C the star.",
         "Cast A, B, C\nThey shake hands.",
         "Cast A, B, C\nD enters.",
         "Cast A, B, C\nA enters.\nA enters.",
@@ -1069,4 +1069,81 @@ fn cast_group_validates_presence_across_cuts() {
     }
     let board = serde_json::from_str(include_str!("../../../examples/quick-group.json")).unwrap();
     compile(board).unwrap();
+}
+
+#[test]
+fn seated_relay_round_trip_and_continuity() {
+    let input = include_str!("../../../examples/roundtable.json");
+    let (p, plan) = story::compile_with_plan(input, |_| panic!("external file")).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    let actions = &board["scenes"][1]["sequence"]["actions"];
+    assert_eq!(actions[1], json!({"pass":"Bea"}));
+    assert_eq!(actions[2], json!({"pass":"Max"}));
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(board).unwrap().encode().unwrap());
+    let a = &p.movie.scenes[0];
+    let b = &p.movie.scenes[1];
+    for id in ["Ari", "Bea", "Max", "parcel"] {
+        let first = a.nodes.iter().find(|n| n.id == id).unwrap();
+        let second = b.nodes.iter().find(|n| n.id == id).unwrap();
+        assert_eq!(first.moves.last().unwrap().to, second.center);
+    }
+    assert_eq!(p.source.matches("Object seat3 image").count(), 2);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("relay.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    for t in [8.93, 4.95, 1.57, 7.33, 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    compile(serde_json::from_str(include_str!("../../../examples/quick-seat.json")).unwrap())
+        .unwrap();
+}
+
+#[test]
+fn cast_validates_seats_and_relay_ownership() {
+    for body in [
+        "A stands.",
+        "D sits.",
+        "They sit.\nA sits.",
+        "A sits.\nThey part.",
+        "B sits.\nA gives C a star.",
+        "A gives C a star.\nB gives A the star.",
+    ] {
+        assert!(
+            story::expand(&format!("Cast A, B, C\n{body}")).is_err(),
+            "{body}"
+        );
+    }
+    let script = format!(
+        "Cast A, B, C\n{}C gives A a star.\nA gives C the star.",
+        "They wait.\n".repeat(7)
+    );
+    let (p, plan) = story::compile_with_plan(&script, |_| panic!("asset")).unwrap();
+    assert_eq!(p.movie.scenes.len(), 2);
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        board["scenes"][1]["sequence"]["actions"][0],
+        json!({"pass":"A"})
+    );
+}
+
+#[test]
+fn close_obstacles_share_a_jump_in_both_directions() {
+    for reverse in [false, true] {
+        let mut v: Value =
+            serde_json::from_str(include_str!("../../../examples/quick-go.json")).unwrap();
+        let layers = v["scenes"][0]["layers"].as_array_mut().unwrap();
+        if reverse {
+            layers[1]["center"] = json!([160, 525]);
+            layers[2]["center"] = json!([940, 390]);
+        }
+        layers.push(json!({"kind":"rect","surface":"obstacle","center":[440,560],"size":[40,40]}));
+        layers.push(json!({"kind":"rect","surface":"obstacle","center":[510,550],"size":[40,60]}));
+        assert!(compile(v.clone()).unwrap().source.contains("to 475,259 "));
+        v["scenes"][0]["layers"][4]["size"] = json!([180, 60]);
+        v["scenes"][0]["layers"][4]["center"] = json!([565, 550]);
+        assert!(compile(v).is_err());
+    }
 }

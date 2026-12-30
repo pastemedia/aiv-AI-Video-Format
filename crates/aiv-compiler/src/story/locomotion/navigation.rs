@@ -247,14 +247,39 @@ fn plan(
                 "obstacle too high or wide for goTo"
             );
             let margin = dir * (s.width / 2. + 60. * scale);
-            route.travel(s.center[0] - margin, route.floor, Action::Walk, None, None)?;
-            route.travel(
-                s.center[0] + margin,
-                route.floor,
-                Action::Jump,
-                None,
-                Some(1.6 * rise + 35. * scale),
-            )?;
+            // Adjacent obstacles can leave no flat landing between jumps.
+            // Replace the previous jump with one spanning both clearances.
+            let mut takeoff = s.center[0] - margin;
+            let mut landing = s.center[0] + margin;
+            let mut height = 1.6 * rise + 35. * scale;
+            if (takeoff - route.x) * dir < 0.
+                && route.moves.last().is_some_and(|m| m.action == Action::Jump)
+            {
+                let previous = route.moves.pop().unwrap();
+                let old_end = route.x;
+                route.x = route.moves.last().and_then(|m| m.to).map_or(x, |p| p[0]);
+                if (route.x - takeoff) * dir > 0. {
+                    if let Some(walk) = route.moves.last_mut().filter(|m| m.action == Action::Walk)
+                    {
+                        walk.at -= (route.x - takeoff) * dir / scale;
+                        ensure!(walk.at > 0., "obstacle overlaps the preceding route");
+                        walk.to.as_mut().unwrap()[0] = takeoff;
+                        route.x = takeoff;
+                    }
+                } else {
+                    takeoff = route.x;
+                }
+                if (old_end - landing) * dir > 0. {
+                    landing = old_end;
+                }
+                ensure!(
+                    (landing - takeoff) * dir <= 300. * scale,
+                    "combined obstacles too wide for goTo"
+                );
+                height = height.max(previous.height.unwrap());
+            }
+            route.travel(takeoff, route.floor, Action::Walk, None, None)?;
+            route.travel(landing, route.floor, Action::Jump, None, Some(height))?;
         }
     }
     route.travel(end, route.floor, Action::Walk, None, None)?;

@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Seat actors and pass a prop
+
+Choose **AI story → Seating demo → Preview**. Scrub through the cut
+from sunset to night, then watch the star change hands twice. Choose
+**Expand scenes** to edit the recipients individually. See the
+[script guide](ai.md#seated-conversations-and-group-handoffs).
+
 ## Direct a group
 
 Choose **AI story → Group demo → Preview** for Crew. Watch Zoe enter

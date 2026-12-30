@@ -67,6 +67,8 @@ impl Cast<'_> {
             "they enter" => "enter",
             "they exit" => "exit",
             "they meet" => "meet",
+            "they sit" => "sit",
+            "they stand" => "stand",
             "they wait" => "wait",
             "they part" => "part",
             "they react" => "react",
@@ -77,6 +79,16 @@ impl Cast<'_> {
                 "handshake"
             }
             _ => match words.as_slice() {
+                [actor, verb]
+                    if verb.eq_ignore_ascii_case("sits") || verb.eq_ignore_ascii_case("stands") =>
+                {
+                    self.actor(actor)?;
+                    return Ok(if verb.eq_ignore_ascii_case("sits") {
+                        json!({"sit":actor})
+                    } else {
+                        json!({"stand":actor})
+                    });
+                }
                 [actor, verb]
                     if verb.eq_ignore_ascii_case("enters")
                         || verb.eq_ignore_ascii_case("exits") =>
@@ -92,9 +104,9 @@ impl Cast<'_> {
                     if verb.eq_ignore_ascii_case("gives")
                         && matches!(article.to_ascii_lowercase().as_str(), "a" | "the") =>
                 {
-                    ensure!(self.names.len() == 2, "handoffs require a pair");
+                    let receiver = self.actor(to)?;
                     let giver = self.actor(from)?;
-                    ensure!(giver != self.actor(to)?, "give to the other actor");
+                    ensure!(giver != receiver, "give to the other actor");
                     ensure!(!self.handshake, "handshake needs free hands");
                     let kind = match kind.to_ascii_lowercase().as_str() {
                         "ball" => "ball",
@@ -110,9 +122,22 @@ impl Cast<'_> {
                     ensure!(
                         self.holder.is_none_or(|h| h == giver),
                         "{} holds the {kind}",
-                        self.names[1 - giver]
+                        self.names[self.holder.unwrap_or(giver)]
                     );
-                    self.holder = Some(1 - giver);
+                    self.holder = Some(receiver);
+                    if self.names.len() > 2 {
+                        // Relay through neighbors instead of stretching an arm across the cast.
+                        let mut actions = vec![];
+                        for step in 1..=giver.abs_diff(receiver) {
+                            let i = if giver < receiver {
+                                giver + step
+                            } else {
+                                giver - step
+                            };
+                            actions.push(json!({"pass":self.names[i]}));
+                        }
+                        return Ok(Value::Array(actions));
+                    }
                     "pass"
                 }
                 _ => bail!(
@@ -218,10 +243,13 @@ pub(super) fn expand(
             );
             continue;
         }
-        count += 1;
+        let actions = match cast.beat(line).context(reader.at.clone())? {
+            Value::Array(actions) => actions,
+            action => vec![action],
+        };
+        count += actions.len();
         ensure!(count <= 100, "maximum 100 script beats");
-        let action = cast.beat(line).context(reader.at.clone())?;
-        locations.last_mut().unwrap().actions.push(action);
+        locations.last_mut().unwrap().actions.extend(actions);
     }
     ensure!(
         locations.last().is_some_and(|l| !l.actions.is_empty()),
@@ -250,11 +278,19 @@ pub(super) fn expand(
             if scenes.is_empty() {
                 scene["sequence"]["cast"] = json!(cast.names);
                 if let Some((kind, owner)) = cast.prop {
-                    let key = ["parcel", "parcel1", "parcel2"]
-                        .into_iter()
-                        .find(|id| !cast.names.contains(id))
-                        .unwrap();
-                    let scale = (size[0] as f64 / 880.).min(size[1] as f64 * 0.83 / 450.);
+                    let key = [
+                        "parcel", "parcel1", "parcel2", "parcel3", "parcel4", "parcel5", "parcel6",
+                    ]
+                    .into_iter()
+                    .find(|id| !cast.names.contains(id))
+                    .unwrap();
+                    let scale = (size[0] as f64
+                        / if cast.names.len() == 2 {
+                            880.
+                        } else {
+                            cast.names.len() as f64 * 254.
+                        })
+                    .min(size[1] as f64 * 0.83 / 450.);
                     let prop = match kind {
                         "ball" => {
                             json!({"id":key,"kind":"circle","radius":24.*scale,"color":"#FC8143","gradient":"#C22752"})

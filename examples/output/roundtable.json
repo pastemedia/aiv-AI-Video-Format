@@ -1,0 +1,86 @@
+{
+  "characters": [],
+  "environments": [
+    {
+      "id": "setting_forest_sunset",
+      "landscape": "forest",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_forest_night",
+      "landscape": "forest",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 4.93,
+      "environment": "setting_forest_sunset",
+      "layers": [
+        {
+          "color": "#FFF28D",
+          "gradient": "#FFA120",
+          "id": "parcel",
+          "kind": "star",
+          "size": [
+            79.68,
+            79.68
+          ]
+        }
+      ],
+      "sequence": {
+        "actions": [
+          "sit",
+          {
+            "emotion": "curious",
+            "speaker": "Ari",
+            "text": "Who found the star?"
+          },
+          {
+            "emotion": "happy",
+            "speaker": "Bea",
+            "text": "Max did!"
+          }
+        ],
+        "cast": [
+          "Ari",
+          "Bea",
+          "Max"
+        ],
+        "object": "parcel",
+        "owner": "Ari"
+      }
+    },
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 7.33,
+      "environment": "setting_forest_night",
+      "sequence": {
+        "actions": [
+          "stand",
+          {
+            "pass": "Bea"
+          },
+          {
+            "pass": "Max"
+          },
+          {
+            "emotion": "happy",
+            "speaker": "Max",
+            "text": "Let's put it back in the sky!"
+          }
+        ],
+        "continue": true
+      }
+    }
+  ],
+  "title": "Roundtable"
+}

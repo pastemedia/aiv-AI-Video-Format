@@ -70,6 +70,21 @@ pub(in crate::story) struct Controls {
     blinks: Option<Vec<f64>>,
     gaze: Vec<Look>,
 }
+impl Controls {
+    pub(in crate::story) fn glance(&mut self, start: u64, end: u64, x: f64, y: f64) {
+        if let Some(previous) = self.gaze.last() {
+            self.gaze.push(Look {
+                at: seconds(start),
+                ..previous.clone()
+            });
+        }
+        self.gaze.push(Look {
+            at: seconds(start + ((end - start) / 4).min(180)),
+            x,
+            y,
+        });
+    }
+}
 pub(in crate::story) fn validate(presets: &[Preset]) -> Result<()> {
     ensure!(presets.len() <= 64, "maximum 64 face presets");
     let mut ids = BTreeSet::new();

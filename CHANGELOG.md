@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.41
+
+Adds Cast seating, speaker gaze, group handoffs and combined jumps over
+nearby obstacles. Includes Roundtable and opens RC40 projects.
+
 ## 1.0.0-rc.40
 
 Supports Cast conversations with two to six actors, individual and group
