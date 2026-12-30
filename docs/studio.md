@@ -47,7 +47,7 @@ projects, launch Studio twice. Save before closing the launcher.
 New starts a six-second scene. The plus sign beside Scenes appends three
 seconds. Use Project for canvas size, duration and FPS. Select a scene
 and choose Edit scene to change its length. Click the scene row to edit the background and project title.
-Import accepts local PNG, restricted SVG and 48 kHz PCM16 WAV files. It
+Import accepts local PNG, JPEG, restricted SVG and 48 kHz PCM16 WAV files. It
 places images in the active scene or adds an audio clip starting at scene
 time zero. Click an asset to inspect it, extract it, add it again or copy its alias.
 Click an audio track name to adjust timing, gain and fades. Unused assets stay in session memory for

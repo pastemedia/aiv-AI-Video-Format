@@ -109,3 +109,73 @@ fn cli_checks_before_publication() {
     assert!(!run().status.success());
     assert_eq!(open(&file).unwrap().movie.frames(), 270);
 }
+
+const FLIGHT: &str = include_str!("../../../examples/flight.json");
+
+#[test]
+fn svg_artwork_is_reused_and_safe() {
+    let compile =
+        |input: &str| aiv_compiler::story::compile(input, |_| panic!("unexpected file lookup"));
+    let p = compile(FLIGHT).unwrap();
+    assert_eq!(p.assets.len(), 4);
+    assert_eq!(p.source.matches("Asset: cloud").count(), 5);
+    let d = tempfile::tempdir().unwrap();
+    let file = d.path().join("art.aiv");
+    fs::write(&file, p.encode().unwrap()).unwrap();
+    let restored = open(&file).unwrap();
+    assert_eq!(p.assets, restored.assets);
+    assert_eq!(
+        render(&p.movie, &p.assets, 144000., [320, 180])
+            .unwrap()
+            .data(),
+        render(&restored.movie, &restored.assets, 144000., [320, 180])
+            .unwrap()
+            .data()
+    );
+    for bad in [
+        "<script/>",
+        "<image href='https://example.invalid'/>",
+        "<g onclick='x'/>",
+        "<rect fill='url(#x)'/>",
+    ] {
+        assert!(compile(&FLIGHT.replacen("<path", &format!("{bad}<path"), 1)).is_err());
+    }
+    assert!(compile(&FLIGHT.replace("\"asset\":\"plane\"", "\"asset\":\"../plane\"")).is_err());
+    assert!(compile(&FLIGHT.replace("\"id\":\"plane\"", "\"id\":\"cloud\"")).is_err());
+}
+
+#[test]
+fn png_and_jpeg_stills() {
+    let png = tiny_skia::Pixmap::new(1, 1).unwrap().encode_png().unwrap();
+    let mut json = serde_json::json!({"title":"Stills","scenes":[{"duration":2,"layers":[{"kind":"image","asset":"hero","size":[640,360]}]}]});
+    let file = serde_json::to_string(&json).unwrap();
+    let p = aiv_compiler::story::compile(&file, |alias| {
+        assert_eq!(alias, "hero");
+        Ok(png.clone())
+    })
+    .unwrap();
+    assert_eq!(p.assets["hero"], png);
+    let timeline = open(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/output/timeline.aiv"),
+    )
+    .unwrap();
+    let media = &timeline.assets["sync"];
+    let start = u32::from_le_bytes(media[12..16].try_into().unwrap()) as usize;
+    let end = u32::from_le_bytes(media[16..20].try_into().unwrap()) as usize;
+    let converted =
+        aiv_compiler::story::compile(&file, |_| Ok(media[start..end].to_vec())).unwrap();
+    assert!(aiv_assets::is_png(&converted.assets["hero"]));
+    assert_eq!(
+        aiv_assets::image_size(&converted.assets["hero"]).unwrap(),
+        [1280, 720]
+    );
+    json["art"] = serde_json::json!([{"id":"hero","png":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}]);
+    let inline = aiv_compiler::story::compile(&json.to_string(), |_| panic!()).unwrap();
+    assert_eq!(
+        aiv_assets::image_size(&inline.assets["hero"]).unwrap(),
+        [1, 1]
+    );
+    json["art"][0]["png"] = "not base64".into();
+    assert!(aiv_compiler::story::compile(&json.to_string(), |_| panic!()).is_err());
+}

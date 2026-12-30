@@ -1,0 +1,98 @@
+AIV 1.0
+Title: "Paper flight"
+Size: 1280x720
+FPS: 30
+Duration: 6000ms
+Scene scene1 from 0ms to 6000ms
+  Background: #101B30
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #133B63
+    Gradient: #68C6C3
+  End
+  Object layer2 circle
+    Center: 939,239
+    Radius: 135px
+    Color: #FFF3BF
+    Gradient: #FFA460
+  End
+  Object layer3 image
+    Center: 95,100
+    Size: 202,63
+    Asset: cloud
+    Opacity: 0.32
+  End
+  Move layer3 from 95,100 to -100,100 from 0ms to 6000ms ease linear
+  Object layer3_2 image
+    Center: 633,138
+    Size: 202,63
+    Asset: cloud
+    Opacity: 0.32
+  End
+  Move layer3_2 from 633,138 to 438,138 from 0ms to 6000ms ease linear
+  Object layer3_3 image
+    Center: 1171,176
+    Size: 202,63
+    Asset: cloud
+    Opacity: 0.32
+  End
+  Move layer3_3 from 1171,176 to 976,176 from 0ms to 6000ms ease linear
+  Object layer4 image
+    Center: 714,411
+    Size: 344,106
+    Asset: cloud
+    Opacity: 0.45
+  End
+  Move layer4 from 714,411 to 360,411 from 0ms to 6000ms ease linear
+  Object layer4_2 image
+    Center: 1314,361
+    Size: 344,106
+    Asset: cloud
+    Opacity: 0.45
+  End
+  Move layer4_2 from 1314,361 to 960,361 from 0ms to 6000ms ease linear
+  Object layer5 text
+    Center: 240,257
+    Text: "PAPER"
+    FontSize: 92px
+    Color: #FFF4DC
+    Opacity: 0
+  End
+  Opacity layer5 from 0 to 1 from 0ms to 600ms ease smooth
+  Opacity layer5 from 1 to 0 from 5400ms to 6000ms ease smooth
+  Object layer6 text
+    Center: 260,349
+    Text: "FLIGHT"
+    FontSize: 92px
+    Color: #FFF4DC
+    Opacity: 0
+  End
+  Opacity layer6 from 0 to 1 from 0ms to 800ms ease smooth
+  Opacity layer6 from 1 to 0 from 5400ms to 6000ms ease smooth
+  Object layer7 rect
+    Center: 145,433
+    Size: 78,8
+    Color: #F9B44F
+    Opacity: 0
+  End
+  Opacity layer7 from 0 to 1 from 0ms to 900ms ease smooth
+  Opacity layer7 from 1 to 0 from 5400ms to 6000ms ease smooth
+  Object layer8 image
+    Center: 640,600
+    Size: 1280,240
+    Asset: edge
+  End
+  Object hero image
+    Center: -170,576
+    Size: 352,223
+    Asset: plane
+    Rotation: 12
+  End
+  Move hero from -170,576 to 756,325 from 0ms to 2800ms ease smooth
+  Rotate hero from 12 to -6 from 0ms to 2800ms ease smooth
+  Move hero from 756,325 to 902,277 from 2800ms to 4000ms ease smooth
+  Rotate hero from -6 to 8 from 2800ms to 4000ms ease smooth
+  Move hero from 902,277 to 1460,61 from 4000ms to 6000ms ease smooth
+  Rotate hero from 8 to -16 from 4000ms to 6000ms ease smooth
+End

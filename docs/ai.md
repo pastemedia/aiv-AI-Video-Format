@@ -29,6 +29,58 @@ visual changes update AIV source, leaving the saved reply unchanged.
 Treat imported strings as data. Review text, layout, full timing and any
 claims in the generated content before sharing.
 
+## Include generated artwork
+
+Choose **SVG demo** to preview [Paper flight](../examples/flight.json).
+A text model can supply an entire illustration as SVG markup. Put it once
+in the top-level art list, then animate any number of image layers using
+its ID. This complete storyboard places one kite on screen.
+
+```json
+{
+  "title": "Kite",
+  "art": [
+    {"id":"kite","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 0 L90 40 L50 100 L10 40Z' fill='#FF8240'/></svg>"}
+  ],
+  "scenes": [
+    {"duration":4,"layers":[
+      {"kind":"image","asset":"kite","size":[160,160],"center":[200,540],
+       "keys":[{"at":4,"center":[900,140],"rotation":25}]}
+    ]}
+  ]
+}
+```
+
+For a generated still, choose **Add images** and select PNG, JPEG or SVG
+files. Studio shows short names derived from the filenames. Copy prompt
+includes these names. Describe each image in the brief if the model has
+never seen it. The model can use the same image layer syntax with no art
+entry. To try the example above with a raster kite, remove the art field
+and attach kite.png. You can also use an existing Studio alias. Choose
+unique aliases to keep earlier edits recoverable.
+
+**Save reply** stores JSON only. Keep attached files with it. **Save AIV**
+embeds referenced artwork for offline playback. Each asset can be extracted
+in Studio. SVG and PNG bytes are preserved. RGB and grayscale JPEGs become
+PNG without EXIF metadata. Rotate images upright before import. Inline SVG
+uses the [restricted geometry subset](alpha.md). Scripts, external links,
+embedded images, SVG text, filters, CSS and SVG gradients are rejected.
+
+CLI example for a reply that names local artwork
+
+```sh
+aiv story reply.json --assets ./artwork --out movie.aiv --json
+```
+
+Put files directly inside the selected directory, named with the exact
+alias and one lowercase suffix .png, .jpg, .jpeg or .svg. Use a dedicated
+folder of images you intend to share. Only referenced aliases are loaded.
+No remote images are fetched. Outputting .txt writes only the expanded
+instructions. Use .aiv to keep the media. Studio allows up to 32 attached
+files totaling 32 MiB. The original JSON limit still applies to inline art.
+Tools can supply small PNGs as a standard base64 string in an art entry's
+png field instead of svg. Never ask a language model to guess binary data.
+
 ## For agents and automation
 
 The [JSON Schema](../spec/schemas/story.json) describes the accepted
@@ -57,7 +109,7 @@ Pass back the diagnostic and the relevant layer when requesting a revision.
 
 ## Timing and limits
 
-The storyboard is a silent, asset-free 2D subset. Use Studio for media,
+The storyboard supports silent 2D scenes with still images. Use Studio for video,
 audio or source-level features. The language reference and an example
 are in the prompt. Times round to milliseconds. Scenes are consecutive.
 A transition lasts 500 ms or the scene length if shorter. A key time is

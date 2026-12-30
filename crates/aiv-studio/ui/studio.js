@@ -408,7 +408,11 @@ async function edit(source, options = {}) {
   flags();
   const prev = snapshot();
   try {
-    const next = await (await api("edit/" + doc.revision, source)).json();
+    const next = await (
+      options.story
+        ? await api("apply-story/" + doc.revision + "/files", options.story)
+        : await api("edit/" + doc.revision, source)
+    ).json();
     if (options.stack) {
       options.stack.pop();
       record(options.stack === historyBack ? historyAhead : historyBack, prev);

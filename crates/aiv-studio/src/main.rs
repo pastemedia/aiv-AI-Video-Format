@@ -6,6 +6,7 @@ use aiv_assets::Assets;
 use aiv_compiler::{Project, compile_source};
 use aiv_container::MIB;
 use anyhow::{Context, Result, bail, ensure};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::json;
 use std::{
     io::{Read, Write},
@@ -58,6 +59,48 @@ impl Editor {
             job: None,
         }
     }
+    fn storyboard(&self, req: &mut Request, files: bool) -> Result<Project> {
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Upload {
+            story: String,
+            files: std::collections::BTreeMap<String, String>,
+        }
+        let upload = if files {
+            serde_json::from_slice::<Upload>(&content(req, 48 * MIB)?)?
+        } else {
+            Upload {
+                story: String::from_utf8(content(req, MIB)?)?,
+                files: Default::default(),
+            }
+        };
+        ensure!(upload.files.len() <= 32, "attach up to 32 images");
+        let project = aiv_compiler::story::compile(&upload.story, |alias| {
+            if let Some(encoded) = upload.files.get(alias) {
+                return Ok(STANDARD.decode(encoded)?);
+            }
+            self.pool
+                .get(alias)
+                .cloned()
+                .context("attach a PNG, JPEG or SVG with this name")
+        })?;
+        let mut bytes = self.pool.values().map(Vec::len).sum::<usize>();
+        for (alias, data) in &project.assets {
+            if alias.starts_with('@') {
+                continue;
+            }
+            if let Some(existing) = self.pool.get(alias) {
+                ensure!(
+                    existing == data,
+                    "Asset {alias} already exists with different artwork. Choose a new name to preserve undo."
+                );
+            } else {
+                bytes += data.len();
+            }
+        }
+        ensure!(bytes <= 128 * MIB, "Studio asset budget exceeded");
+        Ok(project)
+    }
     fn state(&self) -> Result<Vec<u8>> {
         let p = &self.project;
         let mut sizes = std::collections::BTreeMap::new();
@@ -106,6 +149,10 @@ impl Editor {
                 "prompt.txt" => (
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
+                ),
+                "flight.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/flight.json").to_vec(),
                 ),
                 "story.json" => (
                     "application/json",
@@ -161,14 +208,17 @@ impl Editor {
                 return Ok(("application/octet-stream", frame.take()));
             }
             "story" => {
-                let source =
-                    aiv_compiler::story::expand(std::str::from_utf8(&content(req, MIB)?)?)?;
-                let story = compile_source(source, &Assets::new())?;
+                let story = self.storyboard(req, arg == "files")?;
+                let movie = &story.movie;
+                let index = (movie.scenes[0].end * movie.fps[0] as u64) / 96000;
+                let size = preview_size(movie.size);
+                let frame = aiv_render_cpu::render(movie, &story.assets, movie.tick(index), size)?;
                 return Ok((
                     json,
-                    serde_json::to_vec(
-                        &json!({"source":story.source,"movie":story.movie,"preview":preview_size(story.movie.size)}),
-                    )?,
+                    serde_json::to_vec(&json!({
+                        "source":story.source,"movie":movie,"preview":size,"index":index,
+                        "pixels":STANDARD.encode(frame.data())
+                    }))?,
                 ));
             }
             "patch" => {
@@ -232,9 +282,21 @@ impl Editor {
                 aiv_audio::write_wav(&p.movie, &p.assets, &mut b)?;
                 return Ok(("audio/wav", b));
             }
-            "edit" => {
-                let text = String::from_utf8(content(req, 16 * MIB)?)?;
-                let next = compile_source(text, &self.pool)?;
+            "edit" | "apply-story" => {
+                let next = if op == "apply-story" {
+                    let project = self.storyboard(req, arg == "files")?;
+                    for (name, bytes) in &project.assets {
+                        if !name.starts_with('@') {
+                            self.pool
+                                .entry(name.clone())
+                                .or_insert_with(|| bytes.clone());
+                        }
+                    }
+                    project
+                } else {
+                    let text = String::from_utf8(content(req, 16 * MIB)?)?;
+                    compile_source(text, &self.pool)?
+                };
                 self.job = None;
                 self.project = next;
                 self.autosave = match &mut self.recovery {
@@ -281,6 +343,12 @@ impl Editor {
                 let name = aiv_language::id(arg)?;
                 ensure!(!self.pool.contains_key(&name), "Alias already exists");
                 let bytes = content(req, 64 * MIB)?;
+                let bytes = if bytes.starts_with(&[0xff, 0xd8]) {
+                    aiv_assets::still_image(bytes)?
+                } else {
+                    bytes
+                };
+                ensure!(bytes.len() <= 64 * MIB, "image exceeds 64 MiB");
                 ensure!(
                     self.pool.values().map(Vec::len).sum::<usize>() + bytes.len() <= 128 * MIB,
                     "Asset budget exceeded"

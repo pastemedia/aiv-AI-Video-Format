@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+serde.workspace = true
+base64 = "0.22"
 aiv-export = { path = "../aiv-export" }
 anyhow.workspace = true
 serde_json.workspace = true

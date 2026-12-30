@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.3
+
+AI story supports inline SVG, embedded PNG and named local artwork.
+Adds JPEG import, CLI --assets, the Paper flight example and checks for
+asset reuse, invalid SVG, missing images and undo.
+
 ## 1.0.0-rc.2
 
 Adds model-independent JSON storyboards in Studio and the CLI, a reusable

@@ -534,6 +534,7 @@ $("patchFile").onchange = (e) => {
 };
 
 // Prompt and reply remain in the current tab. Never call a model automatically.
+const attachments = new Map();
 let storyDraft = "",
   storyBrief = "";
 $("story").onclick = async () => {
@@ -546,7 +547,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Copy the instructions and your brief into ChatGPT, Gemini, Claude or another text model.",
+    "Add optional PNG, JPEG or SVG files. Copy the brief and image names into your model. The files stay local.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -554,18 +555,77 @@ $("story").onclick = async () => {
     "A 9-second sunset over rolling hills with a slow title reveal…";
   brief.value = storyBrief;
   brief.oninput = () => (storyBrief = brief.value);
+  const upload = el("input", left);
+  upload.hidden = true;
+  upload.type = "file";
+  upload.id = "storyImages";
+  upload.multiple = true;
+  upload.accept = ".png,.jpg,.jpeg,.svg";
+  const tools = el("div", left, undefined, "row");
+  const list = el("div", left, undefined, "storyFiles");
+  button(tools, "Add images", () => upload.click(), "Image");
+  function refreshFiles() {
+    list.replaceChildren();
+    for (const [id, file] of attachments) {
+      const remove = button(list, id + " ×", () => {
+        attachments.delete(id);
+        refreshFiles();
+        reply.oninput();
+      });
+      remove.title = "Remove " + file.name;
+    }
+  }
+  refreshFiles();
+  upload.onchange = () => {
+    const pending = new Map(attachments);
+    for (const file of upload.files) {
+      const stem = file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^A-Za-z0-9_-]/g, "_");
+      const id = (/^[A-Za-z]/.test(stem) ? stem : "image_" + stem).slice(0, 64);
+      if (pending.has(id)) {
+        upload.value = "";
+        return message(
+          "Duplicate image name " +
+            id +
+            ". Remove the old image or rename the file.",
+          true,
+        );
+      }
+      pending.set(id, file);
+    }
+    upload.value = "";
+    if (
+      pending.size > 32 ||
+      Array.from(pending.values()).reduce((n, f) => n + f.size, 0) >
+        32 * 1024 * 1024
+    )
+      return message("Attach up to 32 images totalling 32 MiB.", true);
+    for (const [id, file] of pending) attachments.set(id, file);
+    refreshFiles();
+    reply.oninput();
+  };
+  const instructions = () =>
+    template +
+    "\n" +
+    brief.value +
+    (attachments.size
+      ? "\nAvailable local image aliases: " +
+        [...attachments.keys()].join(", ") +
+        ". Use these names exactly as asset values."
+      : "");
   const prompt = button(
-    left,
+    tools,
     "Copy prompt",
     async () => {
       try {
-        await navigator.clipboard.writeText(template + "\n" + brief.value);
+        await navigator.clipboard.writeText(instructions());
         message(
           "Prompt copied. Paste it into your model, then bring the JSON reply here.",
         );
       } catch {
         const fallback = el("textarea", left);
-        fallback.value = template + "\n" + brief.value;
+        fallback.value = instructions();
         fallback.select();
         message("Copy the selected instructions manually.");
       }
@@ -600,6 +660,12 @@ $("story").onclick = async () => {
     reply.value = await r.text();
     reply.oninput();
   });
+  button(row, "SVG demo", async () => {
+    const response = await fetch("flight.json");
+    if (!response.ok) return message("Example unavailable", true);
+    reply.value = await response.text();
+    reply.oninput();
+  });
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();
@@ -631,16 +697,25 @@ $("story").onclick = async () => {
     message("Checking storyboard…");
     apply.disabled = true;
     try {
+      const files = Object.create(null);
+      for (const [id, file] of attachments) {
+        files[id] = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(",")[1]);
+          reader.onerror = () => reject(Error("Unable to read " + file.name));
+          reader.readAsDataURL(file);
+        });
+        if (!active()) return;
+      }
+      const payload = JSON.stringify({ story: reply.value, files });
       const data = await (
-        await api("story/" + doc.revision, reply.value)
+        await api("story/" + doc.revision + "/files", payload)
       ).json();
       if (!active()) return;
-      const movie = data.movie;
-      const index = Math.floor((movie.scenes[0].end * movie.fps[0]) / 96000);
-      const bytes = await (
-        await api("preview/" + doc.revision + "/" + index, data.source)
-      ).arrayBuffer();
-      if (!active()) return;
+      const { movie, index } = data;
+      const bytes = Uint8ClampedArray.from(atob(data.pixels), (c) =>
+        c.charCodeAt(0),
+      );
       preview.replaceChildren();
       const image = el("canvas", preview);
       [image.width, image.height] = data.preview;
@@ -662,7 +737,7 @@ $("story").onclick = async () => {
           " s. Apply replaces the timeline. Undo restores it.",
       );
       saveReply.disabled = false;
-      proposal = { source: data.source, index };
+      proposal = { source: data.source, index, payload };
       repair.hidden = true;
       apply.disabled = false;
     } catch (e) {
@@ -677,6 +752,7 @@ $("story").onclick = async () => {
     async () => {
       if (!proposal) return;
       await commit(proposal.source.split("\n"), {
+        story: proposal.payload,
         frame: proposal.index,
         selection: "",
       });

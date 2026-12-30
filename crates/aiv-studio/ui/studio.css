@@ -721,3 +721,25 @@ dialog:has(.storyLayout) {
     display: none;
   }
 }
+.storyFiles {
+  display: flex;
+  flex-wrap: wrap;
+  max-height: 75px;
+  overflow: auto;
+  gap: 4px;
+  margin: 5px 0;
+}
+.storyFiles button {
+  color: var(--accent);
+  background: #203b38;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.storyLayout .row {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.storyLayout .row button {
+  padding: 4px 6px;
+}

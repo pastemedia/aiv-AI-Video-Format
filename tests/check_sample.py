@@ -20,7 +20,8 @@ source = root / "examples" / ("orbit" if orbit else "sync" if sync else "sunrise
 
 video = sample.name == "timeline.aiv"
 story = sample.name == "solar.aiv"
-if video or story:
+flight = sample.name == "flight.aiv"
+if video or story or flight:
     source = sample.with_suffix(".txt")
 
 
@@ -66,7 +67,14 @@ if story:
     schema("story", json.loads((root / "examples/story.json").read_bytes()))
     assert "vector-styles" in manifest["required_features"]
     assert len(ir["movie"]["scenes"][0]["nodes"]) == 29
-if not sync and not orbit and not video and not story:
+if flight:
+    raw = json.loads((root / "examples/flight.json").read_bytes())
+    schema("story", raw)
+    for art in raw["art"]:
+        descriptor = manifest["assets"][art["id"]]
+        assert descriptor["mime"] == "image/svg+xml"
+        assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
+if not sync and not orbit and not video and not story and not flight:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -96,6 +104,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story:
+elif not story and not flight:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

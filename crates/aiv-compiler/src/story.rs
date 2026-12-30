@@ -1,6 +1,16 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
+use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::Deserialize;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Artwork {
+    id: String,
+    svg: Option<String>,
+    png: Option<String>,
+}
 use std::{collections::BTreeSet, fmt::Write};
 
 pub const PROMPT: &str = include_str!("../../../docs/model-prompt.txt");
@@ -13,6 +23,8 @@ struct Story {
     size: Option<[u32; 2]>,
     fps: Option<u32>,
     scenes: Vec<Scene>,
+    #[serde(default)]
+    art: Vec<Artwork>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -28,6 +40,7 @@ struct Scene {
 struct Layer {
     id: Option<String>,
     kind: String,
+    asset: Option<String>,
     center: Option<[f64; 2]>,
     size: Option<[f64; 2]>,
     radius: Option<f64>,
@@ -120,6 +133,7 @@ impl Layer {
         let pos = center(self.center.unwrap_or(canvas.map(|v| f64::from(v) / 2.)))?;
         let kind = match self.kind.as_str() {
             "text" => "text",
+            "image" => "image",
             "circle" => "circle",
             "rect" | "ellipse" | "triangle" | "pill" | "hexagon" | "diamond" | "star" => "rect",
             _ => bail!(
@@ -137,8 +151,12 @@ impl Layer {
             "radius requires kind circle"
         );
         ensure!(
-            kind == "rect" || self.size.is_none(),
+            matches!(kind, "rect" | "image") || self.size.is_none(),
             "use radius for circles and font for text"
+        );
+        ensure!(
+            kind == "image" || self.asset.is_none(),
+            "asset requires kind image"
         );
         match kind {
             "text" => writeln!(
@@ -155,16 +173,26 @@ impl Layer {
             _ => {
                 let [w, h] = self.size.context("missing size [width,height]")?;
                 writeln!(out, "    Size: {},{}", positive(w)?, positive(h)?)?;
-                if self.kind != "rect" {
+                if kind == "image" {
+                    let alias = self.asset.as_deref().context("missing asset alias")?;
+                    ensure!(alias.len() <= 64, "asset alias exceeds 64 bytes");
+                    ensure!(
+                        self.color.is_none() && self.gradient.is_none(),
+                        "image layers take their colors from the artwork"
+                    );
+                    writeln!(out, "    Asset: {}", aiv_language::id(alias)?)?;
+                } else if self.kind != "rect" {
                     writeln!(out, "    Form: {}", self.kind)?;
                 }
             }
         }
-        writeln!(
-            out,
-            "    Color: {}",
-            color(self.color.as_deref().unwrap_or("#FFFFFF"))?
-        )?;
+        if kind != "image" {
+            writeln!(
+                out,
+                "    Color: {}",
+                color(self.color.as_deref().unwrap_or("#FFFFFF"))?
+            )?;
+        }
         if let Some(c) = &self.gradient {
             writeln!(out, "    Gradient: {}", color(c)?)?;
         }
@@ -260,7 +288,7 @@ fn name(id: Option<&str>, prefix: &str, index: usize) -> Result<String> {
     }
 }
 
-pub fn expand(input: &str) -> Result<String> {
+fn parse(input: &str) -> Result<Story> {
     ensure!(input.len() <= 1024 * 1024, "storyboard exceeds 1 MiB");
     let text = input.trim();
     let text = if let Some(s) = text.strip_prefix("```") {
@@ -275,7 +303,63 @@ pub fn expand(input: &str) -> Result<String> {
     } else {
         text
     };
-    let story: Story = serde_json::from_str(text).context("storyboard JSON")?;
+    serde_json::from_str(text).context("storyboard JSON")
+}
+
+pub fn expand(input: &str) -> Result<String> {
+    source(&parse(input)?)
+}
+
+/// Resolve only the still images explicitly referenced by this storyboard.
+pub fn compile(
+    input: &str,
+    mut load: impl FnMut(&str) -> Result<Vec<u8>>,
+) -> Result<super::Project> {
+    let story = parse(input)?;
+    let source = source(&story)?;
+    let movie = aiv_language::parse(&source)?;
+    let mut inline = Assets::new();
+    for (i, art) in story.art.into_iter().enumerate() {
+        let alias = aiv_language::id(&art.id).with_context(|| format!("art[{i}].id"))?;
+        ensure!(
+            alias.len() <= 64 && !inline.contains_key(&alias),
+            "art[{i}] duplicate or oversized alias {alias}"
+        );
+        let bytes = match (art.svg, art.png) {
+            (Some(svg), None) => {
+                aiv_assets::svg(svg.as_bytes())
+                    .with_context(|| format!("art[{i}] invalid SVG {alias}"))?;
+                svg.into_bytes()
+            }
+            (None, Some(png)) => {
+                let bytes = STANDARD
+                    .decode(png)
+                    .with_context(|| format!("art[{i}] invalid base64 PNG"))?;
+                ensure!(aiv_assets::is_png(&bytes), "art[{i}] expected PNG bytes");
+                bytes
+            }
+            _ => bail!("art[{i}] supply exactly one of svg or png"),
+        };
+        inline.insert(alias, bytes);
+    }
+    let assets = super::load_assets(&movie, |alias, _| {
+        let bytes = match inline.remove(alias) {
+            Some(b) => b,
+            None => load(alias)?,
+        };
+        let still = aiv_assets::still_image(bytes)?;
+        ensure!(still.len() <= 64 * 1024 * 1024, "image exceeds 64 MiB");
+        Ok(still)
+    })?;
+    ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
+    Ok(super::Project {
+        source,
+        movie,
+        assets,
+    })
+}
+
+fn source(story: &Story) -> Result<String> {
     let size = story.size.unwrap_or([1280, 720]);
     let fps = story.fps.unwrap_or(30);
     ensure!(

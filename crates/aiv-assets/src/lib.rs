@@ -200,3 +200,45 @@ pub fn draw_svg(
     );
     Ok(())
 }
+
+/// Normalize still JPEGs once at authoring time. Playback uses existing PNG assets.
+pub fn still_image(bytes: Vec<u8>) -> Result<Vec<u8>> {
+    use jpeg_decoder::{Decoder, PixelFormat};
+    if !bytes.starts_with(&[0xff, 0xd8]) {
+        ensure!(!footage::is_video(&bytes), "expected a still image");
+        return Ok(bytes);
+    }
+    let mut decoder = Decoder::new(bytes.as_slice());
+    decoder.set_max_decoding_buffer_size(64 * 1024 * 1024);
+    decoder.read_info()?;
+    let info = decoder.info().context("missing JPEG dimensions")?;
+    let (w, h) = (u32::from(info.width), u32::from(info.height));
+    ensure!(
+        w <= 8192 && h <= 8192 && w * h <= 16777216,
+        "JPEG dimensions exceed budget"
+    );
+    let channels = match info.pixel_format {
+        PixelFormat::RGB24 => 3,
+        PixelFormat::L8 => 1,
+        _ => anyhow::bail!("use an RGB or grayscale JPEG"),
+    };
+    let pixels = decoder.decode()?;
+    ensure!(
+        pixels.len() == (w * h) as usize * channels,
+        "inconsistent JPEG dimensions"
+    );
+    let mut pix = tiny_skia::Pixmap::new(w, h).context("invalid JPEG dimensions")?;
+    for (dst, src) in pix
+        .data_mut()
+        .chunks_exact_mut(4)
+        .zip(pixels.chunks_exact(channels))
+    {
+        if channels == 1 {
+            dst[..3].fill(src[0]);
+        } else {
+            dst[..3].copy_from_slice(src);
+        }
+        dst[3] = 255;
+    }
+    Ok(pix.encode_png()?)
+}

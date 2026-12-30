@@ -50,6 +50,12 @@
           ]
         }
       ]
+    },
+    "art": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artwork"
+      }
     }
   },
   "$defs": {
@@ -144,7 +150,8 @@
             "hexagon",
             "star",
             "circle",
-            "text"
+            "text",
+            "image"
           ]
         },
         "color": {
@@ -238,6 +245,10 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
         }
       },
       "oneOf": [
@@ -250,7 +261,8 @@
             },
             "size": false,
             "text": false,
-            "font": false
+            "font": false,
+            "asset": false
           },
           "required": [
             "radius"
@@ -264,7 +276,8 @@
               ]
             },
             "size": false,
-            "radius": false
+            "radius": false,
+            "asset": false
           },
           "required": [
             "text"
@@ -285,11 +298,28 @@
             },
             "radius": false,
             "text": false,
-            "font": false
+            "font": false,
+            "asset": false
           },
           "required": [
             "size"
           ]
+        },
+        {
+          "required": [
+            "size",
+            "asset"
+          ],
+          "properties": {
+            "kind": {
+              "const": "image"
+            },
+            "color": false,
+            "gradient": false,
+            "radius": false,
+            "text": false,
+            "font": false
+          }
         }
       ],
       "allOf": [
@@ -351,6 +381,39 @@
           "maxItems": 4096
         }
       }
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "svg": {
+          "type": "string"
+        },
+        "png": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "contentMediaType": "image/png"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "svg"
+          ]
+        },
+        {
+          "required": [
+            "png"
+          ]
+        }
+      ]
     }
   }
 }

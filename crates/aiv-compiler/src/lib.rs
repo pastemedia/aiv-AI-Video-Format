@@ -147,7 +147,7 @@ impl Project {
             ensure!(
                 matches!(
                     version,
-                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.1" | "0.5.0-alpha"
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
                 ) || version == "0.3.0-alpha"
                     || version == "0.4.0-alpha",
                 "unsupported legacy feature"
@@ -165,7 +165,7 @@ impl Project {
             .any(|n| n.form.is_some() || n.gradient.is_some())
         {
             ensure!(
-                version == env!("CARGO_PKG_VERSION"),
+                matches!(version, env!("CARGO_PKG_VERSION") | "1.0.0-rc.2"),
                 "unsupported legacy vector styles"
             );
             features.push("vector-styles");
@@ -183,7 +183,7 @@ impl Project {
         ensure!(
             matches!(
                 version,
-                env!("CARGO_PKG_VERSION") | "1.0.0-rc.1" | "0.5.0-alpha"
+                env!("CARGO_PKG_VERSION") | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
             ) || (!video && !features.contains(&"timeline2")),
             "unsupported legacy timeline"
         );
@@ -251,7 +251,7 @@ pub fn open(path: &Path) -> Result<Project> {
     ensure!(
         matches!(
             version,
-            env!("CARGO_PKG_VERSION") | "1.0.0-rc.1" | "0.5.0-alpha"
+            env!("CARGO_PKG_VERSION") | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
         ) || version == "0.3.0-alpha"
             || version == "0.4.0-alpha"
             || version == "0.2.0-alpha"

@@ -28,6 +28,9 @@ enum Action {
         /// Local JSON file, or - for stdin.
         #[arg(required_unless_present_any=["prompt","schema","example"])]
         file: Option<PathBuf>,
+        /// Resolve named stills only inside this user-selected folder.
+        #[arg(long,conflicts_with_all=["prompt","schema","example"])]
+        assets: Option<PathBuf>,
         /// Print copyable instructions for a text model.
         #[arg(long,conflicts_with_all=["file","schema","example","out","json"])]
         prompt: bool,
@@ -112,6 +115,7 @@ fn run(action: Action) -> Result<()> {
     match action {
         Action::Story {
             file,
+            assets,
             prompt,
             schema,
             example,
@@ -143,8 +147,23 @@ fn run(action: Action) -> Result<()> {
             } else {
                 bounded(&path, MIB)?
             };
-            let source = story::expand(std::str::from_utf8(&data)?)?;
-            let p = aiv_compiler::compile_source(source, &Default::default())?;
+            let p = story::compile(std::str::from_utf8(&data)?, |name| {
+                let dir = assets
+                    .as_ref()
+                    .context("attach images using --assets DIRECTORY")?
+                    .canonicalize()?;
+                let mut found = ["png", "jpg", "jpeg", "svg"]
+                    .into_iter()
+                    .map(|ext| dir.join(format!("{name}.{ext}")))
+                    .filter(|p| p.is_file());
+                let path = found
+                    .next()
+                    .context("expected alias.png, .jpg, .jpeg or .svg")?
+                    .canonicalize()?;
+                ensure!(found.next().is_none(), "ambiguous image alias");
+                ensure!(path.starts_with(&dir), "image outside selected directory");
+                bounded(&path, 64 * MIB)
+            })?;
             if let Some(dest) = out {
                 match dest.extension().and_then(|x| x.to_str()) {
                     Some("aiv") => save(&dest, &p.encode()?, true)?,
@@ -176,6 +195,12 @@ fn run(action: Action) -> Result<()> {
         } => {
             aiv_language::id(&alias)?;
             let bytes = bounded(&file, 64 * MIB)?;
+            let bytes = if bytes.starts_with(&[0xff, 0xd8]) {
+                aiv_assets::still_image(bytes)?
+            } else {
+                bytes
+            };
+            ensure!(bytes.len() <= 64 * MIB, "image exceeds 64 MiB");
             let ext = if bytes.starts_with(b"RIFF") {
                 aiv_audio::parse(&bytes)?;
                 "wav"

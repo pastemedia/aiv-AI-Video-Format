@@ -18,6 +18,15 @@ your model. Paste its JSON response into Studio, preview and apply it.
 The model supplies a storyboard. Studio builds an editable timeline locally.
 **Try example** works offline without a model.
 
+Models can draw original SVGs directly inside the JSON. For AI-generated
+PNG, JPEG and SVG files, select **Add images** before copying the prompt.
+Studio includes the names in the prompt and keeps the actual files local.
+
+[Paper flight JSON](examples/flight.json) · [AIV](examples/output/flight.aiv) ·
+[Watch MP4](examples/output/flight.mp4)
+
+![Paper flight with reusable SVG layers](examples/output/flight.png)
+
 [Copyable prompt](docs/model-prompt.txt) · [Authoring guide](docs/ai.md) ·
 [Storyboard](examples/story.json) · [Editable AIV](examples/output/solar.aiv) ·
 [Watch Solar drift](examples/output/solar.mp4)
@@ -26,7 +35,7 @@ The model supplies a storyboard. Studio builds an editable timeline locally.
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 2** is available for testing. The format is
+**Desktop 1.0 release candidate 3** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -166,5 +175,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC2 reads the 0.1 through 0.5 samples and RC1 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC3 reads the 0.1 through 0.5 samples and RC1–RC2 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

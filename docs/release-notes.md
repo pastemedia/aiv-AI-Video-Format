@@ -1,8 +1,8 @@
-Omega AIV Desktop 1.0 RC2 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, five editable examples and guides.
+Omega AIV Desktop 1.0 RC3 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, six editable examples and guides.
 
 Use AI story in Studio to copy instructions into your preferred text model
-and preview its JSON response locally. Try Solar drift, edit vector forms
+and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add images. Edit vector forms
 and gradients, or use aiv story from the terminal. No account or API key
 is required by Studio. See docs/ai.md for usage and limits.
 

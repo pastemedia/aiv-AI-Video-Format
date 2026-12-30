@@ -1,0 +1,22 @@
+{
+  "title":"Paper flight",
+  "art":[
+    {"id":"plane","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 190'><path d='M4 50 L296 6 L118 182 L91 100 Z' fill='#FFF7D7'/><path d='M91 100 L296 6 L109 121 L118 182 Z' fill='#8499BB'/><path d='M109 121 L296 6 L190 165 Z' fill='#F9B44F'/><path d='M109 121 L118 182 L139 137 Z' fill='#31466F'/></svg>"},
+    {"id":"cloud","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'><path fill='#EFFAFF' d='M0 78 Q14 51 48 59 C65 6 124 -16 149 37 Q185 17 204 57 Q241 49 260 78Z'/></svg>"},
+    {"id":"edge","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 240'><path fill='#207392' d='M0 240V94L124 17L360 158L531 80L620 139L896 10L1010 105L1280 0V240Z'/><path fill='#114968' d='M0 240V165L203 81L523 206L712 99L900 181L1136 81L1280 150V240Z'/><path fill='#092D4A' d='M0 240V202L180 136L411 225L692 170L916 209L1194 132L1280 168V240Z'/></svg>"}
+  ],
+  "scenes":[{
+    "duration":6,
+    "layers":[
+      {"kind":"rect","size":[1280,720],"color":"#133B63","gradient":"#68C6C3"},
+      {"kind":"circle","radius":135,"center":[939,239],"color":"#FFF3BF","gradient":"#FFA460"},
+      {"kind":"image","asset":"cloud","center":[95,100],"size":[202,63],"count":3,"step":[538,38],"opacity":0.32,"keys":[{"at":6,"center":[-100,100],"ease":"linear"}]},
+      {"kind":"image","asset":"cloud","center":[714,411],"size":[344,106],"count":2,"step":[600,-50],"opacity":0.45,"keys":[{"at":6,"center":[360,411],"ease":"linear"}]},
+      {"kind":"text","text":"PAPER","center":[240,257],"font":92,"color":"#FFF4DC","fade":[0.6,0.6]},
+      {"kind":"text","text":"FLIGHT","center":[260,349],"font":92,"color":"#FFF4DC","fade":[0.8,0.6]},
+      {"kind":"rect","size":[78,8],"center":[145,433],"color":"#F9B44F","fade":[0.9,0.6]},
+      {"kind":"image","asset":"edge","size":[1280,240],"center":[640,600]},
+      {"id":"hero","kind":"image","asset":"plane","size":[352,223],"center":[-170,576],"rotation":12,"keys":[{"at":2.8,"center":[756,325],"rotation":-6},{"at":4,"center":[902,277],"rotation":8},{"at":6,"center":[1460,61],"rotation":-16}]}
+    ]
+  }]
+}
