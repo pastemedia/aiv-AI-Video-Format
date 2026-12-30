@@ -280,10 +280,13 @@ pub(super) fn prepare(
         Ok(())
     };
     let mut actors = 0;
+    let mut work = 0;
     for si in 0..story.scenes.len() {
         let (previous, current) = story.scenes.split_at_mut(si);
         let scene = &mut current[0];
         world::carry(scene, previous.last()).with_context(|| format!("scenes[{si}].carry"))?;
+        physics::simulate(scene, size, &mut work)
+            .with_context(|| format!("scenes[{si}].physics"))?;
         let titles = sound::prepare(
             scene,
             size,

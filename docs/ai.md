@@ -612,3 +612,90 @@ a tracking camera and a second shot with an independently directed camera.
 aiv story examples/snowline.json --out snowline.aiv
 aiv render snowline.aiv --out snowline.mp4
 ```
+
+## Animate a physical scene
+
+Ask the model to give each moving object a starting point and velocity.
+The compiler calculates its motion. This [complete example](../examples/quick-physics.json)
+needs no files or manually supplied keyframes.
+
+```json
+{
+  "title":"Bounce",
+  "scenes":[{"duration":3,"gravity":980,"floor":620,
+    "layers":[
+      {"kind":"rect","center":[640,670],"size":[1280,100],"color":"#306079"},
+      {"kind":"circle","center":[180,130],"radius":52,"color":"#FFC666",
+       "body":{"velocity":[310,0],"bounce":0.82}}
+    ]
+  }]
+}
+```
+
+### Bodies and contacts
+
+- Use scene `gravity` from 0 to 5000 pixels per second squared. Positive y
+  points down. The default is 980. The canvas edges act as walls. To raise
+  the bottom wall, set `floor` to its y coordinate. Draw the floor separately.
+- Add `"body":{}` to drop a circle or an axis-aligned rectangle. Only
+  objects with a body participate in collisions. Set `"body":{"static":true}`
+  on a platform. Keep bodies inside the walls and above the floor at the start.
+  Separate their initial positions. Minimum scaled diameter or side is 4 pixels.
+- `velocity` is [x,y] in pixels per second with a maximum speed of 3000.
+  Use a negative y velocity to throw upward. Relative mass ranges from
+  0.01 to 1000 and defaults to 1. Bounce ranges from 0 to 1 and defaults
+  to 0.65. Contacts use the lower of the two bounce values.
+- Use single, full-scene world roots with no pivot, rotation, animation
+  keys, path or preset. The solver handles translation. It omits spin,
+  friction and angular momentum. Avoid very thin obstacles and extreme speeds.
+- Each shot may contain 16 bodies and 32 distance constraints. Keep shots
+  between 0.016 and 12 seconds. The compiler also limits total simulation
+  work. Simplify dense shots if the document reaches that limit.
+
+### A pendulum in three objects
+
+The scene below holds the bob at its original distance from a fixed pin.
+Omit the constraint color for an invisible link. An optional positive
+`length` in pixels overrides the initial separation. Keep it compatible
+with the shapes and walls. Two freely moving bodies can also be linked.
+
+```json
+{
+  "duration": 4,
+  "constraints": [{"from":"pin","to":"bob","color":"#FFEAC4"}],
+  "layers": [
+    {"id":"pin","kind":"circle","center":[640,130],"radius":10,"body":{"static":true}},
+    {"id":"bob","kind":"circle","center":[860,300],"radius":44,"body":{}}
+  ]
+}
+```
+
+### Water, cloth and characters
+
+Add scene `"water":{"level":520,"color":"#2BB4BC"}`. The level is the
+y coordinate of the surface above the floor. Submerged bodies experience
+upward acceleration and drag. The first 16 sufficiently fast entries
+produce waves and spray. The water is a stylized surface. It does not
+simulate individual fluid particles or displace a volume of water.
+
+Set `"cloth":true` on a plain rectangle with a size and color. Its left
+edge stays attached. The compiler animates 20 linked vertical strips over
+a 0.016–12 second span. Try scene `"wind":0.8`. Cloth has no body contacts.
+Omit masks, clipping, blend, pivot and shadow on the rectangle.
+
+Set `"natural":true` on a character. Its torso breathes and shifts weight.
+Walking adds stride-driven lift. Planted feet and hands controlled by
+reach or object interactions remain independent of the torso motion.
+
+The compiler samples motion before playback and retains up to 128 keys
+per layer. Small or rapid impacts may be approximated. Save the original
+JSON to change physics parameters. Carried objects keep their final
+transforms. Velocity and simulation state end at each cut.
+
+See [Tide Pool](../examples/tide.json) for a moving ball, static pier,
+flag, pendulum, water and a character watching the ball.
+
+```sh
+aiv story examples/tide.json --out tide.aiv
+aiv render tide.aiv --out tide.mp4
+```

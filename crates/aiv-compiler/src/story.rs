@@ -2,6 +2,7 @@
 mod direction;
 mod effects;
 mod motion;
+mod physics;
 mod rig;
 mod sound;
 mod templates;
@@ -49,6 +50,11 @@ struct Story {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    gravity: Option<f64>,
+    floor: Option<f64>,
+    water: Option<physics::Water>,
+    #[serde(default)]
+    constraints: Vec<physics::Link>,
     environment: Option<String>,
     weather: Option<world::Weather>,
     wind: Option<f64>,
@@ -86,6 +92,13 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    body: Option<physics::Body>,
+    #[serde(default)]
+    cloth: bool,
+    #[serde(default)]
+    natural: bool,
+    #[serde(skip)]
+    breeze: f64,
     id: Option<String>,
     kind: String,
     #[serde(default)]

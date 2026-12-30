@@ -412,5 +412,51 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
         },
     ]);
     direction::direct(l, &mut parts, duration)?;
+    if l.natural {
+        natural(l, &mut parts, duration);
+    }
     Ok(parts)
+}
+
+// Move the upper body together. Keep planted feet and solved hand targets
+// in their original coordinate system so secondary motion cannot move a grip.
+fn natural(l: &Layer, parts: &mut Vec<Layer>, duration: u64) {
+    use std::f64::consts::TAU;
+    let mut torso = Layer {
+        id: Some("torsoMotion".into()),
+        kind: "group".into(),
+        center: Some([0.; 2]),
+        ..Default::default()
+    };
+    let strides = l.drive.strides;
+    let n = if strides > 0 {
+        (strides * 8).min(128) as u64
+    } else {
+        duration.div_ceil(180).min(128)
+    };
+    for i in 1..=n {
+        let t = i as f64 / n as f64;
+        let breath = TAU * t * duration as f64 / 3400.;
+        let gait = TAU * t * strides as f64;
+        let shift = 2.2 * (breath * 0.57).sin() + 3. * gait.sin();
+        let lift = 2.6 * breath.sin() + 4. * (1. - (2. * gait).cos());
+        torso.keys.push(Key {
+            at: seconds(duration) * t,
+            center: Some([shift, -lift]),
+            rotation: Some(-0.45 * shift),
+            ..Default::default()
+        });
+    }
+    for part in parts.iter_mut().filter(|p| p.parent.is_none()) {
+        let attach = match part.id.as_deref() {
+            Some("leftArm") => l.drive.arms[0].is_empty() && l.drive.grabs[0].is_empty(),
+            Some("rightArm") => l.drive.arms[1].is_empty() && l.drive.grabs[1].is_empty(),
+            Some("head" | "body" | "neck") => true,
+            _ => false,
+        };
+        if attach {
+            part.parent = torso.id.clone();
+        }
+    }
+    parts.insert(0, torso);
 }

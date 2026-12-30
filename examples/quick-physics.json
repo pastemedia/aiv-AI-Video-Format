@@ -1,0 +1,10 @@
+{
+  "title":"Bounce",
+  "scenes":[{"duration":3,"gravity":980,"floor":620,
+    "layers":[
+      {"kind":"rect","center":[640,670],"size":[1280,100],"color":"#306079"},
+      {"kind":"circle","center":[180,130],"radius":52,"color":"#FFC666",
+       "body":{"velocity":[310,0],"bounce":0.82}}
+    ]
+  }]
+}

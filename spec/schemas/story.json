@@ -822,6 +822,41 @@
           "type": "number",
           "minimum": 0,
           "maximum": 576000
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "bounce": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "velocity": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -3000,
+                "maximum": 3000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "static": {
+              "type": "boolean"
+            }
+          }
+        },
+        "cloth": {
+          "type": "boolean"
+        },
+        "natural": {
+          "type": "boolean"
         }
       },
       "oneOf": [
@@ -1228,6 +1263,66 @@
             "required": [
               "typography"
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "body"
+            ],
+            "properties": {}
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "circle",
+                  "rect"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "natural"
+            ],
+            "properties": {
+              "natural": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "character"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cloth"
+            ],
+            "properties": {
+              "cloth": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "rect"
+                ]
+              }
+            }
           }
         }
       ]
@@ -1673,6 +1768,65 @@
           "type": "number",
           "minimum": -1,
           "maximum": 1
+        },
+        "gravity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 8192
+        },
+        "water": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 8192
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": [
+            "level"
+          ]
+        },
+        "constraints": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "length": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 12000
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          }
         }
       },
       "dependentRequired": {

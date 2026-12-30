@@ -293,7 +293,19 @@ impl Writer<'_> {
             l.kind == "particles" || (l.seed.is_none() && l.effect.is_none() && l.amount.is_none()),
             "effect, seed and amount require particles"
         );
+        ensure!(l.body.is_none(), "body requires a scene layer");
+        ensure!(
+            !l.natural || l.kind == "character",
+            "natural requires a character"
+        );
+        ensure!(!l.cloth || l.kind == "rect", "cloth requires a rectangle");
         match l.kind.as_str() {
+            "rect" if l.cloth => {
+                let strips = physics::cloth(&mut l, scope.end - scope.start)?;
+                l.kind = "group".into();
+                self.write(id, &l, copy)?;
+                self.layers(&strips, scope, false)
+            }
             "particles" => {
                 let particles = effects::particles(&mut l, self.canvas, scope.end - scope.start)?;
                 l.kind = "group".into();

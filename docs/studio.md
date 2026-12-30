@@ -215,3 +215,17 @@ To change the whole setting, reload the World demo in AI story and
 change the landscape from mountains to forest. Try rain and a negative
 wind value. Preview again before applying. Save the JSON to retain
 the reusable controls. The AIV file holds the expanded editable result.
+
+## Inspect simulated motion in Tide Pool
+
+Open **AI story → Physics demo**, preview and apply. Select **ball**
+and scrub through the first two seconds. Look for the rebound on the pier
+and the splash around 1.82 seconds. Inspect the generated Move keys.
+The pendulum uses **pin**, **bob** and **rod0**. The flag group contains
+the animated strips. **pip__torsoMotion** drives the character's upper body.
+
+Save the storyboard JSON before editing. In AI story change the ball's
+bounce from 0.78 to 0.3 and preview again. Applying the storyboard
+recalculates impacts and splashes and replaces the timeline. Direct edits
+to the expanded keys affect only those keys. Undo restores the previous
+project in one step.

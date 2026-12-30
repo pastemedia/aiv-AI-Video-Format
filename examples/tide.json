@@ -1,0 +1,25 @@
+{
+  "title":"Tide Pool",
+  "environments":[{"id":"bay","landscape":"mountains","time":"sunset","seed":26}],
+  "scenes":[{"duration":6,"environment":"bay","wind":0.9,"gravity":900,
+    "water":{"level":521,"color":"#2BB4BC"},
+    "constraints":[{"from":"pin","to":"bob","color":"#4C3151"}],
+    "audio":[{"sound":"wind","loop":true,"gain":0.19,"fade":[0.25,0.45]}],
+    "layers":[
+      {"kind":"text","text":"TIDE POOL","center":[330,101],"font":60,"color":"#FFF1CD",
+       "typography":{"bold":true,"tracking":8,"reveal":"rise","seconds":0.65}},
+      {"kind":"rect","size":[36,255],"center":[90,590],"color":"#352B4A"},
+      {"kind":"rect","size":[36,255],"center":[497,590],"color":"#352B4A"},
+      {"kind":"rect","size":[14,350],"center":[78,302],"color":"#47354E"},
+      {"kind":"circle","radius":13,"center":[78,127],"color":"#FFDA86"},
+      {"kind":"rect","id":"flag","cloth":true,"center":[176,187],"size":[184,75],"color":"#FFAD5A","gradient":"#EA4B55"},
+      {"kind":"rect","center":[278,480],"size":[556,42],"color":"#482D47","gradient":"#38283E","body":{"static":true}},
+      {"kind":"pill","center":[280,460],"size":[590,14],"color":"#E59055"},
+      {"kind":"character","id":"pip","natural":true,"center":[320,340],"scale":0.82,"action":"wave","expression":"happy","lookAt":"ball"},
+      {"kind":"circle","id":"pin","center":[990,114],"radius":12,"color":"#FFEAAD","body":{"static":true}},
+      {"kind":"circle","id":"bob","center":[1180,290],"radius":43,"color":"#FFF5AD","gradient":"#FC9D32","body":{}},
+      {"kind":"circle","id":"ball","center":[446,180],"radius":36,"color":"#FFB092","gradient":"#F74555","body":{"velocity":[127,0],"bounce":0.78}},
+      {"kind":"circle","center":[878,481],"radius":30,"color":"#B4FFE5","gradient":"#26B79E","body":{"velocity":[-45,0]}}
+    ]
+  }]
+}

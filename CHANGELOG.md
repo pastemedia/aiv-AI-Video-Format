@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.11
+
+Adds gravity, wall and body collisions, rebound, distance constraints,
+cloth strips, buoyancy, impact waves, splashes and secondary character
+motion. Studio includes Tide Pool. The compiler writes editable keys and
+layers for offline playback and retains support for RC10 projects.
+
 ## 1.0.0-rc.10
 
 Adds reusable seeded environments, automatic layout, animated crowds,

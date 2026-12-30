@@ -196,6 +196,11 @@ pub(super) fn build(
         .or(env.and_then(|e| e.weather))
         .unwrap_or(Weather::Clear);
     let wind = s.wind.or(env.and_then(|e| e.wind)).unwrap_or(0.16);
+    for l in &mut s.layers {
+        if l.cloth {
+            l.breeze = wind;
+        }
+    }
     let crowd = s.crowd.or(env.and_then(|e| e.crowd)).unwrap_or(0);
     let mut layers = Vec::new();
     if let Some(e) = env {
