@@ -677,7 +677,7 @@ $("story").onclick = async () => {
     reply.value = await response.text();
     reply.oninput();
   });
-  async function dialogueDemo(name, voices) {
+  async function loadStoryDemo(name, voices) {
     const [story, ...audio] = await Promise.all(
       [name + ".json", ...voices.map((id) => id + ".wav")].map((path) =>
         fetch(path),
@@ -713,8 +713,9 @@ $("story").onclick = async () => {
     reply.value = await story.text();
     reply.oninput();
   }
-  button(row, "Voice demo", () => dialogueDemo("stella", ["stella"]));
-  button(row, "Dialogue demo", () => dialogueDemo("gift", ["gift", "thanks"]));
+  button(row, "Effects demo", () => loadStoryDemo("lanterns", []));
+  button(row, "Voice demo", () => loadStoryDemo("stella", ["stella"]));
+  button(row, "Dialogue demo", () => loadStoryDemo("gift", ["gift", "thanks"]));
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();

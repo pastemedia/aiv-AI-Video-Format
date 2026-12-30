@@ -69,8 +69,8 @@ Drag either end of a layer or audio bar to trim to the project frame grid.
 Left trims on media advance the source offset. Trimming a graphic changes
 its visibility while its animations keep their original scene timing.
 
-Add a scene directly after the first and select it. Choose dissolve or
-wipe in Transition and set its duration in seconds. The outgoing image
+Add a scene directly after the first and select it. Choose dissolve, wipe,
+slide, iris, blinds or fade in Transition and set its duration in seconds. The outgoing image
 freezes while the new scene plays. Audio follows its own clips. Use
 audio fades in Source to soften a cut.
 
@@ -164,3 +164,14 @@ storyboard and play to hear the dialogue. The source contains WAV clips,
 caption layers, mouth shapes, hand keyframes and camera tracks. Save AIV
 for offline playback. Keep the JSON and WAVs together for later changes.
 See [Direct a conversation](ai.md#direct-a-conversation) for the timing rules.
+
+## Edit lighting and effects
+
+Choose **AI story → Effects demo** and apply Lantern Drift. Select
+hero__layer2 in the layer list. Change Blur, Shadow X, Shadow Y,
+Shadow color or Shadow opacity to preview the result. Use Add shadow
+on another shape, text or image. For a light, add a rectangle, choose
+light in Form and adjust its fill, width, height and opacity. Remove any
+gradient and shadow first. Use the Transition control on the second scene
+to compare reveals. Save the JSON separately to reuse a preset or change a
+particle seed. Applying a story expands the effects into editable objects.

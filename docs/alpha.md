@@ -134,3 +134,29 @@ transform without the artwork offset. Multiply opacity through the chain
 and hide descendants outside ancestor spans. Paint in layer order.
 Camera, expression and component syntax expands into ordinary tracks and
 embedded assets before packaging. Playback requires no storyboard interpreter.
+
+## Effects in desktop RC7
+
+The effects2d required feature covers light, Shadow and the four additional
+transition kinds. A rectangle with Form light defines an elliptical
+additive light. In normalized local coordinates with radii at 1, the
+linear RGB contribution is color × opacity × max(0, 1 − x² − y²)³.
+Clamp each channel to 1. A light has no gradient or shadow.
+
+Shadow takes an offset pair, blur radius, RGB color and opacity.
+For example, `Shadow: 6,9 10 #000000 0.45` is the AI story default.
+Use a visible shape, image or text. Offset and radius are in canvas pixels.
+Translate the transformed silhouette by that offset, blur the alpha with
+two separable box filters and tint before compositing beneath the object.
+The source radius is 0–64. The scaled filter radius is capped at 256.
+The renderer charges both tiles against the frame work budget.
+
+Transitions sample the preceding scene's last tick. Slide shifts both
+frames left. Iris opens a circle from the center to the output corners.
+Blinds reveal eight horizontal bands top to bottom. Fade blends through
+black at the midpoint. Incoming animation runs from scene time zero.
+
+Depth is a stable sibling sort before source emission. Parallax compiles
+to additional pan groups beneath cameraView. Factor 1 follows the original
+pan. Other factors scale camera displacement from canvas center. Particles,
+paths and animation presets expand to ordinary objects and tracks.

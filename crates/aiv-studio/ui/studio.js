@@ -899,12 +899,13 @@ function inspector() {
         "triangle",
         "star",
         "hexagon",
+        ...(n.gradient == null && !n.shadow ? ["light"] : []),
       ])
         el("option", form, value);
       form.value = n.form || "rect";
       form.onchange = () => prop(n, "Form", form.value);
     }
-    if (k !== "Image" && k !== "Group") {
+    if (k !== "Image" && k !== "Group" && n.form !== "light") {
       if (n.gradient != null) {
         input(
           p,
@@ -933,6 +934,64 @@ function inspector() {
           p,
           "Add gradient",
           () => prop(n, "Gradient", n.color === 0 ? "#FFFFFF" : "#000000"),
+          "plus",
+        );
+    }
+    if (k !== "Group" && n.form !== "light") {
+      if (n.shadow) {
+        const sh = n.shadow;
+        const update = (patch) => {
+          const { offset, blur, opacity, color } = { ...sh, ...patch };
+          prop(
+            n,
+            "Shadow",
+            offset.join(",") +
+              " " +
+              blur +
+              " " +
+              (typeof color === "string" ? color : hex(color)) +
+              " " +
+              opacity,
+          );
+        };
+        el("h4", p, "Shadow");
+        let r = row();
+        input(r, "Shadow X", sh.offset[0], (v) =>
+          update({ offset: [v, sh.offset[1]] }),
+        );
+        input(r, "Shadow Y", sh.offset[1], (v) =>
+          update({ offset: [sh.offset[0], v] }),
+        );
+        r = row();
+        input(r, "Blur", sh.blur, (v) => update({ blur: v }));
+        input(r, "Shadow opacity", sh.opacity, (v) => update({ opacity: v }));
+        input(
+          p,
+          "Shadow color",
+          hex(sh.color),
+          (v) => update({ color: v }),
+          "color",
+        );
+        button(
+          p,
+          "Remove shadow",
+          () => {
+            const a = lines(),
+              stop = end(a, n.line);
+            for (let i = n.line; i < stop; i++)
+              if (/^\s*shadow\s*:/i.test(a[i])) {
+                a.splice(i, 1);
+                break;
+              }
+            edit(join(a));
+          },
+          "trash",
+        );
+      } else
+        button(
+          p,
+          "Add shadow",
+          () => prop(n, "Shadow", "6,9 10 #000000 0.45"),
           "plus",
         );
     }
@@ -1176,7 +1235,15 @@ function transitionPanel(p) {
     label = el("label", row, "Transition"),
     select = el("select", label);
   select.setAttribute("aria-label", "Transition");
-  for (const name of ["Cut", "Dissolve", "Wipe"])
+  for (const name of [
+    "Cut",
+    "Dissolve",
+    "Wipe",
+    "Slide",
+    "Iris",
+    "Blinds",
+    "Fade",
+  ])
     el("option", select, name).value = name.toLowerCase();
   select.value = scene.transition?.kind || "cut";
   const duration =

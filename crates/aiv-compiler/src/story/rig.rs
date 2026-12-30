@@ -95,7 +95,7 @@ impl Writer<'_> {
         );
         Ok(())
     }
-    fn camera(&mut self, c: &Camera) -> Result<()> {
+    fn camera(&mut self, c: &Camera, layers: &[Layer]) -> Result<()> {
         let middle = self.canvas.map(|v| f64::from(v) / 2.);
         let mut view = Layer {
             center: Some(middle),
@@ -156,14 +156,36 @@ impl Writer<'_> {
                 .collect();
         }
         self.write("cameraView", &view, 0)?;
-        self.write("cameraPan", &pan, 0)
+        self.write("cameraPan", &pan, 0)?;
+        let mut factors = BTreeSet::new();
+        for factor in layers.iter().filter_map(|l| l.parallax) {
+            ensure!((0.0..=4.).contains(&factor), "parallax must be 0–4");
+            if factor == 1. || !factors.insert(factor.to_bits()) {
+                continue;
+            }
+            let mut plane = pan.clone();
+            let adjust =
+                |v: [f64; 2]| std::array::from_fn(|i| (v[i] + middle[i]) * factor - middle[i]);
+            plane.center = plane.center.map(adjust);
+            for key in &mut plane.keys {
+                key.center = key.center.map(adjust);
+            }
+            self.write(&format!("cameraPlane{}", factor.to_bits()), &plane, 0)?;
+        }
+        Ok(())
     }
     fn layers(&mut self, layers: &[Layer], scope: Scope, camera: bool) -> Result<()> {
         ensure!(
             scope.depth <= 8,
             "component cycle or nesting exceeds 8 levels"
         );
-        for (j, l) in layers.iter().enumerate() {
+        let mut ordered: Vec<_> = layers.iter().enumerate().collect();
+        ordered.sort_by_key(|(_, l)| l.depth);
+        for (j, l) in ordered {
+            ensure!(
+                l.parallax.is_none() || (camera && !l.fixed && l.parent.is_none()),
+                "parallax needs a scene camera and an unparented world layer"
+            );
             let base = name(l.id.as_deref(), "layer", j)?;
             let prefix = scope.root.map(|id| format!("{id}__")).unwrap_or_default();
             let parent = if let Some(p) = &l.parent {
@@ -174,7 +196,10 @@ impl Writer<'_> {
                 ensure!(!l.fixed, "set fixed on the component instance");
                 Some(root.to_owned())
             } else if camera && !l.fixed {
-                Some("cameraPan".into())
+                Some(match l.parallax {
+                    Some(v) if v != 1. => format!("cameraPlane{}", v.to_bits()),
+                    _ => "cameraPan".into(),
+                })
             } else {
                 None
             };
@@ -202,6 +227,7 @@ impl Writer<'_> {
                     start < end && end <= scope.end,
                     "layers[{j}] {id} exceeds its parent interval"
                 );
+                effects::animate(&mut item, &self.story.presets, [0., 0.], end - start)?;
                 item.start = Some(seconds(offset));
                 item.end = Some(seconds(end));
                 self.item(
@@ -254,7 +280,17 @@ impl Writer<'_> {
                 scope.start + len
             )?;
         }
+        ensure!(
+            l.kind == "particles" || (l.seed.is_none() && l.effect.is_none() && l.amount.is_none()),
+            "effect, seed and amount require particles"
+        );
         match l.kind.as_str() {
+            "particles" => {
+                let particles = effects::particles(&mut l, self.canvas, scope.end - scope.start)?;
+                l.kind = "group".into();
+                self.write(id, &l, copy)?;
+                self.layers(&particles, scope, false)
+            }
             "component" => {
                 let key = l.component.as_deref().context("missing component name")?;
                 let story = self.story;
@@ -309,7 +345,7 @@ pub(super) fn emit(
         ids: BTreeSet::new(),
     };
     if let Some(c) = &s.camera {
-        writer.camera(c).context("camera")?;
+        writer.camera(c, &s.layers).context("camera")?;
     }
     writer.layers(
         &s.layers,

@@ -44,6 +44,13 @@ pub struct Clip {
     pub fade_out: u64,
 }
 #[derive(Serialize, Debug)]
+pub struct Shadow {
+    pub offset: Point,
+    pub blur: f64,
+    pub color: u32,
+    pub opacity: f64,
+}
+#[derive(Serialize, Debug)]
 pub struct Node {
     pub id: String,
     pub line: usize,
@@ -51,6 +58,8 @@ pub struct Node {
     pub color: u32,
     pub layer: u32,
     pub shape: Shape,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<Shadow>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -62,6 +62,85 @@ the next expression to reopen the eyes after a blink. Talk is an open mouth
 pose without automatic lip sync. Use `"kind":"face"` alone on a custom head
 or name an artwork entry with `"expression":"asset:smile"` (160 × 80).
 
+## Animate a scene with effects
+
+Choose **AI story → Effects demo** to preview [Lantern Drift](../examples/lanterns.json).
+For a smaller example, paste [Starlight](../examples/quick-effects.json) into
+Studio. Both examples are self-contained and need no attached media.
+
+```json
+{
+  "title":"Starlight",
+  "presets":[{"id":"twirl","keys":[{"at":1,"rotation":144}]}],
+  "scenes":[
+    {"duration":3,"camera":{"keys":[{"at":3,"center":[740,360]}]},"layers":[
+      {"kind":"particles","effect":"fireflies","amount":32,"seed":7,"parallax":0.25},
+      {"kind":"light","size":[700,600],"color":"#4878FF","opacity":0.4,"depth":-1},
+      {"kind":"star","size":[170,170],"color":"#FFD86A","shadow":true,
+       "path":[[210,440],[640,210],[1110,440]],"preset":"twirl"}
+    ]},
+    {"duration":2,"transition":"iris","transitionDuration":0.6,"layers":[
+      {"kind":"particles","effect":"confetti","amount":64},
+      {"kind":"text","text":"Make a wish","font":86,"preset":"pop","shadow":true}
+    ]}
+  ]
+}
+```
+
+### Transitions
+
+Omit transition for a cut. Starting with scene two, use dissolve, wipe,
+slide, blinds, iris or fade. The incoming scene plays while the outgoing
+image freezes. Slide pushes from the right, iris opens from the center,
+blinds reveal eight horizontal strips and fade passes through black.
+Set `transitionDuration` in seconds, up to the incoming scene duration.
+Transitions leave audio and total runtime unchanged.
+
+### Motion paths and animation presets
+
+Give a layer a `path` of 2–17 [x,y] points in its parent space. Two points
+give straight travel. More points give a Catmull–Rom curve through the
+waypoints. Each segment gets equal time. Place points closer together
+to move slowly. The curve can overshoot corners. Omit center, center keys,
+walkPath and copy delay. Use `walkPath` for a character gait.
+
+Set `preset` to pop, float, pulse, shake or spin. To share your own motion,
+define up to 64 named entries in the top-level `presets` array. Each takes
+1–64 keys with increasing `at` values from 0 to 1. A key at 0 sets the opening
+pose. A key at 1 reaches the end of each instance, regardless of duration.
+Values are relative to the original layer. Center adds pixels, rotation adds
+degrees, scale and opacity multiply. A preset can animate a component as a
+unit. Use each property in just one of path, preset or ordinary keys.
+Keep the expanded result within 128 keys per layer.
+
+### Depth, light and shadow
+
+Use integer `depth` to sort siblings from back to front. Default is 0.
+Equal values keep their original order. A component's internal order stays
+local to the component. To vary camera pan, set `parallax` on world roots
+between 0 and 4. A distant ridge at 0.25 travels a quarter of the camera
+displacement. Near trees at 1.5 travel faster. Zoom and rotation are shared.
+Use `fixed` for screen overlays. Extend backgrounds beyond the frame.
+
+A `light` layer adds its color to already drawn pixels, strongest at its
+center. Size gives the full width and height of the glow. Try warm orange
+at opacity 0.2 over a dark sky. Animate its center, opacity or scale, or
+parent it to a moving object. Add `"shadow":true` on a shape, image or text
+layer for a soft silhouette. Adjust with
+`"shadow":{"offset":[8,12],"blur":14,"color":"#151735","opacity":0.5}`.
+Blur ranges from 0 to 64 pixels. Shadows are individually authored.
+Lights do not calculate occlusion or direction for them.
+
+### Particle layers
+
+Use `{"kind":"particles","effect":"snow","amount":48,"seed":9}`.
+Choose snow, rain, fireflies, confetti or sparks. Each emitter creates
+1–128 particles (default 36) over its visible span, at least 50 ms.
+Size sets the region, defaulting to the full canvas. Sparks rise from the
+center. Use a color to override the palette. The optional unsigned 32-bit
+seed defaults to 1. Change it to vary the pattern. Each particle becomes
+an editable child. Keep the total under 4096 layers after expansion.
+
 ## Direct a conversation
 
 Open **AI story → Dialogue demo → Preview → Apply storyboard**, then press Play.
@@ -337,7 +416,7 @@ Pass back the diagnostic and the relevant layer when requesting a revision.
 
 The storyboard supports 2D scenes with still images and character voices. Use Studio for video, additional audio and source-level features. The language reference and an example
 are in the prompt. Times round to milliseconds. Scenes are consecutive.
-A transition lasts 500 ms or the scene length if shorter. A key time is
+By default a transition lasts 500 ms or the scene length if shorter. A key time is
 relative to its layer's visible start. Each property interpolates from
 its own preceding key. Copies shift every center by the same multiple
 of step and share an end time. IDs default to scene1, layer1, etc.

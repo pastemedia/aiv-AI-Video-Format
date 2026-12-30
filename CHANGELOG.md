@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.7
+
+Adds iris, slide, blinds and fade transitions, radial light layers and
+silhouette shadows. AI story supports seeded particles, depth, parallax,
+curved motion paths and reusable animation presets. Studio includes the
+Lantern Drift demo. Existing RC6 files remain readable.
+
 ## 1.0.0-rc.6
 
 Adds scene dialogue with captions and phoneme mouth shapes, timed head turns

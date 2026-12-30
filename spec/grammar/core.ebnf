@@ -3,13 +3,14 @@ header = "Title:", string, NL | "Size:", integer, "x", integer, NL
        | "FPS:", rate, NL | "Duration:", time, NL ;
 scene = "Scene", id, "from", time, "to", time, NL,
         (background | transition | object | move | animate | clip | note)*, "End", NL ;
-transition = "Transition:", ("dissolve" | "wipe"), time, NL ;
+transition = "Transition:", ("dissolve" | "wipe" | "slide" | "iris" | "blinds" | "fade"), time, NL ;
 background = "Background:", color, NL ;
 object = "Object", id, ("circle" | "rect" | "text" | "image" | "group"), NL,
          property+, "End", NL ;
 property = ("Center:", vec2 | "Radius:", dimension | "Size:", vec2
           | "Parent:", id | "Pivot:", vec2
-          | "Form:", ("rect" | "pill" | "ellipse" | "diamond" | "triangle" | "hexagon" | "star")
+          | "Form:", ("rect" | "pill" | "ellipse" | "diamond" | "triangle" | "hexagon" | "star" | "light")
+          | "Shadow:", vec2, number, color, number
           | "Gradient:", color
           | "Color:", color | "Layer:", integer | "Text:", string
           | "Span:", time, time, [time]

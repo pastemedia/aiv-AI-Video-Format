@@ -268,7 +268,8 @@
                         "triangle",
                         "diamond",
                         "hexagon",
-                        "star"
+                        "star",
+                        "light"
                       ]
                     },
                     "gradient": {
@@ -286,6 +287,41 @@
                       },
                       "minItems": 2,
                       "maxItems": 2
+                    },
+                    "shadow": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "offset",
+                        "blur",
+                        "color",
+                        "opacity"
+                      ],
+                      "properties": {
+                        "offset": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "blur": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 64
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "color": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 16777215
+                        }
+                      }
                     }
                   }
                 }
@@ -351,7 +387,11 @@
                   "kind": {
                     "enum": [
                       "dissolve",
-                      "wipe"
+                      "wipe",
+                      "slide",
+                      "iris",
+                      "blinds",
+                      "fade"
                     ]
                   },
                   "duration": {

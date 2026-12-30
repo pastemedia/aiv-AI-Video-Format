@@ -108,6 +108,32 @@
           }
         }
       }
+    },
+    "presets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "keys"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "$ref": "#/$defs/presetKey"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -207,7 +233,9 @@
             "group",
             "component",
             "character",
-            "face"
+            "face",
+            "particles",
+            "light"
           ]
         },
         "color": {
@@ -457,6 +485,77 @@
               }
             ]
           }
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "parallax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2,
+          "maxItems": 17
+        },
+        "preset": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "effect": {
+          "enum": [
+            "fireflies",
+            "rain",
+            "snow",
+            "confetti",
+            "sparks"
+          ]
+        },
+        "shadow": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[A-Fa-f0-9]{6}$"
+                },
+                "opacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "blur": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 64
+                },
+                "offset": {
+                  "$ref": "#/$defs/point"
+                }
+              }
+            }
+          ]
         }
       },
       "oneOf": [
@@ -482,7 +581,10 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false
           },
           "required": [
             "radius"
@@ -509,7 +611,10 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false
           },
           "required": [
             "text"
@@ -543,7 +648,10 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false
           },
           "required": [
             "size"
@@ -574,7 +682,10 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false
           }
         },
         {
@@ -601,7 +712,11 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false,
+            "shadow": false
           }
         },
         {
@@ -627,7 +742,11 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false,
+            "shadow": false
           },
           "required": [
             "component"
@@ -646,7 +765,11 @@
             "text": false,
             "font": false,
             "pivot": false,
-            "component": false
+            "component": false,
+            "seed": false,
+            "amount": false,
+            "effect": false,
+            "shadow": false
           }
         },
         {
@@ -671,8 +794,71 @@
             "walkPath": false,
             "head": false,
             "pose": false,
-            "beats": false
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false,
+            "shadow": false
           }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "light"
+            },
+            "radius": false,
+            "text": false,
+            "font": false,
+            "asset": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false,
+            "gradient": false,
+            "shadow": false,
+            "seed": false,
+            "amount": false,
+            "effect": false
+          },
+          "required": [
+            "size"
+          ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "particles"
+            },
+            "radius": false,
+            "text": false,
+            "font": false,
+            "asset": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false,
+            "gradient": false,
+            "shadow": false
+          },
+          "required": [
+            "effect"
+          ]
         }
       ],
       "allOf": [
@@ -711,6 +897,28 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "path"
+            ]
+          },
+          "then": {
+            "properties": {
+              "center": false,
+              "walkPath": false,
+              "keys": {
+                "items": {
+                  "not": {
+                    "required": [
+                      "center"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -738,7 +946,11 @@
         "transition": {
           "enum": [
             "wipe",
-            "dissolve"
+            "dissolve",
+            "slide",
+            "iris",
+            "blinds",
+            "fade"
           ]
         },
         "layers": {
@@ -886,7 +1098,17 @@
               "until"
             ]
           }
+        },
+        "transitionDuration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 86400
         }
+      },
+      "dependentRequired": {
+        "transitionDuration": [
+          "transition"
+        ]
       }
     },
     "artwork": {
@@ -1028,6 +1250,66 @@
         {
           "required": [
             "rotation"
+          ]
+        }
+      ]
+    },
+    "presetKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at"
+      ],
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ease": {
+          "enum": [
+            "linear",
+            "smooth"
+          ]
+        },
+        "center": {
+          "$ref": "#/$defs/point"
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 100
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "center"
+          ]
+        },
+        {
+          "required": [
+            "rotation"
+          ]
+        },
+        {
+          "required": [
+            "scale"
+          ]
+        },
+        {
+          "required": [
+            "opacity"
           ]
         }
       ]

@@ -148,6 +148,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.6"
                         | "1.0.0-rc.5"
                         | "1.0.0-rc.4"
                         | "1.0.0-rc.3"
@@ -174,6 +175,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.6"
                         | "1.0.0-rc.5"
                         | "1.0.0-rc.4"
                         | "1.0.0-rc.3"
@@ -189,7 +191,7 @@ impl Project {
             ensure!(
                 matches!(
                     version,
-                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.5" | "1.0.0-rc.4"
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.6" | "1.0.0-rc.5" | "1.0.0-rc.4"
                 ),
                 "legacy version cannot use parenting"
             );
@@ -209,6 +211,7 @@ impl Project {
             matches!(
                 version,
                 env!("CARGO_PKG_VERSION")
+                    | "1.0.0-rc.6"
                     | "1.0.0-rc.5"
                     | "1.0.0-rc.4"
                     | "1.0.0-rc.3"
@@ -218,6 +221,20 @@ impl Project {
             ) || (!video && !features.contains(&"timeline2")),
             "unsupported legacy timeline"
         );
+        if m.scenes.iter().any(|s| {
+            s.transition
+                .as_ref()
+                .is_some_and(|t| !matches!(t.kind.as_str(), "wipe" | "dissolve"))
+                || s.nodes
+                    .iter()
+                    .any(|n| n.shadow.is_some() || n.form.as_deref() == Some("light"))
+        }) {
+            ensure!(
+                version == env!("CARGO_PKG_VERSION"),
+                "legacy version cannot use effects2d"
+            );
+            features.push("effects2d");
+        }
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
         let map: Vec<_> = m
             .scenes
@@ -258,6 +275,7 @@ pub fn open(path: &Path) -> Result<Project> {
                         | "mjpeg30"
                         | "timeline2"
                         | "hierarchy2d"
+                        | "effects2d"
                         | "vector-styles"
                 )
             ))),
@@ -284,6 +302,7 @@ pub fn open(path: &Path) -> Result<Project> {
         matches!(
             version,
             env!("CARGO_PKG_VERSION")
+                | "1.0.0-rc.6"
                 | "1.0.0-rc.5"
                 | "1.0.0-rc.4"
                 | "1.0.0-rc.3"

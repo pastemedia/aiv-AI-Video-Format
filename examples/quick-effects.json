@@ -1,0 +1,16 @@
+{
+  "title":"Starlight",
+  "presets":[{"id":"twirl","keys":[{"at":1,"rotation":144}]}],
+  "scenes":[
+    {"duration":3,"camera":{"keys":[{"at":3,"center":[740,360]}]},"layers":[
+      {"kind":"particles","effect":"fireflies","amount":32,"seed":7,"parallax":0.25},
+      {"kind":"light","size":[700,600],"color":"#4878FF","opacity":0.4,"depth":-1},
+      {"kind":"star","size":[170,170],"color":"#FFD86A","shadow":true,
+       "path":[[210,440],[640,210],[1110,440]],"preset":"twirl"}
+    ]},
+    {"duration":2,"transition":"iris","transitionDuration":0.6,"layers":[
+      {"kind":"particles","effect":"confetti","amount":64},
+      {"kind":"text","text":"Make a wish","font":86,"preset":"pop","shadow":true}
+    ]}
+  ]
+}

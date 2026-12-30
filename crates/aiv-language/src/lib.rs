@@ -156,7 +156,14 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
             k == "rect"
                 && matches!(
                     form.as_str(),
-                    "rect" | "ellipse" | "pill" | "triangle" | "diamond" | "hexagon" | "star"
+                    "rect"
+                        | "ellipse"
+                        | "pill"
+                        | "triangle"
+                        | "diamond"
+                        | "hexagon"
+                        | "star"
+                        | "light"
                 ),
             "invalid rect Form"
         );
@@ -165,6 +172,27 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
     ensure!(
         gradient.is_none() || !matches!(k, "image" | "group"),
         "Gradient cannot be used on images or groups"
+    );
+    let shadow = if let Some(s) = p.remove("shadow") {
+        let args: Vec<_> = s.split_whitespace().collect();
+        ensure!(
+            args.len() == 4 && k != "group",
+            "expected Shadow: dx,dy blur color opacity on a visible shape"
+        );
+        let blur = number(args[1])?;
+        ensure!((0.0..=64.).contains(&blur), "shadow blur must be 0 to 64");
+        Some(Shadow {
+            offset: pair(args[0])?,
+            blur,
+            color: crate::color(args[2])?,
+            opacity: scalar("opacity", args[3])?,
+        })
+    } else {
+        None
+    };
+    ensure!(
+        form.as_deref() != Some("light") || (shadow.is_none() && gradient.is_none()),
+        "light cannot take a shadow or gradient"
     );
     let mut tracks = BTreeMap::new();
     for key in ["rotation", "scale", "opacity"] {
@@ -206,6 +234,7 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         color,
         layer,
         shape,
+        shadow,
         parent,
         pivot,
         form,
@@ -387,8 +416,10 @@ pub fn parse(src: &str) -> Result<Movie> {
                             let kind = args[0].to_ascii_lowercase();
                             let duration = ticks(args[1])?;
                             ensure!(
-                                matches!(kind.as_str(), "dissolve" | "wipe")
-                                    && duration > 0
+                                matches!(
+                                    kind.as_str(),
+                                    "dissolve" | "wipe" | "slide" | "iris" | "blinds" | "fade"
+                                ) && duration > 0
                                     && duration <= end - start,
                                 "invalid transition"
                             );

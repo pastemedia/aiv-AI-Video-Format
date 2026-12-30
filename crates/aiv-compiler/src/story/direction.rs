@@ -277,6 +277,7 @@ pub(super) fn prepare(
             let font = (width / (line.text.chars().count() as f64 * 0.68 + 2.)).max(1.);
             let base = Layer {
                 fixed: true,
+                depth: i32::MAX,
                 start: Some(start as f64 / 1000.),
                 end: Some(end as f64 / 1000.),
                 center: Some([middle[0], y]),

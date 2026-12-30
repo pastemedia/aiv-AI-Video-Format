@@ -1,0 +1,50 @@
+{
+  "title":"Lantern Drift",
+  "presets":[{"id":"sway","keys":[
+    {"at":0,"rotation":-8},{"at":0.33,"rotation":7},
+    {"at":0.66,"rotation":-5},{"at":1,"rotation":4}
+  ]}],
+  "art":[
+    {"id":"paper","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 212'><path d='M80 14V2M80 152V205M70 170L68 199M90 170L92 199' fill='none' stroke='#E65838' stroke-width='5'/><rect x='49' y='9' width='62' height='151' rx='8' fill='#762339'/><rect x='53' y='13' width='54' height='141' rx='4' fill='#FFBE40'/><path d='M50 20C-13 41 -13 122 50 147H110C173 122 173 41 110 20Z' fill='#EF462B'/><path d='M56 20C11 45 11 120 56 147H104C149 120 149 45 104 20Z' fill='#FF8823'/><path d='M68 20C38 42 38 120 68 147H92C122 120 122 42 92 20Z' fill='#FFDC58'/><path d='M80 21L99 83L80 146L61 83Z' fill='#FFF9BC'/><path d='M26 40Q80 55 134 40M26 128Q80 114 134 128' fill='none' stroke='#A73E26' stroke-width='3'/><circle cx='80' cy='169' r='9' fill='#FFD472'/></svg>"},
+    {"id":"ridge","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 390'><path fill='#345576' d='M0 202L103 70 149 99 205 41 360 164 456 142 524 219 670 117 884 261 1105 140 1217 179 1380 53 1474 110 1591 33 1800 164V390H0Z'/><path fill='#244568' d='M0 120L222 188 326 157 458 261 628 191 761 263 825 227 966 291 1137 213 1236 234 1351 142 1415 157 1590 80 1800 180V390H0Z'/><path fill='#123453' d='M0 223L182 153 374 228 470 219 682 317 824 285 1030 342 1296 246 1412 248 1615 133 1800 158V390H0Z'/></svg>"},
+    {"id":"pine","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 250'><path d='M60 0L24 87 39 80 10 147 31 134 0 212 54 202 54 250 66 250 66 202 120 212 89 134 110 147 81 80 96 87Z' fill='#071D33'/></svg>"}
+  ],
+  "components":[
+    {"id":"lantern","layers":[
+      {"kind":"light","size":[430,430],"opacity":0.17,"color":"#FF7338","preset":"pulse"},
+      {"kind":"image","asset":"paper","size":[160,212],"shadow":{"offset":[4,9],"blur":14,"opacity":0.34}},
+      {"kind":"light","size":[153,166],"center":[0,-17],"color":"#FFA845","opacity":0.42}
+    ]},
+    {"id":"lake","layers":[
+      {"kind":"rect","center":[0,199],"size":[2000,400],"color":"#26617B","gradient":"#071D38"},
+      {"kind":"pill","center":[207,23],"size":[126,4],"count":7,"step":[-5,23],"color":"#FFBE83","opacity":0.53},
+      {"kind":"pill","center":[160,13],"size":[74,4],"count":8,"step":[9,21],"color":"#FFE1A5","opacity":0.6},
+      {"kind":"pill","center":[-860,94],"size":[105,3],"count":15,"step":[120,8],"color":"#94CDCE","opacity":0.25}
+    ]}
+  ],
+  "scenes":[
+    {"duration":4,"camera":{"center":[575,360],"keys":[{"at":4,"center":[712,353]}]},"layers":[
+      {"kind":"component","id":"hero","component":"lantern","path":[[902,424],[1010,352],[1056,229],[1125,145]],"preset":"sway","depth":3},
+      {"kind":"rect","size":[1800,1040],"color":"#081835","gradient":"#F69473","depth":-5,"parallax":0},
+      {"kind":"circle","center":[838,313],"radius":140,"color":"#FFF7C9","gradient":"#FF9A52","depth":-4,"parallax":0.08},
+      {"kind":"light","center":[838,310],"size":[690,690],"color":"#FF924D","opacity":0.35,"depth":-3,"parallax":0.08},
+      {"kind":"image","asset":"ridge","size":[1800,390],"center":[640,311],"depth":-2,"parallax":0.42},
+      {"kind":"component","component":"lake","center":[640,495],"depth":-1,"parallax":0.7},
+      {"kind":"image","asset":"pine","center":[35,566],"size":[190,395],"count":3,"step":[90,98],"parallax":1.45},
+      {"kind":"image","asset":"pine","center":[1285,529],"size":[241,504],"count":3,"step":[-91,98],"parallax":1.7},
+      {"kind":"particles","effect":"fireflies","amount":43,"seed":42,"depth":2},
+      {"kind":"text","text":"LANTERN","center":[375,224],"font":90,"color":"#FFF1C6","shadow":true,"fixed":true,"fade":[0.5,0.45],"depth":5},
+      {"kind":"text","text":"DRIFT","center":[370,326],"font":118,"color":"#FFBD63","shadow":true,"fixed":true,"fade":[0.8,0.45],"depth":5}
+    ]},
+    {"duration":4,"transition":"iris","transitionDuration":0.82,"camera":{"zoom":1.02,"keys":[{"at":4,"zoom":1.14,"center":[665,301]}]},"layers":[
+      {"kind":"rect","size":[1700,1100],"color":"#08152D","gradient":"#325D82"},
+      {"kind":"circle","center":[925,198],"radius":103,"color":"#FFF3BE","gradient":"#E9A76E","parallax":0.1},
+      {"kind":"image","asset":"ridge","center":[640,655],"size":[1800,390],"parallax":0.35},
+      {"kind":"component","component":"lantern","scale":0.24,"count":6,"step":[211,-52],"path":[[143,524],[98,413],[132,296]],"preset":"sway"},
+      {"kind":"particles","effect":"fireflies","seed":8,"amount":52},
+      {"kind":"component","component":"lantern","scale":0.47,"count":4,"step":[270,74],"path":[[298,481],[270,300],[307,132]],"preset":"sway"},
+      {"kind":"particles","effect":"sparks","center":[640,545],"size":[550,620],"amount":37},
+      {"kind":"component","component":"lantern","scale":1.45,"path":[[542,486],[622,359],[710,238],[673,63]],"preset":"sway"}
+    ]}
+  ]
+}

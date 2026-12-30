@@ -49,6 +49,7 @@
           "transform2d",
           "mjpeg30",
           "hierarchy2d",
+          "effects2d",
           "vector-styles",
           "timeline2"
         ]

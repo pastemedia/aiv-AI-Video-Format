@@ -1,5 +1,6 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
 mod direction;
+mod effects;
 mod motion;
 mod rig;
 use aiv_assets::Assets;
@@ -29,6 +30,8 @@ struct Story {
     #[serde(default)]
     components: Vec<rig::Component>,
     #[serde(default)]
+    presets: Vec<effects::Preset>,
+    #[serde(default)]
     characters: Vec<motion::Character>,
     #[serde(default)]
     art: Vec<Artwork>,
@@ -40,6 +43,8 @@ struct Scene {
     duration: f64,
     background: Option<String>,
     transition: Option<String>,
+    #[serde(rename = "transitionDuration")]
+    transition_duration: Option<f64>,
     camera: Option<rig::Camera>,
     #[serde(default)]
     dialogue: Vec<direction::Line>,
@@ -55,6 +60,15 @@ struct Scene {
 struct Layer {
     id: Option<String>,
     kind: String,
+    #[serde(default)]
+    depth: i32,
+    parallax: Option<f64>,
+    shadow: Option<effects::Shadow>,
+    path: Option<Vec<[f64; 2]>>,
+    preset: Option<String>,
+    effect: Option<effects::Particle>,
+    seed: Option<u32>,
+    amount: Option<u32>,
     parent: Option<String>,
     pivot: Option<[f64; 2]>,
     #[serde(default)]
@@ -100,6 +114,8 @@ struct Layer {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Key {
+    #[serde(skip)]
+    path_linear: bool,
     at: f64,
     center: Option<[f64; 2]>,
     rotation: Option<f64>,
@@ -173,13 +189,18 @@ impl Layer {
             "text" => "text",
             "image" => "image",
             "circle" => "circle",
-            "rect" | "ellipse" | "triangle" | "pill" | "hexagon" | "diamond" | "star" => "rect",
+            "rect" | "ellipse" | "triangle" | "pill" | "hexagon" | "diamond" | "star" | "light" => {
+                "rect"
+            }
             _ => bail!(
                 "unknown kind '{}'. Use a supported shape or text",
                 self.kind
             ),
         };
         writeln!(out, "  Object {id} {kind}\n    Center: {pos}")?;
+        if let Some(shadow) = &self.shadow {
+            shadow.emit(out)?;
+        }
         if let Some(parent) = &self.parent {
             writeln!(out, "    Parent: {}", aiv_language::id(parent)?)?;
         }
@@ -313,6 +334,11 @@ impl Layer {
             );
             for (j, value) in next.into_iter().enumerate() {
                 let Some(value) = value else { continue };
+                let ease = if j == 0 && k.path_linear {
+                    "linear"
+                } else {
+                    ease
+                };
                 writeln!(
                     out,
                     "  {} {id} from {} to {value} from {}ms to {time}ms ease {ease}",
@@ -439,6 +465,7 @@ fn source(
     );
     let mut body = String::new();
     let mut clock = 0;
+    effects::prepare(story, size)?;
     motion::prepare(story, size, voices, load)?;
     rig::validate_components(&story.components)?;
     let mut scenes = BTreeSet::new();
@@ -464,10 +491,28 @@ fn source(
         )?;
         if let Some(tr) = &s.transition {
             ensure!(
-                index > 0 && matches!(tr.as_str(), "dissolve" | "wipe"),
-                "scenes[{index}] transition must be dissolve or wipe after the first scene"
+                index > 0
+                    && matches!(
+                        tr.as_str(),
+                        "dissolve" | "wipe" | "slide" | "iris" | "blinds" | "fade"
+                    ),
+                "scenes[{index}] use dissolve, wipe, slide, iris, blinds or fade after the first scene"
             );
-            writeln!(body, "  Transition: {tr} {}ms", duration.min(500))?;
+            let length = s
+                .transition_duration
+                .map(ms)
+                .transpose()?
+                .unwrap_or(duration.min(500));
+            ensure!(
+                length > 0 && length <= duration,
+                "transitionDuration must fit scene {id}"
+            );
+            writeln!(body, "  Transition: {tr} {length}ms")?;
+        } else {
+            ensure!(
+                s.transition_duration.is_none(),
+                "transitionDuration requires transition"
+            );
         }
         for (alias, start, end) in &s.clips {
             writeln!(body, "  Clip {alias} from {start}ms to {end}ms")?;

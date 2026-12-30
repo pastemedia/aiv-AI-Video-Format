@@ -94,7 +94,7 @@ pub(super) fn sample(l: &Layer, t: f64, default: Point) -> Point {
         let at = (k.at * 1000.).round();
         if t < at {
             let mut u = ((t - previous) / (at - previous)).clamp(0., 1.);
-            if k.ease.as_deref() != Some("linear") {
+            if !k.path_linear && k.ease.as_deref() != Some("linear") {
                 u = u * u * (3. - 2. * u);
             }
             return [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])];
