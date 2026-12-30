@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.27
+
+Adds three cinematic shot presets, animated focus, orbital camera
+movement, directional blur, image reflections, mist and light shafts.
+Includes Vigil in Studio and accepts RC26 projects.
+
 ## 1.0.0-rc.26
 
 Adds perspective planes, depth-based image blur, animated shadows and

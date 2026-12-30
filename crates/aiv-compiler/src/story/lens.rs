@@ -1,5 +1,7 @@
 //! Project parallel artwork planes to ordinary, seekable parent tracks.
 use super::*;
+use aiv_assets::optics::Exposure;
+mod cinema;
 use std::collections::BTreeMap;
 
 #[derive(Deserialize, Clone, Copy)]
@@ -13,6 +15,17 @@ enum Lighting {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Lens {
+    preset: Option<cinema::Preset>,
+    #[serde(rename = "focusTo")]
+    focus_to: Option<f64>,
+    #[serde(default)]
+    orbit: f64,
+    #[serde(default)]
+    shutter: f64,
+    #[serde(default)]
+    rays: f64,
+    #[serde(default)]
+    fog: f64,
     #[serde(default)]
     travel: [f64; 3],
     #[serde(default)]
@@ -28,16 +41,16 @@ pub(super) fn plane_id(z: f64) -> String {
 
 impl Lens {
     pub(super) fn plane(&self, z: f64, canvas: [u32; 2], len: u64) -> Result<Layer> {
-        let [dx, dy, dolly] = self.travel;
+        let dolly = self.travel[2];
         ensure!(
             (-0.75..=10.).contains(&z) && 1. + z - dolly >= 0.2,
             "z must be -0.75 to 10 and stay at least 0.2 ahead of the lens"
         );
-        let [x, y] = canvas.map(|v| v as f64 / 2.);
-        let sample = |t: f64| {
-            let k = 1. / (1. + z - t * dolly);
-            ([x - (x + t * dx) * k, y - (y + t * dy) * k], k)
-        };
+        let sample = |t| self.project(z, canvas, t);
+        ensure!(
+            sample(1.).1 > 0. && sample(1.).1 <= 5.,
+            "orbit crosses the near plane"
+        );
         let (center, scale) = sample(0.);
         let mut plane = Layer {
             kind: "group".into(),
@@ -45,7 +58,7 @@ impl Lens {
             scale: Some(scale),
             ..Default::default()
         };
-        if self.travel != [0.; 3] {
+        if self.travel != [0.; 3] || self.orbit != 0. {
             let n = len.min(48);
             for i in 1..=n {
                 let at = len * i / n;
@@ -68,15 +81,11 @@ struct Bake<'a> {
     originals: &'a [Artwork],
     output: &'a mut Assets,
     used: &'a mut BTreeSet<String>,
-    cache: BTreeMap<(String, u32, bool), (String, [f64; 2])>,
+    cache: BTreeMap<(String, Exposure), (String, [f64; 2])>,
     budget: u32,
 }
 impl Bake<'_> {
-    fn image(&mut self, alias: &str, radius: u32, shade: bool) -> Result<(String, [f64; 2])> {
-        let key = (alias.to_owned(), radius, shade);
-        if let Some(v) = self.cache.get(&key) {
-            return Ok(v.clone());
-        }
+    fn data(&self, alias: &str) -> Result<Vec<u8>> {
         let art = self
             .originals
             .iter()
@@ -87,11 +96,35 @@ impl Bake<'_> {
             (None, Some(png)) => STANDARD.decode(png)?,
             _ => bail!("expected one SVG or PNG"),
         };
-        let (bytes, size) = aiv_assets::optics::soften(&data, radius, shade, &mut self.budget)?;
+        Ok(data)
+    }
+    fn dimensions(&self, alias: &str) -> Result<[f64; 2]> {
+        Ok(aiv_assets::image_size(&self.data(alias)?)?.map(f64::from))
+    }
+    fn image(&mut self, alias: &str, radius: u32, shade: bool) -> Result<(String, [f64; 2])> {
+        self.exposure(
+            alias,
+            Exposure {
+                radius,
+                shade,
+                ..Default::default()
+            },
+        )
+    }
+    fn exposure(&mut self, alias: &str, effect: Exposure) -> Result<(String, [f64; 2])> {
+        let key = (alias.to_owned(), effect);
+        if let Some(v) = self.cache.get(&key) {
+            return Ok(v.clone());
+        }
+        let data = self.data(alias)?;
+        let (bytes, size) = aiv_assets::optics::expose(&data, effect, &mut self.budget)?;
         let id = format!("Lens_{}", &aiv_container::hash(&bytes)[..32]);
         self.output.entry(id.clone()).or_insert(bytes);
         self.used.insert(alias.into());
-        let ratio = size.map(|n| n as f64 / (n - 2 * radius) as f64);
+        let mut ratio = size.map(|n| n as f64 / (n - 2 * effect.padding()) as f64);
+        if effect.mirror > 0 {
+            ratio[1] *= 2.;
+        }
         self.cache.insert(key, (id.clone(), ratio));
         Ok((id, ratio))
     }
@@ -107,14 +140,18 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
     };
     let [w, h] = size.map(f64::from);
     for scene in &mut story.scenes {
-        let Some(lens) = &scene.lens else {
+        let Some(lens) = &mut scene.lens else {
             ensure!(
-                scene.layers.iter().all(|l| l.z.is_none() && !l.cast),
+                scene
+                    .layers
+                    .iter()
+                    .all(|l| l.z.is_none() && !l.cast && l.mirror.is_none()),
                 "z and cast need a scene lens"
             );
             continue;
         };
         ensure!(scene.camera.is_none(), "lens replaces camera");
+        lens.configure(size)?;
         let [dx, dy, dz] = lens.travel;
         ensure!(
             dx.abs() <= 8192. && dy.abs() <= 8192. && (-4.0..=4.).contains(&dz),
@@ -126,7 +163,10 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
         );
         for layer in &mut scene.layers {
             let Some(z) = layer.z else {
-                ensure!(!layer.cast, "cast needs z");
+                ensure!(
+                    !layer.cast && layer.mirror.is_none(),
+                    "cast and mirror need z"
+                );
                 continue;
             };
             ensure!(
@@ -134,13 +174,17 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
                 "z needs a root without fixed or parallax"
             );
             if layer.kind != "image" {
-                ensure!(!layer.cast, "cast needs an image");
+                ensure!(
+                    !layer.cast && layer.mirror.is_none(),
+                    "cast and mirror need an image"
+                );
                 continue;
             }
             let blur = (lens.aperture * (1. / (1. + z) - 1. / (1. + lens.focus)).abs())
                 .round()
                 .min(48.) as u32;
-            if blur == 0 && !layer.cast {
+            let sequence = lens.focus_to.is_some() || lens.shutter > 0. || layer.mirror.is_some();
+            if blur == 0 && !layer.cast && !sequence {
                 continue;
             }
             let alias = layer.asset.clone().context("lens image needs asset")?;
@@ -179,12 +223,21 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
                     ..Default::default()
                 }));
             }
-            if blur > 0 {
+            if sequence {
+                lens.sequence(
+                    layer,
+                    &mut bake,
+                    size,
+                    scene.duration,
+                    story.fps.unwrap_or(30),
+                )?;
+            } else if blur > 0 {
                 let (id, [rx, ry]) = bake.image(&alias, blur, false)?;
                 layer.asset = Some(id);
                 layer.size = Some([a * rx, b * ry]);
             }
         }
+        lens.air(&mut scene.layers, &mut bake, size, scene.duration)?;
         if let Some(style) = lens.lighting {
             let (color, x, filter) = match style {
                 Lighting::Golden => ("#FFAF55", 0.16, Some("sunset")),

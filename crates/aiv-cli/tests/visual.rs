@@ -219,3 +219,61 @@ fn lens_rejects_unsafe_travel_and_conflicting_controls() {
     v["scenes"][0]["camera"] = json!({});
     assert!(compile(v).is_err());
 }
+
+#[test]
+fn cinematic_orbit_holds_focus_plane_and_changes_background() {
+    let mut v = scene(json!([
+        {"kind":"circle","id":"far","radius":8,"z":1},
+        {"kind":"circle","id":"hero","radius":6,"z":0}
+    ]));
+    v["scenes"][0]["lens"] = json!({"preset":"orbit","fog":0.4,"rays":0.7});
+    let p = compile(v).unwrap();
+    let s = &p.movie.scenes[0];
+    let sample = |id: &str, t: f64| {
+        s.poses(t * 48000.).unwrap()[s.nodes.iter().position(|n| n.id == id).unwrap()]
+    };
+    assert_eq!(sample("hero", 0.).joint, sample("hero", 1.).joint);
+    assert!(sample("far", 0.).joint[0] > sample("far", 1.).joint[0]);
+    assert!(sample("lensFog", 0.).joint[0] > sample("lensFog", 1.).joint[0]);
+    assert!(sample("lensRays", 0.).joint[0] < sample("lensRays", 1.).joint[0]);
+}
+
+#[test]
+fn focus_pull_round_trips_and_seeks_without_gaps() {
+    let mut v = scene(json!([{"kind":"image","asset":"tile","id":"hero","size":[40,40],"z":0}]));
+    v["scenes"][0]["lens"] = json!({"focusTo":1,"aperture":24});
+    v["art"] = json!([{"id":"tile","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='red'/></svg>"}]);
+    let p = compile(v).unwrap();
+    assert_eq!(red(&p, 0., 29, 50), 0);
+    assert!(red(&p, 0.95, 29, 50) > 0);
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("pull.aiv");
+    std::fs::write(&file, p.encode().unwrap()).unwrap();
+    let q = open(&file).unwrap();
+    for t in [0.95, 0.5, 0.1, 0.3, 0.8, 0.5, 0.] {
+        assert_eq!(red(&q, t, 50, 50), 255);
+        assert_eq!(red(&q, t, 29, 50), red(&p, t, 29, 50));
+    }
+}
+
+#[test]
+fn cinema_limits_and_presets() {
+    let mut v = scene(json!([{"kind":"circle","radius":8,"z":0}]));
+    for lens in [
+        json!({"orbit":46}),
+        json!({"shutter":-1}),
+        json!({"fog":2}),
+        json!({"rays":1.5}),
+        json!({"focusTo":1}),
+        json!({"preset":"bad"}),
+    ] {
+        v["scenes"][0]["lens"] = lens;
+        assert!(compile(v.clone()).is_err());
+    }
+    for preset in ["drift", "reveal", "orbit"] {
+        v["scenes"][0]["lens"] = json!({"preset":preset});
+        assert!(compile(v.clone()).is_ok());
+    }
+    v["scenes"][0]["layers"][0]["mirror"] = json!(0.6);
+    assert!(compile(v).is_err());
+}

@@ -409,6 +409,46 @@ The first command validates without writing a file. The second saves
 Corrections appear on stderr or in the JSON validation result. Keep the
 [compact original](../examples/journey.json) to edit the reusable recipe.
 
+## Cinematic shots
+
+Start with [a short orbit](../examples/quick-cinema.json) or open
+[Vigil](../examples/vigil.json) for a focus pull across a lake.
+Place this lens object inside a scene.
+
+```json
+{"preset":"orbit","orbit":18,"focus":0,"focusTo":0.82,"aperture":19,"shutter":0.85,"rays":0.38,"fog":0.22}
+```
+
+| Preset | Motion | Lighting |
+| --- | --- | --- |
+| reveal | Travel forward 0.18 depth units | golden |
+| drift | Move right 9% of the canvas width | moonlight |
+| orbit | Sweep 24 degrees horizontally | studio |
+
+A nonzero travel vector or angle overrides the corresponding preset
+motion. Choose a lighting preset separately to change the light.
+Use `orbit` within ±45 degrees. The initial focus depth is the orbit
+pivot. The camera rotates the depth planes around this point while
+artwork faces the viewer. Leave extra room at the edges.
+
+- Set `focusTo` and a positive `aperture` for a focus pull. The first
+  and final 18% of the shot hold their focus. Between them, focus
+  changes smoothly. Use projected image layers at two distinct z values.
+- `shutter` from 0 to 1 controls directional motion blur. Nine samples
+  cover up to one frame of projected center motion, capped at 20 source
+  pixels on either side. This approximates translation, excluding spin,
+  parent motion and changes in the outline.
+- Set `mirror` on a projected image from 0 to 1 for a vertically flipped
+  copy fading below its bottom edge. The reflection follows the image.
+  It does not detect nearby surfaces or reflect other objects.
+- Animated focus, shutter and reflections require simple inline SVG or
+  PNG images. Omit delay, mask, clip, blend and static shadow. The compiler
+  uses up to 32 timed samples per layer, merging consecutive duplicates.
+  Start with small images to fit the lens pixel budget.
+- `rays` and `fog` from 0 to 1 control drifting translucent overlays.
+  These simulate light shafts and mist without geometry-based scattering.
+  Place titles above depth 85 to keep them clear.
+
 ## Perspective and focus
 
 Use a scene `lens` with ordinary flat layers. This [minimal example](../examples/quick-lens.json)
@@ -431,7 +471,7 @@ needs no artwork.
   alongside z zero. Put overlays at a high depth.
 - Set `travel` to [right, down, forward] for an eased camera move over
   the scene. The first two values are pixels within ±8192. Forward is
-  within ±4. At each sample the projection scale is
+  within ±4. With no orbit the projection scale is
   `1 / (1 + z - forward)`. Keep the denominator at least 0.2.
   Each of up to 64 planes uses at most 48 position and scale keys.
   This is a 2.5D camera with parallel planes and no 3D geometry.
@@ -442,7 +482,7 @@ needs no artwork.
 - Set `focus` to a z value and `aperture` from 0 (sharp) to 32.
   For inline SVG or PNG image layers the compiler uses the difference in
   initial projection scale to bake a blur of up to 48 source pixels.
-  Focus stays fixed for the shot. Other layer types stay sharp.
+  Focus stays fixed unless you set `focusTo`. Other layer types stay sharp.
 - Use `cast:true` on a projected inline image to animate a soft silhouette
   behind it. This follows its parent and shifts with the lighting preset.
   It is a drop shadow without surface or occlusion calculations.

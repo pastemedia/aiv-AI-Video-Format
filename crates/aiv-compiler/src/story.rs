@@ -134,6 +134,7 @@ struct Layer {
     z: Option<f64>,
     #[serde(default)]
     cast: bool,
+    mirror: Option<f64>,
     #[serde(skip)]
     shade: Option<Box<Layer>>,
     rig: Option<String>,

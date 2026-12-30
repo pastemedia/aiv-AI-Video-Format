@@ -1,0 +1,18 @@
+{
+  "title":"Vigil",
+  "fps":24,
+  "art":[
+    {"id":"lake","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><g fill='#8995BC'><path d='M0 145L206 220L330 145L480 208L730 85L978 230L1152 152L1280 218V380H0Z'/></g><path fill='#44578A' d='M0 125L118 206L247 166L577 330L746 244L852 260L1103 114L1280 169V380H0Z'/><path fill='#223666' d='M0 189L224 275L390 302L530 367L890 297L1280 191V380H0Z'/><path fill='#10224B' d='M0 302L290 343L427 376L1045 329L1280 268V386H0Z'/><g stroke='#BFC6DF' stroke-linecap='round' opacity='.45' fill='none' stroke-width='3'><path d='M24 412H180M90 425H345M580 411H740M428 462H535M940 475H1232M34 565H247M318 621H515M608 551H715M825 625H1162M699 658H867'/></g></svg>"},
+    {"id":"lamp","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 180'><path fill='#542742' d='M35 35Q70 -34 105 35H95Q70 -21 45 35Z'/><path fill='#C54441' d='M22 37H118Q161 95 114 150H26Q-21 95 22 37Z'/><path fill='#FD8B46' d='M35 37H105Q134 95 102 150H38Q6 95 35 37Z'/><path fill='#FFDF85' d='M57 37H83Q101 95 83 150H57Q39 95 57 37Z'/><path d='M15 53Q70 61 125 53M8 79Q70 87 132 79M8 108Q70 116 132 108M16 133Q70 141 124 133' stroke='#B14340' stroke-width='2' opacity='.45' fill='none'/><path fill='#58243C' d='M18 30H122V40H18ZM20 148H120V160H20Z'/><path fill='#E97446' d='M9 159H131L116 178H24Z'/><path fill='#FFD77E' d='M0 155H140V163H0Z'/></svg>"},
+    {"id":"bird","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 42'><path fill='#16254B' d='M0 2Q34 1 55 26Q79 1 110 2Q79 10 55 41Q25 8 0 2Z'/></svg>"}
+  ],
+  "scenes":[{"duration":5,"lens":{"preset":"orbit","orbit":18,"lighting":"golden","focus":0,"focusTo":0.82,"aperture":19,"shutter":0.85,"rays":0.38,"fog":0.22},"layers":[
+    {"kind":"rect","size":[1280,720],"color":"#293A75","gradient":"#FFC48A","depth":-5},
+    {"kind":"circle","center":[330,148],"radius":86,"color":"#FFF2BD","depth":-4},
+    {"kind":"rect","center":[640,548],"size":[1280,344],"color":"#586798","gradient":"#101D42","depth":-3},
+    {"kind":"image","asset":"lake","size":[1280,720],"depth":-2},
+    {"kind":"image","id":"nearLamp","asset":"lamp","center":[405,421],"size":[168,216],"mirror":0.55,"z":0,"keys":[{"at":5,"center":[480,425]}]},
+    {"kind":"image","id":"farLamp","asset":"lamp","center":[1300,386],"size":[168,216],"mirror":0.55,"z":0.82,"keys":[{"at":5,"center":[1250,392]}]},
+    {"kind":"image","id":"flock","asset":"bird","size":[92,36],"center":[-180,231],"z":0.3,"count":3,"step":[-170,-44],"keys":[{"at":3.5,"center":[2070,85],"ease":"linear"}]}
+  ]}]
+}

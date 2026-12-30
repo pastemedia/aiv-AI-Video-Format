@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a focus pull
+
+Choose **AI story → Cinema demo → Preview**. Try changing `focusTo` to 0
+to keep the near lantern sharp, or reduce `shutter` to 0 to see the birds
+without directional blur. Apply the storyboard and inspect the timed
+images under `nearLamp`. Keep the JSON to edit the lens settings.
+
 ## Preview a lens move
 
 Choose **AI story → Lens demo → Preview**. Change `focus` to 1.65

@@ -1705,6 +1705,11 @@
         },
         "cast": {
           "type": "boolean"
+        },
+        "mirror": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "oneOf": [
@@ -2462,6 +2467,28 @@
               "delay": false
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "mirror"
+            ]
+          },
+          "then": {
+            "required": [
+              "z"
+            ],
+            "properties": {
+              "kind": {
+                "const": "image"
+              },
+              "shadow": false,
+              "mask": false,
+              "clip": false,
+              "delay": false,
+              "blend": false
+            }
+          }
         }
       ]
     },
@@ -3065,6 +3092,50 @@
                 "moonlight",
                 "studio"
               ]
+            },
+            "preset": {
+              "enum": [
+                "reveal",
+                "orbit",
+                "drift"
+              ]
+            },
+            "orbit": {
+              "type": "number",
+              "minimum": -45,
+              "maximum": 45
+            },
+            "shutter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rays": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fog": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "focusTo": {
+              "type": "number",
+              "minimum": -0.75,
+              "maximum": 10
+            }
+          },
+          "dependentSchemas": {
+            "focusTo": {
+              "required": [
+                "aperture"
+              ],
+              "properties": {
+                "aperture": {
+                  "exclusiveMinimum": 0
+                }
+              }
             }
           }
         }

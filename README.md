@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Pull focus across a lake
+
+Choose **AI story → Cinema demo** in Studio. In Vigil, focus moves
+between two lanterns as birds cross the mountains. One SVG supplies
+both lanterns and their reflections.
+
+[Watch Vigil](examples/output/vigil.mp4) · [AIV](examples/output/vigil.aiv) ·
+[Storyboard](examples/vigil.json) · [Cinema guide](docs/ai.md#cinematic-shots)
+
+![Lanterns reflected on a lake under drifting mist](examples/output/vigil.png)
+
 ## Move through layered scenery
 
 Choose **AI story → Lens demo** in Studio. In Ascent, three balloons share
@@ -279,7 +290,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 26** is available for testing. The format is
+**Desktop 1.0 release candidate 27** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -419,5 +430,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC26 reads the 0.1 through 0.5 samples and RC1–RC25 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC27 reads the 0.1 through 0.5 samples and RC1–RC26 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

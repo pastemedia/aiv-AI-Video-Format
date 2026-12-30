@@ -255,7 +255,7 @@ impl Writer<'_> {
                 "parallax needs a scene camera and an unparented world layer"
             );
             ensure!(
-                l.z.is_none() && !l.cast || scope.root.is_none(),
+                l.z.is_none() && !l.cast && l.mirror.is_none() || scope.root.is_none(),
                 "z and cast require scene layers"
             );
             let base = name(l.id.as_deref(), "layer", j)?;
@@ -417,6 +417,14 @@ impl Writer<'_> {
                     self.artwork,
                 )?;
                 l.kind = "group".into();
+                self.write(id, &l, copy)?;
+                self.layers(&parts, scope, false)
+            }
+            "image" if !l.sequence.is_empty() => {
+                let parts = std::mem::take(&mut l.sequence);
+                l.kind = "group".into();
+                l.asset = None;
+                l.size = None;
                 self.write(id, &l, copy)?;
                 self.layers(&parts, scope, false)
             }

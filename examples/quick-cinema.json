@@ -1,0 +1,7 @@
+{
+  "title":"A little orbit",
+  "scenes":[{"duration":3,"lens":{"preset":"orbit","rays":0.5,"fog":0.4},"layers":[
+    {"kind":"circle","radius":165,"center":[950,320],"z":1,"color":"#E57568"},
+    {"kind":"star","size":[180,180],"z":0,"color":"#FFD26C"}
+  ]}]
+}
