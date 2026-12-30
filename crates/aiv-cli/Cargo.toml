@@ -1,0 +1,19 @@
+[package]
+name = "aiv-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+[[bin]]
+name = "aiv"
+path = "src/main.rs"
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+aiv-compiler = { path = "../aiv-compiler" }
+aiv-container = { path = "../aiv-container" }
+aiv-ir = { path = "../aiv-ir" }
+aiv-language = { path = "../aiv-language" }
+aiv-assets = { path = "../aiv-assets" }
+aiv-render-cpu = { path = "../aiv-render-cpu" }
+serde_json.workspace = true
+tempfile.workspace = true

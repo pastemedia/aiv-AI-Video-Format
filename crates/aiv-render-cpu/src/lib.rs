@@ -1,0 +1,209 @@
+use aiv_assets::Assets;
+use aiv_ir::*;
+use anyhow::{Context, Result, ensure};
+use rustybuzz::{
+    Face, UnicodeBuffer,
+    ttf_parser::{GlyphId, OutlineBuilder},
+};
+use tiny_skia::*;
+struct Pen(PathBuilder, f32, f32);
+impl OutlineBuilder for Pen {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.0.move_to(x + self.1, self.2 - y)
+    }
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.0.line_to(x + self.1, self.2 - y)
+    }
+    fn quad_to(&mut self, x: f32, y: f32, a: f32, b: f32) {
+        self.0
+            .quad_to(x + self.1, self.2 - y, a + self.1, self.2 - b)
+    }
+    fn curve_to(&mut self, x: f32, y: f32, a: f32, b: f32, u: f32, v: f32) {
+        self.0.cubic_to(
+            x + self.1,
+            self.2 - y,
+            a + self.1,
+            self.2 - b,
+            u + self.1,
+            self.2 - v,
+        )
+    }
+    fn close(&mut self) {
+        self.0.close()
+    }
+}
+fn text(font: &[u8], s: &str, size: f32) -> Result<Option<Path>> {
+    let f = Face::from_slice(font, 0).context("invalid font")?;
+    let mut buf = UnicodeBuffer::new();
+    buf.push_str(s);
+    buf.guess_segment_properties();
+    let run = rustybuzz::shape(&f, &[], buf);
+    let mut pen = Pen(PathBuilder::new(), 0., 0.);
+    let mut advance = 0.;
+    for (g, p) in run.glyph_infos().iter().zip(run.glyph_positions()) {
+        pen.1 = advance + p.x_offset as f32;
+        pen.2 = -(p.y_offset as f32);
+        f.outline_glyph(GlyphId(g.glyph_id as u16), &mut pen);
+        advance += p.x_advance as f32;
+    }
+    let scale = size / f.units_per_em() as f32;
+    Ok(pen.0.finish().and_then(|p| {
+        let b = p.bounds();
+        p.transform(Transform::from_row(
+            scale,
+            0.,
+            0.,
+            scale,
+            -(b.left() + b.right()) * scale / 2.,
+            -(b.top() + b.bottom()) * scale / 2.,
+        ))
+    }))
+}
+fn rgb(c: u32) -> [u8; 3] {
+    [(c >> 16) as u8, (c >> 8) as u8, c as u8]
+}
+fn linear(x: f32) -> f32 {
+    if x <= 0.04045 {
+        x / 12.92
+    } else {
+        ((x + 0.055) / 1.055).powf(2.4)
+    }
+}
+fn srgb(x: f32) -> u8 {
+    let v = if x <= 0.0031308 {
+        x * 12.92
+    } else {
+        1.055 * x.powf(1. / 2.4) - 0.055
+    };
+    (v * 255.).round() as u8
+}
+fn over(dst: &mut [u8], src: &[u8]) {
+    match src[3] {
+        0 => (),
+        255 => dst[..3].copy_from_slice(&src[..3]),
+        alpha => {
+            let a = alpha as f32 / 255.;
+            for i in 0..3 {
+                dst[i] = srgb(
+                    a * linear(src[i] as f32 / alpha as f32)
+                        + (1. - a) * linear(dst[i] as f32 / 255.),
+                )
+            }
+        }
+    }
+}
+/// All frames are evaluated independently. Rasterize only the visible object bounds.
+pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pixmap> {
+    ensure!(t >= 0. && t < m.duration as f64, "time outside movie");
+    ensure!(
+        w > 0 && h > 0 && w <= 8192 && h <= 8192 && w * h <= 16777216,
+        "canvas budget exceeded"
+    );
+    let mut out = Pixmap::new(w, h).context("canvas")?;
+    out.fill(Color::BLACK);
+    let Some(scene) = m
+        .scenes
+        .iter()
+        .find(|s| t >= s.start as f64 && t < s.end as f64)
+    else {
+        return Ok(out);
+    };
+    let scale = (w as f32 / m.size[0] as f32).min(h as f32 / m.size[1] as f32);
+    let dx = (w as f32 - scale * m.size[0] as f32) / 2.;
+    let dy = (h as f32 - scale * m.size[1] as f32) / 2.;
+    let [r, g, b] = rgb(scene.background);
+    let x0 = dx.round() as u32;
+    let y0 = dy.round() as u32;
+    if x0 == 0 && y0 == 0 {
+        out.fill(Color::from_rgba8(r, g, b, 255))
+    } else {
+        for y in y0..h - y0 {
+            for x in x0..w - x0 {
+                out.pixels_mut()[(y * w + x) as usize] =
+                    PremultipliedColorU8::from_rgba(r, g, b, 255).unwrap();
+            }
+        }
+    }
+    let mut work = 0u64;
+    for n in &scene.nodes {
+        let [x, y] = n.position(t - scene.start as f64);
+        let (x, y) = (dx + x as f32 * scale, dy + y as f32 * scale);
+        let mut image = None;
+        let path = match &n.shape {
+            Shape::Circle(radius) => {
+                PathBuilder::from_circle(0., 0., *radius as f32).context("circle")?
+            }
+            Shape::Text { value, size, font } => {
+                let Some(p) = text(
+                    assets.get(font).context("missing font")?,
+                    value,
+                    *size as f32,
+                )?
+                else {
+                    continue;
+                };
+                p
+            }
+            Shape::Image { size, .. } | Shape::Rect(size) => {
+                if let Shape::Image { asset, .. } = &n.shape {
+                    image = Some(assets.get(asset).context("missing image")?);
+                }
+                let [a, b] = size.map(|x| x as f32);
+                PathBuilder::from_rect(Rect::from_xywh(-a / 2., -b / 2., a, b).context("rect")?)
+            }
+        };
+        let b = path.bounds();
+        let l = ((x + scale * b.left()).floor() as u32).max(x0);
+        let top = ((y + scale * b.top()).floor() as u32).max(y0);
+        let right = ((x + scale * b.right()).ceil() as u32).min(w - x0);
+        let bottom = ((y + scale * b.bottom()).ceil() as u32).min(h - y0);
+        if right <= l || bottom <= top {
+            continue;
+        }
+        let (wi, hi) = (right - l, bottom - top);
+        work += wi as u64 * hi as u64;
+        ensure!(work <= 128 * 1024 * 1024, "frame budget exceeded");
+        let mut tile = Pixmap::new(wi, hi).context("tile")?;
+        let tx = x - l as f32;
+        let ty = y - top as f32;
+        if let Some(bytes) = image {
+            let img = Pixmap::decode_png(bytes)?;
+            tile.draw_pixmap(
+                0,
+                0,
+                img.as_ref(),
+                &PixmapPaint::default(),
+                Transform::from_row(
+                    scale * b.width() / img.width() as f32,
+                    0.,
+                    0.,
+                    scale * b.height() / img.height() as f32,
+                    tx + b.left() * scale,
+                    ty + b.top() * scale,
+                ),
+                None,
+            );
+        } else {
+            let mut paint = Paint::default();
+            let [r, g, b] = rgb(n.color);
+            paint.set_color_rgba8(r, g, b, 255);
+            tile.fill_path(
+                &path,
+                &paint,
+                FillRule::Winding,
+                Transform::from_row(scale, 0., 0., scale, tx, ty),
+                None,
+            );
+        }
+        for (i, row) in tile.data().chunks_exact(wi as usize * 4).enumerate() {
+            let offset = 4 * ((top as usize + i) * w as usize + l as usize);
+            for (d, s) in out.data_mut()[offset..]
+                .chunks_exact_mut(4)
+                .zip(row.chunks_exact(4))
+            {
+                over(d, s)
+            }
+        }
+    }
+    Ok(out)
+}

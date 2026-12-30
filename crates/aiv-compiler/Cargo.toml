@@ -1,0 +1,12 @@
+[package]
+name = "aiv-compiler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+[dependencies]
+anyhow.workspace = true
+aiv-language = { path = "../aiv-language" }
+aiv-assets = { path = "../aiv-assets" }
+aiv-ir = { path = "../aiv-ir" }
+aiv-container = { path = "../aiv-container" }
+serde_json.workspace = true

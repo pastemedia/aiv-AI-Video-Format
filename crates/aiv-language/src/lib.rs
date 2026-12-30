@@ -1,0 +1,317 @@
+use aiv_ir::*;
+use anyhow::{Context, Result, bail, ensure};
+use std::collections::BTreeMap;
+pub fn id(s: &str) -> Result<String> {
+    ensure!(
+        s.starts_with(|c: char| c.is_ascii_alphabetic())
+            && s.bytes()
+                .all(|x| x.is_ascii_alphanumeric() || b"_-".contains(&x)),
+        "invalid identifier {s}"
+    );
+    Ok(s.into())
+}
+fn clean(line: &str) -> &str {
+    let (mut quote, mut escape) = (false, false);
+    for (i, c) in line.char_indices() {
+        if escape {
+            escape = false;
+            continue;
+        }
+        if c == '\\' && quote {
+            escape = true
+        }
+        if c == '"' {
+            quote = !quote
+        }
+        if !quote && line[i..].starts_with("//") {
+            return line[..i].trim();
+        }
+    }
+    line.trim()
+}
+pub fn ticks(s: &str) -> Result<u64> {
+    let s = s.to_ascii_lowercase();
+    let (n, factor) = if let Some(n) = s.strip_suffix("ms") {
+        (n, 48u128)
+    } else {
+        (s.strip_suffix('s').context("expected s or ms")?, 48000)
+    };
+    let (a, b) = n.split_once('.').unwrap_or((n, ""));
+    ensure!(
+        b.len() <= 18
+            && a.len() <= 10
+            && !a.is_empty()
+            && a.bytes().chain(b.bytes()).all(|x| x.is_ascii_digit()),
+        "invalid time"
+    );
+    let d = 10u128.pow(b.len() as u32);
+    let v = format!("{a}{b}").parse::<u128>()? * factor;
+    let (q, r) = (v / d, v % d);
+    if r != 0 {
+        eprintln!("AIV-W001 rounding {s} to nearest tick")
+    }
+    Ok((q + u128::from(2 * r > d || (2 * r == d && q % 2 == 1))).try_into()?)
+}
+fn color(s: &str) -> Result<u32> {
+    ensure!(
+        s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|x| x.is_ascii_hexdigit()),
+        "expected #RRGGBB"
+    );
+    Ok(u32::from_str_radix(&s[1..], 16)?)
+}
+fn number(s: &str) -> Result<f64> {
+    let n = s.trim().parse::<f64>()?;
+    ensure!(
+        n.abs() <= 100000. && !s.contains(['e', 'E']),
+        "invalid number"
+    );
+    Ok(n)
+}
+fn pair(s: &str) -> Result<Point> {
+    let (a, b) = s.split_once(',').context("expected x,y")?;
+    Ok([number(a)?, number(b)?])
+}
+fn field(s: &str) -> Result<(String, &str)> {
+    let (k, v) = s.split_once(':').context("expected property")?;
+    Ok((k.trim().to_ascii_lowercase(), v.trim()))
+}
+type Fields<'a> = BTreeMap<String, &'a str>;
+fn add<'a>(p: &mut Fields<'a>, s: &'a str) -> Result<()> {
+    let (k, v) = field(s)?;
+    ensure!(p.insert(k.clone(), v).is_none(), "duplicate {k}");
+    Ok(())
+}
+fn get<'a>(p: &mut Fields<'a>, key: &str) -> Result<&'a str> {
+    p.remove(key).with_context(|| format!("missing {key}"))
+}
+fn size(p: &mut Fields) -> Result<Point> {
+    let v = pair(get(p, "size")?)?;
+    ensure!(v.iter().all(|x| *x > 0.), "invalid size");
+    Ok(v)
+}
+fn px(s: &str) -> Result<f64> {
+    let s = s.to_ascii_lowercase();
+    let n = number(s.strip_suffix("px").context("expected px")?)?;
+    ensure!(n > 0., "positive dimension required");
+    Ok(n)
+}
+fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
+    let center = pair(get(&mut p, "center")?)?;
+    let layer = p.remove("layer").unwrap_or("0").parse()?;
+    let color = if k == "image" {
+        0
+    } else {
+        color(get(&mut p, "color")?)?
+    };
+    let shape = match k {
+        "circle" => Shape::Circle(px(get(&mut p, "radius")?)?),
+        "rect" => Shape::Rect(size(&mut p)?),
+        "image" => Shape::Image {
+            size: size(&mut p)?,
+            asset: id(get(&mut p, "asset")?)?,
+        },
+        "text" => {
+            let value: String = serde_json::from_str(get(&mut p, "text")?)?;
+            ensure!(value.len() <= 4096, "text budget exceeded");
+            let font = if value
+                .chars()
+                .any(|c| ('\u{abc0}'..='\u{abff}').contains(&c))
+            {
+                "MeeteiMayek"
+            } else if value
+                .chars()
+                .any(|c| ('\u{0980}'..='\u{09ff}').contains(&c))
+            {
+                "Bengali"
+            } else if value
+                .chars()
+                .any(|c| ('\u{0900}'..='\u{097f}').contains(&c))
+            {
+                "Devanagari"
+            } else {
+                "Latin"
+            };
+            Shape::Text {
+                value,
+                size: px(get(&mut p, "fontsize")?)?,
+                font: format!("@{font}"),
+            }
+        }
+        _ => bail!("unknown shape {k}"),
+    };
+    ensure!(p.is_empty(), "unexpected properties {:?}", p.keys());
+    Ok(Node {
+        id: id(name)?,
+        line,
+        center,
+        color,
+        layer,
+        shape,
+        moves: vec![],
+    })
+}
+fn kw(a: &str, b: &str) -> bool {
+    a.eq_ignore_ascii_case(b)
+}
+fn motion(s: &str) -> Result<(String, Motion)> {
+    let s = s.replace(" ,", ",").replace(", ", ",");
+    let v: Vec<_> = s.split_whitespace().collect();
+    ensure!(
+        v.len() == 12
+            && kw(v[2], "from")
+            && kw(v[4], "to")
+            && kw(v[6], "from")
+            && kw(v[8], "to")
+            && kw(v[10], "ease")
+            && (kw(v[11], "linear") || kw(v[11], "smooth")),
+        "bad Move"
+    );
+    Ok((
+        id(v[1])?,
+        Motion {
+            from: pair(v[3])?,
+            to: pair(v[5])?,
+            start: ticks(v[7])?,
+            end: ticks(v[9])?,
+            smooth: kw(v[11], "smooth"),
+        },
+    ))
+}
+pub fn parse(src: &str) -> Result<Movie> {
+    ensure!(src.len() <= 16 * 1024 * 1024, "source budget exceeded");
+    let mut line = 1;
+    let mut lines = src
+        .lines()
+        .enumerate()
+        .filter_map(|(i, l)| {
+            let s = clean(l);
+            (!s.is_empty()).then_some((i + 1, s))
+        })
+        .peekable();
+    let result = (|| -> Result<Movie> {
+        let (i, first) = lines.next().context("empty source")?;
+        line = i;
+        ensure!(kw(first, "AIV 1.0"), "expected AIV 1.0");
+        let mut h = Fields::new();
+        while let Some((i, s)) = lines.next_if(|(_, s)| s.contains(':')) {
+            line = i;
+            add(&mut h, s)?;
+        }
+        let title = serde_json::from_str(get(&mut h, "title")?)?;
+        let (w, hgt) = get(&mut h, "size")?
+            .split_once(['x', 'X'])
+            .context("expected WxH")?;
+        let size = [w.trim().parse()?, hgt.trim().parse()?];
+        ensure!(
+            size.iter().all(|n| (1..=8192).contains(n)) && size[0] * size[1] <= 16777216,
+            "canvas budget exceeded"
+        );
+        let rate = get(&mut h, "fps")?;
+        let (a, b) = rate.split_once('/').unwrap_or((rate, "1"));
+        let fps: [u32; 2] = [a.parse()?, b.parse()?];
+        ensure!(
+            fps[1] > 0 && fps[1] <= 100000 && fps[0] >= fps[1] && fps[0] <= 240 * fps[1],
+            "bad FPS"
+        );
+        let duration = ticks(get(&mut h, "duration")?)?;
+        ensure!(
+            duration > 0 && duration <= 48000 * 86400 && h.is_empty(),
+            "bad duration or header"
+        );
+        let mut scenes = vec![];
+        let mut last = 0;
+        let mut ids = std::collections::HashSet::new();
+        while let Some((i, s)) = lines.next() {
+            line = i;
+            let v: Vec<_> = s.split_whitespace().collect();
+            ensure!(
+                v.len() == 6 && kw(v[0], "scene") && kw(v[2], "from") && kw(v[4], "to"),
+                "expected Scene"
+            );
+            let (start, end) = (ticks(v[3])?, ticks(v[5])?);
+            ensure!(
+                start >= last && end > start && end <= duration && ids.insert(v[1]),
+                "overlap, duplicate ID or invalid scene range"
+            );
+            last = end;
+            let mut sc = Scene {
+                id: id(v[1])?,
+                start,
+                end,
+                background: 0,
+                nodes: vec![],
+                notes: vec![],
+            };
+            let mut bg = false;
+            let mut moves = vec![];
+            let mut names = BTreeMap::new();
+            loop {
+                let (i, s) = lines.next().context("missing scene End")?;
+                line = i;
+                if kw(s, "end") {
+                    break;
+                }
+                let words: Vec<_> = s.split_whitespace().collect();
+                if kw(words[0], "object") {
+                    ensure!(
+                        words.len() == 3
+                            && sc.nodes.len() < 10000
+                            && names.insert(words[1], sc.nodes.len()).is_none(),
+                        "invalid or duplicate object"
+                    );
+                    let mut p = Fields::new();
+                    loop {
+                        let (j, t) = lines.next().context("missing object End")?;
+                        line = j;
+                        if kw(t, "end") {
+                            break;
+                        }
+                        add(&mut p, t)?;
+                    }
+                    line = i;
+                    sc.nodes
+                        .push(object(i, words[1], &words[2].to_ascii_lowercase(), p)?)
+                } else if kw(words[0], "move") {
+                    moves.push((i, motion(s)?))
+                } else {
+                    let (k, val) = field(s)?;
+                    match k.as_str() {
+                        "background" if !bg => {
+                            sc.background = color(val)?;
+                            bg = true
+                        }
+                        "describe" => sc.notes.push(serde_json::from_str(val)?),
+                        _ => bail!("unexpected {k}"),
+                    }
+                }
+            }
+            for (i, (target, m)) in moves {
+                line = i;
+                let idx = *names
+                    .get(target.as_str())
+                    .with_context(|| format!("AIV-E021 unknown object {target}"))?;
+                let node = &mut sc.nodes[idx];
+                let (prev, pos) = node
+                    .moves
+                    .last()
+                    .map_or((0, node.center), |m| (m.end, m.to));
+                ensure!(
+                    m.start >= prev && m.end > m.start && m.end <= end - start && pos == m.from,
+                    "overlap, discontinuity or out of range Move"
+                );
+                node.moves.push(m);
+            }
+            sc.nodes.sort_by_key(|n| n.layer);
+            scenes.push(sc);
+        }
+        ensure!(!scenes.is_empty(), "missing scene");
+        Ok(Movie {
+            title,
+            size,
+            fps,
+            duration,
+            scenes,
+        })
+    })();
+    result.with_context(|| format!("AIV-E001 line {line} column 1"))
+}
