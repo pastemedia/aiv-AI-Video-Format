@@ -1,4 +1,6 @@
 //! Local, single-document editor. No request can name a file on the host.
+mod recovery;
+mod video;
 use aiv_assets::Assets;
 use aiv_compiler::{Project, compile_source};
 use aiv_container::MIB;
@@ -14,6 +16,8 @@ struct Editor {
     project: Project,
     pool: Assets,
     revision: u64,
+    recovery: Option<recovery::Recovery>,
+    autosave: String,
 }
 fn package(bytes: &[u8]) -> Result<Project> {
     let mut tmp = tempfile::NamedTempFile::new()?;
@@ -47,6 +51,8 @@ impl Editor {
             project,
             pool,
             revision: 0,
+            recovery: None,
+            autosave: String::new(),
         }
     }
     fn state(&self) -> Result<Vec<u8>> {
@@ -60,9 +66,27 @@ impl Editor {
                 );
             }
         }
-        Ok(serde_json::to_vec(
-            &json!({"revision":self.revision,"movie":p.movie,"source":p.source,"sizes":sizes,"preview":preview_size(p.movie.size),"audio":aiv_audio::has_audio(&p.movie),"assets":self.pool.keys().collect::<Vec<_>>()}),
-        )?)
+        let mut durations = std::collections::BTreeMap::new();
+        for (name, b) in &self.pool {
+            if aiv_assets::footage::is_video(b) {
+                durations.insert(name, aiv_assets::footage::inspect(b)?.1);
+            }
+            if b.starts_with(b"RIFF") {
+                durations.insert(name, aiv_audio::parse(b)?.frames());
+            }
+        }
+        Ok(serde_json::to_vec(&json!({
+            "autosave": self.autosave,
+            "recover": self.recovery.as_ref().and_then(recovery::Recovery::latest).is_some(),
+            "durations": durations,
+            "revision": self.revision,
+            "movie": p.movie,
+            "source": p.source,
+            "sizes": sizes,
+            "preview": preview_size(p.movie.size),
+            "audio": aiv_audio::has_audio(&p.movie),
+            "assets": self.pool.keys().collect::<Vec<_>>()
+        }))?)
     }
     fn route(&mut self, req: &mut Request, base: &str) -> Result<(&'static str, Vec<u8>)> {
         let url = req
@@ -139,6 +163,44 @@ impl Editor {
                 let text = String::from_utf8(content(req, 16 * MIB)?)?;
                 let next = compile_source(text, &self.pool)?;
                 self.project = next;
+                self.autosave = match &mut self.recovery {
+                    Some(recovery) => match recovery.save(&self.project) {
+                        Ok(()) => "Autosaved".into(),
+                        Err(e) => format!("Autosave failed: {e}"),
+                    },
+                    None => "Autosave unavailable".into(),
+                };
+            }
+            "video" => {
+                let name = aiv_language::id(arg)?;
+                let sound = format!("{name}_audio");
+                ensure!(
+                    !self.pool.contains_key(&name) && !self.pool.contains_key(&sound),
+                    "Asset alias already exists"
+                );
+                let bytes = content(req, 128 * MIB)?;
+                let (video, audio) = video::convert(&bytes)?;
+                let (size, duration) = aiv_assets::footage::inspect(&video)?;
+                ensure!(
+                    self.pool.values().map(Vec::len).sum::<usize>()
+                        + video.len()
+                        + audio.as_ref().map_or(0, Vec::len)
+                        <= 128 * MIB,
+                    "Asset budget exceeded"
+                );
+                let mut audio_ticks = 0;
+                if let Some(wav) = audio {
+                    audio_ticks = aiv_audio::parse(&wav)?.frames();
+                    self.pool.insert(sound, wav);
+                }
+                self.pool.insert(name, video);
+                self.revision += 1;
+                return Ok((
+                    json,
+                    serde_json::to_vec(
+                        &json!({"revision":self.revision,"info":{"size":size,"duration":duration,"audio":audio_ticks}}),
+                    )?,
+                ));
             }
             "asset" => {
                 let name = aiv_language::id(arg)?;
@@ -160,14 +222,28 @@ impl Editor {
                     serde_json::to_vec(&json!({"revision":self.revision,"info":info}))?,
                 ));
             }
-            "open" | "demo" | "new" => {
-                let next=match op{
- "open"=>package(&content(req,300*MIB)?)?,
- "demo"=>demo()?,
- _=>compile_source("AIV 1.0\nTitle: \"Untitled\"\nSize: 1280x720\nFPS: 30\nDuration: 6s\nScene main from 0s to 6s\n  Background: #101B30\nEnd\n".to_owned(),&Assets::new())?
- };
+            "open" | "demo" | "new" | "recover" => {
+                let next = match op {
+                    "open" => package(&content(req, 300 * MIB)?)?,
+                    "demo" => demo()?,
+                    "recover" => {
+                        let path = self.recovery.as_ref()
+                            .and_then(recovery::Recovery::latest)
+                            .context("No recovery available")?;
+                        aiv_compiler::open(&path)?
+                    }
+                    _ => compile_source(
+                        "AIV 1.0\nTitle: \"Untitled\"\nSize: 1280x720\nFPS: 30\nDuration: 6s\nScene main from 0s to 6s\n  Background: #101B30\nEnd\n".to_owned(),
+                        &Assets::new(),
+                    )?,
+                };
                 let rev = self.revision;
+                let mut recovery = self.recovery.take();
+                if let Some(r) = &mut recovery {
+                    r.reset();
+                }
                 *self = Self::new(next);
+                self.recovery = recovery;
                 self.revision = rev;
             }
             _ => bail!("Unknown operation"),
@@ -195,6 +271,7 @@ fn main() -> Result<()> {
         Some(p) => aiv_compiler::open(&p)?,
         None => demo()?,
     });
+    editor.recovery = recovery::Recovery::local();
     let server = Server::http("127.0.0.1:0").map_err(|e| anyhow::anyhow!("{e}"))?;
     let host = server.server_addr().to_string();
     let origin = format!("http://{host}");

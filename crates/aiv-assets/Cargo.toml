@@ -10,3 +10,4 @@ rustybuzz.workspace = true
 aiv-ir = { path = "../aiv-ir" }
 resvg = { version="0.45.1", default-features=false }
 roxmltree = "0.20"
+jpeg-decoder = {version="0.3",default-features=false}

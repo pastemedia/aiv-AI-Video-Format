@@ -11,7 +11,11 @@ fn font(alias: &str) -> Result<&'static [u8]> {
         _ => anyhow::bail!("unsupported font"),
     })
 }
+pub mod footage;
 pub fn image_size(data: &[u8]) -> Result<[u32; 2]> {
+    if footage::is_video(data) {
+        return Ok(footage::inspect(data)?.0);
+    }
     if !is_png(data) {
         let s = svg(data)?.size().to_int_size();
         return Ok([s.width(), s.height()]);

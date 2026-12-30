@@ -2,12 +2,14 @@ document = "AIV", version, NL, header+, scene+, EOF ;
 header = "Title:", string, NL | "Size:", integer, "x", integer, NL
        | "FPS:", rate, NL | "Duration:", time, NL ;
 scene = "Scene", id, "from", time, "to", time, NL,
-        (background | object | move | animate | clip | note)*, "End", NL ;
+        (background | transition | object | move | animate | clip | note)*, "End", NL ;
+transition = "Transition:", ("dissolve" | "wipe"), time, NL ;
 background = "Background:", color, NL ;
 object = "Object", id, ("circle" | "rect" | "text" | "image"), NL,
          property+, "End", NL ;
 property = ("Center:", vec2 | "Radius:", dimension | "Size:", vec2
           | "Color:", color | "Layer:", integer | "Text:", string
+          | "Span:", time, time, [time]
           | "Rotation:", number | "Scale:", number | "Opacity:", number
           | "FontSize:", dimension | "Asset:", id), NL ;
 move = "Move", id, "from", vec2, "to", vec2, "from", time,
@@ -19,6 +21,6 @@ dimension = number, "px" ;
 rate = integer, ["/", integer] ;
 id = letter, {letter | digit | "_" | "-"} ;
 color = "#", hex, hex, hex, hex, hex, hex ;
-clip = "Clip", id, "from", time, "to", time, ["gain", number], ["fade", time, time], NL ;
+clip = "Clip", id, "from", time, "to", time, ["offset", time], ["gain", number], ["fade", time, time], NL ;
 animate = ("Rotate" | "Scale" | "Opacity"), id, "from", number, "to", number,
           "from", time, "to", time, "ease", ("linear" | "smooth"), NL ;

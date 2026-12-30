@@ -93,7 +93,35 @@ fn over(dst: &mut [u8], src: &[u8], opacity: f32) {
     }
 }
 /// All frames are evaluated independently. Rasterize only the visible object bounds.
-pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pixmap> {
+pub fn render(m: &Movie, assets: &Assets, t: f64, size: [u32; 2]) -> Result<Pixmap> {
+    let mut current = render_at(m, assets, t, size)?;
+    if let Some(scene) = m
+        .scenes
+        .iter()
+        .find(|s| s.start as f64 <= t && t < s.end as f64)
+        && let Some(tr) = &scene.transition
+        && t < (scene.start + tr.duration) as f64
+    {
+        let previous = render_at(m, assets, (scene.start - 1) as f64, size)?;
+        let u = ((t - scene.start as f64) / tr.duration as f64) as f32;
+        for (i, (dest, src)) in current
+            .data_mut()
+            .chunks_exact_mut(4)
+            .zip(previous.data().chunks_exact(4))
+            .enumerate()
+        {
+            if tr.kind == "wipe" {
+                if (i % size[0] as usize) as f32 >= u * size[0] as f32 {
+                    dest.copy_from_slice(src)
+                }
+            } else {
+                over(dest, src, 1. - u)
+            }
+        }
+    }
+    Ok(current)
+}
+fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pixmap> {
     ensure!(t >= 0. && t < m.duration as f64, "time outside movie");
     ensure!(
         w > 0 && h > 0 && w <= 8192 && h <= 8192 && w * h <= 16777216,
@@ -126,6 +154,16 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pi
     }
     let mut work = 0u64;
     for n in &scene.nodes {
+        let local_tick = t - scene.start as f64;
+        if n.span
+            .as_ref()
+            .is_some_and(|s| local_tick < s.start as f64 || local_tick >= s.end as f64)
+        {
+            continue;
+        }
+        let source_tick = n.span.as_ref().map_or(local_tick, |s| {
+            local_tick - s.start as f64 + s.offset as f64
+        });
         let [x, y] = n.position(t - scene.start as f64);
         let (x, y) = (dx + x as f32 * scale, dy + y as f32 * scale);
         let mut image = None;
@@ -180,8 +218,12 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pi
         let local = world.post_translate(-(l as f32), -(top as f32));
         if let Some(bytes) = image {
             let transform = local.pre_translate(b.left(), b.top());
-            if aiv_assets::is_png(bytes) {
-                let img = Pixmap::decode_png(bytes)?;
+            if aiv_assets::is_png(bytes) || aiv_assets::footage::is_video(bytes) {
+                let img = if aiv_assets::is_png(bytes) {
+                    Pixmap::decode_png(bytes)?
+                } else {
+                    aiv_assets::footage::frame(bytes, source_tick as u64)?
+                };
                 tile.draw_pixmap(
                     0,
                     0,

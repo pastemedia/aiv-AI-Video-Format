@@ -6,7 +6,7 @@
   incremental builds, bounded decoding and complete Core2D conformance.
 - M7 · Native player and audio clock shipped in 0.3. Remaining work includes accessible transport, installer,
   low-memory mode and independent playback benchmarks.
-- M8 · Studio visual editing, synchronized timeline and source shipped in 0.4. Visual patch review and SDK bindings remain planned.
+- M8 · Studio visual editing, synchronized timeline and source shipped in 0.4. Version 0.5 adds draggable keys, trims, transitions, video imports and local recovery. Visual patch review and SDK bindings remain planned.
 - M9 · Profile-driven media, GPU, 3D and streaming after CPU stability.
 - M10 · Optional AI authoring with materialized assets, provenance,
   independent interoperability testing and public format review.

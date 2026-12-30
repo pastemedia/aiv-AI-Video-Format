@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.0-alpha
+
+Studio adds keyframe splitting and dragging, layer and audio trimming,
+dissolve and wipe transitions, video import and automatic local recovery.
+The compiler and player support timed visibility, source offsets and
+embedded JPEG footage. Includes the timeline example.
+
 ## 0.4.0-alpha
 
 Added Omega AIV Studio with local visual editing, layer operations, scene

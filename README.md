@@ -13,9 +13,9 @@ or remote media.
 
 ## Omega AIV Studio
 
-[Download Studio, Player and CLI](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.4.0-alpha) · [Studio guide](docs/studio.md)
+[Download Studio, Player and CLI](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.5.0-alpha) · [Studio guide](docs/studio.md)
 
-![Orbit open in the local Studio editor](examples/output/studio.png)
+![Orbit open in the local Studio editor](examples/output/timeline.png)
 
 Extract the archive and run **aiv-studio.exe** on Windows or **./aiv-studio**
 from a terminal on macOS or Linux. Keep the launcher running while you edit.
@@ -23,13 +23,18 @@ It opens a local browser tab with the Orbit example. Click New or Open to
 start another project. Drag objects, reorder layers, scrub the timeline and
 edit properties or source. Save AIV downloads a validated, self-contained copy.
 
+Try the [timeline project](examples/output/timeline.aiv) or [watch its MP4](examples/output/timeline.mp4).
+Select the iris to drag keyframes, then scrub into the second scene to see
+the dissolve and trimmed video. Studio keeps local recovery copies of valid
+edits. Install FFmpeg and ffprobe on PATH to import video.
+
 ## Native desktop player
 
 [Orbit demo](examples/output/orbit.mp4) · [Download the AIV](examples/output/orbit.aiv) · [Editable project](examples/orbit/video.txt)
 
 ![Native player preview at three seconds](examples/output/player.png)
 
-Extract the [latest alpha](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.4.0-alpha).
+Extract the [latest alpha](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.5.0-alpha).
 Start **aiv-player.exe** on Windows or **./aiv-player** on Linux and macOS.
 Drop an AIV file onto the window, click Open or pass the file path at launch.
 Linux requires SDL2 (Debian/Ubuntu package libsdl2-2.0-0). Install Zenity
@@ -141,5 +146,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Version 0.4 reads 0.1, 0.2 and 0.3 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Version 0.5 reads 0.1 through 0.4 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

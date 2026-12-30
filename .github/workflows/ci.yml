@@ -33,6 +33,8 @@ jobs:
           target/release/aiv render examples/output/sync.aiv --out mix.wav
           target/release/aiv validate examples/output/orbit.aiv --strict
           target/release/aiv render examples/output/orbit.aiv --at 3s --out orbit.png
+          target/release/aiv validate examples/output/timeline.aiv --strict
+          target/release/aiv render examples/output/timeline.aiv --at 7s --out video.png
       - name: Local Studio round trip
         run: python3 tests/studio_session.py
       - name: Native player smoke test
@@ -66,7 +68,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.4.0-alpha'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.5.0-alpha'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -83,7 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit}.{aiv,mp4} packages/
-          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* > SHA256SUMS)
+          cp examples/output/{sunrise,sync,orbit,timeline}.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

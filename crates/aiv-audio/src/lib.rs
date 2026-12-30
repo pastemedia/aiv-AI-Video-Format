@@ -88,7 +88,8 @@ pub fn sources<'a>(
             waves.insert(clip.asset.clone(), parse(bytes)?);
         }
         ensure!(
-            clip.end > clip.start && waves[&clip.asset].frames() >= clip.end - clip.start,
+            clip.end > clip.start
+                && waves[&clip.asset].frames() >= clip.end - clip.start + clip.offset.unwrap_or(0),
             "clip exceeds WAV duration: {}",
             clip.asset
         );
@@ -162,7 +163,7 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
                 }
                 let wave = &waves[&clip.asset];
                 for (c, v) in mix.iter_mut().enumerate() {
-                    *v += wave.sample(i as usize, c) * gain;
+                    *v += wave.sample((i + clip.offset.unwrap_or(0)) as usize, c) * gain;
                 }
             }
         }

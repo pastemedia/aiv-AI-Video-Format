@@ -1,0 +1,67 @@
+AIV 1.0
+Title: "Orbit / Motion study"
+Size: 1280x720
+FPS: 30
+Duration: 9000ms
+Scene orbit from 0s to 6s
+  Background: #101B30
+  Object ring circle
+    Center: 922,360
+    Radius: 294px
+    Color: #223756
+  End
+  Object inset circle
+    Center: 922,360
+    Radius: 292px
+    Color: #142037
+  End
+  Object iris image
+    Center: 922,360
+    Size: 540,540
+    Asset: iris
+    Scale: 0.65
+    Opacity: 0.3
+  End
+  Rotate iris from 0 to 180 from 0s to 3000ms ease linear
+  Rotate iris from 180 to 360 from 3000ms to 6s ease linear
+  Scale iris from 0.65 to 1.08 from 0s to 3s ease smooth
+  Scale iris from 1.08 to 0.65 from 3s to 6s ease smooth
+  Opacity iris from 0.3 to 1 from 0s to 633.33333ms ease smooth
+  Opacity iris from 1 to 0.3 from 5s to 6s ease smooth
+  Object label text
+    Center: 240,214
+    Text: "O M E G A   /   A I V     0 3"
+    Color: #80ECD3
+    FontSize: 22px
+  End
+  Object title text
+    Center: 268,340
+    Text: "Orbit"
+    Color: #FFF4DF
+    FontSize: 152px
+  End
+  Object rule rect
+    Center: 151,455
+    Size: 68,6
+    Color: #FF855A
+  End
+  Object detail text
+    Center: 291,520
+    Text: "A study in radial motion"
+    Color: #BCCEE4
+    FontSize: 30px
+  End
+End
+
+Scene scene1 from 6000ms to 9000ms
+  Transition: dissolve 500ms
+  Background: #101B30
+  Object video1 image
+    Asset: sync
+    Size: 1280, 720
+    Center: 640, 360
+    Layer: 1
+    Span: 366.66667ms 3000ms 366.66667ms
+  End
+  Clip sync_audio from 366.66667ms to 3000ms offset 366.66667ms
+End

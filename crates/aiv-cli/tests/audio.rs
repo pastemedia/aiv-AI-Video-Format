@@ -162,3 +162,15 @@ fn ten_minute_clock() {
     assert_eq!(sink.count, 44 + 600 * 48000 * 4);
     assert_eq!(sink.first, Some(600 * 48000 - 2400));
 }
+
+#[test]
+fn trim_reads_from_offset() {
+    let src = SRC.replace("1550ms", "1549ms offset 1ms");
+    let m = aiv_language::parse(&src.replace("gain 0.7", "gain 1")).unwrap();
+    let mut dst = vec![];
+    write_wav(&m, &[("click".into(), CLICK.to_vec())].into(), &mut dst).unwrap();
+    assert_eq!(
+        sample(&dst, 72000),
+        [i16::from_le_bytes([CLICK[140], CLICK[141]]); 2]
+    );
+}

@@ -53,5 +53,47 @@ undo and are omitted from the saved file.
 Studio previews fit within 960 × 640. Playback may drop display frames.
 Audio preview mixes up to ten minutes into a local WAV. For longer projects
 mute audio for visual preview or open the saved file in the native player.
-The editor does not autosave. Closing the browser tab discards unfinished
+Closing the browser tab discards unfinished
 source drafts. Use trusted files in this experimental release.
+
+## Edit the timeline
+
+Select the iris layer in Orbit. Under Motion, choose **Split at playhead**
+inside a Rotate segment. This inserts the current value as a shared key.
+Drag its diamond in the Rotate lane to change the timing. Neighboring
+segments stay connected. Each smooth segment eases separately after a split.
+Drag either end of a layer or audio bar to trim to the project frame grid.
+Left trims on media advance the source offset. Trimming a graphic changes
+its visibility while its animations keep their original scene timing.
+
+Add a scene directly after the first and select it. Choose dissolve or
+wipe in Transition and set its duration in seconds. The outgoing image
+freezes while the new scene plays. Audio follows its own clips. Use
+audio fades in Source to soften a cut.
+
+## Import a video
+
+Install FFmpeg and ffprobe on PATH, then use Import with an MP4, M4V,
+MOV, WebM or MKV. Use trusted clips of at most 30 seconds and 128 MiB
+with each dimension up to 4096 pixels. Studio converts the first video
+stream to 30 fps JPEG frames up to 1280 × 720, with a 64 MiB limit
+after conversion. Keep your original for full quality. Studio embeds the
+converted frames and first audio stream (48 kHz stereo PCM) for offline
+playback without FFmpeg. Total session assets are limited to 128 MiB.
+
+The video starts at scene time zero and is trimmed to fit. The audio
+uses a separate alias ending in `_audio`. Trim both tracks by the same
+amount to maintain sync. Open examples/output/timeline.aiv to try this.
+
+## Recover work
+
+After each valid edit, Studio verifies and replaces a local AIV recovery
+copy. Check the status bar for **Autosaved** or a write error. Invalid
+drafts and unused imports are excluded. Use **Recover** for the most
+recent copy across sessions. Opening or starting another project gives
+the next edit a fresh copy. Keep using **Save AIV** for your own files.
+
+Open older copies directly from `~/.omega-aiv/recovery` on macOS and Linux
+or `%LOCALAPPDATA%\.omega-aiv\recovery` on Windows. Set `AIV_RECOVERY_DIR`
+before launching to choose a different folder. Copies include embedded
+media and remain until you delete them. Close Studio before cleanup.

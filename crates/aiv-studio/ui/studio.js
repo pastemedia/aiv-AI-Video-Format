@@ -373,7 +373,11 @@ function load(state, reset = false) {
   fit();
   seek(frame, true);
   flags();
-  status("Source synchronized");
+  $("recover").disabled = !doc.recover;
+  status(
+    doc.autosave || "Source synchronized",
+    !!doc.autosave && doc.autosave !== "Autosaved",
+  );
 }
 function snapshot() {
   return { source: doc.source, selection, frame };
@@ -557,6 +561,12 @@ function overlays() {
   hits.replaceChildren();
   if (!scene || clean || playing) return;
   for (const n of scene.nodes) {
+    if (
+      n.span &&
+      (tick() - scene.start < n.span.start ||
+        tick() - scene.start >= n.span.end)
+    )
+      continue;
     let [x, y] = center(n),
       [w, h] = dimensions(n),
       s = track(n, "scale", 1),
@@ -870,6 +880,7 @@ function inspector() {
       input(pair, "Start", w[7], (v) => change(7, v), "text");
       input(pair, "End", w[9], (v) => change(9, v), "text");
       input(p, "End value", w[5], (v) => change(5, v), "text");
+      button(p, "Split at playhead", () => splitKey(n, w, i), "plus");
       const actions = row(),
         ease = el("select", actions);
       ease.setAttribute("aria-label", "Easing");
@@ -897,6 +908,7 @@ function inspector() {
     });
   }
   el("h4", p, "Scene");
+  transitionPanel(p);
   input(
     p,
     "Project title",
@@ -1029,6 +1041,202 @@ function animate(n, verb) {
     frame: Math.min(atTick(scene.start + stop), atTick(scene.end) - 1),
   });
 }
+const ms = (t) => fmt(t / 48) + "ms";
+function transitionPanel(p) {
+  const index = m.scenes.indexOf(scene);
+  if (index < 1 || m.scenes[index - 1].end !== scene.start) return;
+  const a = lines(),
+    [lo, hi] = range(a),
+    line = a.findIndex(
+      (l, i) => i > lo && i < hi && /^\s*transition\s*:/i.test(l),
+    );
+  const row = el("div", p, undefined, "row"),
+    label = el("label", row, "Transition"),
+    select = el("select", label);
+  select.setAttribute("aria-label", "Transition");
+  for (const name of ["Cut", "Dissolve", "Wipe"])
+    el("option", select, name).value = name.toLowerCase();
+  select.value = scene.transition?.kind || "cut";
+  const duration =
+    scene.transition?.duration ?? Math.min(24000, scene.end - scene.start);
+  function set(d) {
+    let value = "  Transition: " + select.value + " " + ms(d);
+    if (line >= 0) {
+      if (select.value === "cut") a.splice(line, 1);
+      else a[line] = value + a[line].slice(code(a[line]).trimEnd().length);
+    } else a.splice(lo + 1, 0, value);
+    edit(join(a), {
+      frame: atTick(scene.start + Math.min(d / 2, scene.end - scene.start - 1)),
+    });
+  }
+  select.onchange = () => set(duration);
+  input(row, "Duration (s)", fmt(duration / 48000), (s) =>
+    set(Math.round(s * 48000)),
+  ).disabled = !scene.transition;
+}
+function splitKey(n, w, i) {
+  const verb = w[0].toLowerCase(),
+    prop = verb === "rotate" ? "rotation" : verb;
+  const t = Math.round(tick() - scene.start);
+  const parse = (s) =>
+    Math.round(parseFloat(s) * (/ms$/i.test(s) ? 48 : 48000));
+  if (t <= parse(w[7]) || t >= parse(w[9]))
+    return fail(Error("Place the playhead inside this animation."));
+  const val =
+    verb === "move" ? center(n).map(fmt).join(",") : fmt(track(n, prop, 0));
+  const a = lines(),
+    second = w.slice();
+  second[3] = val;
+  second[7] = ms(t);
+  w[5] = val;
+  w[9] = ms(t);
+  a.splice(
+    i,
+    1,
+    "  " + w.join(" ") + a[i].slice(code(a[i]).trimEnd().length),
+    "  " + second.join(" "),
+  );
+  edit(join(a));
+}
+function dragTime(e, marker, lane, initial, min, max, update, commit) {
+  e.stopPropagation();
+  if (guard()) return;
+  pause();
+  const width = lane.getBoundingClientRect().width,
+    scale = m.duration / width;
+  let target = initial,
+    dragged = false;
+  marker.setPointerCapture(e.pointerId);
+  marker.onpointermove = (v) => {
+    const dx = v.clientX - e.clientX;
+    if (!dragged && Math.abs(dx) < 3) return;
+    dragged = true;
+    const absolute = scene.start + initial + dx * scale;
+    const snapped =
+      Math.round((Math.round((absolute * fps()) / 48000) * 48000) / fps()) -
+      scene.start;
+    target = Math.max(min, Math.min(max, snapped));
+    update(target);
+    status("Time · " + clock(target + scene.start));
+  };
+  marker.onpointercancel = () => timeline();
+  marker.onpointerup = () => {
+    marker.onpointermove = null;
+    if (target !== initial) commit(target);
+    else {
+      seek(Math.min(atTick(scene.start + initial), atTick(scene.end) - 1));
+      timeline();
+    }
+  };
+}
+function keysFor(lane, n, verb, keys) {
+  let times = [...new Set(keys.flatMap((k) => [k.start, k.end]))].sort(
+    (a, b) => a - b,
+  );
+  for (const [i, v] of times.entries()) {
+    const key = el("em", lane, undefined, "key");
+    const position = (t) =>
+      (key.style.left =
+        "clamp(5px," +
+        ((scene.start + t) / m.duration) * 100 +
+        "%,100% - 6px)");
+    position(v);
+    key.title = verb + " · " + clock(scene.start + v) + " · drag to retime";
+    key.onpointerdown = (e) =>
+      dragTime(
+        e,
+        key,
+        lane,
+        v,
+        i ? times[i - 1] + 1 : 0,
+        i + 1 < times.length ? times[i + 1] - 1 : scene.end - scene.start,
+        position,
+        (t) => {
+          let a = lines(),
+            j = 0;
+          commands(a, n, (w, k) => {
+            if (k !== verb) return;
+            const part = keys[j++];
+            if (part.start !== v && part.end !== v) return;
+            if (part.start === v) w[7] = ms(t);
+            if (part.end === v) w[9] = ms(t);
+            return w;
+          });
+          edit(join(a), {
+            frame: Math.min(atTick(scene.start + t), atTick(scene.end) - 1),
+          });
+        },
+      );
+  }
+}
+function trimHandles(c, n, audioIndex) {
+  const audio = audioIndex !== undefined,
+    span = audio ? n : n.span || { start: 0, end: scene.end - scene.start };
+  const { start, end, offset = 0 } = span,
+    alias = audio ? n.asset : shape(n)?.asset;
+  const limit = Object.hasOwn(doc.durations, alias) ? doc.durations[alias] : 0,
+    minLength = Math.max(1, (n.fade_in || 0) + (n.fade_out || 0));
+  for (const side of ["left", "right"]) {
+    const left = side === "left",
+      h = el("b", c, undefined, "trim " + side);
+    h.title = "Trim " + (left ? "start" : "end");
+    h.onpointerdown = (e) =>
+      dragTime(
+        e,
+        h,
+        c.parentElement,
+        left ? start : end,
+        left ? (limit ? Math.max(0, start - offset) : 0) : start + minLength,
+        left
+          ? end - minLength
+          : Math.min(
+              scene.end - scene.start,
+              limit ? start + limit - offset : Infinity,
+            ),
+        (t) => {
+          c.style.left =
+            ((scene.start + (left ? t : start)) / m.duration) * 100 + "%";
+          c.style.width =
+            (((left ? end : t) - (left ? t : start)) / m.duration) * 100 + "%";
+        },
+        (t) => {
+          const a = lines(),
+            lo = left ? t : start,
+            hi = left ? end : t,
+            skip = limit ? offset + lo - start : 0;
+          if (audio) {
+            const [first, last] = range(a);
+            let j = 0;
+            for (let i = first + 1; i < last; i++) {
+              if (!/^\s*clip\s/i.test(a[i]) || j++ !== audioIndex) continue;
+              const raw = code(a[i]),
+                words = raw.trim().split(/\s+/);
+              words[3] = ms(lo);
+              words[5] = ms(hi);
+              if (words[6]?.toLowerCase() === "offset") words.splice(6, 2);
+              if (skip) words.splice(6, 0, "offset", ms(skip));
+              a[i] = "  " + words.join(" ") + a[i].slice(raw.trimEnd().length);
+              break;
+            }
+          } else {
+            selection = n.id;
+            setProp(
+              a,
+              n,
+              "Span",
+              ms(lo) + " " + ms(hi) + (limit ? " " + ms(skip) : ""),
+            );
+          }
+          edit(join(a), {
+            frame: left
+              ? atTick(scene.start + lo)
+              : atTick(scene.start + hi) - 1,
+          });
+        },
+      );
+  }
+}
+
 function timeline() {
   const rail = $("rail");
   rail.replaceChildren();
@@ -1075,25 +1283,43 @@ function timeline() {
         choose(n.id),
       );
       lane.dataset.node = n.id;
-      const c = clip(lane, scene.start, scene.end),
-        keys = new Set();
-      for (const k of n.moves.concat(
-        ...Object.values(n.tracks || {}).map((t) => t.keys),
-      ))
-        for (const v of [k.start, k.end]) keys.add(v);
-      for (const v of keys) {
-        let marker = el("em", c);
-        marker.style.left = (v / (scene.end - scene.start)) * 100 + "%";
-        marker.title = clock(v + scene.start);
-        marker.dataset.tick = v + scene.start;
+      const c = clip(
+        lane,
+        scene.start + (n.span?.start || 0),
+        scene.start + (n.span?.end ?? scene.end - scene.start),
+      );
+      trimHandles(c, n);
+      const tracks = [
+        ["move", n.moves],
+        ...Object.entries(n.tracks || {}).map(([name, t]) => [
+          name === "rotation" ? "rotate" : name,
+          t.keys,
+        ]),
+      ];
+      for (const [verb, keys] of tracks) {
+        if (!keys.length) continue;
+        if (n.id === selection) {
+          const sub = row("    " + verb, "keyrow", "props", () => choose(n.id));
+          keysFor(sub, n, verb, keys);
+        } else {
+          for (const t of new Set(keys.flatMap((k) => [k.start, k.end]))) {
+            const marker = el("em", lane, undefined, "key passive");
+            marker.style.left = percent(scene.start + t);
+            marker.dataset.tick = scene.start + t;
+          }
+        }
       }
     }
-    for (let a of scene.audio || []) {
+    for (const [audioIndex, a] of (scene.audio || []).entries()) {
       const lane = row(a.asset, "audio", "sound", () => {
         pause();
         seek(atTick(scene.start + a.start));
       });
-      clip(lane, scene.start + a.start, scene.start + a.end);
+      trimHandles(
+        clip(lane, scene.start + a.start, scene.start + a.end),
+        a,
+        audioIndex,
+      );
     }
   }
   const needle = el("div", rail);
@@ -1143,7 +1369,7 @@ async function openDoc(op, body = "") {
   try {
     const next = await (await api(op + "/" + doc.revision, body)).json();
     load(next, true);
-    if (op === "new") {
+    if (op === "new" || op === "recover") {
       saved = "";
       flags();
     }
@@ -1160,6 +1386,7 @@ $("file").onchange = (e) => {
   if (f) openDoc("open", f);
   e.target.value = "";
 };
+$("recover").onclick = () => openDoc("recover");
 $("new").onclick = () => openDoc("new");
 document.ondragover = (e) => e.preventDefault();
 document.ondrop = (e) => {
@@ -1185,14 +1412,40 @@ $("asset").onchange = async (e) => {
   busy = true;
   flags();
   try {
+    let video = /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name);
+    status(video ? "Converting video locally…" : "Importing…");
     const data = await (
-      await api("asset/" + doc.revision + "/" + alias, f)
+      await api((video ? "video/" : "asset/") + doc.revision + "/" + alias, f)
     ).json();
     doc.revision = data.revision;
     doc.assets.push(alias);
     busy = false;
     panels();
-    if (data.info.size) {
+    if (data.info.duration) {
+      const [w, h] = data.info.size,
+        scale = Math.min(m.size[0] / w, m.size[1] / h);
+      const length = Math.min(scene.end - scene.start, data.info.duration);
+      const a = lines(),
+        id = unique("video");
+      const block = [
+        "  Object " + id + " image",
+        "    Asset: " + alias,
+        "    Size: " + fmt(w * scale) + ", " + fmt(h * scale),
+        "    Center: " + m.size.map((v) => v / 2).join(", "),
+        "    Layer: " + ((scene.nodes.at(-1)?.layer || 0) + 1),
+        "    Span: 0s " + ms(length),
+        "  End",
+      ];
+      if (data.info.audio)
+        block.push(
+          "  Clip " +
+            alias +
+            "_audio from 0s to " +
+            ms(Math.min(length, data.info.audio)),
+        );
+      a.splice(range(a)[1], 0, ...block);
+      edit(join(a), { selection: id, frame: atTick(scene.start) });
+    } else if (data.info.size) {
       let [w, h] = data.info.size,
         s = Math.min(1, (m.size[0] * 0.6) / w, (m.size[1] * 0.6) / h);
       insert("Image", alias, [

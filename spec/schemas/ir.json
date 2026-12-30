@@ -236,6 +236,28 @@
                           }
                         }
                       }
+                    },
+                    "span": {
+                      "type": "object",
+                      "required": [
+                        "start",
+                        "end",
+                        "offset"
+                      ],
+                      "properties": {
+                        "start": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "end": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
                     }
                   }
                 }
@@ -275,6 +297,10 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 4
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -285,6 +311,25 @@
                     "asset",
                     "gain"
                   ]
+                }
+              },
+              "transition": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "duration"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "dissolve",
+                      "wipe"
+                    ]
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
                 }
               }
             }

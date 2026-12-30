@@ -32,6 +32,28 @@ fn load_assets(
             assets.insert(clip.asset.clone(), wav);
         }
     }
+    for scene in &movie.scenes {
+        for node in &scene.nodes {
+            let data = if let aiv_ir::Shape::Image { asset, .. } = &node.shape {
+                Some(&assets[asset])
+            } else {
+                None
+            };
+            if let Some(b) = data.filter(|b| aiv_assets::footage::is_video(b)) {
+                let duration = aiv_assets::footage::inspect(b)?.1;
+                let need = node
+                    .span
+                    .as_ref()
+                    .map_or(scene.end - scene.start, |s| s.end - s.start + s.offset);
+                ensure!(need <= duration, "video span exceeds footage");
+            } else {
+                ensure!(
+                    node.span.as_ref().is_none_or(|s| s.offset == 0),
+                    "only video has a source offset"
+                )
+            }
+        }
+    }
     aiv_audio::sources(movie, &assets)?;
     Ok(assets)
 }
@@ -69,6 +91,7 @@ impl Project {
         let mut assets = BTreeMap::new();
         let mut blobs = vec![];
         let mut vector = false;
+        let mut video = false;
         for (name, data) in &self.assets {
             let digest = hash(data);
             let font = name.starts_with('@');
@@ -76,6 +99,9 @@ impl Project {
                 "font/ttf"
             } else if waves.contains_key(name) {
                 "audio/wav"
+            } else if aiv_assets::footage::is_video(data) {
+                video = true;
+                "video/x-aiv-mjpeg"
             } else if !aiv_assets::is_png(data) {
                 vector = true;
                 "image/svg+xml"
@@ -93,7 +119,12 @@ impl Project {
                 descriptor["sample_rate"] = json!(48000);
                 descriptor["duration_ticks"] = json!(w.frames().to_string());
             } else if !font {
-                descriptor["size"] = json!(image_size(data)?)
+                descriptor["size"] = json!(image_size(data)?);
+                if mime == "video/x-aiv-mjpeg" {
+                    descriptor["duration_ticks"] =
+                        json!(aiv_assets::footage::inspect(data)?.1.to_string());
+                    descriptor["fps"] = json!(30);
+                }
             } else {
                 descriptor["license"] = json!("OFL-1.1")
             }
@@ -112,7 +143,9 @@ impl Project {
             .any(|n| !n.tracks.is_empty());
         if animated || vector {
             ensure!(
-                version == env!("CARGO_PKG_VERSION") || version == "0.3.0-alpha",
+                version == env!("CARGO_PKG_VERSION")
+                    || version == "0.3.0-alpha"
+                    || version == "0.4.0-alpha",
                 "unsupported legacy feature"
             );
         }
@@ -122,6 +155,20 @@ impl Project {
         if animated {
             features.push("transform2d");
         }
+        if video {
+            features.push("mjpeg30")
+        }
+        if m.scenes.iter().any(|s| {
+            s.transition.is_some()
+                || s.nodes.iter().any(|n| n.span.is_some())
+                || s.audio.iter().any(|c| c.offset.is_some())
+        }) {
+            features.push("timeline2")
+        }
+        ensure!(
+            version == env!("CARGO_PKG_VERSION") || (!video && !features.contains(&"timeline2")),
+            "unsupported legacy timeline"
+        );
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
         let map: Vec<_> = m
             .scenes
@@ -154,7 +201,14 @@ pub fn open(path: &Path) -> Result<Project> {
             .as_array()
             .is_some_and(|a| a.iter().all(|x| matches!(
                 x.as_str(),
-                Some("omega-2d-alpha1" | "pcm_audio" | "transform2d" | "svg-basic")
+                Some(
+                    "omega-2d-alpha1"
+                        | "pcm_audio"
+                        | "transform2d"
+                        | "svg-basic"
+                        | "mjpeg30"
+                        | "timeline2"
+                )
             ))),
         "unsupported feature set"
     );
@@ -178,6 +232,7 @@ pub fn open(path: &Path) -> Result<Project> {
     ensure!(
         version == env!("CARGO_PKG_VERSION")
             || version == "0.3.0-alpha"
+            || version == "0.4.0-alpha"
             || version == "0.2.0-alpha"
             || (version == "0.1.0-alpha" && !aiv_audio::has_audio(&project.movie)),
         "unsupported compiler version"

@@ -545,3 +545,60 @@ footer span:last-child {
     --right: 350px;
   }
 }
+.trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: #ffffff12;
+  cursor: ew-resize;
+  z-index: 1;
+  touch-action: none;
+}
+.trim:hover {
+  background: #ffffff40;
+}
+.trim:after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 5px;
+  height: 12px;
+  border-left: 2px solid #ffffff95;
+}
+.trim.left {
+  left: 0;
+}
+.trim.right {
+  right: 0;
+}
+.keyrow button {
+  text-transform: capitalize;
+  color: #b4c1d0;
+  padding-left: 32px;
+}
+.keyrow .lane {
+  background:
+    linear-gradient(#303e50, #303e50) center/100% 1px no-repeat,
+    #171b23;
+}
+.key {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 10px;
+  background: #70e3c3;
+  transform: translateX(-50%) rotate(45deg);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.key:hover {
+  background: #ff936c;
+}
+.key.passive {
+  background: #b5c8ec;
+  cursor: pointer;
+  width: 7px;
+  height: 7px;
+  top: 11px;
+}

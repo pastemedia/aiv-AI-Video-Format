@@ -17,8 +17,11 @@
         >Omega <span>AIV Studio</span>
       </div>
       <button id="new" data-i="plus">New</button
-      ><button id="open" data-i="folder">Open</button> <i></i
-      ><button id="undo" data-i="undo" title="Undo (Ctrl+Z)"></button
+      ><button id="open" data-i="folder">Open</button
+      ><button id="recover" title="Open latest autosave" disabled>
+        Recover
+      </button>
+      <i></i><button id="undo" data-i="undo" title="Undo (Ctrl+Z)"></button
       ><button id="redo" data-i="redo" title="Redo"></button> <b id="title"></b
       ><small id="dirty"></small>
       <div class="grow"></div>
@@ -28,7 +31,7 @@
         hidden
         type="file"
         id="asset"
-        accept=".png,.svg,.wav"
+        accept=".png,.svg,.wav,.mp4,.m4v,.mov,.webm,.mkv"
       />
     </header>
     <main>
@@ -57,7 +60,11 @@
         </div>
         <div class="section">
           <strong>Assets</strong
-          ><button id="import" data-i="import" title="Import PNG, SVG or WAV">
+          ><button
+            id="import"
+            data-i="import"
+            title="Import PNG, SVG, WAV, MP4, MOV, WebM or MKV"
+          >
             Import
           </button>
         </div>

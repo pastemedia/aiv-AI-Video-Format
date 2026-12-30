@@ -1,4 +1,4 @@
-"""Independent structural check of the small, trusted sunrise, orbit and sync fixtures."""
+"""Independent structural check of the small, trusted sunrise, orbit, timeline and sync fixtures."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -16,6 +16,11 @@ data = sample.read_bytes()
 orbit = sample.name == "orbit.aiv"
 sync = sample.name == "sync.aiv"
 source = root / "examples" / ("orbit" if orbit else "sync" if sync else "sunrise") / "video.txt"
+
+
+video = sample.name == "timeline.aiv"
+if video:
+    source = sample.with_suffix(".txt")
 
 
 def schema(name, value):
@@ -56,14 +61,26 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
-if not sync and not orbit:
+if not sync and not orbit and not video:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
 for asset in manifest["assets"].values():
     blob = b"".join(chunks[c] for c in asset["chunks"])
     assert sha256(blob).hexdigest() == asset["sha256"] and len(blob) == int(asset["bytes"])
-if orbit:
+if video:
+    assert manifest["required_features"][-2:] == ["mjpeg30", "timeline2"]
+    scene = ir["movie"]["scenes"][1]
+    assert scene["transition"] == {"kind":"dissolve", "duration":24000}
+    assert scene["audio"][0]["offset"] == scene["nodes"][0]["span"]["offset"] == 17600
+    data = chunks[manifest["assets"]["sync"]["chunks"][0]]
+    assert data[:8] == b"AIVMJPG1"
+    count, = struct.unpack_from("<I", data, 8)
+    offsets = struct.unpack_from(f"<{count+1}I", data, 12)
+    assert count == 90 and offsets[0] == 16 + 4*count and offsets[-1] == len(data)
+    for a,b in zip(offsets, offsets[1:]):
+        assert a < b and data[a:a+2] == b"\xff\xd8" and data[b-2:b] == b"\xff\xd9"
+elif orbit:
     assert timeline == [{"id":"orbit","start":"0","end":"288000"}]
     assert manifest["required_features"] == ["omega-2d-alpha1","svg-basic","transform2d"]
     iris = manifest["assets"]["iris"]

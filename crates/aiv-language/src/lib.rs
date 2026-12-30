@@ -161,6 +161,20 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
             );
         }
     }
+    let span = if let Some(value) = p.remove("span") {
+        let v: Vec<_> = value.split_whitespace().collect();
+        ensure!(
+            matches!(v.len(), 2 | 3),
+            "expected Span: start end [offset]"
+        );
+        let start = ticks(v[0])?;
+        let end = ticks(v[1])?;
+        let offset = ticks(v.get(2).unwrap_or(&"0s"))?;
+        ensure!(start < end, "empty span");
+        Some(Span { start, end, offset })
+    } else {
+        None
+    };
     ensure!(p.is_empty(), "unexpected properties {:?}", p.keys());
     Ok(Node {
         id: id(name)?,
@@ -169,6 +183,7 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         color,
         layer,
         shape,
+        span,
         moves: vec![],
         tracks,
     })
@@ -256,12 +271,14 @@ pub fn parse(src: &str) -> Result<Movie> {
                 start >= last && end > start && end <= duration && ids.insert(v[1]),
                 "overlap, duplicate ID or invalid scene range"
             );
+            let contiguous = !scenes.is_empty() && start == last;
             last = end;
             let mut sc = Scene {
                 id: id(v[1])?,
                 start,
                 end,
                 background: 0,
+                transition: None,
                 nodes: vec![],
                 notes: vec![],
                 audio: vec![],
@@ -337,6 +354,19 @@ pub fn parse(src: &str) -> Result<Movie> {
                 } else {
                     let (k, val) = field(s)?;
                     match k.as_str() {
+                        "transition" if contiguous && sc.transition.is_none() => {
+                            let args: Vec<_> = val.split_whitespace().collect();
+                            ensure!(args.len() == 2, "expected transition and duration");
+                            let kind = args[0].to_ascii_lowercase();
+                            let duration = ticks(args[1])?;
+                            ensure!(
+                                matches!(kind.as_str(), "dissolve" | "wipe")
+                                    && duration > 0
+                                    && duration <= end - start,
+                                "invalid transition"
+                            );
+                            sc.transition = Some(Transition { kind, duration });
+                        }
                         "background" if !bg => {
                             sc.background = color(val)?;
                             bg = true
@@ -384,6 +414,12 @@ pub fn parse(src: &str) -> Result<Movie> {
                 );
                 track.keys.push(k);
             }
+            ensure!(
+                sc.nodes
+                    .iter()
+                    .all(|n| n.span.as_ref().is_none_or(|s| s.end <= end - start)),
+                "span exceeds scene"
+            );
             sc.nodes.sort_by_key(|n| n.layer);
             scenes.push(sc);
         }
@@ -408,6 +444,13 @@ fn clip(words: &[&str], duration: u64) -> Result<Clip> {
     let end = ticks(words[5])?;
     ensure!(start < end && end <= duration, "clip outside scene");
     let mut rest = &words[6..];
+    let mut offset = None;
+    if let [k, v, tail @ ..] = rest
+        && kw(k, "offset")
+    {
+        offset = Some(ticks(v)?);
+        rest = tail
+    }
     let mut gain = 1.;
     if let [key, value, tail @ ..] = rest
         && kw(key, "gain")
@@ -423,6 +466,7 @@ fn clip(words: &[&str], duration: u64) -> Result<Clip> {
     };
     ensure!(fade_in + fade_out <= end - start, "fades exceed clip");
     Ok(Clip {
+        offset,
         asset: id(words[1])?,
         start,
         end,

@@ -14,13 +14,28 @@ pub struct Scene {
     pub start: u64,
     pub end: u64,
     pub background: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transition: Option<Transition>,
     pub nodes: Vec<Node>,
     pub notes: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub audio: Vec<Clip>,
 }
 #[derive(Serialize, Debug)]
+pub struct Transition {
+    pub kind: String,
+    pub duration: u64,
+}
+#[derive(Serialize, Debug)]
+pub struct Span {
+    pub start: u64,
+    pub end: u64,
+    pub offset: u64,
+}
+#[derive(Serialize, Debug)]
 pub struct Clip {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub offset: Option<u64>,
     pub asset: String,
     pub start: u64,
     pub end: u64,
@@ -36,6 +51,8 @@ pub struct Node {
     pub color: u32,
     pub layer: u32,
     pub shape: Shape,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub span: Option<Span>,
     pub moves: Vec<Motion>,
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub tracks: std::collections::BTreeMap<String, Track>,

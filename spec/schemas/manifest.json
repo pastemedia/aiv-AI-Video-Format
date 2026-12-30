@@ -34,44 +34,23 @@
       "type": "string"
     },
     "required_features": {
-      "enum": [
-        [
-          "omega-2d-alpha1"
-        ],
-        [
-          "omega-2d-alpha1",
-          "pcm_audio"
-        ],
-        [
-          "omega-2d-alpha1",
-          "svg-basic"
-        ],
-        [
-          "omega-2d-alpha1",
-          "pcm_audio",
-          "svg-basic"
-        ],
-        [
-          "omega-2d-alpha1",
-          "transform2d"
-        ],
-        [
-          "omega-2d-alpha1",
-          "pcm_audio",
-          "transform2d"
-        ],
-        [
-          "omega-2d-alpha1",
-          "svg-basic",
-          "transform2d"
-        ],
-        [
-          "omega-2d-alpha1",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "prefixItems": [
+        {
+          "const": "omega-2d-alpha1"
+        }
+      ],
+      "items": {
+        "enum": [
           "pcm_audio",
           "svg-basic",
-          "transform2d"
+          "transform2d",
+          "mjpeg30",
+          "timeline2"
         ]
-      ]
+      }
     },
     "timebase": {
       "const": {
@@ -146,7 +125,8 @@
               "font/ttf",
               "image/png",
               "audio/wav",
-              "image/svg+xml"
+              "image/svg+xml",
+              "video/x-aiv-mjpeg"
             ]
           },
           "chunks": {
@@ -193,7 +173,34 @@
               "const": 48000
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mime": {
+                  "const": "video/x-aiv-mjpeg"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "duration_ticks",
+                "size",
+                "fps"
+              ],
+              "properties": {
+                "fps": {
+                  "const": 30
+                },
+                "duration_ticks": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "build": {

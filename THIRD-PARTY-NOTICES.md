@@ -1,6 +1,6 @@
 # Third-party software
 
-The bundled Noto fonts are distributed under SIL OFL 1.1. See [font notices](crates/aiv-assets/fonts/NOTICE). FFmpeg is an optional external encoder. The native player uses SDL2 (zlib license), bundled on Windows and macOS. Check encoder licensing for your distribution.
+The bundled Noto fonts are distributed under SIL OFL 1.1. See [font notices](crates/aiv-assets/fonts/NOTICE). FFmpeg and ffprobe are optional external media tools. The native player uses SDL2 (zlib license), bundled on Windows and macOS. Check encoder licensing for your distribution.
 
 ## Cargo.lock inventory
 
@@ -60,6 +60,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - is_terminal_polyfill 1.70.2 — MIT OR Apache-2.0
 - itoa 1.0.19 — MIT OR Apache-2.0
 - jobserver 0.1.36 — MIT OR Apache-2.0
+- jpeg-decoder 0.3.2 — MIT OR Apache-2.0
 - kurbo 0.11.3 — Apache-2.0 OR MIT
 - lazy_static 1.5.1 — MIT OR Apache-2.0
 - libc 0.2.192 — MIT OR Apache-2.0

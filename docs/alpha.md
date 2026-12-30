@@ -82,3 +82,28 @@ and can skip display frames under load. For PCM projects the clock counts
 samples removed from SDL's bounded queue. Pausing or seeking clears the queue.
 Silent projects use a monotonic timer. Video export still uses the full canvas.
 Use aiv play FILE --exit-at-end for automated playback.
+
+## Timeline and media in 0.5
+
+The timeline2 feature adds three optional instructions or parameters.
+
+- `Transition: dissolve 500ms` or `Transition: wipe 500ms` requires a
+  contiguous preceding scene. Duration must be positive and fit the new
+  scene. Freeze the prior scene at its last tick and reveal the new scene
+  over the duration using a linear-light blend or left-to-right wipe.
+- `Span: 1s 3s 500ms` shows an object from local second 1 up to but
+  excluding second 3. The optional source offset defaults to zero. Only
+  video accepts a nonzero offset. Motion stays relative to scene start.
+- `Clip voice from 1s to 3s offset 500ms gain 1 fade 0ms 100ms`
+  reads PCM starting at tick 24000. Both kinds of media must cover the
+  requested interval including the offset.
+
+The mjpeg30 feature uses an image object with a video/x-aiv-mjpeg asset.
+The descriptor includes size, fps 30 and duration_ticks. ASST starts with
+eight ASCII bytes AIVMJPG1, a little-endian u32 frame count N (1–900),
+then N+1 little-endian u32 offsets measured from the start of the payload.
+Offsets start at 16 + 4N, strictly increase and end at the asset length.
+Each range holds one independent JPEG with matching dimensions up to
+1280 × 720 and RGB24 decoder output. Frames last 1600 ticks. Select
+floor((scene time − span start + offset) / 1600). Validation checks
+headers and ranges. Pixel decoding happens on demand.

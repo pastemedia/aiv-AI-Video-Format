@@ -12,7 +12,9 @@ root = Path(__file__).resolve().parents[1]
 release = root / "target/release"
 suffix = ".exe" if os.name == "nt" else ""
 client = build_opener(ProxyHandler({}))
+recovery = tempfile.TemporaryDirectory()
 process = subprocess.Popen([str(release / ("aiv-studio" + suffix)), "--no-browser"],
+                           env=dict(os.environ, AIV_RECOVERY_DIR=recovery.name),
                            stdout=subprocess.PIPE, text=True)
 try:
     base = process.stdout.readline().split()[-1]
@@ -39,10 +41,18 @@ try:
 
     initial = json.loads(send("state"))
     assert initial["revision"] == 0
+    assert not initial["recover"]
     text = initial["source"].replace('"Orbit"', '"Eclipse"').encode()
     assert text != initial["source"].encode()
     updated = json.loads(send("edit/0", text))
     assert updated["revision"] == 1
+    assert updated["autosave"] == "Autosaved" and updated["recover"]
+    try:
+        send("edit/1", b"Invalid source")
+    except HTTPError as error:
+        assert error.code == 400
+    else:
+        raise AssertionError("invalid source accepted")
     assert len(send("frame/1/10")) == 960 * 540 * 4
     with tempfile.TemporaryDirectory() as folder:
         package = Path(folder) / "edit.aiv"
@@ -50,6 +60,10 @@ try:
         subprocess.run([str(release / ("aiv" + suffix)), "validate", str(package), "--strict"], check=True)
         reopened = json.loads(send("open/1", package.read_bytes()))
         assert reopened["source"].encode() == text
+    blank = json.loads(send("new/2"))
+    recovered = json.loads(send("recover/" + str(blank["revision"])))
+    assert recovered["source"].encode() == text
 finally:
     process.terminate()
     process.wait(timeout=10)
+    recovery.cleanup()
