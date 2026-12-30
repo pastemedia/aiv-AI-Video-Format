@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Connect rooms
+
+Choose **AI story → Continuity demo → Preview**. Scrub to three seconds
+to see Mira rise from her café seat, then to six seconds for the cut
+through the doorway. Choose **Expand scenes** to inspect the held pose
+in the last shot. See [connected rooms](ai.md#connected-rooms).
+
 ## Reuse a room
 
 Choose **AI story → Layout demo → Preview**. Watch Mira and Kai approach

@@ -166,6 +166,10 @@ fn plan(
         "goTo requires a unique single destination"
     );
     let kind = scene.layers[target.index].prop;
+    ensure!(
+        !actor.exit_door || kind == Some(Door),
+        "exitDoor requires a door destination"
+    );
     let seat = matches!(kind, Some(Chair | Bench));
     let dir = if target.center[0] < x { -1. } else { 1. };
     let end = target.center[0]
@@ -303,12 +307,23 @@ fn plan(
         ensure!(duration >= 800, "allow at least 0.8s to open a door");
         hold = 600.min(duration / 2);
         let at = start + duration - hold;
-        doors
-            .entry(target.index)
-            .and_modify(|t| *t = (*t).min(at))
-            .or_insert(at);
+        if !scene.layers[target.index].open_door {
+            doors
+                .entry(target.index)
+                .and_modify(|t| *t = (*t).min(at))
+                .or_insert(at);
+        }
     }
     route.time(duration - hold)?;
+    if actor.exit_door {
+        route.moves.push(Move {
+            action: Action::Walk,
+            at: duration as f64 / 1000.,
+            to: Some([target.center[0], route.floor - 190. * scale]),
+            height: None,
+            steps: None,
+        });
+    }
     out.moves = Some(route.moves);
     Ok(out)
 }
@@ -316,11 +331,50 @@ fn plan(
 pub(in crate::story) fn prepare(story: &mut Story) -> Result<()> {
     for l in story.components.iter().flat_map(|c| &c.layers) {
         ensure!(
-            l.go_to.is_none() && l.surface.is_none(),
+            l.go_to.is_none()
+                && l.surface.is_none()
+                && l.resume_from.is_none()
+                && !l.exit_door
+                && !l.open_door,
             "navigation requires scene layers"
         )
     }
+    // Keep only the last shot's resolved endpoints. A carried visitor keeps
+    // the same standing origin and seated offset through any number of cuts.
+    type Endpoint = (Option<String>, Point, f64, Option<(f64, f64)>);
+    let mut endpoints: BTreeMap<String, Endpoint> = BTreeMap::new();
     for scene in &mut story.scenes {
+        let previous = std::mem::take(&mut endpoints);
+        for id in &scene.carry {
+            if let Some(state) = previous.get(id) {
+                endpoints.insert(id.clone(), state.clone());
+            }
+        }
+        for l in &mut scene.layers {
+            ensure!(
+                !(l.exit_door || l.resume_from.is_some()) || l.go_to.is_some(),
+                "exitDoor and resumeFrom require goTo"
+            );
+            if l.open_door {
+                ensure!(
+                    l.kind == "prop" && l.prop == Some(Door),
+                    "openDoor requires a door prop"
+                );
+                l.door_phase = 6;
+            }
+            if let Some(id) = &l.resume_from {
+                let (who, center, scale, seat) = previous
+                    .get(id)
+                    .with_context(|| format!("unknown previous destination actor {id}"))?;
+                ensure!(
+                    &l.character == who,
+                    "resumeFrom requires the same character"
+                );
+                l.center = Some(*center);
+                l.scale = Some(*scale);
+                l.initial_seat = *seat;
+            }
+        }
         if !scene
             .layers
             .iter()
@@ -343,8 +397,33 @@ pub(in crate::story) fn prepare(story: &mut Story) -> Result<()> {
         for i in 0..scene.layers.len() {
             let actor = &scene.layers[i];
             if let Some(id) = &actor.go_to {
-                scene.layers[i] = plan(scene, &shapes, actor, id, &mut doors)
+                let planned = plan(scene, &shapes, actor, id, &mut doors)
                     .with_context(|| format!("layers[{i}].goTo {id}"))?;
+                if let Some(key) = &planned.id
+                    && !actor.exit_door
+                {
+                    let start = planned.center.unwrap();
+                    let end = planned
+                        .moves
+                        .iter()
+                        .flatten()
+                        .filter_map(|m| m.to)
+                        .next_back()
+                        .unwrap_or(start);
+                    let seat = planned
+                        .seat_drop
+                        .map(|drop| (if end[0] < start[0] { -1. } else { 1. }, drop));
+                    endpoints.insert(
+                        key.clone(),
+                        (
+                            planned.character.clone(),
+                            end,
+                            planned.scale.unwrap_or(1.),
+                            seat,
+                        ),
+                    );
+                }
+                scene.layers[i] = planned;
             }
         }
         if doors.is_empty() {

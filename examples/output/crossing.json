@@ -1,0 +1,225 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_cafe_sunset",
+      "landscape": "cafe",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_library_night",
+      "landscape": "library",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_cafe_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            409.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_booth",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_booth",
+          "id": "visitor0",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            1062.4,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_cafe_sunset",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            409.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_booth",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            1062.4,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            807.0526315789473,
+            417.6
+          ],
+          "character": "Mira",
+          "exitDoor": true,
+          "goTo": "item_hall",
+          "id": "visitor0",
+          "kind": "character",
+          "resumeFrom": "visitor0",
+          "scale": 0.9473684210526316
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_library_night",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            217.6,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            908.8,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_nook",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            217.6,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_nook",
+          "id": "visitor1",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        }
+      ],
+      "weather": "rain"
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 2.0,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "carry": [
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 2.0,
+      "environment": "setting_library_night",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            217.6,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            908.8,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_nook",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        }
+      ],
+      "weather": "rain"
+    }
+  ],
+  "title": "Through the Hall"
+}

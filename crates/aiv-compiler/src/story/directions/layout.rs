@@ -2,6 +2,7 @@
 //! stays inside its own interval even when actors arrive at different times.
 use super::*;
 
+#[derive(Clone)]
 pub(super) struct Item {
     kind: String,
     id: String,
@@ -18,6 +19,7 @@ impl Shot {
             matches!(self.place, "library" | "cafe" | "classroom" | "lounge"),
             "Place requires an indoor scene"
         );
+        ensure!(!self.link.keep, "Continue inherits the existing layout");
         ensure!(self.subjects.is_empty(), "place furniture before actors");
         let kind = kind.to_ascii_lowercase();
         ensure!(

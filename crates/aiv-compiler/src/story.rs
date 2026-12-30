@@ -150,6 +150,14 @@ struct Scene {
 struct Layer {
     #[serde(rename = "goTo")]
     go_to: Option<String>,
+    #[serde(rename = "resumeFrom")]
+    resume_from: Option<String>,
+    #[serde(default, rename = "exitDoor")]
+    exit_door: bool,
+    #[serde(default, rename = "openDoor")]
+    open_door: bool,
+    #[serde(skip)]
+    initial_seat: Option<(f64, f64)>,
     surface: Option<locomotion::navigation::Surface>,
     #[serde(skip)]
     door_phase: u8,

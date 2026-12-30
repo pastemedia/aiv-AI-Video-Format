@@ -1267,3 +1267,56 @@ fn named_rooms_reject_conflicts() {
             .is_err()
     );
 }
+
+#[test]
+fn linked_rooms_round_trip_and_seek() {
+    let (p, plan) = story::compile_with_plan(
+        include_str!("../../../examples/crossing.json"),
+        |_| panic!(),
+    )
+    .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board.clone()).unwrap().encode().unwrap()
+    );
+    let s = &board["scenes"];
+    assert_eq!(s[1]["layers"][2]["resumeFrom"], "visitor0");
+    assert_eq!(s[1]["layers"][2]["exitDoor"], true);
+    assert_eq!(s[2]["layers"][0]["openDoor"], true);
+    assert_eq!(
+        s[2]["layers"][2]["center"][0],
+        s[2]["layers"][0]["center"][0]
+    );
+    assert_eq!(s[3]["weather"], "rain");
+    assert_eq!(s[3]["carry"], json!(["visitor1"]));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("linked.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    for at in [10.5, 3., 2.99, 6., 5.99, 9., 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    compile(serde_json::from_str(include_str!("../../../examples/quick-continue.json")).unwrap())
+        .unwrap();
+    compile(json!({"title":"Return","directions":"Scene cafe\nPlace chair west at 30%\nPlace chair east at 70%\nMira walks to east\nContinue for 1s\nContinue for 3s\nMira walks to west"})).unwrap();
+}
+
+#[test]
+fn linked_rooms_reject_invalid_routes() {
+    for cue in [
+        "Continue for 2s",
+        "Scene city\nContinue",
+        "Scene cafe\nPlace table desk at 60%\nJay exits via desk",
+        "Scene cafe\nPlace chair seat at 40%\nContinue\nJay walks to seat",
+        "Scene library\nPlace chair seat at 40%\nPlace door hall at 80%\nJay enters via hall to seat",
+        "Scene cafe\nPlace door hall at 80%\nJay exits via hall\nScene library\nPlace door side at 20%\nPlace chair seat at 70%\nJay enters via side to seat",
+        "Scene cafe\nPlace chair a at 30%\nPlace chair b at 70%\nJay walks to a\nAri walks to b\nContinue\nAri walks to a",
+    ] {
+        assert!(
+            compile(json!({"title":"Invalid","directions":cue})).is_err(),
+            "{cue}"
+        );
+    }
+}

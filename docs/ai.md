@@ -99,6 +99,48 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Connected rooms
+
+Choose **AI story → Continuity demo** or open [Through the Hall](../examples/crossing.json).
+Mira sits in the café, stands up, walks through a door and takes a seat
+in the library. The last shot holds her seated pose during a zoom.
+
+```text
+Scene cafe at sunset for 3s
+Place chair booth at 32%
+Place door hall at 83%
+Mira walks to booth
+Continue for 3s
+Mira exits via hall
+Scene library at night for 3s
+Weather rain
+Place door hall at 17%
+Place chair nook at 71%
+Mira enters via hall to nook
+Continue for 2s
+Zoom in
+```
+
+Put these lines in the JSON `directions` string, separated by `\n`.
+
+- Use `Continue` after a Scene with named furniture. It inherits the room,
+  lighting, weather, open doors and visitors. Use `Continue at night for 2s`
+  to change lighting, or `Weather clear` to stop rain. Titles and camera
+  moves belong to individual shots.
+- Omit actors who stay put. A visitor can walk to a different free destination
+  or exit through a door. A seated visitor stands up first. Keep routes
+  clear of other actors. The compiler checks destinations, not path crossings.
+- To connect rooms, place a door with the same name in both Scenes. Use
+  `Mira exits via hall` and then `Mira enters via hall to nook` in the
+  immediately following Scene. The door may be on the opposite side.
+  The connecting cut uses the open doorway as the new starting point.
+  Omit the entry to let a character leave the story.
+- **Expand scenes** emits `carry` for stationary visitors. A moving visitor's
+  `resumeFrom` names the previous routed layer and overrides the proposed
+  starting center and scale. Use `exitDoor` with a door target to walk through
+  it, and `openDoor` on a door prop to start open. All poses and positions
+  compile into the timeline for offline seeking.
+
 ## Reusable room layouts
 
 Choose **AI story → Layout demo** or open [Rendezvous](../examples/rendezvous.json).
@@ -128,8 +170,8 @@ two actors' destinations.
   separate scenes. Titles, weather and zoom still work.
 - Each visitor approaches from the roomier side of their own section of floor.
   Leave more space around a destination for a longer walk and a larger actor.
-  Each scene stages its own entrances. The planner does not track actors
-  between cuts.
+  A new Scene stages fresh entrances. Use [Continue](#connected-rooms)
+  to retain the visitors and furniture.
 - **Expand scenes** emits `customFurniture: true` to suppress the default
   floor props. Edit the generated `item_west` prop and the visitor's `goTo`
   in the expanded JSON, or adjust percentages in the recipe and expand again.

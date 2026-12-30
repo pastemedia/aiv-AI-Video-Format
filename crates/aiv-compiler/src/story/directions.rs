@@ -1,6 +1,7 @@
 //! A small, offline direction language. Only closed sets of keywords are repaired.
 use super::*;
 mod cast;
+mod continuity;
 mod layout;
 mod narrative;
 pub(super) fn is_cast(lines: &str) -> bool {
@@ -117,6 +118,27 @@ impl Reader {
         {
             return shot.assign(first, id);
         }
+        if let [verb, via, door] = rest
+            && verb.eq_ignore_ascii_case("exits")
+            && via.eq_ignore_ascii_case("via")
+        {
+            shot.assign(first, door)?;
+            shot.link
+                .exits
+                .insert(first.to_string(), format!("item_{door}"));
+            return Ok(());
+        }
+        if let [verb, via, door, to, target] = rest
+            && verb.eq_ignore_ascii_case("enters")
+            && via.eq_ignore_ascii_case("via")
+            && to.eq_ignore_ascii_case("to")
+        {
+            shot.assign(first, target)?;
+            shot.link
+                .entries
+                .insert(first.to_string(), format!("item_{door}"));
+            return Ok(());
+        }
         let verbs = ["waves", "bows", "cheers", "walks", "nods"];
         let commands = ["title", "subtitle", "weather", "zoom", "show"];
         // A literal actor verb takes priority over approximate command matching.
@@ -223,6 +245,7 @@ struct Shot {
     subtitle: Option<String>,
     zoom: Option<&'static str>,
     weather: Option<&'static str>,
+    link: continuity::Link,
     furniture: Vec<layout::Item>,
     subjects: Vec<Subject>,
 }
@@ -408,6 +431,27 @@ pub(super) fn plan(
             let at = reader.at.clone();
             ensure!(line.len() <= 512, "{at}: maximum 512 bytes");
             let words: Vec<_> = line.split_whitespace().collect();
+            if words[0].eq_ignore_ascii_case("continue") {
+                ensure!(shots.len() < 100, "maximum 100 scenes");
+                let prev = shots.last().context("Continue needs a previous Scene")?;
+                ensure!(
+                    !prev.furniture.is_empty(),
+                    "Continue requires named furniture"
+                );
+                let mut args = vec![prev.place];
+                args.extend_from_slice(&words[1..]);
+                let mut next = reader.header(&args).context(at)?;
+                if !words.get(1).is_some_and(|w| w.eq_ignore_ascii_case("at")) {
+                    next.time = prev.time;
+                }
+                next.furniture = prev.furniture.clone();
+                for item in &mut next.furniture {
+                    item.actor = None;
+                }
+                next.link.keep = true;
+                shots.push(next);
+                continue;
+            }
             if words[0].eq_ignore_ascii_case("scene") {
                 ensure!(shots.len() < 100, "maximum 100 scenes");
                 shots.push(reader.header(&words[1..]).context(at)?);
@@ -454,11 +498,17 @@ pub(super) fn plan(
             &mut notes,
         )?
     } else {
-        shots
-            .into_iter()
-            .enumerate()
-            .map(|(i, s)| s.emit(i + 1, size.map(f64::from), &mut cast, &mut envs))
-            .collect()
+        let mut state = continuity::Room::default();
+        let mut output = Vec::new();
+        for (i, mut shot) in shots.into_iter().enumerate() {
+            let link = std::mem::take(&mut shot.link);
+            let mut scene = shot.emit(i + 1, size.map(f64::from), &mut cast, &mut envs);
+            state
+                .connect(&mut scene, link)
+                .with_context(|| format!("scene {} continuity", i + 1))?;
+            output.push(scene);
+        }
+        output
     };
     if let Some(raw) = obj.remove("voices") {
         ensure!(script, "voices requires Cast directions");

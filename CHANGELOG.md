@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.44
+
+Adds Continue, retained visitor poses, walks from previous destinations
+and linked door exits and entrances. Includes Through the Hall and opens RC43 files.
+
 ## 1.0.0-rc.43
 
 Adds named furniture, reusable room layouts and simultaneous approaches

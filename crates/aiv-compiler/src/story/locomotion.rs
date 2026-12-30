@@ -249,6 +249,18 @@ pub(super) fn prepare(l: &mut Layer, duration: u64) -> Result<()> {
     };
     l.natural = false;
     let mut current = l.facing;
+    if let Some((side, drop)) = l.initial_seat {
+        held = posture(Action::Sit, side);
+        held.root[1] = drop;
+        held.emit(l, base, scale, 0, side);
+        l.center = l.keys.pop().unwrap().center;
+        current = Some(if side < 0. {
+            Facing::Left
+        } else {
+            Facing::Right
+        });
+        l.facing = current;
+    }
     for m in moves {
         let end = ms(m.at)?;
         ensure!(
@@ -293,7 +305,7 @@ pub(super) fn prepare(l: &mut Layer, duration: u64) -> Result<()> {
                     .filter(|f| *f != Facing::Auto)
                     .unwrap_or(Facing::Right)
             };
-            if start == 0 {
+            if start == 0 && l.initial_seat.is_none() {
                 l.facing = Some(target);
             } else if let Some(old) = current
                 && old != target
@@ -301,10 +313,12 @@ pub(super) fn prepare(l: &mut Layer, duration: u64) -> Result<()> {
                 // Hold the old angle through the previous move. Turn only at
                 // the corner, without changing the route or dialogue timing.
                 let sec = |ms: u64| ms as f64 / 1000.;
-                l.turns.push(Turn {
-                    at: sec(start),
-                    facing: old,
-                });
+                if start > 0 {
+                    l.turns.push(Turn {
+                        at: sec(start),
+                        facing: old,
+                    });
+                }
                 l.turns.push(Turn {
                     at: sec(start + 240.min((end - start) / 2)),
                     facing: target,
