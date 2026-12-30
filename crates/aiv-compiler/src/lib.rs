@@ -1,3 +1,4 @@
+pub mod story;
 use aiv_assets::{Assets, image_size, resolve};
 use aiv_container::{Document, MIB, hash, pack};
 use aiv_ir::Movie;
@@ -144,8 +145,10 @@ impl Project {
             .any(|n| !n.tracks.is_empty());
         if animated || vector {
             ensure!(
-                matches!(version, env!("CARGO_PKG_VERSION") | "0.5.0-alpha")
-                    || version == "0.3.0-alpha"
+                matches!(
+                    version,
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.1" | "0.5.0-alpha"
+                ) || version == "0.3.0-alpha"
                     || version == "0.4.0-alpha",
                 "unsupported legacy feature"
             );
@@ -155,6 +158,17 @@ impl Project {
         }
         if animated {
             features.push("transform2d");
+        }
+        if m.scenes
+            .iter()
+            .flat_map(|s| &s.nodes)
+            .any(|n| n.form.is_some() || n.gradient.is_some())
+        {
+            ensure!(
+                version == env!("CARGO_PKG_VERSION"),
+                "unsupported legacy vector styles"
+            );
+            features.push("vector-styles");
         }
         if video {
             features.push("mjpeg30")
@@ -167,8 +181,10 @@ impl Project {
             features.push("timeline2")
         }
         ensure!(
-            matches!(version, env!("CARGO_PKG_VERSION") | "0.5.0-alpha")
-                || (!video && !features.contains(&"timeline2")),
+            matches!(
+                version,
+                env!("CARGO_PKG_VERSION") | "1.0.0-rc.1" | "0.5.0-alpha"
+            ) || (!video && !features.contains(&"timeline2")),
             "unsupported legacy timeline"
         );
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
@@ -210,6 +226,7 @@ pub fn open(path: &Path) -> Result<Project> {
                         | "svg-basic"
                         | "mjpeg30"
                         | "timeline2"
+                        | "vector-styles"
                 )
             ))),
         "unsupported feature set"
@@ -232,8 +249,10 @@ pub fn open(path: &Path) -> Result<Project> {
         .as_str()
         .context("missing compiler version")?;
     ensure!(
-        matches!(version, env!("CARGO_PKG_VERSION") | "0.5.0-alpha")
-            || version == "0.3.0-alpha"
+        matches!(
+            version,
+            env!("CARGO_PKG_VERSION") | "1.0.0-rc.1" | "0.5.0-alpha"
+        ) || version == "0.3.0-alpha"
             || version == "0.4.0-alpha"
             || version == "0.2.0-alpha"
             || (version == "0.1.0-alpha" && !aiv_audio::has_audio(&project.movie)),

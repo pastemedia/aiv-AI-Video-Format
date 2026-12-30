@@ -258,6 +258,22 @@
                           "minimum": 0
                         }
                       }
+                    },
+                    "form": {
+                      "enum": [
+                        "rect",
+                        "ellipse",
+                        "pill",
+                        "triangle",
+                        "diamond",
+                        "hexagon",
+                        "star"
+                      ]
+                    },
+                    "gradient": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 16777215
                     }
                   }
                 }

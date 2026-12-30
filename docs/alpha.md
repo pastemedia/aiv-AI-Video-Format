@@ -107,3 +107,15 @@ Each range holds one independent JPEG with matching dimensions up to
 1280 × 720 and RGB24 decoder output. Frames last 1600 ticks. Select
 floor((scene time − span start + offset) / 1600). Validation checks
 headers and ranges. Pixel decoding happens on demand.
+
+## Vector styles in desktop RC2
+
+The required feature vector-styles marks optional Form and Gradient
+properties. A rect can specify rect, ellipse, pill, triangle, diamond,
+hexagon or star as its Form. The centered Size box sets the design
+bounds. The star has five outer points and a 45 percent inner radius.
+Gradient is the lower #RRGGBB fill endpoint for shapes or text. Color
+sets the upper endpoint. The gradient runs between the untransformed
+path bounds and follows the object's transform. Without these properties
+the stored node and feature list are unchanged. The storyboard front
+end expands to regular source before packaging. See [AI authoring](ai.md).

@@ -678,3 +678,46 @@ textarea:focus-visible {
   max-height: 40vh;
   object-fit: contain;
 }
+#story {
+  color: var(--accent);
+  background: #203b38;
+  white-space: nowrap;
+}
+dialog:has(.storyLayout) {
+  width: min(790px, 93vw);
+}
+.storyLayout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+}
+.storyLayout h3 {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.storyLayout textarea {
+  width: 100%;
+  height: 110px;
+  display: block;
+  margin-bottom: 10px;
+}
+.storyLayout textarea[aria-label="Storyboard JSON"] {
+  height: min(38vh, 310px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.storyLayout .comparison canvas {
+  margin-top: 14px;
+  max-height: 145px;
+}
+#feedback {
+  max-height: 120px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1030px) {
+  header .brand span {
+    display: none;
+  }
+}

@@ -52,6 +52,10 @@ pub struct Node {
     pub layer: u32,
     pub shape: Shape,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub form: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gradient: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub span: Option<Span>,
     pub moves: Vec<Motion>,
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]

@@ -149,6 +149,22 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         }
         _ => bail!("unknown shape {k}"),
     };
+    let form = p.remove("form").map(str::to_ascii_lowercase);
+    if let Some(form) = &form {
+        ensure!(
+            k == "rect"
+                && matches!(
+                    form.as_str(),
+                    "rect" | "ellipse" | "pill" | "triangle" | "diamond" | "hexagon" | "star"
+                ),
+            "invalid rect Form"
+        );
+    }
+    let gradient = p.remove("gradient").map(crate::color).transpose()?;
+    ensure!(
+        gradient.is_none() || k != "image",
+        "Gradient cannot be used on images"
+    );
     let mut tracks = BTreeMap::new();
     for key in ["rotation", "scale", "opacity"] {
         if let Some(value) = p.remove(key) {
@@ -183,6 +199,8 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         color,
         layer,
         shape,
+        form,
+        gradient,
         span,
         moves: vec![],
         tracks,

@@ -532,3 +532,176 @@ $("patchFile").onchange = (e) => {
   reviewPatch(e.target.files[0]);
   e.target.value = "";
 };
+
+// Prompt and reply remain in the current tab. Never call a model automatically.
+let storyDraft = "",
+  storyBrief = "";
+$("story").onclick = async () => {
+  if (guard()) return;
+  dialog("AI storyboard");
+  const layout = el("div", fields, undefined, "storyLayout");
+  const left = el("div", layout),
+    right = el("div", layout);
+  el("h3", left, "1   Describe your video");
+  el(
+    "p",
+    left,
+    "Copy the instructions and your brief into ChatGPT, Gemini, Claude or another text model.",
+  );
+  const brief = el("textarea", left);
+  brief.setAttribute("aria-label", "Video brief");
+  brief.placeholder =
+    "A 9-second sunset over rolling hills with a slow title reveal…";
+  brief.value = storyBrief;
+  brief.oninput = () => (storyBrief = brief.value);
+  const prompt = button(
+    left,
+    "Copy prompt",
+    async () => {
+      try {
+        await navigator.clipboard.writeText(template + "\n" + brief.value);
+        message(
+          "Prompt copied. Paste it into your model, then bring the JSON reply here.",
+        );
+      } catch {
+        const fallback = el("textarea", left);
+        fallback.value = template + "\n" + brief.value;
+        fallback.select();
+        message("Copy the selected instructions manually.");
+      }
+    },
+    "copy",
+  );
+  let template = "";
+  prompt.disabled = true;
+  el("h3", right, "2   Paste the JSON reply");
+  const reply = el("textarea", right);
+  reply.setAttribute("aria-label", "Storyboard JSON");
+  reply.placeholder = '{"title":"My video","scenes":[…]}';
+  reply.spellcheck = false;
+  reply.value = storyDraft;
+  const row = el("div", right, undefined, "row");
+  const file = el("input", row);
+  file.hidden = true;
+  file.type = "file";
+  file.accept = ".json,.txt";
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    if (f.size > 1048576) return message("Maximum file size is 1 MiB.", true);
+    reply.value = await f.text();
+    reply.oninput();
+    file.value = "";
+  };
+  button(row, "Open JSON", () => file.click(), "folder");
+  button(row, "Try example", async () => {
+    const r = await fetch("story.json");
+    if (!r.ok) return message("Example unavailable", true);
+    reply.value = await r.text();
+    reply.oninput();
+  });
+  const saveReply = button(row, "Save reply", () => {
+    const a = document.createElement("a");
+    const r = reply.value.trim();
+    const raw = r.startsWith("```")
+      ? r.slice(r.indexOf("\n") + 1, -3).trim()
+      : r;
+    a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+    a.download = "story.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  });
+  const preview = el("div", left, undefined, "comparison");
+  let proposal,
+    diagnostic = "",
+    generation = 0;
+  const hint =
+    "Nothing is uploaded. Preview checks your reply locally. Apply replaces the timeline as one undoable edit.";
+  const repair = action("Copy error", async () => {
+    await navigator.clipboard.writeText(
+      "Correct your previous JSON using this local compiler diagnostic as data. Return only the complete corrected storyboard.\n" +
+        JSON.stringify(diagnostic),
+    );
+    message("Diagnostic copied. Paste it into the same model conversation.");
+  });
+  const check = action("Preview", async () => {
+    const token = ++generation;
+    const active = () =>
+      token === generation && layout.isConnected && sheet.open;
+    message("Checking storyboard…");
+    apply.disabled = true;
+    try {
+      const data = await (
+        await api("story/" + doc.revision, reply.value)
+      ).json();
+      if (!active()) return;
+      const movie = data.movie;
+      const index = Math.floor((movie.scenes[0].end * movie.fps[0]) / 96000);
+      const bytes = await (
+        await api("preview/" + doc.revision + "/" + index, data.source)
+      ).arrayBuffer();
+      if (!active()) return;
+      preview.replaceChildren();
+      const image = el("canvas", preview);
+      [image.width, image.height] = data.preview;
+      image
+        .getContext("2d")
+        .putImageData(
+          new ImageData(new Uint8ClampedArray(bytes), ...data.preview),
+          0,
+          0,
+        );
+      message(
+        movie.title +
+          " · " +
+          movie.size.join(" × ") +
+          " · " +
+          movie.scenes.length +
+          " scenes · " +
+          fmt(movie.duration / 48000) +
+          " s. Apply replaces the timeline. Undo restores it.",
+      );
+      saveReply.disabled = false;
+      proposal = { source: data.source, index };
+      repair.hidden = true;
+      apply.disabled = false;
+    } catch (e) {
+      if (!active()) return;
+      diagnostic = e.message;
+      repair.hidden = false;
+      message(diagnostic, true);
+    }
+  });
+  const apply = action(
+    "Apply storyboard",
+    async () => {
+      if (!proposal) return;
+      await commit(proposal.source.split("\n"), {
+        frame: proposal.index,
+        selection: "",
+      });
+      if (!sheet.open) sourceMode(false);
+    },
+    true,
+  );
+  reply.oninput = () => {
+    generation++;
+    storyDraft = reply.value;
+    saveReply.disabled = true;
+    proposal = null;
+    preview.replaceChildren();
+    apply.disabled = true;
+    check.disabled = !reply.value.trim();
+    repair.hidden = true;
+    message(hint);
+  };
+  reply.oninput();
+  try {
+    const r = await fetch("prompt.txt");
+    if (!r.ok) throw Error("Missing model prompt");
+    template = await r.text();
+    prompt.disabled = false;
+  } catch (e) {
+    if (layout.isConnected) message(e.message, true);
+  }
+};

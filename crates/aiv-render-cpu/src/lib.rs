@@ -6,6 +6,50 @@ use rustybuzz::{
     ttf_parser::{GlyphId, OutlineBuilder},
 };
 use tiny_skia::*;
+fn silhouette(form: &str, w: f32, h: f32) -> Result<Path> {
+    let (x, y) = (w / 2., h / 2.);
+    let bounds = Rect::from_xywh(-x, -y, w, h).context("invalid size")?;
+    let mut p = PathBuilder::new();
+    match form {
+        "rect" => return Ok(PathBuilder::from_rect(bounds)),
+        "ellipse" => p.push_oval(bounds),
+        "pill" => {
+            let r = x.min(y);
+            let k = 0.5522848 * r;
+            p.move_to(-x + r, -y);
+            p.line_to(x - r, -y);
+            p.cubic_to(x - r + k, -y, x, -y + r - k, x, -y + r);
+            p.line_to(x, y - r);
+            p.cubic_to(x, y - r + k, x - r + k, y, x - r, y);
+            p.line_to(-x + r, y);
+            p.cubic_to(-x + r - k, y, -x, y - r + k, -x, y - r);
+            p.line_to(-x, -y + r);
+            p.cubic_to(-x, -y + r - k, -x + r - k, -y, -x + r, -y);
+        }
+        "triangle" => {
+            p.move_to(0., -y);
+            p.line_to(x, y);
+            p.line_to(-x, y);
+        }
+        "diamond" | "hexagon" | "star" => {
+            let count = match form {
+                "diamond" => 4,
+                "hexagon" => 6,
+                _ => 10,
+            };
+            p.move_to(0., -y);
+            for i in 1..count {
+                let theta = std::f32::consts::TAU * i as f32 / count as f32;
+                let r = if count == 10 && i % 2 == 1 { 0.45 } else { 1. };
+                p.line_to(x * r * theta.sin(), -y * r * theta.cos());
+            }
+        }
+        _ => anyhow::bail!("unknown form"),
+    }
+    p.close();
+    p.finish().context("invalid silhouette")
+}
+
 struct Pen(PathBuilder, f32, f32);
 impl OutlineBuilder for Pen {
     fn move_to(&mut self, x: f32, y: f32) {
@@ -187,7 +231,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                     image = Some(assets.get(asset).context("missing image")?);
                 }
                 let [a, b] = size.map(|x| x as f32);
-                PathBuilder::from_rect(Rect::from_xywh(-a / 2., -b / 2., a, b).context("rect")?)
+                silhouette(n.form.as_deref().unwrap_or("rect"), a, b)?
             }
         };
         let b = path.bounds();
@@ -240,8 +284,23 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             }
         } else {
             let mut paint = Paint::default();
-            let [r, g, b] = rgb(n.color);
-            paint.set_color_rgba8(r, g, b, 255);
+            let [r, g, blue] = rgb(n.color);
+            if let Some(end) = n.gradient {
+                let [r2, g2, b2] = rgb(end);
+                paint.shader = LinearGradient::new(
+                    tiny_skia::Point::from_xy(0., b.top()),
+                    tiny_skia::Point::from_xy(0., b.bottom()),
+                    vec![
+                        GradientStop::new(0., Color::from_rgba8(r, g, blue, 255)),
+                        GradientStop::new(1., Color::from_rgba8(r2, g2, b2, 255)),
+                    ],
+                    SpreadMode::Pad,
+                    Transform::identity(),
+                )
+                .context("invalid gradient")?;
+            } else {
+                paint.set_color_rgba8(r, g, blue, 255);
+            }
             tile.fill_path(&path, &paint, FillRule::Winding, local, None);
         }
         for (i, row) in tile.data().chunks_exact(wi as usize * 4).enumerate() {

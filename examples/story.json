@@ -1,0 +1,31 @@
+{
+  "title": "Solar drift",
+  "size": [1280,720],
+  "scenes": [
+    {
+      "id":"rise", "duration":5, "background":"#121938",
+      "layers":[
+        {"kind":"rect","size":[1280,720],"color":"#101634","gradient":"#B85579"},
+        {"kind":"star","center":[105,110],"size":[12,12],"count":9,"step":[132,5],"delay":0.08,"fade":[0.6,0.6],"keys":[{"at":4,"rotation":180}]},
+        {"kind":"circle","center":[870,590],"radius":174,"color":"#FFF6B6","gradient":"#FF7966","keys":[{"at":4,"center":[870,319]}]},
+        {"kind":"ellipse","center":[1090,698],"size":[1380,476],"color":"#642F62","gradient":"#251638"},
+        {"kind":"ellipse","center":[175,744],"size":[1590,590],"color":"#311F50","gradient":"#12142D"},
+        {"kind":"ellipse","center":[1020,811],"size":[1780,540],"color":"#161938","gradient":"#090D22"},
+        {"kind":"pill","center":[258,186],"size":[270,46],"color":"#FBD5AF","fade":[0.3,0.5]},
+        {"kind":"text","center":[258,186],"text":"ORBITAL STUDIES   /   01","font":17,"color":"#221838","fade":[0.3,0.5]},
+        {"id":"title","kind":"text","center":[378,360],"text":"Solar drift","font":108,"color":"#FFF2D8","fade":[0.7,0.4],"keys":[{"at":1.6,"center":[378,306]}]},
+        {"kind":"diamond","center":[135,422],"size":[14,20],"color":"#FFB394","count":12,"step":[31,0],"delay":0.07,"fade":[0.5,0.4]}
+      ]
+    },
+    {
+      "id":"night","duration":4,"transition":"dissolve","background":"#0E1430",
+      "layers":[
+        {"kind":"hexagon","size":[440,480],"color":"#A799F2","gradient":"#E76677","keys":[{"at":4,"rotation":60,"ease":"linear"}]},
+        {"kind":"circle","radius":140,"color":"#141936"},
+        {"kind":"star","size":[168,168],"color":"#FFF5C2","gradient":"#FB9974","scale":0.2,"keys":[{"at":1,"scale":1.1},{"at":1.7,"scale":1},{"at":4,"rotation":144}]},
+        {"kind":"triangle","size":[24,24],"center":[296,360],"rotation":90,"count":2,"step":[688,0],"fade":[0.7,0.7]},
+        {"kind":"text","text":"NIGHTFALL","font":26,"center":[640,648],"fade":[0.9,0.7]}
+      ]
+    }
+  ]
+}

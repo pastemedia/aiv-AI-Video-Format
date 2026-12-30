@@ -11,9 +11,22 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Make a video with a text model
+
+Open **AI story** in Studio, describe the video and copy the prompt into
+your model. Paste its JSON response into Studio, preview and apply it.
+The model supplies a storyboard. Studio builds an editable timeline locally.
+**Try example** works offline without a model.
+
+[Copyable prompt](docs/model-prompt.txt) · [Authoring guide](docs/ai.md) ·
+[Storyboard](examples/story.json) · [Editable AIV](examples/output/solar.aiv) ·
+[Watch Solar drift](examples/output/solar.mp4)
+
+![Solar drift generated from JSON](examples/output/solar.png)
+
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 1** is available for testing. The format is
+**Desktop 1.0 release candidate 2** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -153,5 +166,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC1 reads the 0.1 through 0.5 samples. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC2 reads the 0.1 through 0.5 samples and RC1 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

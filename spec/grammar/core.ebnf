@@ -8,6 +8,8 @@ background = "Background:", color, NL ;
 object = "Object", id, ("circle" | "rect" | "text" | "image"), NL,
          property+, "End", NL ;
 property = ("Center:", vec2 | "Radius:", dimension | "Size:", vec2
+          | "Form:", ("rect" | "pill" | "ellipse" | "diamond" | "triangle" | "hexagon" | "star")
+          | "Gradient:", color
           | "Color:", color | "Layer:", integer | "Text:", string
           | "Span:", time, time, [time]
           | "Rotation:", number | "Scale:", number | "Opacity:", number

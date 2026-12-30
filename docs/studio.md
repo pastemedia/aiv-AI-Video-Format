@@ -1,5 +1,9 @@
 # Studio quick start
 
+Use [AI story](ai.md) to generate an editable timeline from model output.
+Select a rectangle to change its Form. Choose Add gradient on text or
+a shape to set a second color at its lower edge.
+
 Extract the release archive. Start aiv-studio.exe on Windows, or run
 `./aiv-studio` on Linux or macOS. The Rust launcher opens the editor in
 your default browser. The browser, compiler and renderer run on your

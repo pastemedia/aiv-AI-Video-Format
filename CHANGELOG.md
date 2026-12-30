@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.2
+
+Adds model-independent JSON storyboards in Studio and the CLI, a reusable
+prompt, schema, local validation, preview and editable source generation.
+Adds six vector silhouettes, gradient fills and the Solar drift example.
+
 ## 1.0.0-rc.1
 
 Added visual project, scene and audio controls, asset reuse and extraction,

@@ -1,0 +1,344 @@
+AIV 1.0
+Title: "Solar drift"
+Size: 1280x720
+FPS: 30
+Duration: 9000ms
+Scene rise from 0ms to 5000ms
+  Background: #121938
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #101634
+    Gradient: #B85579
+  End
+  Object layer2 rect
+    Center: 105,110
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Opacity: 0
+  End
+  Opacity layer2 from 0 to 1 from 0ms to 600ms ease smooth
+  Opacity layer2 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2 from 0 to 180 from 0ms to 4000ms ease smooth
+  Object layer2_2 rect
+    Center: 237,115
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 80ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_2 from 0 to 1 from 80ms to 680ms ease smooth
+  Opacity layer2_2 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_2 from 0 to 180 from 80ms to 4080ms ease smooth
+  Object layer2_3 rect
+    Center: 369,120
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 160ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_3 from 0 to 1 from 160ms to 760ms ease smooth
+  Opacity layer2_3 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_3 from 0 to 180 from 160ms to 4160ms ease smooth
+  Object layer2_4 rect
+    Center: 501,125
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 240ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_4 from 0 to 1 from 240ms to 840ms ease smooth
+  Opacity layer2_4 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_4 from 0 to 180 from 240ms to 4240ms ease smooth
+  Object layer2_5 rect
+    Center: 633,130
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 320ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_5 from 0 to 1 from 320ms to 920ms ease smooth
+  Opacity layer2_5 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_5 from 0 to 180 from 320ms to 4320ms ease smooth
+  Object layer2_6 rect
+    Center: 765,135
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 400ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_6 from 0 to 1 from 400ms to 1000ms ease smooth
+  Opacity layer2_6 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_6 from 0 to 180 from 400ms to 4400ms ease smooth
+  Object layer2_7 rect
+    Center: 897,140
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 480ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_7 from 0 to 1 from 480ms to 1080ms ease smooth
+  Opacity layer2_7 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_7 from 0 to 180 from 480ms to 4480ms ease smooth
+  Object layer2_8 rect
+    Center: 1029,145
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 560ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_8 from 0 to 1 from 560ms to 1160ms ease smooth
+  Opacity layer2_8 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_8 from 0 to 180 from 560ms to 4560ms ease smooth
+  Object layer2_9 rect
+    Center: 1161,150
+    Size: 12,12
+    Form: star
+    Color: #FFFFFF
+    Span: 640ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer2_9 from 0 to 1 from 640ms to 1240ms ease smooth
+  Opacity layer2_9 from 1 to 0 from 4400ms to 5000ms ease smooth
+  Rotate layer2_9 from 0 to 180 from 640ms to 4640ms ease smooth
+  Object layer3 circle
+    Center: 870,590
+    Radius: 174px
+    Color: #FFF6B6
+    Gradient: #FF7966
+  End
+  Move layer3 from 870,590 to 870,319 from 0ms to 4000ms ease smooth
+  Object layer4 rect
+    Center: 1090,698
+    Size: 1380,476
+    Form: ellipse
+    Color: #642F62
+    Gradient: #251638
+  End
+  Object layer5 rect
+    Center: 175,744
+    Size: 1590,590
+    Form: ellipse
+    Color: #311F50
+    Gradient: #12142D
+  End
+  Object layer6 rect
+    Center: 1020,811
+    Size: 1780,540
+    Form: ellipse
+    Color: #161938
+    Gradient: #090D22
+  End
+  Object layer7 rect
+    Center: 258,186
+    Size: 270,46
+    Form: pill
+    Color: #FBD5AF
+    Opacity: 0
+  End
+  Opacity layer7 from 0 to 1 from 0ms to 300ms ease smooth
+  Opacity layer7 from 1 to 0 from 4500ms to 5000ms ease smooth
+  Object layer8 text
+    Center: 258,186
+    Text: "ORBITAL STUDIES   /   01"
+    FontSize: 17px
+    Color: #221838
+    Opacity: 0
+  End
+  Opacity layer8 from 0 to 1 from 0ms to 300ms ease smooth
+  Opacity layer8 from 1 to 0 from 4500ms to 5000ms ease smooth
+  Object title text
+    Center: 378,360
+    Text: "Solar drift"
+    FontSize: 108px
+    Color: #FFF2D8
+    Opacity: 0
+  End
+  Opacity title from 0 to 1 from 0ms to 700ms ease smooth
+  Opacity title from 1 to 0 from 4600ms to 5000ms ease smooth
+  Move title from 378,360 to 378,306 from 0ms to 1600ms ease smooth
+  Object layer10 rect
+    Center: 135,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Opacity: 0
+  End
+  Opacity layer10 from 0 to 1 from 0ms to 500ms ease smooth
+  Opacity layer10 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_2 rect
+    Center: 166,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 70ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_2 from 0 to 1 from 70ms to 570ms ease smooth
+  Opacity layer10_2 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_3 rect
+    Center: 197,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 140ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_3 from 0 to 1 from 140ms to 640ms ease smooth
+  Opacity layer10_3 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_4 rect
+    Center: 228,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 210ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_4 from 0 to 1 from 210ms to 710ms ease smooth
+  Opacity layer10_4 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_5 rect
+    Center: 259,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 280ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_5 from 0 to 1 from 280ms to 780ms ease smooth
+  Opacity layer10_5 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_6 rect
+    Center: 290,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 350ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_6 from 0 to 1 from 350ms to 850ms ease smooth
+  Opacity layer10_6 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_7 rect
+    Center: 321,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 420ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_7 from 0 to 1 from 420ms to 920ms ease smooth
+  Opacity layer10_7 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_8 rect
+    Center: 352,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 490ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_8 from 0 to 1 from 490ms to 990ms ease smooth
+  Opacity layer10_8 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_9 rect
+    Center: 383,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 560ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_9 from 0 to 1 from 560ms to 1060ms ease smooth
+  Opacity layer10_9 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_10 rect
+    Center: 414,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 630ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_10 from 0 to 1 from 630ms to 1130ms ease smooth
+  Opacity layer10_10 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_11 rect
+    Center: 445,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 700ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_11 from 0 to 1 from 700ms to 1200ms ease smooth
+  Opacity layer10_11 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer10_12 rect
+    Center: 476,422
+    Size: 14,20
+    Form: diamond
+    Color: #FFB394
+    Span: 770ms 5000ms
+    Opacity: 0
+  End
+  Opacity layer10_12 from 0 to 1 from 770ms to 1270ms ease smooth
+  Opacity layer10_12 from 1 to 0 from 4600ms to 5000ms ease smooth
+End
+Scene night from 5000ms to 9000ms
+  Background: #0E1430
+  Transition: dissolve 500ms
+  Object layer1 rect
+    Center: 640,360
+    Size: 440,480
+    Form: hexagon
+    Color: #A799F2
+    Gradient: #E76677
+  End
+  Rotate layer1 from 0 to 60 from 0ms to 4000ms ease linear
+  Object layer2 circle
+    Center: 640,360
+    Radius: 140px
+    Color: #141936
+  End
+  Object layer3 rect
+    Center: 640,360
+    Size: 168,168
+    Form: star
+    Color: #FFF5C2
+    Gradient: #FB9974
+    Scale: 0.2
+  End
+  Scale layer3 from 0.2 to 1.1 from 0ms to 1000ms ease smooth
+  Scale layer3 from 1.1 to 1 from 1000ms to 1700ms ease smooth
+  Rotate layer3 from 0 to 144 from 0ms to 4000ms ease smooth
+  Object layer4 rect
+    Center: 296,360
+    Size: 24,24
+    Form: triangle
+    Color: #FFFFFF
+    Rotation: 90
+    Opacity: 0
+  End
+  Opacity layer4 from 0 to 1 from 0ms to 700ms ease smooth
+  Opacity layer4 from 1 to 0 from 3300ms to 4000ms ease smooth
+  Object layer4_2 rect
+    Center: 984,360
+    Size: 24,24
+    Form: triangle
+    Color: #FFFFFF
+    Rotation: 90
+    Opacity: 0
+  End
+  Opacity layer4_2 from 0 to 1 from 0ms to 700ms ease smooth
+  Opacity layer4_2 from 1 to 0 from 3300ms to 4000ms ease smooth
+  Object layer5 text
+    Center: 640,648
+    Text: "NIGHTFALL"
+    FontSize: 26px
+    Color: #FFFFFF
+    Opacity: 0
+  End
+  Opacity layer5 from 0 to 1 from 0ms to 900ms ease smooth
+  Opacity layer5 from 1 to 0 from 3300ms to 4000ms ease smooth
+End

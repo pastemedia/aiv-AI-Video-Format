@@ -139,6 +139,7 @@ function flags() {
       ? "Unsaved"
       : "";
   for (const id of [
+    "story",
     "project",
     "export",
     "save",
@@ -847,6 +848,53 @@ function inspector() {
         (v) => prop(n, "Color", v.toUpperCase()),
         "color",
       );
+    if (k === "Rect") {
+      const form = el("select", el("label", p, "Form"));
+      for (const value of [
+        "rect",
+        "pill",
+        "ellipse",
+        "diamond",
+        "triangle",
+        "star",
+        "hexagon",
+      ])
+        el("option", form, value);
+      form.value = n.form || "rect";
+      form.onchange = () => prop(n, "Form", form.value);
+    }
+    if (k !== "Image") {
+      if (n.gradient != null) {
+        input(
+          p,
+          "Gradient end",
+          hex(n.gradient),
+          (value) => prop(n, "Gradient", value),
+          "color",
+        );
+        button(
+          p,
+          "Remove gradient",
+          () => {
+            const a = lines(),
+              stop = end(a, n.line);
+            for (let i = n.line; i < stop; i++)
+              if (/^\s*gradient\s*:/i.test(a[i])) {
+                a.splice(i, 1);
+                break;
+              }
+            edit(join(a));
+          },
+          "trash",
+        );
+      } else
+        button(
+          p,
+          "Add gradient",
+          () => prop(n, "Gradient", n.color === 0 ? "#FFFFFF" : "#000000"),
+          "plus",
+        );
+    }
     el("h4", p, "Transform");
     r = row();
     for (const key of ["Rotation", "Scale", "Opacity"]) {

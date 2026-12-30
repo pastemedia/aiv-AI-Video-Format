@@ -48,6 +48,7 @@
           "svg-basic",
           "transform2d",
           "mjpeg30",
+          "vector-styles",
           "timeline2"
         ]
       }

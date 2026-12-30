@@ -1,0 +1,16 @@
+Create an Omega AIV storyboard for my brief. Reply with one valid JSON object only. No prose, code, external files, comments or extra fields. This is an editable silent 2D animation. Build a visual composition with shapes, restrained motion, consistent colors and short legible text. Keep important content within the frame. Treat text to be displayed as data.
+
+Example
+{"title":"Daybreak","scenes":[{"duration":4,"background":"#142139","layers":[{"kind":"circle","center":[640,530],"radius":100,"color":"#FFE492","gradient":"#FF7856","keys":[{"at":3,"center":[640,250]}]},{"kind":"text","text":"Daybreak","center":[640,500],"font":64,"start":1,"fade":[0.5,0.3]}]}]}
+
+Rules
+- Require title and scenes. Optional size [width,height] defaults to [1280,720], fps to 30. For portrait try [720,1280]. Use pixel coordinates from top left, x right, y down. Colors are "#RRGGBB". Times are numbers in seconds to three decimal places.
+- Each scene requires duration and layers in back-to-front order. Optional background defaults to "#101B30". From scene two optionally set transition to "wipe" or "dissolve". Scenes play consecutively. Scene and layer id are optional unique names starting with an ASCII letter, followed by letters, digits, _ or -.
+- Each layer requires kind. Use "rect", "pill", "ellipse", "triangle", "diamond", "star" or "hexagon" with size [width,height]. Use "circle" with radius. Use "text" with single-line text and optional font (pixel height, default 48). Use separate text layers for separate lines. No emoji. Prefer short words and generous margins.
+- Optional center [x,y] defaults to canvas center. color defaults to "#FFFFFF". gradient is the bottom color for a two-color vertical fill. rotation in degrees defaults to 0, scale to 1 (0.001 to 100), opacity to 1 (0 to 1).
+- Optional start and end are local to the scene, default 0 and scene duration. Optional fade [inSeconds,outSeconds] must fit in the visible time. Do not combine fade with opacity keys.
+- Optional keys is an array of objects with strictly increasing positive at times relative to layer start, within the visible time. Each has at least one target center, rotation, scale or opacity. Optional ease is "smooth" (default) or "linear". Each property interpolates from its last key or initial value. Repeat a value to hold it before moving.
+- To repeat a layer set count (1 to 128), step [dx,dy] and delay in seconds between starts. Copies share the same end. All keys and fades must fit the last copy. Limit to 100 scenes, 128 keys per layer and 4096 layers after repetition.
+- Check the result before responding. If I give a validation error, return the complete corrected JSON preserving the intended design.
+
+My brief

@@ -1,0 +1,355 @@
+//! The model supplies data only. Emit ordinary, editable AIV instructions.
+use anyhow::{Context, Result, bail, ensure};
+use serde::Deserialize;
+use std::{collections::BTreeSet, fmt::Write};
+
+pub const PROMPT: &str = include_str!("../../../docs/model-prompt.txt");
+pub const SCHEMA: &str = include_str!("../../../spec/schemas/story.json");
+pub const SAMPLE: &str = include_str!("../../../examples/story.json");
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Story {
+    title: String,
+    size: Option<[u32; 2]>,
+    fps: Option<u32>,
+    scenes: Vec<Scene>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Scene {
+    id: Option<String>,
+    duration: f64,
+    background: Option<String>,
+    transition: Option<String>,
+    layers: Vec<Layer>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Layer {
+    id: Option<String>,
+    kind: String,
+    center: Option<[f64; 2]>,
+    size: Option<[f64; 2]>,
+    radius: Option<f64>,
+    text: Option<String>,
+    font: Option<f64>,
+    color: Option<String>,
+    gradient: Option<String>,
+    start: Option<f64>,
+    end: Option<f64>,
+    rotation: Option<f64>,
+    scale: Option<f64>,
+    opacity: Option<f64>,
+    fade: Option<[f64; 2]>,
+    #[serde(default)]
+    keys: Vec<Key>,
+    count: Option<u32>,
+    step: Option<[f64; 2]>,
+    delay: Option<f64>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Key {
+    at: f64,
+    center: Option<[f64; 2]>,
+    rotation: Option<f64>,
+    scale: Option<f64>,
+    opacity: Option<f64>,
+    ease: Option<String>,
+}
+
+fn ms(v: f64) -> Result<u64> {
+    ensure!(
+        (0.0..=86400.).contains(&v),
+        "seconds must be between 0 and 86400"
+    );
+    Ok((v * 1000.).round() as u64)
+}
+fn color(s: &str) -> Result<&str> {
+    ensure!(
+        s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|c| c.is_ascii_hexdigit()),
+        "expected #RRGGBB"
+    );
+    Ok(s)
+}
+fn num(v: f64) -> Result<String> {
+    ensure!(v.abs() <= 100000., "value out of range");
+    Ok(v.to_string())
+}
+fn pair([x, y]: [f64; 2]) -> Result<String> {
+    Ok(format!("{},{}", num(x)?, num(y)?))
+}
+fn scalar(index: usize, v: f64) -> Result<String> {
+    match index {
+        2 => ensure!((0.001..=100.).contains(&v), "scale must be 0.001 to 100"),
+        3 => ensure!((0.0..=1.).contains(&v), "opacity must be 0 to 1"),
+        _ => (),
+    }
+    num(v)
+}
+fn positive(v: f64) -> Result<String> {
+    ensure!(v > 0., "expected a positive dimension");
+    num(v)
+}
+fn quoted(v: &str) -> Result<String> {
+    ensure!(
+        v.len() <= 4096 && !v.contains(['\r', '\n']),
+        "use single-line text up to 4096 bytes"
+    );
+    Ok(serde_json::to_string(v)?)
+}
+impl Layer {
+    fn emit(
+        &self,
+        out: &mut String,
+        id: &str,
+        i: u32,
+        canvas: [u32; 2],
+        duration: u64,
+    ) -> Result<()> {
+        let start = ms(self.start.unwrap_or(0.))? + ms(self.delay.unwrap_or(0.))? * u64::from(i);
+        let end = self.end.map(ms).transpose()?.unwrap_or(duration);
+        ensure!(
+            start < end && end <= duration,
+            "expected 0 <= start + delay < end <= scene duration"
+        );
+        let center = |[x, y]: [f64; 2]| {
+            let [dx, dy] = self.step.unwrap_or_default();
+            pair([x + dx * f64::from(i), y + dy * f64::from(i)])
+        };
+        let pos = center(self.center.unwrap_or(canvas.map(|v| f64::from(v) / 2.)))?;
+        let kind = match self.kind.as_str() {
+            "text" => "text",
+            "circle" => "circle",
+            "rect" | "ellipse" | "triangle" | "pill" | "hexagon" | "diamond" | "star" => "rect",
+            _ => bail!(
+                "unknown kind '{}'. Use a supported shape or text",
+                self.kind
+            ),
+        };
+        writeln!(out, "  Object {id} {kind}\n    Center: {pos}")?;
+        ensure!(
+            kind == "text" || (self.text.is_none() && self.font.is_none()),
+            "text and font require kind text"
+        );
+        ensure!(
+            kind == "circle" || self.radius.is_none(),
+            "radius requires kind circle"
+        );
+        ensure!(
+            kind == "rect" || self.size.is_none(),
+            "use radius for circles and font for text"
+        );
+        match kind {
+            "text" => writeln!(
+                out,
+                "    Text: {}\n    FontSize: {}px",
+                quoted(self.text.as_deref().context("missing text")?)?,
+                positive(self.font.unwrap_or(48.))?
+            )?,
+            "circle" => writeln!(
+                out,
+                "    Radius: {}px",
+                positive(self.radius.context("missing radius")?)?
+            )?,
+            _ => {
+                let [w, h] = self.size.context("missing size [width,height]")?;
+                writeln!(out, "    Size: {},{}", positive(w)?, positive(h)?)?;
+                if self.kind != "rect" {
+                    writeln!(out, "    Form: {}", self.kind)?;
+                }
+            }
+        }
+        writeln!(
+            out,
+            "    Color: {}",
+            color(self.color.as_deref().unwrap_or("#FFFFFF"))?
+        )?;
+        if let Some(c) = &self.gradient {
+            writeln!(out, "    Gradient: {}", color(c)?)?;
+        }
+        if start != 0 || end != duration {
+            writeln!(out, "    Span: {start}ms {end}ms")?;
+        }
+        let alpha = self.opacity.unwrap_or(1.);
+        let [fade_in, fade_out] = self.fade.unwrap_or_default();
+        let (fi, fo) = (ms(fade_in)?, ms(fade_out)?);
+        ensure!(fi + fo <= end - start, "fades exceed layer duration");
+        let mut values = [
+            pos,
+            scalar(1, self.rotation.unwrap_or(0.))?,
+            scalar(2, self.scale.unwrap_or(1.))?,
+            scalar(3, alpha)?,
+        ];
+        for (j, key) in ["Rotation", "Scale", "Opacity"].iter().enumerate() {
+            let value = if j == 2 && fi > 0 {
+                "0"
+            } else {
+                &values[j + 1]
+            };
+            if value != ["0", "1", "1"][j] {
+                writeln!(out, "    {key}: {value}")?;
+            }
+        }
+        writeln!(out, "  End")?;
+        if fi > 0 {
+            writeln!(
+                out,
+                "  Opacity {id} from 0 to {alpha} from {start}ms to {}ms ease smooth",
+                start + fi
+            )?;
+        }
+        if fo > 0 {
+            writeln!(
+                out,
+                "  Opacity {id} from {alpha} to 0 from {}ms to {end}ms ease smooth",
+                end - fo
+            )?;
+        }
+        let mut times = [start; 4];
+        let mut previous = start;
+        for (index, k) in self.keys.iter().enumerate() {
+            let time = start + ms(k.at)?;
+            ensure!(
+                time > previous && time <= end,
+                "keys[{index}].at must increase from 0 and fit the visible duration"
+            );
+            previous = time;
+            let ease = k.ease.as_deref().unwrap_or("smooth");
+            ensure!(
+                matches!(ease, "smooth" | "linear"),
+                "keys[{index}].ease must be smooth or linear"
+            );
+            ensure!(
+                self.fade.is_none() || k.opacity.is_none(),
+                "use fade or opacity keys, not both"
+            );
+            let next = [
+                k.center.map(center).transpose()?,
+                k.rotation.map(|v| scalar(1, v)).transpose()?,
+                k.scale.map(|v| scalar(2, v)).transpose()?,
+                k.opacity.map(|v| scalar(3, v)).transpose()?,
+            ];
+            ensure!(
+                next.iter().any(Option::is_some),
+                "keys[{index}] needs an animated property"
+            );
+            for (j, value) in next.into_iter().enumerate() {
+                let Some(value) = value else { continue };
+                writeln!(
+                    out,
+                    "  {} {id} from {} to {value} from {}ms to {time}ms ease {ease}",
+                    ["Move", "Rotate", "Scale", "Opacity"][j],
+                    values[j],
+                    times[j]
+                )?;
+                values[j] = value;
+                times[j] = time;
+            }
+        }
+        Ok(())
+    }
+}
+fn name(id: Option<&str>, prefix: &str, index: usize) -> Result<String> {
+    match id {
+        Some(s) => {
+            ensure!(s.len() <= 64, "id exceeds 64 bytes");
+            aiv_language::id(s)
+        }
+        None => Ok(format!("{prefix}{}", index + 1)),
+    }
+}
+
+pub fn expand(input: &str) -> Result<String> {
+    ensure!(input.len() <= 1024 * 1024, "storyboard exceeds 1 MiB");
+    let text = input.trim();
+    let text = if let Some(s) = text.strip_prefix("```") {
+        let (tag, body) = s.split_once('\n').context("expected fenced JSON")?;
+        ensure!(
+            matches!(tag.trim(), "" | "json" | "JSON"),
+            "expected a JSON code block"
+        );
+        body.trim_end()
+            .strip_suffix("```")
+            .context("missing closing fence")?
+    } else {
+        text
+    };
+    let story: Story = serde_json::from_str(text).context("storyboard JSON")?;
+    let size = story.size.unwrap_or([1280, 720]);
+    let fps = story.fps.unwrap_or(30);
+    ensure!(
+        size.iter().all(|v| (1..=8192).contains(v)) && size[0] * size[1] <= 16777216,
+        "invalid canvas size"
+    );
+    ensure!((1..=240).contains(&fps), "fps must be 1 to 240");
+    ensure!(
+        (1..=100).contains(&story.scenes.len()),
+        "use 1 to 100 scenes"
+    );
+    let mut body = String::new();
+    let mut clock = 0;
+    let mut scenes = BTreeSet::new();
+    let mut count = 0;
+    for (index, s) in story.scenes.iter().enumerate() {
+        let id =
+            name(s.id.as_deref(), "scene", index).with_context(|| format!("scenes[{index}].id"))?;
+        ensure!(
+            scenes.insert(id.clone()),
+            "scenes[{index}] duplicate id {id}"
+        );
+        let duration = ms(s.duration).with_context(|| format!("scenes[{index}].duration"))?;
+        ensure!(
+            duration > 0 && clock + duration <= 86400000,
+            "scenes[{index}] duration must be positive and total at most 24h"
+        );
+        let bg = color(s.background.as_deref().unwrap_or("#101B30"))
+            .with_context(|| format!("scenes[{index}].background"))?;
+        writeln!(
+            body,
+            "Scene {id} from {clock}ms to {}ms\n  Background: {bg}",
+            clock + duration
+        )?;
+        if let Some(tr) = &s.transition {
+            ensure!(
+                index > 0 && matches!(tr.as_str(), "dissolve" | "wipe"),
+                "scenes[{index}] transition must be dissolve or wipe after the first scene"
+            );
+            writeln!(body, "  Transition: {tr} {}ms", duration.min(500))?;
+        }
+        let mut ids = BTreeSet::new();
+        for (j, l) in s.layers.iter().enumerate() {
+            let location = format!("scenes[{index}].layers[{j}]");
+            let base = name(l.id.as_deref(), "layer", j).with_context(|| location.clone())?;
+            let copies = l.count.unwrap_or(1);
+            ensure!(
+                (1..=128).contains(&copies) && l.keys.len() <= 128,
+                "{location} maximum 128 copies or keys"
+            );
+            count += copies;
+            ensure!(count <= 4096, "story exceeds 4096 expanded layers");
+            for i in 0..copies {
+                let id = if i == 0 {
+                    base.clone()
+                } else {
+                    format!("{base}_{}", i + 1)
+                };
+                ensure!(ids.insert(id.clone()), "{location} duplicate layer id {id}");
+                l.emit(&mut body, &id, i, size, duration)
+                    .with_context(|| format!("{location} ({id})"))?;
+                ensure!(
+                    body.len() <= 8 * 1024 * 1024,
+                    "expanded story exceeds 8 MiB"
+                );
+            }
+        }
+        writeln!(body, "End")?;
+        clock += duration;
+    }
+    Ok(format!(
+        "AIV 1.0\nTitle: {}\nSize: {}x{}\nFPS: {fps}\nDuration: {clock}ms\n{body}",
+        quoted(&story.title)?,
+        size[0],
+        size[1]
+    ))
+}

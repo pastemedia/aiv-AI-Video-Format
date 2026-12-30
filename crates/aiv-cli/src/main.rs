@@ -23,6 +23,27 @@ struct View {
 }
 #[derive(Subcommand)]
 enum Action {
+    /// Generate editable AIV from a storyboard. Use - for stdin.
+    Story {
+        /// Local JSON file, or - for stdin.
+        #[arg(required_unless_present_any=["prompt","schema","example"])]
+        file: Option<PathBuf>,
+        /// Print copyable instructions for a text model.
+        #[arg(long,conflicts_with_all=["file","schema","example","out","json"])]
+        prompt: bool,
+        /// Print the storyboard JSON Schema.
+        #[arg(long,conflicts_with_all=["file","example","out","json"])]
+        schema: bool,
+        /// Print a complete example storyboard.
+        #[arg(long,conflicts_with_all=["file","out","json"])]
+        example: bool,
+        /// Write a new .aiv package or editable .txt source file.
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Return a JSON validation result instead of printing source.
+        #[arg(long)]
+        json: bool,
+    },
     Init {
         project: PathBuf,
     },
@@ -89,6 +110,57 @@ enum Action {
 }
 fn run(action: Action) -> Result<()> {
     match action {
+        Action::Story {
+            file,
+            prompt,
+            schema,
+            example,
+            out,
+            json,
+        } => {
+            use aiv_compiler::story;
+            use std::io::Read;
+            if prompt || schema || example {
+                print!(
+                    "{}",
+                    if prompt {
+                        story::PROMPT
+                    } else if schema {
+                        story::SCHEMA
+                    } else {
+                        story::SAMPLE
+                    }
+                );
+                return Ok(());
+            }
+            let path = file.context("expected a storyboard")?;
+            let data = if path == std::path::Path::new("-") {
+                let mut buf = Vec::new();
+                std::io::stdin()
+                    .take((MIB + 1) as u64)
+                    .read_to_end(&mut buf)?;
+                buf
+            } else {
+                bounded(&path, MIB)?
+            };
+            let source = story::expand(std::str::from_utf8(&data)?)?;
+            let p = aiv_compiler::compile_source(source, &Default::default())?;
+            if let Some(dest) = out {
+                match dest.extension().and_then(|x| x.to_str()) {
+                    Some("aiv") => save(&dest, &p.encode()?, true)?,
+                    Some("txt") => save(&dest, p.source.as_bytes(), false)?,
+                    _ => bail!("use .aiv or .txt"),
+                }
+            } else if !json {
+                print!("{}", p.source);
+            }
+            if json {
+                println!(
+                    "{}",
+                    json!({"valid":true,"frames":p.movie.frames(),"scenes":p.movie.scenes.len(),"title":p.movie.title})
+                );
+            }
+        }
         Action::Init { project } => {
             fs::create_dir(&project)?;
             save(
@@ -253,7 +325,9 @@ fn main() {
     let cli = Cli::parse();
     let machine = matches!(
         cli.action,
-        Action::Validate { json: true, .. } | Action::Inspect { json: true, .. }
+        Action::Story { json: true, .. }
+            | Action::Validate { json: true, .. }
+            | Action::Inspect { json: true, .. }
     );
     if let Err(e) = run(cli.action) {
         let msg = format!("{e:#}");

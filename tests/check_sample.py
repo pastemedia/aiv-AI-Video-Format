@@ -1,4 +1,4 @@
-"""Independent structural check of the small, trusted sunrise, orbit, timeline and sync fixtures."""
+"""Independent structural check of the small, trusted sunrise, orbit, timeline, solar and sync fixtures."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -19,7 +19,8 @@ source = root / "examples" / ("orbit" if orbit else "sync" if sync else "sunrise
 
 
 video = sample.name == "timeline.aiv"
-if video:
+story = sample.name == "solar.aiv"
+if video or story:
     source = sample.with_suffix(".txt")
 
 
@@ -61,7 +62,11 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
-if not sync and not orbit and not video:
+if story:
+    schema("story", json.loads((root / "examples/story.json").read_bytes()))
+    assert "vector-styles" in manifest["required_features"]
+    assert len(ir["movie"]["scenes"][0]["nodes"]) == 29
+if not sync and not orbit and not video and not story:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -91,6 +96,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-else:
+elif not story:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

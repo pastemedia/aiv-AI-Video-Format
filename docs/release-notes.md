@@ -1,10 +1,10 @@
-Omega AIV Desktop 1.0 RC1 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, four editable examples and guides.
+Omega AIV Desktop 1.0 RC2 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, five editable examples and guides.
 
-Studio adds project settings, scene management, audio controls, reusable
-assets, color patch comparison and MP4, WAV and source export. Drag and
-split keyframes, trim clips, add transitions and recover valid edits.
-Strict validation now decodes every embedded video frame.
+Use AI story in Studio to copy instructions into your preferred text model
+and preview its JSON response locally. Try Solar drift, edit vector forms
+and gradients, or use aiv story from the terminal. No account or API key
+is required by Studio. See docs/ai.md for usage and limits.
 
 Extract the archive and start aiv-studio.exe on Windows or ./aiv-studio
 on macOS and Linux. Keep the launcher running. See docs/studio.md for

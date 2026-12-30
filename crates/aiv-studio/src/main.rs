@@ -103,6 +103,14 @@ impl Editor {
                     "text/html; charset=utf-8",
                     include_bytes!("../ui/index.html").to_vec(),
                 ),
+                "prompt.txt" => (
+                    "text/plain; charset=utf-8",
+                    aiv_compiler::story::PROMPT.as_bytes().to_vec(),
+                ),
+                "story.json" => (
+                    "application/json",
+                    aiv_compiler::story::SAMPLE.as_bytes().to_vec(),
+                ),
                 "studio.css" => ("text/css", include_bytes!("../ui/studio.css").to_vec()),
                 "workspace.js" => (
                     "application/javascript",
@@ -151,6 +159,17 @@ impl Editor {
                     return Ok(("image/png", frame.encode_png()?));
                 }
                 return Ok(("application/octet-stream", frame.take()));
+            }
+            "story" => {
+                let source =
+                    aiv_compiler::story::expand(std::str::from_utf8(&content(req, MIB)?)?)?;
+                let story = compile_source(source, &Assets::new())?;
+                return Ok((
+                    json,
+                    serde_json::to_vec(
+                        &json!({"source":story.source,"movie":story.movie,"preview":preview_size(story.movie.size)}),
+                    )?,
+                ));
             }
             "patch" => {
                 let patch: aiv_compiler::ColorPatch =

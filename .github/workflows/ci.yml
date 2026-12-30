@@ -35,6 +35,9 @@ jobs:
           target/release/aiv render examples/output/orbit.aiv --at 3s --out orbit.png
           target/release/aiv validate examples/output/timeline.aiv --strict
           target/release/aiv render examples/output/timeline.aiv --at 7s --out video.png
+          target/release/aiv story examples/story.json --out generated.aiv --json
+          target/release/aiv validate generated.aiv --strict
+          target/release/aiv render generated.aiv --at 4s --out generated.png
       - name: Desktop acceptance
         run: python3 tests/desktop_acceptance.py
       - name: Studio browser and independent file checks
@@ -75,7 +78,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.1'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.2'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -92,7 +95,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit,timeline}.{aiv,mp4} packages/
-          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* > SHA256SUMS)
+          cp examples/output/{sunrise,sync,orbit,timeline,solar}.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*
