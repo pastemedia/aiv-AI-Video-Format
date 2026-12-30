@@ -101,3 +101,76 @@ fn cli_validates_before_saving_expansion() {
     assert_eq!(ok["corrections"].as_array().unwrap().len(), 1);
     assert!(fs::read_to_string(out).unwrap().contains("forest"));
 }
+
+#[test]
+fn story_cuts_keep_blocking_and_quote_contents() {
+    let input = json!({"title":"News","directions":"In the forest at sunset, A walks right and B waits. A says \"Wait! Then look. Red and blue?\" B gasps. Both cheer. In the city at night, B waves and A smiles."});
+    let (p, plan) = build(input).unwrap();
+    assert!(plan.corrections.is_empty());
+    assert_eq!(plan.shots.len(), 5);
+    assert!(plan.shots[2].starts_with("reaction"));
+    let v: Value = serde_json::from_str(&plan.storyboard).unwrap();
+    let s = &v["scenes"];
+    assert_eq!(
+        s[0]["layers"][1]["walkPath"][1],
+        s[1]["layers"][1]["center"]
+    );
+    assert_eq!(
+        s[1]["dialogue"][0]["text"],
+        "Wait! Then look. Red and blue?"
+    );
+    assert!(s[1]["camera"]["zoom"].as_f64().unwrap() > 1.);
+    assert_eq!(s[1]["layers"][3]["lookAt"], "subject0");
+    assert_eq!(s[3]["layers"][1]["pose"], "cheer");
+    assert_eq!(s[3]["layers"][3]["pose"], "cheer");
+    assert!(s[3].get("transition").is_none());
+    assert_eq!(s[4]["transition"], "dissolve");
+    assert_eq!(s[4]["layers"][1]["character"], "B");
+    assert_eq!(v["characters"].as_array().unwrap().len(), 2);
+    let (copy, second) = story::compile_with_plan(&plan.storyboard, |_| panic!()).unwrap();
+    assert!(second.is_none());
+    assert_eq!(p.encode().unwrap(), copy.encode().unwrap());
+}
+
+#[test]
+fn portrait_story_stages_late_arrivals_and_follows_walkers() {
+    let (p,plan)=build(json!({"title":"Test","size":[720,1280],"directions":"In the city, A waits. Then B walks left. A nods. They bow."})).unwrap();
+    let v: Value = serde_json::from_str(&plan.storyboard).unwrap();
+    let s = &v["scenes"];
+    assert_eq!(s[0]["layers"].as_array().unwrap().len(), 2);
+    assert_eq!(s[0]["layers"][1]["center"], s[1]["layers"][1]["center"]);
+    assert!(plan.shots[1].starts_with("tracking"));
+    assert_ne!(
+        s[1]["camera"]["center"],
+        s[1]["camera"]["keys"][0]["center"]
+    );
+    for scene in &p.movie.scenes {
+        aiv_render_cpu::render(&p.movie, &p.assets, scene.start as f64, [180, 320]).unwrap();
+    }
+}
+#[test]
+fn invalid_story_sentences_fail_closed() {
+    for text in [
+        "In the city",
+        "In the forest, Both wave.",
+        "In the city, A waves. B says \"Hi",
+        "In the city, A says hello.",
+        "In the city, A says \"\".",
+        "In the city, A waits and A waves.",
+        "In the city, A walks.",
+        "In the city, A waves and B waves and C waits. Both cheer.",
+        "In the mountains, A smiles. A teleports.",
+        "In the city, A smiles. B waits. C waits. D waits. E waits.",
+    ] {
+        assert!(
+            build(json!({"title":"No","directions":text})).is_err(),
+            "{text}"
+        );
+    }
+    let many = format!("In the city, A waits.{}", " A waits.".repeat(100));
+    assert!(build(json!({"title":"No","directions":many})).is_err());
+    assert!(
+        build(json!({"title":"No","directions":"In the city, A waits.","recipes":{"a":"A waits"}}))
+            .is_err()
+    );
+}

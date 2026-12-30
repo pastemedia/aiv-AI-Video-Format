@@ -107,6 +107,51 @@ Keep only one file per alias in the asset folder. For the example above,
 replace ride.aivmj with ride.mp4 in a separate folder when using your own
 footage. Use the folder path after `--assets`.
 
+## Story mode
+
+Use a single `directions` string beginning with **In**. A model can return
+this complete storyboard. Escape dialogue quotes inside JSON.
+
+```json
+{"title":"Good news","directions":"In the forest at sunset, Mira waves and Jay waits. Mira says \"We did it!\" Jay gasps. Both cheer."}
+```
+
+The offline parser supports the following controlled English.
+
+- Start a location with `In the forest,`, `In the mountains,` or
+  `In the city,`. Optionally add `at day`, `at sunset` or `at night`
+  before the comma. Include the opening action after the comma.
+- Use a period or newline between shots. An optional `Then` can start
+  the next sentence. Join simultaneous actions with lower-case ` and `.
+  Use one action per actor. Each sentence can have up to 512 bytes.
+- Use one to four distinct actor IDs per location. Keep spelling and case
+  consistent. Existing top-level character definitions override generated
+  looks. Names appear on screen in order of introduction from left to right.
+  New arrivals have reserved space. Actors stay present at their last
+  positions until another location starts. Their appearance carries over.
+- Write `Mira waits`, `waves`, `walks left`, `walks right`, `smiles`,
+  `frowns`, `shrugs`, `gasps`, `nods`, `bows` or `cheers`. A walk ends
+  at the edge of an actor's lane. Reverse direction before walking again.
+  For two established actors use `Both cheer`. For two or more use
+  `They wave`. Use the plural verb form for group actions.
+- Give speech its own sentence, for example `Mira says "Look! A light."`
+  The closing quote ends the shot. Use straight double quotes and 1–80
+  characters on one line. Quoted words and punctuation are preserved.
+  The compiler creates silent lip animation and captions. To add a voice,
+  expand the scenes, supply a WAV alias on the dialogue line, remove the
+  line duration and allow enough time in the scene for the recording.
+- Each location opens wide. Following shots use closer framing for
+  speakers and reactions, track individual walkers or hold the group in
+  view. The compiler cuts within locations and dissolves between locations.
+  Use up to 100 shots within the ordinary project budgets. Keep recipes
+  and line-based Scene commands in separate projects from story mode.
+
+Run `aiv story examples/signal.json --out shots.json --json` to see the
+shot list and timings in the CLI report. Edit the generated JSON to
+override camera keys, gestures and duration. Then run
+`aiv story shots.json --out movie.aiv --json`. See [The last signal](../examples/signal.json)
+and its [expanded scenes](../examples/output/signal.json).
+
 ## Short scene directions
 
 Give the model the [short prompt](directions-prompt.txt) and your brief.

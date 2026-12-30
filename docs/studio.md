@@ -286,6 +286,18 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Review automatic shots
+
+Choose **AI story → Story demo → Preview**. Open **6 planned shots** to
+review locations, actors, framing and duration. Choose **Expand scenes**
+for editable camera and dialogue details. Preview again before applying.
+**Restore directions** returns to the brief until you edit the expanded
+JSON. Save the compact story separately if you plan to revise it later.
+
+To write your own, type `In the city at night, Mira waits and Jay waves.
+Then Mira smiles. Both cheer.` into **Video brief** and choose
+**Use directions**. See [story mode](ai.md#story-mode) for supported phrases.
+
 ## Write scene directions
 
 Open **AI story → Directions demo**. Choose **Preview** to validate

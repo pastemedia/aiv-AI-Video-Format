@@ -226,6 +226,9 @@ fn run(action: Action) -> Result<()> {
                     }
                 }
                 summary["corrections"] = json!(plan.corrections);
+                if !plan.shots.is_empty() {
+                    summary["shots"] = json!(plan.shots);
+                }
             }
             if json {
                 println!("{summary}");

@@ -154,6 +154,27 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Turn a short story into shots
+
+Try **AI story → Story demo** or paste this into **Video brief** and
+choose **Use directions → Preview**.
+
+```text
+In the forest at sunset, Mira waves and Jay waits.
+Mira says "We did it!"
+Jay gasps. Both cheer.
+```
+
+Studio plans four shots. Open **planned shots** to review the timing and
+**Expand scenes** to edit each cut. The compiler understands a
+[small English vocabulary](docs/ai.md#story-mode) offline. Dialogue gets
+mouth animation and captions. Supply recordings separately for spoken audio.
+
+[Watch The last signal](examples/output/signal.mp4) · [AIV](examples/output/signal.aiv) ·
+[Story](examples/signal.json) · [Expanded scenes](examples/output/signal.json)
+
+![Mira speaks at sunset](examples/output/signal.png)
+
 ## Direct a group in a single scene
 
 Open **AI story → Dance demo** for [Ripple](examples/ripple.json).
@@ -184,7 +205,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 19** is available for testing. The format is
+**Desktop 1.0 release candidate 20** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -324,5 +345,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC19 reads the 0.1 through 0.5 samples and RC1–RC18 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC20 reads the 0.1 through 0.5 samples and RC1–RC19 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

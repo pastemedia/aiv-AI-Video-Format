@@ -576,7 +576,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach images, silent video layers or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech. For directions, start with Scene forest at sunset and add Mira waves on a new line.",
+    "Attach images, silent video layers or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech. Try Use directions with “In the forest, Mira walks right and Jay waits. Then Jay waves.”",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -766,6 +766,7 @@ $("story").onclick = async () => {
     reply.oninput();
   }
   button(row, "Media demo", () => loadStoryDemo("replay", [], ["ride"]));
+  button(row, "Story demo", () => loadStoryDemo("signal", []));
   button(row, "Directions demo", () => loadStoryDemo("journey", []));
   button(row, "Vector demo", () => loadStoryDemo("tarn", []));
   button(row, "Action demo", () => loadStoryDemo("delivery", []));
@@ -866,6 +867,12 @@ $("story").onclick = async () => {
         );
         for (const note of data.plan.corrections) el("p", fixes, note);
         fixes.open = true;
+      }
+      if (data.plan?.shots?.length) {
+        const shots = el("details", preview);
+        el("summary", shots, data.plan.shots.length + " planned shots");
+        const list = el("ol", shots);
+        for (const shot of data.plan.shots) el("li", list, shot);
       }
       expand.hidden = !data.plan;
       message(

@@ -1,5 +1,6 @@
 //! A small, offline direction language. Only closed sets of keywords are repaired.
 use super::*;
+mod narrative;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -7,6 +8,7 @@ use std::collections::BTreeMap;
 pub struct Plan {
     pub storyboard: String,
     pub corrections: Vec<String>,
+    pub shots: Vec<String>,
 }
 
 fn one_edit(a: &str, b: &str) -> bool {
@@ -174,6 +176,15 @@ struct Shot {
     subjects: Vec<Subject>,
 }
 
+fn ensure_actor(cast: &mut Vec<Value>, id: &str) {
+    if !cast.iter().any(|c| c["id"] == id) {
+        let style = cast.len() % 4;
+        let hair = ["bun", "curls", "bob", "crop"][style];
+        let outfit = ["jacket", "hoodie", "tee", "jacket"][style];
+        let shirt = ["#E35742", "#178E9C", "#E7AB37", "#5764BC"][style];
+        cast.push(json!({"id":id,"human":{"hair":hair,"outfit":outfit,"shirt":shirt}}));
+    }
+}
 impl Shot {
     fn emit(
         self,
@@ -218,15 +229,7 @@ impl Shot {
             let y = h * 0.615;
             match subject {
                 Subject::Actor(id, act) => {
-                    if !cast.iter().any(|c| c["id"] == id) {
-                        let style = cast.len() % 4;
-                        let hair = ["bun", "curls", "bob", "crop"][style];
-                        let outfit = ["jacket", "hoodie", "tee", "jacket"][style];
-                        let shirt = ["#E35742", "#178E9C", "#E7AB37", "#5764BC"][style];
-                        cast.push(
-                            json!({"id":id,"human":{"hair":hair,"outfit":outfit,"shirt":shirt}}),
-                        );
-                    }
+                    ensure_actor(cast, &id);
                     let scale = (h / 810.).min(lane / 490.);
                     let floor = y + scale * 211.;
                     let mut shadow = json!({"kind":"ellipse","center":[x,floor],"size":[scale*226.,scale*24.],"color":"#0F0B25","opacity":0.42});
@@ -286,6 +289,13 @@ pub(super) fn plan(
     recipes: BTreeMap<String, String>,
     size: [u32; 2],
 ) -> Result<Plan> {
+    let prose = lines
+        .split_whitespace()
+        .next()
+        .is_some_and(|w| w.eq_ignore_ascii_case("in"));
+    if prose {
+        ensure!(recipes.is_empty(), "recipes require Scene directions");
+    }
     ensure!(recipes.len() <= 32, "maximum 32 recipes");
     for (id, body) in &recipes {
         name(Some(id), "", 0)?;
@@ -316,40 +326,42 @@ pub(super) fn plan(
     }
     let mut reader = Reader::default();
     let mut shots: Vec<Shot> = vec![];
-    for (i, line) in lines.lines().enumerate() {
-        let line = line.trim();
-        if line.is_empty() {
-            continue;
-        }
-        reader.at = format!("directions line {}", i + 1);
-        let at = reader.at.clone();
-        ensure!(line.len() <= 512, "{at}: maximum 512 bytes");
-        let words: Vec<_> = line.split_whitespace().collect();
-        if words[0].eq_ignore_ascii_case("scene") {
-            ensure!(shots.len() < 100, "maximum 100 scenes");
-            shots.push(reader.header(&words[1..]).context(at)?);
-            continue;
-        }
-        let shot = shots
-            .last_mut()
-            .with_context(|| format!("{at}: start with Scene forest at sunset"))?;
-        if words[0].eq_ignore_ascii_case("use") {
-            ensure!(words.len() == 2, "{at}: expected Use recipeName");
-            let body = recipes
-                .get(words[1])
-                .with_context(|| format!("{at}: unknown recipe {}", words[1]))?;
-            for (j, cue) in body.lines().enumerate() {
-                if cue.trim().is_empty() {
-                    continue;
-                }
-                reader.at = format!("{at}, recipe {} line {}", words[1], j + 1);
-                reader.cue(shot, cue.trim()).context(reader.at.clone())?;
+    if !prose {
+        for (i, line) in lines.lines().enumerate() {
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
             }
-        } else {
-            reader.cue(shot, line).context(at)?;
+            reader.at = format!("directions line {}", i + 1);
+            let at = reader.at.clone();
+            ensure!(line.len() <= 512, "{at}: maximum 512 bytes");
+            let words: Vec<_> = line.split_whitespace().collect();
+            if words[0].eq_ignore_ascii_case("scene") {
+                ensure!(shots.len() < 100, "maximum 100 scenes");
+                shots.push(reader.header(&words[1..]).context(at)?);
+                continue;
+            }
+            let shot = shots
+                .last_mut()
+                .with_context(|| format!("{at}: start with Scene forest at sunset"))?;
+            if words[0].eq_ignore_ascii_case("use") {
+                ensure!(words.len() == 2, "{at}: expected Use recipeName");
+                let body = recipes
+                    .get(words[1])
+                    .with_context(|| format!("{at}: unknown recipe {}", words[1]))?;
+                for (j, cue) in body.lines().enumerate() {
+                    if cue.trim().is_empty() {
+                        continue;
+                    }
+                    reader.at = format!("{at}, recipe {} line {}", words[1], j + 1);
+                    reader.cue(shot, cue.trim()).context(reader.at.clone())?;
+                }
+            } else {
+                reader.cue(shot, line).context(at)?;
+            }
         }
+        ensure!(!shots.is_empty(), "directions need a Scene");
     }
-    ensure!(!shots.is_empty(), "directions need a Scene");
     let mut output: Value = serde_json::from_str(input)?;
     let obj = output.as_object_mut().unwrap();
     obj.remove("directions");
@@ -357,11 +369,23 @@ pub(super) fn plan(
     let mut cast: Vec<Value> =
         serde_json::from_value(obj.remove("characters").unwrap_or(json!([])))?;
     let mut envs: Vec<Value> = vec![];
-    let scenes: Vec<_> = shots
-        .into_iter()
-        .enumerate()
-        .map(|(i, s)| s.emit(i + 1, size.map(f64::from), &mut cast, &mut envs))
-        .collect();
+    let mut notes = vec![];
+    let scenes: Vec<_> = if prose {
+        narrative::expand(
+            lines,
+            size.map(f64::from),
+            &mut reader,
+            &mut cast,
+            &mut envs,
+            &mut notes,
+        )?
+    } else {
+        shots
+            .into_iter()
+            .enumerate()
+            .map(|(i, s)| s.emit(i + 1, size.map(f64::from), &mut cast, &mut envs))
+            .collect()
+    };
     let mut settings: Vec<Value> =
         serde_json::from_value(obj.remove("environments").unwrap_or(json!([])))?;
     settings.extend(envs);
@@ -376,5 +400,6 @@ pub(super) fn plan(
     Ok(Plan {
         storyboard,
         corrections: reader.corrections,
+        shots: notes,
     })
 }

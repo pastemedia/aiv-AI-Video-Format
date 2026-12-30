@@ -1,0 +1,485 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "scarf": "#FFD063",
+        "shirt": "#E56341",
+        "skin": "#BF7248"
+      },
+      "id": "Mira"
+    },
+    {
+      "human": {
+        "glasses": "#232039",
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#118388",
+        "skin": "#FFD0A3"
+      },
+      "id": "Jay"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_mountains_sunset",
+      "landscape": "mountains",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_city_night",
+      "landscape": "city",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "duration": 2.6,
+      "environment": "setting_mountains_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            257.024,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "keys": [
+            {
+              "at": 2.6,
+              "center": [
+                459.776,
+                617.0222222222222
+              ],
+              "ease": "linear"
+            }
+          ],
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "character": "Mira",
+          "expression": "happy",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888,
+          "walkPath": [
+            [
+              257.024,
+              442.8
+            ],
+            [
+              459.776,
+              442.8
+            ]
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Jay",
+          "expression": "neutral",
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "camera": {
+        "center": [
+          459.776,
+          378.8
+        ],
+        "keys": [
+          {
+            "at": 2.138,
+            "center": [
+              459.776,
+              378.8
+            ],
+            "zoom": 2.5146268656716417
+          }
+        ],
+        "zoom": 2.417910447761194
+      },
+      "dialogue": [
+        {
+          "at": 0.2,
+          "duration": 1.638,
+          "speaker": "subject0",
+          "text": "I can see the lights!"
+        }
+      ],
+      "duration": 2.138,
+      "environment": "setting_mountains_sunset",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            459.776,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            459.776,
+            442.8
+          ],
+          "character": "Mira",
+          "expression": "neutral",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "lookAt": "subject1",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Jay",
+          "expression": "neutral",
+          "head": "left",
+          "id": "subject1",
+          "kind": "character",
+          "lookAt": "subject0",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "camera": {
+        "center": [
+          921.6,
+          378.8
+        ],
+        "keys": [
+          {
+            "at": 1.4,
+            "center": [
+              921.6,
+              378.8
+            ],
+            "zoom": 2.5146268656716417
+          }
+        ],
+        "zoom": 2.417910447761194
+      },
+      "duration": 1.4,
+      "environment": "setting_mountains_sunset",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            459.776,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            459.776,
+            442.8
+          ],
+          "character": "Mira",
+          "expression": "neutral",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "lookAt": "subject1",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Jay",
+          "expression": "surprised",
+          "head": "left",
+          "id": "subject1",
+          "kind": "character",
+          "lookAt": "subject0",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "camera": {
+        "center": [
+          921.6,
+          378.8
+        ],
+        "keys": [
+          {
+            "at": 1.7,
+            "center": [
+              921.6,
+              378.8
+            ],
+            "zoom": 2.5146268656716417
+          }
+        ],
+        "zoom": 2.417910447761194
+      },
+      "dialogue": [
+        {
+          "at": 0.2,
+          "duration": 1.2,
+          "speaker": "subject1",
+          "text": "We made it."
+        }
+      ],
+      "duration": 1.7,
+      "environment": "setting_mountains_sunset",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            459.776,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            459.776,
+            442.8
+          ],
+          "character": "Mira",
+          "expression": "neutral",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "lookAt": "subject1",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Jay",
+          "expression": "neutral",
+          "head": "left",
+          "id": "subject1",
+          "kind": "character",
+          "lookAt": "subject0",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "duration": 2.2,
+      "environment": "setting_city_night",
+      "id": "scene5",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "action": "wave",
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Mira",
+          "expression": "happy",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Jay",
+          "expression": "happy",
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32
+    },
+    {
+      "duration": 1.9,
+      "environment": "setting_city_night",
+      "id": "scene6",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Mira",
+          "expression": "happy",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "pose": "cheer",
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Jay",
+          "expression": "happy",
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "pose": "cheer",
+          "scale": 0.8888888888888888
+        }
+      ]
+    }
+  ],
+  "title": "The last signal"
+}

@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.20
+
+Adds offline story directions with automatic framing, timed dialogue,
+reaction shots and consistent actor placement. Studio and CLI report shot
+plans and expand stories into editable scenes. Includes The last signal
+and reads RC19 files.
+
 ## 1.0.0-rc.19
 
 Adds coordinated scene choreography with automatic casting, staggered

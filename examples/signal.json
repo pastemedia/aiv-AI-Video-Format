@@ -1,0 +1,9 @@
+{
+  "title":"The last signal",
+  "fps":24,
+  "characters":[
+    {"id":"Mira","human":{"hair":"bun","shirt":"#E56341","outfit":"jacket","scarf":"#FFD063","skin":"#BF7248"}},
+    {"id":"Jay","human":{"hair":"curls","shirt":"#118388","outfit":"hoodie","glasses":"#232039","skin":"#FFD0A3"}}
+  ],
+  "directions":"In the mountains at sunset, Mira walks right and Jay waits. Mira says \"I can see the lights!\" Jay gasps. Jay says \"We made it.\" In the city at night, Mira waves and Jay smiles. Then Both cheer."
+}
