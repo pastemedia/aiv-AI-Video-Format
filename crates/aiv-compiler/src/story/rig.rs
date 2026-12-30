@@ -331,6 +331,7 @@ impl Writer<'_> {
         Ok(())
     }
     fn item(&mut self, mut l: Layer, id: &str, copy: u32, scope: Scope) -> Result<()> {
+        ensure!(l.moves.is_none(), "moves require a scene character");
         if l.wardrobe.is_some() || l.facing.is_some() || !l.turns.is_empty() {
             ensure!(
                 l.kind == "character"

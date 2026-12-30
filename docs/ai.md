@@ -4,6 +4,56 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Movement sequences
+
+Give a named human a starting center and a list of moves. Each `at` is
+the arrival time in seconds from the layer start. The actor holds the
+last position until the end. This example runs up to a jump, lands on
+a higher surface and sits down.
+
+```json
+{
+  "title":"A short climb",
+  "characters":[{"id":"Rae","human":{"outfit":"hoodie"}}],
+  "scenes":[{"duration":5,"layers":[
+    {"kind":"character","character":"Rae","center":[180,450],"moves":[
+      {"action":"run","to":[480,450],"at":1.5},
+      {"action":"jump","height":115,"to":[700,400],"at":2.6},
+      {"action":"stairs","steps":4,"to":[940,280],"at":4.2},
+      {"action":"sit","at":5}
+    ]}
+  ]}]
+}
+```
+
+| Action | Route |
+| --- | --- |
+| walk, run | Set `to` to the next standing center. Vary y for slopes. |
+| jump | Optional `to` for landing, otherwise jump in place. Height in pixels above the path defaults to 90 times scale. |
+| stairs | Change both x and y. Use `steps` for the number of equal treads. |
+| climb | Keep x constant and change y. Arms alternate and the default view is from behind. |
+| crouch, sit, stand | No destination. Use stand to rise, or start a travel move to rise automatically. |
+
+The standing center is roughly 190 pixels above the floor at scale 1.
+Set the height of each surface explicitly. The compiler uses route
+coordinates for contact and does not detect scenery or generate stairs.
+Feet stay planted at support samples. Intermediate frames interpolate
+the joint angles. Running adds short airborne intervals.
+
+Omit facing for automatic turns or set a fixed direction. Use one
+unrotated scene root with constant scale. The sequence controls
+position, gait and posture. Leave out other action, pose, turn, path,
+reach, interaction and key tracks. You can still add facial expressions,
+gaze and dialogue. Carry keeps the final pose without replaying the route.
+
+Use 1–16 moves, at least 0.12 seconds apart. Travel accepts 1–20 steps,
+up to 96 pixels across and 44 high per step at scale 1. The compiler
+chooses a step count if omitted. Each travel segment uses four samples
+per step plus four to bring the feet together. A jump uses 20 samples,
+a posture change uses six, and rising before travel adds four.
+Split sequences exceeding 128 samples into shots.
+See [Hurdles](../examples/hurdles.json) or [Over the box](../examples/quick-moves.json).
+
 ## Character angles
 
 Reuse a named human character for every view. In this shot Rae looks

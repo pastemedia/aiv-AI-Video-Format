@@ -569,3 +569,52 @@ fn reject_invalid_directions_and_turns() {
         );
     }
 }
+
+#[test]
+fn hurdles_reopens_and_seeks_across_moves() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/hurdles.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    assert!(p.source.contains("to 572.5,298 from 1945ms to 2000ms"));
+    assert!(p.source.contains("to 920,286 from 4545ms to 4650ms"));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("route.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    for t in [6.4, 0., 2., 3.5, 1.45, 2.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [240, 135]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+#[test]
+fn movements_reverse_and_carry_final_posture() {
+    let v = json!({"title":"Route","characters":[{"id":"Rae","human":{}}],"scenes":[{"duration":6,"layers":[
+ {"kind":"character","id":"runner","character":"Rae","center":[300,410],"moves":[
+ {"action":"walk","to":[550,380],"at":2},{"action":"run","to":[300,410],"at":3.5},{"action":"sit","at":4}]},
+ {"kind":"character","id":"climber","character":"Rae","center":[815,510],"moves":[{"action":"climb","to":[815,310],"steps":6,"at":3}]}]},
+ {"duration":1,"carry":["runner","climber"]}]});
+    let p = compile(v).unwrap();
+    let frame = |t: f64| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+    assert_eq!(frame(5.9).data(), frame(6.1).data());
+    assert_ne!(frame(0.).data(), frame(6.1).data());
+}
+#[test]
+fn invalid_moves_are_rejected() {
+    let mut v: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-moves.json")).unwrap();
+    for moves in [
+        json!([]),
+        json!([{"action":"run","at":1}]),
+        json!([{"action":"walk","to":[200,390],"steps":0,"at":2}]),
+        json!([{"action":"jump","height":-5,"at":1}]),
+        json!([{"action":"sit","at":1},{"action":"stand","at":1}]),
+        json!([{"action":"stand","at":5}]),
+        json!([{"action":"climb","to":[300,210],"at":1}]),
+        json!([{"action":"stairs","to":[400,390],"at":1}]),
+        json!([{"action":"run","at":1,"steps":20,"to":[560,390]},{"action":"walk","at":3,"steps":20,"to":[700,390]}]),
+    ] {
+        v["scenes"][0]["layers"][1]["moves"] = moves;
+        assert!(compile(v.clone()).is_err());
+    }
+}

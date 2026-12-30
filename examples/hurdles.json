@@ -1,0 +1,30 @@
+{
+  "title":"Hurdles",
+  "fps":24,
+  "characters":[{"id":"Rae","human":{"hair":"ponytail","hairColor":"#322343","skin":"#C87851","shirt":"#E84445","outfit":"hoodie","pants":"#233951","shoes":"#FA9539","wind":0.28,"features":{"iris":"#276F70"}}}],
+  "scenes":[{"duration":7,"background":"#FFE6B0","layers":[
+    {"kind":"rect","center":[640,350],"size":[1280,700],"color":"#77C7DB","gradient":"#FFF2CB"},
+    {"kind":"circle","center":[1030,157],"radius":90,"color":"#FFEFBD"},
+    {"kind":"triangle","center":[245,493],"size":[740,518],"color":"#88C2BD","count":3,"step":[510,45]},
+    {"kind":"triangle","center":[492,550],"size":[700,470],"color":"#549E9B","count":3,"step":[590,20]},
+    {"kind":"prop","prop":"pine","center":[54,451],"scale":1.38,"count":2,"step":[320,48]},
+    {"kind":"prop","prop":"pine","center":[1240,355],"scale":1.5},
+    {"kind":"rect","center":[640,670],"size":[1280,100],"color":"#274863"},
+    {"kind":"rect","center":[640,626],"size":[1280,12],"color":"#F9BD55"},
+    {"kind":"rect","center":[575,585],"size":[76,70],"color":"#AE433D"},
+    {"kind":"rect","center":[575,555],"size":[86,12],"color":"#FFAF54"},
+    {"kind":"rect","center":[740,652],"size":[62,136],"color":"#304F6E","count":4,"step":[60,-36]},
+    {"kind":"rect","center":[1100,598],"size":[360,244],"color":"#304F6E"},
+    {"kind":"rect","center":[820,696],"size":[220,48],"color":"#304F6E"},
+    {"kind":"rect","center":[851,631],"size":[146,116],"color":"#304F6E"},
+    {"kind":"rect","center":[740,590],"size":[60,12],"color":"#F9BD55","count":4,"step":[60,-36]},
+    {"kind":"rect","center":[1100,482],"size":[360,12],"color":"#F9BD55"},
+    {"kind":"character","id":"runner","character":"Rae","center":[142,430],"moves":[
+      {"action":"run","to":[465,430],"at":1.45},
+      {"action":"jump","to":[680,430],"height":132,"at":2.55},
+      {"action":"stairs","steps":4,"to":[920,286],"at":4.65},
+      {"action":"walk","to":[1090,286],"at":5.9},
+      {"action":"crouch","at":6.4},{"action":"stand","at":7}
+    ]}
+  ]}]
+}

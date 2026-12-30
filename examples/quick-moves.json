@@ -1,0 +1,12 @@
+{
+  "title":"Over the box",
+  "characters":[{"id":"Rae","human":{"hair":"quiff","outfit":"hoodie"}}],
+  "scenes":[{"duration":4,"background":"#A5DDDD","layers":[
+    {"kind":"rect","center":[620,550],"size":[80,60],"color":"#C35440"},
+    {"kind":"character","character":"Rae","center":[180,390],"moves":[
+      {"action":"run","to":[490,390],"at":1.5},
+      {"action":"jump","to":[750,390],"height":125,"at":2.6},
+      {"action":"walk","to":[940,390],"at":4}
+    ]}
+  ]}]
+}

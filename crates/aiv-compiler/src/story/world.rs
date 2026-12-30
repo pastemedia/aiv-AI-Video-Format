@@ -254,6 +254,7 @@ pub(super) fn carry(scene: &mut Scene, previous: Option<&Scene>) -> Result<()> {
             l.gesture = Some(g);
         }
         l.hand_cues.clear();
+        locomotion::carry(&mut l);
         l.drive = Default::default();
         l.action = None;
         l.fade = None;

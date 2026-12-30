@@ -8,6 +8,7 @@ pub use directions::Plan;
 mod effects;
 mod illustration;
 mod lens;
+mod locomotion;
 mod media;
 mod motion;
 mod physics;
@@ -138,6 +139,9 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    moves: Option<Vec<locomotion::Move>>,
+    #[serde(skip)]
+    stride_frames: Vec<locomotion::Frame>,
     facing: Option<rig::human::views::Facing>,
     #[serde(default)]
     turns: Vec<rig::human::views::Turn>,

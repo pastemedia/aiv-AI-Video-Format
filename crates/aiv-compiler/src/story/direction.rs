@@ -375,12 +375,13 @@ fn interactions(s: &mut Scene, middle: Point, duration: u64) -> Result<()> {
         ensure!(
             a.kind == "character"
                 && a.count.unwrap_or(1) == 1
+                && a.stride_frames.is_empty()
                 && a.reach.is_none()
                 && a.rotation.unwrap_or(0.) == 0.
                 && a.keys
                     .iter()
                     .all(|k| k.rotation.is_none() && k.scale.is_none()),
-            "interaction needs a single unrotated character with constant scale and no reach"
+            "interaction needs a single unrotated character with constant scale, no moves and no reach"
         );
         ensure!(
             start >= origin

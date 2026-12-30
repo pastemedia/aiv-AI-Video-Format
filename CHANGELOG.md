@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.32
+
+Adds timed movement sequences for humans with planted steps, slopes,
+jumps, stairs, climbing and posture changes. Includes Hurdles in Studio
+and accepts RC31 projects.
+
 ## 1.0.0-rc.31
 
 Adds directional human artwork, timed turns and automatic facing along

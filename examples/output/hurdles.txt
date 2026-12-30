@@ -1,0 +1,1818 @@
+AIV 1.0
+Title: "Hurdles"
+Size: 1280x720
+FPS: 24
+Duration: 7000ms
+Scene scene1 from 0ms to 7000ms
+  Background: #FFE6B0
+  Object layer1 rect
+    Center: 640,350
+    Size: 1280,700
+    Color: #77C7DB
+    Gradient: #FFF2CB
+  End
+  Object layer2 circle
+    Center: 1030,157
+    Radius: 90px
+    Color: #FFEFBD
+  End
+  Object layer3 rect
+    Center: 245,493
+    Size: 740,518
+    Form: triangle
+    Color: #88C2BD
+  End
+  Object layer3_2 rect
+    Center: 755,538
+    Size: 740,518
+    Form: triangle
+    Color: #88C2BD
+  End
+  Object layer3_3 rect
+    Center: 1265,583
+    Size: 740,518
+    Form: triangle
+    Color: #88C2BD
+  End
+  Object layer4 rect
+    Center: 492,550
+    Size: 700,470
+    Form: triangle
+    Color: #549E9B
+  End
+  Object layer4_2 rect
+    Center: 1082,570
+    Size: 700,470
+    Form: triangle
+    Color: #549E9B
+  End
+  Object layer4_3 rect
+    Center: 1672,590
+    Size: 700,470
+    Form: triangle
+    Color: #549E9B
+  End
+  Object layer5 image
+    Center: 54,451
+    Size: 160,260
+    Asset: Prop_e87cb01dbb7a930d84f0d4a85da500c8
+    Scale: 1.38
+  End
+  Object layer5_2 image
+    Center: 374,499
+    Size: 160,260
+    Asset: Prop_e87cb01dbb7a930d84f0d4a85da500c8
+    Scale: 1.38
+  End
+  Object layer6 image
+    Center: 1240,355
+    Size: 160,260
+    Asset: Prop_e87cb01dbb7a930d84f0d4a85da500c8
+    Scale: 1.5
+  End
+  Object layer7 rect
+    Center: 640,670
+    Size: 1280,100
+    Color: #274863
+  End
+  Object layer8 rect
+    Center: 640,626
+    Size: 1280,12
+    Color: #F9BD55
+  End
+  Object layer9 rect
+    Center: 575,585
+    Size: 76,70
+    Color: #AE433D
+  End
+  Object layer10 rect
+    Center: 575,555
+    Size: 86,12
+    Color: #FFAF54
+  End
+  Object layer11 rect
+    Center: 740,652
+    Size: 62,136
+    Color: #304F6E
+  End
+  Object layer11_2 rect
+    Center: 800,616
+    Size: 62,136
+    Color: #304F6E
+  End
+  Object layer11_3 rect
+    Center: 860,580
+    Size: 62,136
+    Color: #304F6E
+  End
+  Object layer11_4 rect
+    Center: 920,544
+    Size: 62,136
+    Color: #304F6E
+  End
+  Object layer12 rect
+    Center: 1100,598
+    Size: 360,244
+    Color: #304F6E
+  End
+  Object layer13 rect
+    Center: 820,696
+    Size: 220,48
+    Color: #304F6E
+  End
+  Object layer14 rect
+    Center: 851,631
+    Size: 146,116
+    Color: #304F6E
+  End
+  Object layer15 rect
+    Center: 740,590
+    Size: 60,12
+    Color: #F9BD55
+  End
+  Object layer15_2 rect
+    Center: 800,554
+    Size: 60,12
+    Color: #F9BD55
+  End
+  Object layer15_3 rect
+    Center: 860,518
+    Size: 60,12
+    Color: #F9BD55
+  End
+  Object layer15_4 rect
+    Center: 920,482
+    Size: 60,12
+    Color: #F9BD55
+  End
+  Object layer16 rect
+    Center: 1100,482
+    Size: 360,12
+    Color: #F9BD55
+  End
+  Object runner group
+    Center: 142,430
+  End
+  Move runner from 142,430 to 142,430 from 0ms to 60ms ease linear
+  Move runner from 142,430 to 142,430 from 60ms to 120ms ease linear
+  Move runner from 142,430 to 158.15,431.0476805380391 from 120ms to 181ms ease linear
+  Move runner from 158.15,431.0476805380391 to 174.3,418.24524854068886 from 181ms to 241ms ease linear
+  Move runner from 174.3,418.24524854068886 to 190.45,431.0476805380391 from 241ms to 302ms ease linear
+  Move runner from 190.45,431.0476805380391 to 206.60000000000002,430 from 302ms to 362ms ease linear
+  Move runner from 206.60000000000002,430 to 222.75,431.0476805380391 from 362ms to 422ms ease linear
+  Move runner from 222.75,431.0476805380391 to 238.89999999999998,418.24524854068886 from 422ms to 483ms ease linear
+  Move runner from 238.89999999999998,418.24524854068886 to 255.05,431.0476805380391 from 483ms to 543ms ease linear
+  Move runner from 255.05,431.0476805380391 to 271.20000000000005,430 from 543ms to 604ms ease linear
+  Move runner from 271.20000000000005,430 to 287.35,431.0476805380391 from 604ms to 664ms ease linear
+  Move runner from 287.35,431.0476805380391 to 303.5,418.24524854068886 from 664ms to 725ms ease linear
+  Move runner from 303.5,418.24524854068886 to 319.65,431.0476805380391 from 725ms to 785ms ease linear
+  Move runner from 319.65,431.0476805380391 to 335.79999999999995,430 from 785ms to 845ms ease linear
+  Move runner from 335.79999999999995,430 to 351.95000000000005,431.0476805380391 from 845ms to 906ms ease linear
+  Move runner from 351.95000000000005,431.0476805380391 to 368.1,418.24524854068886 from 906ms to 966ms ease linear
+  Move runner from 368.1,418.24524854068886 to 384.25,431.0476805380391 from 966ms to 1027ms ease linear
+  Move runner from 384.25,431.0476805380391 to 400.40000000000003,430 from 1027ms to 1087ms ease linear
+  Move runner from 400.40000000000003,430 to 416.55,431.0476805380391 from 1087ms to 1147ms ease linear
+  Move runner from 416.55,431.0476805380391 to 432.7,418.24524854068886 from 1147ms to 1208ms ease linear
+  Move runner from 432.7,418.24524854068886 to 448.84999999999997,431.0476805380391 from 1208ms to 1268ms ease linear
+  Move runner from 448.84999999999997,431.0476805380391 to 465,430 from 1268ms to 1329ms ease linear
+  Move runner from 465,430 to 465,430 from 1329ms to 1389ms ease linear
+  Move runner from 465,430 to 465,430 from 1389ms to 1450ms ease linear
+  Move runner from 465,430 to 465,436.74074074074076 from 1450ms to 1505ms ease linear
+  Move runner from 465,436.74074074074076 to 465,449.25925925925924 from 1505ms to 1560ms ease linear
+  Move runner from 465,449.25925925925924 to 465,456 from 1560ms to 1615ms ease linear
+  Move runner from 465,456 to 480.3571428571429,402.55487778329206 from 1615ms to 1670ms ease linear
+  Move runner from 480.3571428571429,402.55487778329206 to 495.7142857142857,367.1087081757029 from 1670ms to 1725ms ease linear
+  Move runner from 495.7142857142857,367.1087081757029 to 511.07142857142856,341.39761667401876 from 1725ms to 1780ms ease linear
+  Move runner from 511.07142857142856,341.39761667401876 to 526.4285714285714,322.2744889199124 from 1780ms to 1835ms ease linear
+  Move runner from 526.4285714285714,322.2744889199124 to 541.7857142857143,308.77666479727577 from 1835ms to 1890ms ease linear
+  Move runner from 541.7857142857143,308.77666479727577 to 557.1428571428571,300.69388206115 from 1890ms to 1945ms ease linear
+  Move runner from 557.1428571428571,300.69388206115 to 572.5,298 from 1945ms to 2000ms ease linear
+  Move runner from 572.5,298 to 587.8571428571429,300.6938820611501 from 2000ms to 2055ms ease linear
+  Move runner from 587.8571428571429,300.6938820611501 to 603.2142857142857,308.77666479727577 from 2055ms to 2110ms ease linear
+  Move runner from 603.2142857142857,308.77666479727577 to 618.5714285714286,322.2744889199124 from 2110ms to 2165ms ease linear
+  Move runner from 618.5714285714286,322.2744889199124 to 633.9285714285714,341.39761667401876 from 2165ms to 2220ms ease linear
+  Move runner from 633.9285714285714,341.39761667401876 to 649.2857142857143,367.1087081757029 from 2220ms to 2275ms ease linear
+  Move runner from 649.2857142857143,367.1087081757029 to 664.6428571428571,402.55487778329217 from 2275ms to 2330ms ease linear
+  Move runner from 664.6428571428571,402.55487778329217 to 680,456 from 2330ms to 2385ms ease linear
+  Move runner from 680,456 to 680,449.25925925925924 from 2385ms to 2440ms ease linear
+  Move runner from 680,449.25925925925924 to 680,436.74074074074076 from 2440ms to 2495ms ease linear
+  Move runner from 680,436.74074074074076 to 680,430 from 2495ms to 2550ms ease linear
+  Move runner from 680,430 to 680,430.546875 from 2550ms to 2655ms ease linear
+  Move runner from 680,430.546875 to 680,431 from 2655ms to 2760ms ease linear
+  Move runner from 680,431 to 695,433.8563885400914 from 2760ms to 2865ms ease linear
+  Move runner from 695,433.8563885400914 to 710,438.65338900488405 from 2865ms to 2970ms ease linear
+  Move runner from 710,438.65338900488405 to 725,406.5 from 2970ms to 3075ms ease linear
+  Move runner from 725,406.5 to 740,396 from 3075ms to 3180ms ease linear
+  Move runner from 740,396 to 755,398.4032635400914 from 3180ms to 3285ms ease linear
+  Move runner from 755,398.4032635400914 to 770,402.65338900488405 from 3285ms to 3390ms ease linear
+  Move runner from 770,402.65338900488405 to 785,370.5 from 3390ms to 3495ms ease linear
+  Move runner from 785,370.5 to 800,360 from 3495ms to 3600ms ease linear
+  Move runner from 800,360 to 815,362.4032635400914 from 3600ms to 3705ms ease linear
+  Move runner from 815,362.4032635400914 to 830,366.65338900488405 from 3705ms to 3810ms ease linear
+  Move runner from 830,366.65338900488405 to 845,334.5 from 3810ms to 3915ms ease linear
+  Move runner from 845,334.5 to 860,324 from 3915ms to 4020ms ease linear
+  Move runner from 860,324 to 875,326.4032635400914 from 4020ms to 4125ms ease linear
+  Move runner from 875,326.4032635400914 to 890,330.65338900488405 from 4125ms to 4230ms ease linear
+  Move runner from 890,330.65338900488405 to 905,301.89772837319936 from 4230ms to 4335ms ease linear
+  Move runner from 905,301.89772837319936 to 920,287 from 4335ms to 4440ms ease linear
+  Move runner from 920,287 to 920,286.546875 from 4440ms to 4545ms ease linear
+  Move runner from 920,286.546875 to 920,286 from 4545ms to 4650ms ease linear
+  Move runner from 920,286 to 920,286.546875 from 4650ms to 4712ms ease linear
+  Move runner from 920,286.546875 to 920,287 from 4712ms to 4775ms ease linear
+  Move runner from 920,287 to 930.625,289.40550609461906 from 4775ms to 4837ms ease linear
+  Move runner from 930.625,289.40550609461906 to 941.25,292.8194922075737 from 4837ms to 4900ms ease linear
+  Move runner from 941.25,292.8194922075737 to 951.875,289.95238109461906 from 4900ms to 4962ms ease linear
+  Move runner from 951.875,289.95238109461906 to 962.5,288 from 4962ms to 5025ms ease linear
+  Move runner from 962.5,288 to 973.125,289.95238109461906 from 5025ms to 5087ms ease linear
+  Move runner from 973.125,289.95238109461906 to 983.75,292.8194922075737 from 5087ms to 5150ms ease linear
+  Move runner from 983.75,292.8194922075737 to 994.375,289.95238109461906 from 5150ms to 5212ms ease linear
+  Move runner from 994.375,289.95238109461906 to 1005,288 from 5212ms to 5275ms ease linear
+  Move runner from 1005,288 to 1015.625,289.95238109461906 from 5275ms to 5337ms ease linear
+  Move runner from 1015.625,289.95238109461906 to 1026.25,292.8194922075737 from 5337ms to 5400ms ease linear
+  Move runner from 1026.25,292.8194922075737 to 1036.875,289.95238109461906 from 5400ms to 5462ms ease linear
+  Move runner from 1036.875,289.95238109461906 to 1047.5,288 from 5462ms to 5525ms ease linear
+  Move runner from 1047.5,288 to 1058.125,289.95238109461906 from 5525ms to 5587ms ease linear
+  Move runner from 1058.125,289.95238109461906 to 1068.75,292.8194922075737 from 5587ms to 5650ms ease linear
+  Move runner from 1068.75,292.8194922075737 to 1079.375,289.40550609461906 from 5650ms to 5712ms ease linear
+  Move runner from 1079.375,289.40550609461906 to 1090,287 from 5712ms to 5775ms ease linear
+  Move runner from 1090,287 to 1090,286.546875 from 5775ms to 5837ms ease linear
+  Move runner from 1090,286.546875 to 1090,286 from 5837ms to 5900ms ease linear
+  Move runner from 1090,286 to 1089.111111111111,289.85185185185185 from 5900ms to 5983ms ease linear
+  Move runner from 1089.111111111111,289.85185185185185 to 1086.888888888889,299.48148148148147 from 5983ms to 6066ms ease linear
+  Move runner from 1086.888888888889,299.48148148148147 to 1084,312 from 6066ms to 6150ms ease linear
+  Move runner from 1084,312 to 1081.111111111111,324.51851851851853 from 6150ms to 6233ms ease linear
+  Move runner from 1081.111111111111,324.51851851851853 to 1078.888888888889,334.14814814814815 from 6233ms to 6316ms ease linear
+  Move runner from 1078.888888888889,334.14814814814815 to 1078,338 from 6316ms to 6400ms ease linear
+  Move runner from 1078,338 to 1078.888888888889,334.14814814814815 from 6400ms to 6500ms ease linear
+  Move runner from 1078.888888888889,334.14814814814815 to 1081.111111111111,324.51851851851853 from 6500ms to 6600ms ease linear
+  Move runner from 1081.111111111111,324.51851851851853 to 1084,312 from 6600ms to 6700ms ease linear
+  Move runner from 1084,312 to 1086.888888888889,299.48148148148147 from 6700ms to 6800ms ease linear
+  Move runner from 1086.888888888889,299.48148148148147 to 1089.111111111111,289.85185185185185 from 6800ms to 6900ms ease linear
+  Move runner from 1089.111111111111,289.85185185185185 to 1090,286 from 6900ms to 7000ms ease linear
+  Object runner__ponyYaw group
+    Center: 0,0
+    Parent: runner__head
+  End
+  Object runner__pony image
+    Center: -51,-110
+    Parent: runner__ponyYaw
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_db160d3cc91436e5e31da900b27dbc58
+    Rotation: 37.16
+  End
+  Rotate runner__pony from 37.16 to 39.45716011734683 from 0ms to 125ms ease smooth
+  Rotate runner__pony from 39.45716011734683 to 40.723866079163656 from 125ms to 250ms ease smooth
+  Rotate runner__pony from 40.723866079163656 to 40.391902194984645 from 250ms to 375ms ease smooth
+  Rotate runner__pony from 40.391902194984645 to 38.610179967040324 from 375ms to 500ms ease smooth
+  Rotate runner__pony from 38.610179967040324 to 36.177939752988436 from 500ms to 625ms ease smooth
+  Rotate runner__pony from 36.177939752988436 to 34.18622958944199 from 625ms to 750ms ease smooth
+  Rotate runner__pony from 34.18622958944199 to 33.52848568014644 from 750ms to 875ms ease smooth
+  Rotate runner__pony from 33.52848568014644 to 34.49975709002763 from 875ms to 1000ms ease smooth
+  Rotate runner__pony from 34.49975709002763 to 36.664353397289666 from 1000ms to 1125ms ease smooth
+  Rotate runner__pony from 36.664353397289666 to 39.051285578128976 from 1125ms to 1250ms ease smooth
+  Rotate runner__pony from 39.051285578128976 to 40.58982975651251 from 1250ms to 1375ms ease smooth
+  Rotate runner__pony from 40.58982975651251 to 40.58982975651251 from 1375ms to 1500ms ease smooth
+  Rotate runner__pony from 40.58982975651251 to 39.05128557812898 from 1500ms to 1625ms ease smooth
+  Rotate runner__pony from 39.05128557812898 to 36.66435339728966 from 1625ms to 1750ms ease smooth
+  Rotate runner__pony from 36.66435339728966 to 34.49975709002763 from 1750ms to 1875ms ease smooth
+  Rotate runner__pony from 34.49975709002763 to 33.52848568014644 from 1875ms to 2000ms ease smooth
+  Rotate runner__pony from 33.52848568014644 to 34.186229589441986 from 2000ms to 2125ms ease smooth
+  Rotate runner__pony from 34.186229589441986 to 36.177939752988436 from 2125ms to 2250ms ease smooth
+  Rotate runner__pony from 36.177939752988436 to 38.61017996704032 from 2250ms to 2375ms ease smooth
+  Rotate runner__pony from 38.61017996704032 to 40.391902194984645 from 2375ms to 2500ms ease smooth
+  Rotate runner__pony from 40.391902194984645 to 40.723866079163656 from 2500ms to 2625ms ease smooth
+  Rotate runner__pony from 40.723866079163656 to 39.45716011734684 from 2625ms to 2750ms ease smooth
+  Rotate runner__pony from 39.45716011734684 to 37.160000000000004 from 2750ms to 2875ms ease smooth
+  Rotate runner__pony from 37.160000000000004 to 34.86283988265317 from 2875ms to 3000ms ease smooth
+  Rotate runner__pony from 34.86283988265317 to 33.596133920836344 from 3000ms to 3125ms ease smooth
+  Rotate runner__pony from 33.596133920836344 to 33.928097805015355 from 3125ms to 3250ms ease smooth
+  Rotate runner__pony from 33.928097805015355 to 35.70982003295968 from 3250ms to 3375ms ease smooth
+  Rotate runner__pony from 35.70982003295968 to 38.14206024701157 from 3375ms to 3500ms ease smooth
+  Rotate runner__pony from 38.14206024701157 to 40.13377041055801 from 3500ms to 3625ms ease smooth
+  Rotate runner__pony from 40.13377041055801 to 40.79151431985356 from 3625ms to 3750ms ease smooth
+  Rotate runner__pony from 40.79151431985356 to 39.82024290997237 from 3750ms to 3875ms ease smooth
+  Rotate runner__pony from 39.82024290997237 to 37.65564660271035 from 3875ms to 4000ms ease smooth
+  Rotate runner__pony from 37.65564660271035 to 35.26871442187102 from 4000ms to 4125ms ease smooth
+  Rotate runner__pony from 35.26871442187102 to 33.7301702434875 from 4125ms to 4250ms ease smooth
+  Rotate runner__pony from 33.7301702434875 to 33.73017024348749 from 4250ms to 4375ms ease smooth
+  Rotate runner__pony from 33.73017024348749 to 35.268714421871024 from 4375ms to 4500ms ease smooth
+  Rotate runner__pony from 35.268714421871024 to 37.65564660271033 from 4500ms to 4625ms ease smooth
+  Rotate runner__pony from 37.65564660271033 to 39.820242909972364 from 4625ms to 4750ms ease smooth
+  Rotate runner__pony from 39.820242909972364 to 40.79151431985356 from 4750ms to 4875ms ease smooth
+  Rotate runner__pony from 40.79151431985356 to 40.133770410558014 from 4875ms to 5000ms ease smooth
+  Rotate runner__pony from 40.133770410558014 to 38.14206024701158 from 5000ms to 5125ms ease smooth
+  Rotate runner__pony from 38.14206024701158 to 35.70982003295969 from 5125ms to 5250ms ease smooth
+  Rotate runner__pony from 35.70982003295969 to 33.928097805015355 from 5250ms to 5375ms ease smooth
+  Rotate runner__pony from 33.928097805015355 to 33.596133920836344 from 5375ms to 5500ms ease smooth
+  Rotate runner__pony from 33.596133920836344 to 34.86283988265318 from 5500ms to 5625ms ease smooth
+  Rotate runner__pony from 34.86283988265318 to 37.16 from 5625ms to 5750ms ease smooth
+  Rotate runner__pony from 37.16 to 39.45716011734683 from 5750ms to 5875ms ease smooth
+  Rotate runner__pony from 39.45716011734683 to 40.723866079163656 from 5875ms to 6000ms ease smooth
+  Rotate runner__pony from 40.723866079163656 to 40.39190219498465 from 6000ms to 6125ms ease smooth
+  Rotate runner__pony from 40.39190219498465 to 38.610179967040324 from 6125ms to 6250ms ease smooth
+  Rotate runner__pony from 38.610179967040324 to 36.177939752988436 from 6250ms to 6375ms ease smooth
+  Rotate runner__pony from 36.177939752988436 to 34.18622958944199 from 6375ms to 6500ms ease smooth
+  Rotate runner__pony from 34.18622958944199 to 33.52848568014644 from 6500ms to 6625ms ease smooth
+  Rotate runner__pony from 33.52848568014644 to 34.49975709002763 from 6625ms to 6750ms ease smooth
+  Rotate runner__pony from 34.49975709002763 to 36.66435339728966 from 6750ms to 6875ms ease smooth
+  Rotate runner__pony from 36.66435339728966 to 39.05128557812898 from 6875ms to 7000ms ease smooth
+  Object runner__tuft image
+    Center: 0,55.3
+    Parent: runner__pony
+    Pivot: 0,-31.6
+    Size: 62,79
+    Asset: Cast_c859d6b6069fdb11e8e2fe51423e73fb
+    Rotation: -12.207170268785639
+  End
+  Rotate runner__tuft from -12.207170268785639 to -8.931108001185159 from 0ms to 125ms ease smooth
+  Rotate runner__tuft from -8.931108001185159 to -5.237371709983464 from 125ms to 250ms ease smooth
+  Rotate runner__tuft from -5.237371709983464 to -2.7828880856442986 from 250ms to 375ms ease smooth
+  Rotate runner__tuft from -2.7828880856442986 to -2.6686830563479997 from 375ms to 500ms ease smooth
+  Rotate runner__tuft from -2.6686830563479997 to -4.94598641932643 from 500ms to 625ms ease smooth
+  Rotate runner__tuft from -4.94598641932643 to -8.593251310665758 from 625ms to 750ms ease smooth
+  Rotate runner__tuft from -8.593251310665758 to -11.974397060490816 from 750ms to 875ms ease smooth
+  Rotate runner__tuft from -11.974397060490816 to -13.572718036464607 from 875ms to 1000ms ease smooth
+  Rotate runner__tuft from -13.572718036464607 to -12.671243541104705 from 1000ms to 1125ms ease smooth
+  Rotate runner__tuft from -12.671243541104705 to -9.674354676465423 from 1125ms to 1250ms ease smooth
+  Rotate runner__tuft from -9.674354676465423 to -5.926388113251248 from 1250ms to 1375ms ease smooth
+  Rotate runner__tuft from -5.926388113251248 to -3.108597017354766 from 1375ms to 1500ms ease smooth
+  Rotate runner__tuft from -3.108597017354766 to -2.4849788447023906 from 1500ms to 1625ms ease smooth
+  Rotate runner__tuft from -2.4849788447023906 to -4.335274625369058 from 1625ms to 1750ms ease smooth
+  Rotate runner__tuft from -4.335274625369058 to -7.829483454433196 from 1750ms to 1875ms ease smooth
+  Rotate runner__tuft from -7.829483454433196 to -11.400182155334765 from 1875ms to 2000ms ease smooth
+  Rotate runner__tuft from -11.400182155334765 to -13.445635922256546 from 2000ms to 2125ms ease smooth
+  Rotate runner__tuft from -13.445635922256546 to -13.04830038458519 from 2125ms to 2250ms ease smooth
+  Rotate runner__tuft from -13.04830038458519 to -10.386411292123851 from 2250ms to 2375ms ease smooth
+  Rotate runner__tuft from -10.386411292123851 to -6.6540319825447956 from 2375ms to 2500ms ease smooth
+  Rotate runner__tuft from -6.6540319825447956 to -3.5254235317420575 from 2500ms to 2625ms ease smooth
+  Rotate runner__tuft from -3.5254235317420575 to -2.4040090423592195 from 2625ms to 2750ms ease smooth
+  Rotate runner__tuft from -2.4040090423592195 to -3.7928297312143595 from 2750ms to 2875ms ease smooth
+  Rotate runner__tuft from -3.7928297312143595 to -7.068891998814841 from 2875ms to 3000ms ease smooth
+  Rotate runner__tuft from -7.068891998814841 to -10.762628290016528 from 3000ms to 3125ms ease smooth
+  Rotate runner__tuft from -10.762628290016528 to -13.217111914355698 from 3125ms to 3250ms ease smooth
+  Rotate runner__tuft from -13.217111914355698 to -13.331316943652002 from 3250ms to 3375ms ease smooth
+  Rotate runner__tuft from -13.331316943652002 to -11.054013580673574 from 3375ms to 3500ms ease smooth
+  Rotate runner__tuft from -11.054013580673574 to -7.406748689334248 from 3500ms to 3625ms ease smooth
+  Rotate runner__tuft from -7.406748689334248 to -4.025602939509187 from 3625ms to 3750ms ease smooth
+  Rotate runner__tuft from -4.025602939509187 to -2.4272819635353917 from 3750ms to 3875ms ease smooth
+  Rotate runner__tuft from -2.4272819635353917 to -3.3287564588952803 from 3875ms to 4000ms ease smooth
+  Rotate runner__tuft from -3.3287564588952803 to -6.325645323534572 from 4000ms to 4125ms ease smooth
+  Rotate runner__tuft from -6.325645323534572 to -10.073611886748735 from 4125ms to 4250ms ease smooth
+  Rotate runner__tuft from -10.073611886748735 to -12.891402982645221 from 4250ms to 4375ms ease smooth
+  Rotate runner__tuft from -12.891402982645221 to -13.51502115529761 from 4375ms to 4500ms ease smooth
+  Rotate runner__tuft from -13.51502115529761 to -11.664725374630962 from 4500ms to 4625ms ease smooth
+  Rotate runner__tuft from -11.664725374630962 to -8.170516545566828 from 4625ms to 4750ms ease smooth
+  Rotate runner__tuft from -8.170516545566828 to -4.59981784466523 from 4750ms to 4875ms ease smooth
+  Rotate runner__tuft from -4.59981784466523 to -2.5543640777434558 from 4875ms to 5000ms ease smooth
+  Rotate runner__tuft from -2.5543640777434558 to -2.9516996154148005 from 5000ms to 5125ms ease smooth
+  Rotate runner__tuft from -2.9516996154148005 to -5.613588707876136 from 5125ms to 5250ms ease smooth
+  Rotate runner__tuft from -5.613588707876136 to -9.345968017455192 from 5250ms to 5375ms ease smooth
+  Rotate runner__tuft from -9.345968017455192 to -12.474576468257922 from 5375ms to 5500ms ease smooth
+  Rotate runner__tuft from -12.474576468257922 to -13.59599095764078 from 5500ms to 5625ms ease smooth
+  Rotate runner__tuft from -13.59599095764078 to -12.20717026878565 from 5625ms to 5750ms ease smooth
+  Rotate runner__tuft from -12.20717026878565 to -8.931108001185173 from 5750ms to 5875ms ease smooth
+  Rotate runner__tuft from -8.931108001185173 to -5.237371709983475 from 5875ms to 6000ms ease smooth
+  Rotate runner__tuft from -5.237371709983475 to -2.782888085644303 from 6000ms to 6125ms ease smooth
+  Rotate runner__tuft from -2.782888085644303 to -2.668683056347997 from 6125ms to 6250ms ease smooth
+  Rotate runner__tuft from -2.668683056347997 to -4.945986419326423 from 6250ms to 6375ms ease smooth
+  Rotate runner__tuft from -4.945986419326423 to -8.593251310665748 from 6375ms to 6500ms ease smooth
+  Rotate runner__tuft from -8.593251310665748 to -11.97439706049081 from 6500ms to 6625ms ease smooth
+  Rotate runner__tuft from -11.97439706049081 to -13.572718036464607 from 6625ms to 6750ms ease smooth
+  Rotate runner__tuft from -13.572718036464607 to -12.671243541104712 from 6750ms to 6875ms ease smooth
+  Rotate runner__tuft from -12.671243541104712 to -9.67435467646543 from 6875ms to 7000ms ease smooth
+  Object runner__leftLegYaw group
+    Center: 26,0
+    Parent: runner
+  End
+  Object runner__leftLeg image
+    Center: -33,49
+    Parent: runner__leftLegYaw
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_312c11340084a76ca95eee753761ac34
+  End
+  Rotate runner__leftLeg from 0 to -43.535882301702 from 0ms to 60ms ease linear
+  Rotate runner__leftLeg from -43.535882301702 to -74.33689322836695 from 60ms to 120ms ease linear
+  Rotate runner__leftLeg from -74.33689322836695 to -54.01261199204906 from 120ms to 181ms ease linear
+  Rotate runner__leftLeg from -54.01261199204906 to -14.97514559180376 from 181ms to 241ms ease linear
+  Rotate runner__leftLeg from -14.97514559180376 to -7.423365833840573 from 241ms to 302ms ease linear
+  Rotate runner__leftLeg from -7.423365833840573 to 0.0000000000000065137759876372825 from 302ms to 362ms ease linear
+  Rotate runner__leftLeg from 0.0000000000000065137759876372825 to 7.423365833840577 from 362ms to 422ms ease linear
+  Rotate runner__leftLeg from 7.423365833840577 to 14.975144963946263 from 422ms to 483ms ease linear
+  Rotate runner__leftLeg from 14.975144963946263 to -19.921567490228632 from 483ms to 543ms ease linear
+  Rotate runner__leftLeg from -19.921567490228632 to -55.61141318243821 from 543ms to 604ms ease linear
+  Rotate runner__leftLeg from -55.61141318243821 to -51.649895555060006 from 604ms to 664ms ease linear
+  Rotate runner__leftLeg from -51.649895555060006 to -14.97514496394627 from 664ms to 725ms ease linear
+  Rotate runner__leftLeg from -14.97514496394627 to -7.423365833840577 from 725ms to 785ms ease linear
+  Rotate runner__leftLeg from -7.423365833840577 to -0.000000000000013027551975274565 from 785ms to 845ms ease linear
+  Rotate runner__leftLeg from -0.000000000000013027551975274565 to 7.423365833840577 from 845ms to 906ms ease linear
+  Rotate runner__leftLeg from 7.423365833840577 to 14.975144963946258 from 906ms to 966ms ease linear
+  Rotate runner__leftLeg from 14.975144963946258 to -19.921567490228625 from 966ms to 1027ms ease linear
+  Rotate runner__leftLeg from -19.921567490228625 to -55.611413182438184 from 1027ms to 1087ms ease linear
+  Rotate runner__leftLeg from -55.611413182438184 to -51.64989555506 from 1087ms to 1147ms ease linear
+  Rotate runner__leftLeg from -51.64989555506 to -14.97514496394627 from 1147ms to 1208ms ease linear
+  Rotate runner__leftLeg from -14.97514496394627 to -7.423365833840591 from 1208ms to 1268ms ease linear
+  Rotate runner__leftLeg from -7.423365833840591 to -0 from 1268ms to 1329ms ease linear
+  Rotate runner__leftLeg from -0 to -0 from 1329ms to 1389ms ease linear
+  Rotate runner__leftLeg from -0 to -0 from 1389ms to 1450ms ease linear
+  Rotate runner__leftLeg from -0 to -19.70312231052626 from 1450ms to 1505ms ease linear
+  Rotate runner__leftLeg from -19.70312231052626 to -33.70381795462596 from 1505ms to 1560ms ease linear
+  Rotate runner__leftLeg from -33.70381795462596 to -39.430951807241 from 1560ms to 1615ms ease linear
+  Rotate runner__leftLeg from -39.430951807241 to -21.351589597371603 from 1615ms to 1670ms ease linear
+  Rotate runner__leftLeg from -21.351589597371603 to -14.009162376459411 from 1670ms to 1725ms ease linear
+  Rotate runner__leftLeg from -14.009162376459411 to -11.211521400646898 from 1725ms to 1780ms ease linear
+  Rotate runner__leftLeg from -11.211521400646898 to -9.552532094455426 from 1780ms to 1835ms ease linear
+  Rotate runner__leftLeg from -9.552532094455426 to -8.263776574217053 from 1835ms to 1890ms ease linear
+  Rotate runner__leftLeg from -8.263776574217053 to -7.401446927891177 from 1890ms to 1945ms ease linear
+  Rotate runner__leftLeg from -7.401446927891177 to -7.097624372496028 from 1945ms to 2000ms ease linear
+  Rotate runner__leftLeg from -7.097624372496028 to -7.40144692789119 from 2000ms to 2055ms ease linear
+  Rotate runner__leftLeg from -7.40144692789119 to -8.263776574217042 from 2055ms to 2110ms ease linear
+  Rotate runner__leftLeg from -8.263776574217042 to -9.552532094455426 from 2110ms to 2165ms ease linear
+  Rotate runner__leftLeg from -9.552532094455426 to -11.211521400646904 from 2165ms to 2220ms ease linear
+  Rotate runner__leftLeg from -11.211521400646904 to -14.009162376459411 from 2220ms to 2275ms ease linear
+  Rotate runner__leftLeg from -14.009162376459411 to -21.351589597371643 from 2275ms to 2330ms ease linear
+  Rotate runner__leftLeg from -21.351589597371643 to -39.430951807241 from 2330ms to 2385ms ease linear
+  Rotate runner__leftLeg from -39.430951807241 to -33.703817954625954 from 2385ms to 2440ms ease linear
+  Rotate runner__leftLeg from -33.703817954625954 to -19.70312231052626 from 2440ms to 2495ms ease linear
+  Rotate runner__leftLeg from -19.70312231052626 to -0 from 2495ms to 2550ms ease linear
+  Rotate runner__leftLeg from -0 to -44.40261902159986 from 2550ms to 2655ms ease linear
+  Rotate runner__leftLeg from -44.40261902159986 to -80.48782831071688 from 2655ms to 2760ms ease linear
+  Rotate runner__leftLeg from -80.48782831071688 to -78.5647967876168 from 2760ms to 2865ms ease linear
+  Rotate runner__leftLeg from -78.5647967876168 to -69.63258746446097 from 2865ms to 2970ms ease linear
+  Rotate runner__leftLeg from -69.63258746446097 to -33.44887127934703 from 2970ms to 3075ms ease linear
+  Rotate runner__leftLeg from -33.44887127934703 to -10.686713001142365 from 3075ms to 3180ms ease linear
+  Rotate runner__leftLeg from -10.686713001142365 to -7.01292990186855 from 3180ms to 3285ms ease linear
+  Rotate runner__leftLeg from -7.01292990186855 to -2.2217835202294913 from 3285ms to 3390ms ease linear
+  Rotate runner__leftLeg from -2.2217835202294913 to -10.0682120268268 from 3390ms to 3495ms ease linear
+  Rotate runner__leftLeg from -10.0682120268268 to -61.275598740445986 from 3495ms to 3600ms ease linear
+  Rotate runner__leftLeg from -61.275598740445986 to -78.80134240847562 from 3600ms to 3705ms ease linear
+  Rotate runner__leftLeg from -78.80134240847562 to -69.63258746446097 from 3705ms to 3810ms ease linear
+  Rotate runner__leftLeg from -69.63258746446097 to -33.44887127934703 from 3810ms to 3915ms ease linear
+  Rotate runner__leftLeg from -33.44887127934703 to -10.686713001142365 from 3915ms to 4020ms ease linear
+  Rotate runner__leftLeg from -10.686713001142365 to -7.01292990186855 from 4020ms to 4125ms ease linear
+  Rotate runner__leftLeg from -7.01292990186855 to -2.2217835202294913 from 4125ms to 4230ms ease linear
+  Rotate runner__leftLeg from -2.2217835202294913 to 8.440946392799152 from 4230ms to 4335ms ease linear
+  Rotate runner__leftLeg from 8.440946392799152 to -15.272326697813067 from 4335ms to 4440ms ease linear
+  Rotate runner__leftLeg from -15.272326697813067 to -24.134415553832007 from 4440ms to 4545ms ease linear
+  Rotate runner__leftLeg from -24.134415553832007 to -0 from 4545ms to 4650ms ease linear
+  Rotate runner__leftLeg from -0 to -27.82213211292137 from 4650ms to 4712ms ease linear
+  Rotate runner__leftLeg from -27.82213211292137 to -44.879468267494026 from 4712ms to 4775ms ease linear
+  Rotate runner__leftLeg from -44.879468267494026 to -37.52355341352688 from 4775ms to 4837ms ease linear
+  Rotate runner__leftLeg from -37.52355341352688 to -27.005957417903705 from 4837ms to 4900ms ease linear
+  Rotate runner__leftLeg from -27.005957417903705 to -19.145851325749007 from 4900ms to 4962ms ease linear
+  Rotate runner__leftLeg from -19.145851325749007 to -10.686713001142365 from 4962ms to 5025ms ease linear
+  Rotate runner__leftLeg from -10.686713001142365 to -9.113247125588378 from 5025ms to 5087ms ease linear
+  Rotate runner__leftLeg from -9.113247125588378 to -6.619134634386163 from 5087ms to 5150ms ease linear
+  Rotate runner__leftLeg from -6.619134634386163 to -17.366225517489067 from 5150ms to 5212ms ease linear
+  Rotate runner__leftLeg from -17.366225517489067 to -36.12166943528233 from 5212ms to 5275ms ease linear
+  Rotate runner__leftLeg from -36.12166943528233 to -36.37701796305552 from 5275ms to 5337ms ease linear
+  Rotate runner__leftLeg from -36.37701796305552 to -27.005957417903705 from 5337ms to 5400ms ease linear
+  Rotate runner__leftLeg from -27.005957417903705 to -19.145851325749007 from 5400ms to 5462ms ease linear
+  Rotate runner__leftLeg from -19.145851325749007 to -10.686713001142365 from 5462ms to 5525ms ease linear
+  Rotate runner__leftLeg from -10.686713001142365 to -9.113247125588378 from 5525ms to 5587ms ease linear
+  Rotate runner__leftLeg from -9.113247125588378 to -6.619134634386163 from 5587ms to 5650ms ease linear
+  Rotate runner__leftLeg from -6.619134634386163 to -12.040043952384508 from 5650ms to 5712ms ease linear
+  Rotate runner__leftLeg from -12.040043952384508 to -21.783243924293267 from 5712ms to 5775ms ease linear
+  Rotate runner__leftLeg from -21.783243924293267 to -21.180920697674736 from 5775ms to 5837ms ease linear
+  Rotate runner__leftLeg from -21.180920697674736 to -0 from 5837ms to 5900ms ease linear
+  Rotate runner__leftLeg from -0 to -15.269334644083653 from 5900ms to 5983ms ease linear
+  Rotate runner__leftLeg from -15.269334644083653 to -29.591980327686127 from 5983ms to 6066ms ease linear
+  Rotate runner__leftLeg from -29.591980327686127 to -42.75370997612506 from 6066ms to 6150ms ease linear
+  Rotate runner__leftLeg from -42.75370997612506 to -54.219381091017304 from 6150ms to 6233ms ease linear
+  Rotate runner__leftLeg from -54.219381091017304 to -62.774968012629 from 6233ms to 6316ms ease linear
+  Rotate runner__leftLeg from -62.774968012629 to -66.2354366467621 from 6316ms to 6400ms ease linear
+  Rotate runner__leftLeg from -66.2354366467621 to -62.774968012629 from 6400ms to 6500ms ease linear
+  Rotate runner__leftLeg from -62.774968012629 to -54.219381091017304 from 6500ms to 6600ms ease linear
+  Rotate runner__leftLeg from -54.219381091017304 to -42.75370997612506 from 6600ms to 6700ms ease linear
+  Rotate runner__leftLeg from -42.75370997612506 to -29.591980327686127 from 6700ms to 6800ms ease linear
+  Rotate runner__leftLeg from -29.591980327686127 to -15.269334644083653 from 6800ms to 6900ms ease linear
+  Rotate runner__leftLeg from -15.269334644083653 to -0 from 6900ms to 7000ms ease linear
+  Object runner__rightLegYaw group
+    Center: -26,0
+    Parent: runner
+  End
+  Object runner__rightLeg image
+    Center: 33,49
+    Parent: runner__rightLegYaw
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_312c11340084a76ca95eee753761ac34
+  End
+  Rotate runner__rightLeg from 0 to -0 from 0ms to 60ms ease linear
+  Rotate runner__rightLeg from -0 to -0 from 60ms to 120ms ease linear
+  Rotate runner__rightLeg from -0 to 7.423365833840575 from 120ms to 181ms ease linear
+  Rotate runner__rightLeg from 7.423365833840575 to 14.975144963946267 from 181ms to 241ms ease linear
+  Rotate runner__rightLeg from 14.975144963946267 to -19.921567490228636 from 241ms to 302ms ease linear
+  Rotate runner__rightLeg from -19.921567490228636 to -55.61141318243822 from 302ms to 362ms ease linear
+  Rotate runner__rightLeg from -55.61141318243822 to -51.64989555506 from 362ms to 422ms ease linear
+  Rotate runner__rightLeg from -51.64989555506 to -14.975144963946263 from 422ms to 483ms ease linear
+  Rotate runner__rightLeg from -14.975144963946263 to -7.42336583384057 from 483ms to 543ms ease linear
+  Rotate runner__rightLeg from -7.42336583384057 to 0.000000000000013027551975274565 from 543ms to 604ms ease linear
+  Rotate runner__rightLeg from 0.000000000000013027551975274565 to 7.423365833840577 from 604ms to 664ms ease linear
+  Rotate runner__rightLeg from 7.423365833840577 to 14.97514496394627 from 664ms to 725ms ease linear
+  Rotate runner__rightLeg from 14.97514496394627 to -19.92156749022861 from 725ms to 785ms ease linear
+  Rotate runner__rightLeg from -19.92156749022861 to -55.61141318243823 from 785ms to 845ms ease linear
+  Rotate runner__rightLeg from -55.61141318243823 to -51.64989555505999 from 845ms to 906ms ease linear
+  Rotate runner__rightLeg from -51.64989555505999 to -14.975144963946258 from 906ms to 966ms ease linear
+  Rotate runner__rightLeg from -14.975144963946258 to -7.423365833840563 from 966ms to 1027ms ease linear
+  Rotate runner__rightLeg from -7.423365833840563 to 0.00000000000002605510395054913 from 1027ms to 1087ms ease linear
+  Rotate runner__rightLeg from 0.00000000000002605510395054913 to 7.423365833840591 from 1087ms to 1147ms ease linear
+  Rotate runner__rightLeg from 7.423365833840591 to 14.97514496394627 from 1147ms to 1208ms ease linear
+  Rotate runner__rightLeg from 14.97514496394627 to -11.83187520230888 from 1208ms to 1268ms ease linear
+  Rotate runner__rightLeg from -11.83187520230888 to -28.285909211310866 from 1268ms to 1329ms ease linear
+  Rotate runner__rightLeg from -28.285909211310866 to -32.06530767811942 from 1329ms to 1389ms ease linear
+  Rotate runner__rightLeg from -32.06530767811942 to -0 from 1389ms to 1450ms ease linear
+  Rotate runner__rightLeg from -0 to -19.70312231052626 from 1450ms to 1505ms ease linear
+  Rotate runner__rightLeg from -19.70312231052626 to -33.70381795462596 from 1505ms to 1560ms ease linear
+  Rotate runner__rightLeg from -33.70381795462596 to -39.430951807241 from 1560ms to 1615ms ease linear
+  Rotate runner__rightLeg from -39.430951807241 to -38.06763113627831 from 1615ms to 1670ms ease linear
+  Rotate runner__rightLeg from -38.06763113627831 to -45.04320456156575 from 1670ms to 1725ms ease linear
+  Rotate runner__rightLeg from -45.04320456156575 to -53.45007404221495 from 1725ms to 1780ms ease linear
+  Rotate runner__rightLeg from -53.45007404221495 to -60.51660902902338 from 1780ms to 1835ms ease linear
+  Rotate runner__rightLeg from -60.51660902902338 to -65.58873166366044 from 1835ms to 1890ms ease linear
+  Rotate runner__rightLeg from -65.58873166366044 to -68.60377863753523 from 1890ms to 1945ms ease linear
+  Rotate runner__rightLeg from -68.60377863753523 to -69.60227793987609 from 1945ms to 2000ms ease linear
+  Rotate runner__rightLeg from -69.60227793987609 to -68.60377863753524 from 2000ms to 2055ms ease linear
+  Rotate runner__rightLeg from -68.60377863753524 to -65.58873166366043 from 2055ms to 2110ms ease linear
+  Rotate runner__rightLeg from -65.58873166366043 to -60.51660902902338 from 2110ms to 2165ms ease linear
+  Rotate runner__rightLeg from -60.51660902902338 to -53.45007404221495 from 2165ms to 2220ms ease linear
+  Rotate runner__rightLeg from -53.45007404221495 to -45.04320456156575 from 2220ms to 2275ms ease linear
+  Rotate runner__rightLeg from -45.04320456156575 to -38.06763113627831 from 2275ms to 2330ms ease linear
+  Rotate runner__rightLeg from -38.06763113627831 to -39.430951807241 from 2330ms to 2385ms ease linear
+  Rotate runner__rightLeg from -39.430951807241 to -33.703817954625954 from 2385ms to 2440ms ease linear
+  Rotate runner__rightLeg from -33.703817954625954 to -19.70312231052626 from 2440ms to 2495ms ease linear
+  Rotate runner__rightLeg from -19.70312231052626 to -0 from 2495ms to 2550ms ease linear
+  Rotate runner__rightLeg from -0 to -5.581052633190381 from 2550ms to 2655ms ease linear
+  Rotate runner__rightLeg from -5.581052633190381 to -7.549970836504796 from 2655ms to 2760ms ease linear
+  Rotate runner__rightLeg from -7.549970836504796 to -5.889981028547448 from 2760ms to 2865ms ease linear
+  Rotate runner__rightLeg from -5.889981028547448 to -2.2217835202294913 from 2865ms to 2970ms ease linear
+  Rotate runner__rightLeg from -2.2217835202294913 to -10.0682120268268 from 2970ms to 3075ms ease linear
+  Rotate runner__rightLeg from -10.0682120268268 to -61.275598740445986 from 3075ms to 3180ms ease linear
+  Rotate runner__rightLeg from -61.275598740445986 to -78.80134240847562 from 3180ms to 3285ms ease linear
+  Rotate runner__rightLeg from -78.80134240847562 to -69.63258746446097 from 3285ms to 3390ms ease linear
+  Rotate runner__rightLeg from -69.63258746446097 to -33.44887127934703 from 3390ms to 3495ms ease linear
+  Rotate runner__rightLeg from -33.44887127934703 to -10.686713001142365 from 3495ms to 3600ms ease linear
+  Rotate runner__rightLeg from -10.686713001142365 to -7.01292990186855 from 3600ms to 3705ms ease linear
+  Rotate runner__rightLeg from -7.01292990186855 to -2.2217835202294913 from 3705ms to 3810ms ease linear
+  Rotate runner__rightLeg from -2.2217835202294913 to -10.068212026826808 from 3810ms to 3915ms ease linear
+  Rotate runner__rightLeg from -10.068212026826808 to -61.275598740445986 from 3915ms to 4020ms ease linear
+  Rotate runner__rightLeg from -61.275598740445986 to -78.80134240847562 from 4020ms to 4125ms ease linear
+  Rotate runner__rightLeg from -78.80134240847562 to -69.63258746446097 from 4125ms to 4230ms ease linear
+  Rotate runner__rightLeg from -69.63258746446097 to -37.31787578241063 from 4230ms to 4335ms ease linear
+  Rotate runner__rightLeg from -37.31787578241063 to -7.549970836504796 from 4335ms to 4440ms ease linear
+  Rotate runner__rightLeg from -7.549970836504796 to -5.581052633190381 from 4440ms to 4545ms ease linear
+  Rotate runner__rightLeg from -5.581052633190381 to -0 from 4545ms to 4650ms ease linear
+  Rotate runner__rightLeg from -0 to -5.581052633190381 from 4650ms to 4712ms ease linear
+  Rotate runner__rightLeg from -5.581052633190381 to -7.549970836504796 from 4712ms to 4775ms ease linear
+  Rotate runner__rightLeg from -7.549970836504796 to -7.97875926684864 from 4775ms to 4837ms ease linear
+  Rotate runner__rightLeg from -7.97875926684864 to -6.619134634386163 from 4837ms to 4900ms ease linear
+  Rotate runner__rightLeg from -6.619134634386163 to -17.366225517489067 from 4900ms to 4962ms ease linear
+  Rotate runner__rightLeg from -17.366225517489067 to -36.12166943528233 from 4962ms to 5025ms ease linear
+  Rotate runner__rightLeg from -36.12166943528233 to -36.37701796305552 from 5025ms to 5087ms ease linear
+  Rotate runner__rightLeg from -36.37701796305552 to -27.005957417903705 from 5087ms to 5150ms ease linear
+  Rotate runner__rightLeg from -27.005957417903705 to -19.145851325749007 from 5150ms to 5212ms ease linear
+  Rotate runner__rightLeg from -19.145851325749007 to -10.686713001142365 from 5212ms to 5275ms ease linear
+  Rotate runner__rightLeg from -10.686713001142365 to -9.113247125588378 from 5275ms to 5337ms ease linear
+  Rotate runner__rightLeg from -9.113247125588378 to -6.619134634386163 from 5337ms to 5400ms ease linear
+  Rotate runner__rightLeg from -6.619134634386163 to -17.366225517489067 from 5400ms to 5462ms ease linear
+  Rotate runner__rightLeg from -17.366225517489067 to -36.12166943528233 from 5462ms to 5525ms ease linear
+  Rotate runner__rightLeg from -36.12166943528233 to -36.37701796305552 from 5525ms to 5587ms ease linear
+  Rotate runner__rightLeg from -36.37701796305552 to -27.005957417903705 from 5587ms to 5650ms ease linear
+  Rotate runner__rightLeg from -27.005957417903705 to -17.966470202870436 from 5650ms to 5712ms ease linear
+  Rotate runner__rightLeg from -17.966470202870436 to -7.549970836504796 from 5712ms to 5775ms ease linear
+  Rotate runner__rightLeg from -7.549970836504796 to -5.581052633190381 from 5775ms to 5837ms ease linear
+  Rotate runner__rightLeg from -5.581052633190381 to -0 from 5837ms to 5900ms ease linear
+  Rotate runner__rightLeg from -0 to -15.269334644083653 from 5900ms to 5983ms ease linear
+  Rotate runner__rightLeg from -15.269334644083653 to -29.591980327686127 from 5983ms to 6066ms ease linear
+  Rotate runner__rightLeg from -29.591980327686127 to -42.75370997612506 from 6066ms to 6150ms ease linear
+  Rotate runner__rightLeg from -42.75370997612506 to -54.219381091017304 from 6150ms to 6233ms ease linear
+  Rotate runner__rightLeg from -54.219381091017304 to -62.774968012629 from 6233ms to 6316ms ease linear
+  Rotate runner__rightLeg from -62.774968012629 to -66.2354366467621 from 6316ms to 6400ms ease linear
+  Rotate runner__rightLeg from -66.2354366467621 to -62.774968012629 from 6400ms to 6500ms ease linear
+  Rotate runner__rightLeg from -62.774968012629 to -54.219381091017304 from 6500ms to 6600ms ease linear
+  Rotate runner__rightLeg from -54.219381091017304 to -42.75370997612506 from 6600ms to 6700ms ease linear
+  Rotate runner__rightLeg from -42.75370997612506 to -29.591980327686127 from 6700ms to 6800ms ease linear
+  Rotate runner__rightLeg from -29.591980327686127 to -15.269334644083653 from 6800ms to 6900ms ease linear
+  Rotate runner__rightLeg from -15.269334644083653 to -0 from 6900ms to 7000ms ease linear
+  Object runner__leftShin image
+    Center: 0,60
+    Parent: runner__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_312c11340084a76ca95eee753761ac34
+  End
+  Rotate runner__leftShin from 0 to 72.25622983287089 from 0ms to 60ms ease linear
+  Rotate runner__leftShin from 72.25622983287089 to 97.40818031089302 from 60ms to 120ms ease linear
+  Rotate runner__leftShin from 97.40818031089302 to 63.034291670854635 from 120ms to 181ms ease linear
+  Rotate runner__leftShin from 63.034291670854635 to 0.0000012074182697257333 from 181ms to 241ms ease linear
+  Rotate runner__leftShin from 0.0000012074182697257333 to 0 from 241ms to 302ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 302ms to 362ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 362ms to 422ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 422ms to 483ms ease linear
+  Rotate runner__leftShin from 0 to 68.45401890070285 from 483ms to 543ms ease linear
+  Rotate runner__leftShin from 68.45401890070285 to 105.22987432306228 from 543ms to 604ms ease linear
+  Rotate runner__leftShin from 105.22987432306228 to 68.45401890070282 from 604ms to 664ms ease linear
+  Rotate runner__leftShin from 68.45401890070282 to 0 from 664ms to 725ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 725ms to 785ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 785ms to 845ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 845ms to 906ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 906ms to 966ms ease linear
+  Rotate runner__leftShin from 0 to 68.4540189007028 from 966ms to 1027ms ease linear
+  Rotate runner__leftShin from 68.4540189007028 to 105.22987432306228 from 1027ms to 1087ms ease linear
+  Rotate runner__leftShin from 105.22987432306228 to 68.45401890070285 from 1087ms to 1147ms ease linear
+  Rotate runner__leftShin from 68.45401890070285 to 0 from 1147ms to 1208ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 1208ms to 1268ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 1268ms to 1329ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 1329ms to 1389ms ease linear
+  Rotate runner__leftShin from 0 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__leftShin from 0 to 37.8354215103753 from 1450ms to 1505ms ease linear
+  Rotate runner__leftShin from 37.8354215103753 to 64.51531798228623 from 1505ms to 1560ms ease linear
+  Rotate runner__leftShin from 64.51531798228623 to 75.32515025713697 from 1560ms to 1615ms ease linear
+  Rotate runner__leftShin from 75.32515025713697 to 50.50196791406412 from 1615ms to 1670ms ease linear
+  Rotate runner__leftShin from 50.50196791406412 to 44.15897143279449 from 1670ms to 1725ms ease linear
+  Rotate runner__leftShin from 44.15897143279449 to 45.463593743535235 from 1725ms to 1780ms ease linear
+  Rotate runner__leftShin from 45.463593743535235 to 47.712886343266604 from 1780ms to 1835ms ease linear
+  Rotate runner__leftShin from 47.712886343266604 to 49.21659547488147 from 1835ms to 1890ms ease linear
+  Rotate runner__leftShin from 49.21659547488147 to 49.97414798140622 from 1890ms to 1945ms ease linear
+  Rotate runner__leftShin from 49.97414798140622 to 50.19861990285823 from 1945ms to 2000ms ease linear
+  Rotate runner__leftShin from 50.19861990285823 to 49.97414798140623 from 2000ms to 2055ms ease linear
+  Rotate runner__leftShin from 49.97414798140623 to 49.21659547488145 from 2055ms to 2110ms ease linear
+  Rotate runner__leftShin from 49.21659547488145 to 47.712886343266604 from 2110ms to 2165ms ease linear
+  Rotate runner__leftShin from 47.712886343266604 to 45.463593743535235 from 2165ms to 2220ms ease linear
+  Rotate runner__leftShin from 45.463593743535235 to 44.15897143279449 from 2220ms to 2275ms ease linear
+  Rotate runner__leftShin from 44.15897143279449 to 50.50196791406417 from 2275ms to 2330ms ease linear
+  Rotate runner__leftShin from 50.50196791406417 to 75.32515025713697 from 2330ms to 2385ms ease linear
+  Rotate runner__leftShin from 75.32515025713697 to 64.51531798228622 from 2385ms to 2440ms ease linear
+  Rotate runner__leftShin from 64.51531798228622 to 37.8354215103753 from 2440ms to 2495ms ease linear
+  Rotate runner__leftShin from 37.8354215103753 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__leftShin from 0 to 83.28405242994323 from 2550ms to 2655ms ease linear
+  Rotate runner__leftShin from 83.28405242994323 to 107.1575373716982 from 2655ms to 2760ms ease linear
+  Rotate runner__leftShin from 107.1575373716982 to 91.89767423247355 from 2760ms to 2865ms ease linear
+  Rotate runner__leftShin from 91.89767423247355 to 93.45027788676855 from 2865ms to 2970ms ease linear
+  Rotate runner__leftShin from 93.45027788676855 to 49.59117575689039 from 2970ms to 3075ms ease linear
+  Rotate runner__leftShin from 49.59117575689039 to 20.54281082379294 from 3075ms to 3180ms ease linear
+  Rotate runner__leftShin from 20.54281082379294 to 27.10140333495598 from 3180ms to 3285ms ease linear
+  Rotate runner__leftShin from 27.10140333495598 to 32.04490141043534 from 3285ms to 3390ms ease linear
+  Rotate runner__leftShin from 32.04490141043534 to 64.88916736919023 from 3390ms to 3495ms ease linear
+  Rotate runner__leftShin from 64.88916736919023 to 115.32119709454868 from 3495ms to 3600ms ease linear
+  Rotate runner__leftShin from 115.32119709454868 to 93.25035551816087 from 3600ms to 3705ms ease linear
+  Rotate runner__leftShin from 93.25035551816087 to 93.45027788676855 from 3705ms to 3810ms ease linear
+  Rotate runner__leftShin from 93.45027788676855 to 49.59117575689039 from 3810ms to 3915ms ease linear
+  Rotate runner__leftShin from 49.59117575689039 to 20.54281082379294 from 3915ms to 4020ms ease linear
+  Rotate runner__leftShin from 20.54281082379294 to 27.10140333495598 from 4020ms to 4125ms ease linear
+  Rotate runner__leftShin from 27.10140333495598 to 32.04490141043534 from 4125ms to 4230ms ease linear
+  Rotate runner__leftShin from 32.04490141043534 to 24.150625882979924 from 4230ms to 4335ms ease linear
+  Rotate runner__leftShin from 24.150625882979924 to 60.07630853145762 from 4335ms to 4440ms ease linear
+  Rotate runner__leftShin from 60.07630853145762 to 47.43712160654016 from 4440ms to 4545ms ease linear
+  Rotate runner__leftShin from 47.43712160654016 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__leftShin from 0 to 47.00975669117158 from 4650ms to 4712ms ease linear
+  Rotate runner__leftShin from 47.00975669117158 to 63.80968574232532 from 4712ms to 4775ms ease linear
+  Rotate runner__leftShin from 63.80968574232532 to 47.54480689387513 from 4775ms to 4837ms ease linear
+  Rotate runner__leftShin from 47.54480689387513 to 32.297901868445 from 4837ms to 4900ms ease linear
+  Rotate runner__leftShin from 32.297901868445 to 27.15224983676833 from 4900ms to 4962ms ease linear
+  Rotate runner__leftShin from 27.15224983676833 to 20.54281082379294 from 4962ms to 5025ms ease linear
+  Rotate runner__leftShin from 20.54281082379294 to 27.15224983676833 from 5025ms to 5087ms ease linear
+  Rotate runner__leftShin from 27.15224983676833 to 32.297901868445 from 5087ms to 5150ms ease linear
+  Rotate runner__leftShin from 32.297901868445 to 51.53108897786455 from 5150ms to 5212ms ease linear
+  Rotate runner__leftShin from 51.53108897786455 to 69.08864855921419 from 5212ms to 5275ms ease linear
+  Rotate runner__leftShin from 69.08864855921419 to 51.53108897786455 from 5275ms to 5337ms ease linear
+  Rotate runner__leftShin from 51.53108897786455 to 32.297901868445 from 5337ms to 5400ms ease linear
+  Rotate runner__leftShin from 32.297901868445 to 27.15224983676833 from 5400ms to 5462ms ease linear
+  Rotate runner__leftShin from 27.15224983676833 to 20.54281082379294 from 5462ms to 5525ms ease linear
+  Rotate runner__leftShin from 20.54281082379294 to 27.15224983676833 from 5525ms to 5587ms ease linear
+  Rotate runner__leftShin from 27.15224983676833 to 32.297901868445 from 5587ms to 5650ms ease linear
+  Rotate runner__leftShin from 32.297901868445 to 47.54480689387513 from 5650ms to 5712ms ease linear
+  Rotate runner__leftShin from 47.54480689387513 to 63.80968574232532 from 5712ms to 5775ms ease linear
+  Rotate runner__leftShin from 63.80968574232532 to 47.00975669117158 from 5775ms to 5837ms ease linear
+  Rotate runner__leftShin from 47.00975669117158 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__leftShin from 0 to 28.532458587421512 from 5900ms to 5983ms ease linear
+  Rotate runner__leftShin from 28.532458587421512 to 53.669404087129834 from 5983ms to 6066ms ease linear
+  Rotate runner__leftShin from 53.669404087129834 to 75.05161893384094 from 6066ms to 6150ms ease linear
+  Rotate runner__leftShin from 75.05161893384094 to 91.96122829410054 from 6150ms to 6233ms ease linear
+  Rotate runner__leftShin from 91.96122829410054 to 103.30715662350305 from 6233ms to 6316ms ease linear
+  Rotate runner__leftShin from 103.30715662350305 to 107.55003014221397 from 6316ms to 6400ms ease linear
+  Rotate runner__leftShin from 107.55003014221397 to 103.30715662350305 from 6400ms to 6500ms ease linear
+  Rotate runner__leftShin from 103.30715662350305 to 91.96122829410054 from 6500ms to 6600ms ease linear
+  Rotate runner__leftShin from 91.96122829410054 to 75.05161893384094 from 6600ms to 6700ms ease linear
+  Rotate runner__leftShin from 75.05161893384094 to 53.669404087129834 from 6700ms to 6800ms ease linear
+  Rotate runner__leftShin from 53.669404087129834 to 28.532458587421512 from 6800ms to 6900ms ease linear
+  Rotate runner__leftShin from 28.532458587421512 to 0 from 6900ms to 7000ms ease linear
+  Object runner__rightShin image
+    Center: 0,60
+    Parent: runner__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_312c11340084a76ca95eee753761ac34
+  End
+  Rotate runner__rightShin from 0 to 0 from 0ms to 60ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 60ms to 120ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 120ms to 181ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 181ms to 241ms ease linear
+  Rotate runner__rightShin from 0 to 68.45401890070285 from 241ms to 302ms ease linear
+  Rotate runner__rightShin from 68.45401890070285 to 105.22987432306228 from 302ms to 362ms ease linear
+  Rotate runner__rightShin from 105.22987432306228 to 68.45401890070285 from 362ms to 422ms ease linear
+  Rotate runner__rightShin from 68.45401890070285 to 0 from 422ms to 483ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 483ms to 543ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 543ms to 604ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 604ms to 664ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 664ms to 725ms ease linear
+  Rotate runner__rightShin from 0 to 68.45401890070282 from 725ms to 785ms ease linear
+  Rotate runner__rightShin from 68.45401890070282 to 105.22987432306228 from 785ms to 845ms ease linear
+  Rotate runner__rightShin from 105.22987432306228 to 68.45401890070286 from 845ms to 906ms ease linear
+  Rotate runner__rightShin from 68.45401890070286 to 0 from 906ms to 966ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 966ms to 1027ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 1027ms to 1087ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 1087ms to 1147ms ease linear
+  Rotate runner__rightShin from 0 to 0 from 1147ms to 1208ms ease linear
+  Rotate runner__rightShin from 0 to 63.034291670854635 from 1208ms to 1268ms ease linear
+  Rotate runner__rightShin from 63.034291670854635 to 97.40818031089302 from 1268ms to 1329ms ease linear
+  Rotate runner__rightShin from 97.40818031089302 to 72.25622983287089 from 1329ms to 1389ms ease linear
+  Rotate runner__rightShin from 72.25622983287089 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__rightShin from 0 to 37.8354215103753 from 1450ms to 1505ms ease linear
+  Rotate runner__rightShin from 37.8354215103753 to 64.51531798228623 from 1505ms to 1560ms ease linear
+  Rotate runner__rightShin from 64.51531798228623 to 75.32515025713697 from 1560ms to 1615ms ease linear
+  Rotate runner__rightShin from 75.32515025713697 to 62.784888931518736 from 1615ms to 1670ms ease linear
+  Rotate runner__rightShin from 62.784888931518736 to 67.03037962021804 from 1670ms to 1725ms ease linear
+  Rotate runner__rightShin from 67.03037962021804 to 74.43875418702554 from 1725ms to 1780ms ease linear
+  Rotate runner__rightShin from 74.43875418702554 to 80.32397086162582 from 1780ms to 1835ms ease linear
+  Rotate runner__rightShin from 80.32397086162582 to 84.11824548524682 from 1835ms to 1890ms ease linear
+  Rotate runner__rightShin from 84.11824548524682 to 86.17220245707918 from 1890ms to 1945ms ease linear
+  Rotate runner__rightShin from 86.17220245707918 to 86.81771378532297 from 1945ms to 2000ms ease linear
+  Rotate runner__rightShin from 86.81771378532297 to 86.17220245707918 from 2000ms to 2055ms ease linear
+  Rotate runner__rightShin from 86.17220245707918 to 84.11824548524679 from 2055ms to 2110ms ease linear
+  Rotate runner__rightShin from 84.11824548524679 to 80.32397086162581 from 2110ms to 2165ms ease linear
+  Rotate runner__rightShin from 80.32397086162581 to 74.43875418702554 from 2165ms to 2220ms ease linear
+  Rotate runner__rightShin from 74.43875418702554 to 67.03037962021804 from 2220ms to 2275ms ease linear
+  Rotate runner__rightShin from 67.03037962021804 to 62.78488893151874 from 2275ms to 2330ms ease linear
+  Rotate runner__rightShin from 62.78488893151874 to 75.32515025713697 from 2330ms to 2385ms ease linear
+  Rotate runner__rightShin from 75.32515025713697 to 64.51531798228622 from 2385ms to 2440ms ease linear
+  Rotate runner__rightShin from 64.51531798228622 to 37.8354215103753 from 2440ms to 2495ms ease linear
+  Rotate runner__rightShin from 37.8354215103753 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__rightShin from 0 to 10.731584545909717 from 2550ms to 2655ms ease linear
+  Rotate runner__rightShin from 10.731584545909717 to 14.516173786972756 from 2655ms to 2760ms ease linear
+  Rotate runner__rightShin from 14.516173786972756 to 24.885492988221937 from 2760ms to 2865ms ease linear
+  Rotate runner__rightShin from 24.885492988221937 to 32.04490141043534 from 2865ms to 2970ms ease linear
+  Rotate runner__rightShin from 32.04490141043534 to 64.88916736919023 from 2970ms to 3075ms ease linear
+  Rotate runner__rightShin from 64.88916736919023 to 115.32119709454868 from 3075ms to 3180ms ease linear
+  Rotate runner__rightShin from 115.32119709454868 to 93.25035551816087 from 3180ms to 3285ms ease linear
+  Rotate runner__rightShin from 93.25035551816087 to 93.45027788676855 from 3285ms to 3390ms ease linear
+  Rotate runner__rightShin from 93.45027788676855 to 49.59117575689039 from 3390ms to 3495ms ease linear
+  Rotate runner__rightShin from 49.59117575689039 to 20.54281082379294 from 3495ms to 3600ms ease linear
+  Rotate runner__rightShin from 20.54281082379294 to 27.10140333495598 from 3600ms to 3705ms ease linear
+  Rotate runner__rightShin from 27.10140333495598 to 32.04490141043534 from 3705ms to 3810ms ease linear
+  Rotate runner__rightShin from 32.04490141043534 to 64.88916736919025 from 3810ms to 3915ms ease linear
+  Rotate runner__rightShin from 64.88916736919025 to 115.32119709454868 from 3915ms to 4020ms ease linear
+  Rotate runner__rightShin from 115.32119709454868 to 93.25035551816087 from 4020ms to 4125ms ease linear
+  Rotate runner__rightShin from 93.25035551816087 to 93.45027788676855 from 4125ms to 4230ms ease linear
+  Rotate runner__rightShin from 93.45027788676855 to 56.5158793194933 from 4230ms to 4335ms ease linear
+  Rotate runner__rightShin from 56.5158793194933 to 14.516173786972756 from 4335ms to 4440ms ease linear
+  Rotate runner__rightShin from 14.516173786972756 to 10.731584545909717 from 4440ms to 4545ms ease linear
+  Rotate runner__rightShin from 10.731584545909717 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__rightShin from 0 to 10.731584545909717 from 4650ms to 4712ms ease linear
+  Rotate runner__rightShin from 10.731584545909717 to 14.516173786972756 from 4712ms to 4775ms ease linear
+  Rotate runner__rightShin from 14.516173786972756 to 24.931938297877156 from 4775ms to 4837ms ease linear
+  Rotate runner__rightShin from 24.931938297877156 to 32.297901868445 from 4837ms to 4900ms ease linear
+  Rotate runner__rightShin from 32.297901868445 to 51.53108897786455 from 4900ms to 4962ms ease linear
+  Rotate runner__rightShin from 51.53108897786455 to 69.08864855921419 from 4962ms to 5025ms ease linear
+  Rotate runner__rightShin from 69.08864855921419 to 51.53108897786455 from 5025ms to 5087ms ease linear
+  Rotate runner__rightShin from 51.53108897786455 to 32.297901868445 from 5087ms to 5150ms ease linear
+  Rotate runner__rightShin from 32.297901868445 to 27.15224983676833 from 5150ms to 5212ms ease linear
+  Rotate runner__rightShin from 27.15224983676833 to 20.54281082379294 from 5212ms to 5275ms ease linear
+  Rotate runner__rightShin from 20.54281082379294 to 27.15224983676833 from 5275ms to 5337ms ease linear
+  Rotate runner__rightShin from 27.15224983676833 to 32.297901868445 from 5337ms to 5400ms ease linear
+  Rotate runner__rightShin from 32.297901868445 to 51.53108897786455 from 5400ms to 5462ms ease linear
+  Rotate runner__rightShin from 51.53108897786455 to 69.08864855921419 from 5462ms to 5525ms ease linear
+  Rotate runner__rightShin from 69.08864855921419 to 51.53108897786455 from 5525ms to 5587ms ease linear
+  Rotate runner__rightShin from 51.53108897786455 to 32.297901868445 from 5587ms to 5650ms ease linear
+  Rotate runner__rightShin from 32.297901868445 to 24.931938297877156 from 5650ms to 5712ms ease linear
+  Rotate runner__rightShin from 24.931938297877156 to 14.516173786972756 from 5712ms to 5775ms ease linear
+  Rotate runner__rightShin from 14.516173786972756 to 10.731584545909717 from 5775ms to 5837ms ease linear
+  Rotate runner__rightShin from 10.731584545909717 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__rightShin from 0 to 28.532458587421512 from 5900ms to 5983ms ease linear
+  Rotate runner__rightShin from 28.532458587421512 to 53.669404087129834 from 5983ms to 6066ms ease linear
+  Rotate runner__rightShin from 53.669404087129834 to 75.05161893384094 from 6066ms to 6150ms ease linear
+  Rotate runner__rightShin from 75.05161893384094 to 91.96122829410054 from 6150ms to 6233ms ease linear
+  Rotate runner__rightShin from 91.96122829410054 to 103.30715662350305 from 6233ms to 6316ms ease linear
+  Rotate runner__rightShin from 103.30715662350305 to 107.55003014221397 from 6316ms to 6400ms ease linear
+  Rotate runner__rightShin from 107.55003014221397 to 103.30715662350305 from 6400ms to 6500ms ease linear
+  Rotate runner__rightShin from 103.30715662350305 to 91.96122829410054 from 6500ms to 6600ms ease linear
+  Rotate runner__rightShin from 91.96122829410054 to 75.05161893384094 from 6600ms to 6700ms ease linear
+  Rotate runner__rightShin from 75.05161893384094 to 53.669404087129834 from 6700ms to 6800ms ease linear
+  Rotate runner__rightShin from 53.669404087129834 to 28.532458587421512 from 6800ms to 6900ms ease linear
+  Rotate runner__rightShin from 28.532458587421512 to 0 from 6900ms to 7000ms ease linear
+  Object runner__leftFoot group
+    Center: 0,65
+    Parent: runner__leftShin
+    Rotation: -0
+  End
+  Rotate runner__leftFoot from -0 to -28.720347531168883 from 0ms to 60ms ease linear
+  Rotate runner__leftFoot from -28.720347531168883 to -23.07128708252607 from 60ms to 120ms ease linear
+  Rotate runner__leftFoot from -23.07128708252607 to -9.021679678805576 from 120ms to 181ms ease linear
+  Rotate runner__leftFoot from -9.021679678805576 to 14.975144384385489 from 181ms to 241ms ease linear
+  Rotate runner__leftFoot from 14.975144384385489 to 7.423365833840573 from 241ms to 302ms ease linear
+  Rotate runner__leftFoot from 7.423365833840573 to -0.0000000000000065137759876372825 from 302ms to 362ms ease linear
+  Rotate runner__leftFoot from -0.0000000000000065137759876372825 to -7.423365833840577 from 362ms to 422ms ease linear
+  Rotate runner__leftFoot from -7.423365833840577 to -14.975144963946263 from 422ms to 483ms ease linear
+  Rotate runner__leftFoot from -14.975144963946263 to -48.532451410474216 from 483ms to 543ms ease linear
+  Rotate runner__leftFoot from -48.532451410474216 to -49.61846114062406 from 543ms to 604ms ease linear
+  Rotate runner__leftFoot from -49.61846114062406 to -16.804123345642815 from 604ms to 664ms ease linear
+  Rotate runner__leftFoot from -16.804123345642815 to 14.97514496394627 from 664ms to 725ms ease linear
+  Rotate runner__leftFoot from 14.97514496394627 to 7.423365833840577 from 725ms to 785ms ease linear
+  Rotate runner__leftFoot from 7.423365833840577 to 0.000000000000013027551975274565 from 785ms to 845ms ease linear
+  Rotate runner__leftFoot from 0.000000000000013027551975274565 to -7.423365833840577 from 845ms to 906ms ease linear
+  Rotate runner__leftFoot from -7.423365833840577 to -14.975144963946258 from 906ms to 966ms ease linear
+  Rotate runner__leftFoot from -14.975144963946258 to -48.53245141047418 from 966ms to 1027ms ease linear
+  Rotate runner__leftFoot from -48.53245141047418 to -49.61846114062409 from 1027ms to 1087ms ease linear
+  Rotate runner__leftFoot from -49.61846114062409 to -16.80412334564285 from 1087ms to 1147ms ease linear
+  Rotate runner__leftFoot from -16.80412334564285 to 14.97514496394627 from 1147ms to 1208ms ease linear
+  Rotate runner__leftFoot from 14.97514496394627 to 7.423365833840591 from 1208ms to 1268ms ease linear
+  Rotate runner__leftFoot from 7.423365833840591 to 0 from 1268ms to 1329ms ease linear
+  Rotate runner__leftFoot from 0 to 0 from 1329ms to 1389ms ease linear
+  Rotate runner__leftFoot from 0 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__leftFoot from 0 to -18.132299199849037 from 1450ms to 1505ms ease linear
+  Rotate runner__leftFoot from -18.132299199849037 to -30.811500027660273 from 1505ms to 1560ms ease linear
+  Rotate runner__leftFoot from -30.811500027660273 to -35.89419844989597 from 1560ms to 1615ms ease linear
+  Rotate runner__leftFoot from -35.89419844989597 to -29.150378316692514 from 1615ms to 1670ms ease linear
+  Rotate runner__leftFoot from -29.150378316692514 to -30.149809056335076 from 1670ms to 1725ms ease linear
+  Rotate runner__leftFoot from -30.149809056335076 to -34.25207234288834 from 1725ms to 1780ms ease linear
+  Rotate runner__leftFoot from -34.25207234288834 to -38.160354248811174 from 1780ms to 1835ms ease linear
+  Rotate runner__leftFoot from -38.160354248811174 to -40.95281890066442 from 1835ms to 1890ms ease linear
+  Rotate runner__leftFoot from -40.95281890066442 to -42.57270105351504 from 1890ms to 1945ms ease linear
+  Rotate runner__leftFoot from -42.57270105351504 to -43.100995530362205 from 1945ms to 2000ms ease linear
+  Rotate runner__leftFoot from -43.100995530362205 to -42.57270105351505 from 2000ms to 2055ms ease linear
+  Rotate runner__leftFoot from -42.57270105351505 to -40.95281890066441 from 2055ms to 2110ms ease linear
+  Rotate runner__leftFoot from -40.95281890066441 to -38.160354248811174 from 2110ms to 2165ms ease linear
+  Rotate runner__leftFoot from -38.160354248811174 to -34.25207234288833 from 2165ms to 2220ms ease linear
+  Rotate runner__leftFoot from -34.25207234288833 to -30.149809056335076 from 2220ms to 2275ms ease linear
+  Rotate runner__leftFoot from -30.149809056335076 to -29.150378316692525 from 2275ms to 2330ms ease linear
+  Rotate runner__leftFoot from -29.150378316692525 to -35.89419844989597 from 2330ms to 2385ms ease linear
+  Rotate runner__leftFoot from -35.89419844989597 to -30.811500027660266 from 2385ms to 2440ms ease linear
+  Rotate runner__leftFoot from -30.811500027660266 to -18.132299199849037 from 2440ms to 2495ms ease linear
+  Rotate runner__leftFoot from -18.132299199849037 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__leftFoot from 0 to -38.88143340834337 from 2550ms to 2655ms ease linear
+  Rotate runner__leftFoot from -38.88143340834337 to -26.66970906098132 from 2655ms to 2760ms ease linear
+  Rotate runner__leftFoot from -26.66970906098132 to -13.332877444856749 from 2760ms to 2865ms ease linear
+  Rotate runner__leftFoot from -13.332877444856749 to -23.817690422307578 from 2865ms to 2970ms ease linear
+  Rotate runner__leftFoot from -23.817690422307578 to -16.142304477543355 from 2970ms to 3075ms ease linear
+  Rotate runner__leftFoot from -16.142304477543355 to -9.856097822650575 from 3075ms to 3180ms ease linear
+  Rotate runner__leftFoot from -9.856097822650575 to -20.08847343308743 from 3180ms to 3285ms ease linear
+  Rotate runner__leftFoot from -20.08847343308743 to -29.823117890205847 from 3285ms to 3390ms ease linear
+  Rotate runner__leftFoot from -29.823117890205847 to -54.82095534236343 from 3390ms to 3495ms ease linear
+  Rotate runner__leftFoot from -54.82095534236343 to -54.045598354102694 from 3495ms to 3600ms ease linear
+  Rotate runner__leftFoot from -54.045598354102694 to -14.449013109685254 from 3600ms to 3705ms ease linear
+  Rotate runner__leftFoot from -14.449013109685254 to -23.817690422307578 from 3705ms to 3810ms ease linear
+  Rotate runner__leftFoot from -23.817690422307578 to -16.142304477543355 from 3810ms to 3915ms ease linear
+  Rotate runner__leftFoot from -16.142304477543355 to -9.856097822650575 from 3915ms to 4020ms ease linear
+  Rotate runner__leftFoot from -9.856097822650575 to -20.08847343308743 from 4020ms to 4125ms ease linear
+  Rotate runner__leftFoot from -20.08847343308743 to -29.823117890205847 from 4125ms to 4230ms ease linear
+  Rotate runner__leftFoot from -29.823117890205847 to -32.59157227577907 from 4230ms to 4335ms ease linear
+  Rotate runner__leftFoot from -32.59157227577907 to -44.803981833644556 from 4335ms to 4440ms ease linear
+  Rotate runner__leftFoot from -44.803981833644556 to -23.302706052708153 from 4440ms to 4545ms ease linear
+  Rotate runner__leftFoot from -23.302706052708153 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__leftFoot from 0 to -19.18762457825021 from 4650ms to 4712ms ease linear
+  Rotate runner__leftFoot from -19.18762457825021 to -18.930217474831295 from 4712ms to 4775ms ease linear
+  Rotate runner__leftFoot from -18.930217474831295 to -10.021253480348257 from 4775ms to 4837ms ease linear
+  Rotate runner__leftFoot from -10.021253480348257 to -5.291944450541298 from 4837ms to 4900ms ease linear
+  Rotate runner__leftFoot from -5.291944450541298 to -8.006398511019324 from 4900ms to 4962ms ease linear
+  Rotate runner__leftFoot from -8.006398511019324 to -9.856097822650575 from 4962ms to 5025ms ease linear
+  Rotate runner__leftFoot from -9.856097822650575 to -18.039002711179954 from 5025ms to 5087ms ease linear
+  Rotate runner__leftFoot from -18.039002711179954 to -25.67876723405884 from 5087ms to 5150ms ease linear
+  Rotate runner__leftFoot from -25.67876723405884 to -34.164863460375486 from 5150ms to 5212ms ease linear
+  Rotate runner__leftFoot from -34.164863460375486 to -32.966979123931864 from 5212ms to 5275ms ease linear
+  Rotate runner__leftFoot from -32.966979123931864 to -15.154071014809027 from 5275ms to 5337ms ease linear
+  Rotate runner__leftFoot from -15.154071014809027 to -5.291944450541298 from 5337ms to 5400ms ease linear
+  Rotate runner__leftFoot from -5.291944450541298 to -8.006398511019324 from 5400ms to 5462ms ease linear
+  Rotate runner__leftFoot from -8.006398511019324 to -9.856097822650575 from 5462ms to 5525ms ease linear
+  Rotate runner__leftFoot from -9.856097822650575 to -18.039002711179954 from 5525ms to 5587ms ease linear
+  Rotate runner__leftFoot from -18.039002711179954 to -25.67876723405884 from 5587ms to 5650ms ease linear
+  Rotate runner__leftFoot from -25.67876723405884 to -35.504762941490625 from 5650ms to 5712ms ease linear
+  Rotate runner__leftFoot from -35.504762941490625 to -42.026441818032055 from 5712ms to 5775ms ease linear
+  Rotate runner__leftFoot from -42.026441818032055 to -25.828835993496845 from 5775ms to 5837ms ease linear
+  Rotate runner__leftFoot from -25.828835993496845 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__leftFoot from 0 to -13.26312394333786 from 5900ms to 5983ms ease linear
+  Rotate runner__leftFoot from -13.26312394333786 to -24.077423759443707 from 5983ms to 6066ms ease linear
+  Rotate runner__leftFoot from -24.077423759443707 to -32.29790895771588 from 6066ms to 6150ms ease linear
+  Rotate runner__leftFoot from -32.29790895771588 to -37.74184720308323 from 6150ms to 6233ms ease linear
+  Rotate runner__leftFoot from -37.74184720308323 to -40.532188610874044 from 6233ms to 6316ms ease linear
+  Rotate runner__leftFoot from -40.532188610874044 to -41.314593495451874 from 6316ms to 6400ms ease linear
+  Rotate runner__leftFoot from -41.314593495451874 to -40.532188610874044 from 6400ms to 6500ms ease linear
+  Rotate runner__leftFoot from -40.532188610874044 to -37.74184720308323 from 6500ms to 6600ms ease linear
+  Rotate runner__leftFoot from -37.74184720308323 to -32.29790895771588 from 6600ms to 6700ms ease linear
+  Rotate runner__leftFoot from -32.29790895771588 to -24.077423759443707 from 6700ms to 6800ms ease linear
+  Rotate runner__leftFoot from -24.077423759443707 to -13.26312394333786 from 6800ms to 6900ms ease linear
+  Rotate runner__leftFoot from -13.26312394333786 to 0 from 6900ms to 7000ms ease linear
+  Object runner__leftFootView0 image
+    Center: 0,0
+    Parent: runner__leftFoot
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_84b232c07012e55ba88dc2f1489df5e3
+  End
+  Object runner__rightFoot group
+    Center: 0,65
+    Parent: runner__rightShin
+    Rotation: -0
+  End
+  Rotate runner__rightFoot from -0 to 0 from 0ms to 60ms ease linear
+  Rotate runner__rightFoot from 0 to 0 from 60ms to 120ms ease linear
+  Rotate runner__rightFoot from 0 to -7.423365833840575 from 120ms to 181ms ease linear
+  Rotate runner__rightFoot from -7.423365833840575 to -14.975144963946267 from 181ms to 241ms ease linear
+  Rotate runner__rightFoot from -14.975144963946267 to -48.53245141047421 from 241ms to 302ms ease linear
+  Rotate runner__rightFoot from -48.53245141047421 to -49.618461140624056 from 302ms to 362ms ease linear
+  Rotate runner__rightFoot from -49.618461140624056 to -16.80412334564285 from 362ms to 422ms ease linear
+  Rotate runner__rightFoot from -16.80412334564285 to 14.975144963946263 from 422ms to 483ms ease linear
+  Rotate runner__rightFoot from 14.975144963946263 to 7.42336583384057 from 483ms to 543ms ease linear
+  Rotate runner__rightFoot from 7.42336583384057 to -0.000000000000013027551975274565 from 543ms to 604ms ease linear
+  Rotate runner__rightFoot from -0.000000000000013027551975274565 to -7.423365833840577 from 604ms to 664ms ease linear
+  Rotate runner__rightFoot from -7.423365833840577 to -14.97514496394627 from 664ms to 725ms ease linear
+  Rotate runner__rightFoot from -14.97514496394627 to -48.53245141047421 from 725ms to 785ms ease linear
+  Rotate runner__rightFoot from -48.53245141047421 to -49.61846114062405 from 785ms to 845ms ease linear
+  Rotate runner__rightFoot from -49.61846114062405 to -16.80412334564287 from 845ms to 906ms ease linear
+  Rotate runner__rightFoot from -16.80412334564287 to 14.975144963946258 from 906ms to 966ms ease linear
+  Rotate runner__rightFoot from 14.975144963946258 to 7.423365833840563 from 966ms to 1027ms ease linear
+  Rotate runner__rightFoot from 7.423365833840563 to -0.00000000000002605510395054913 from 1027ms to 1087ms ease linear
+  Rotate runner__rightFoot from -0.00000000000002605510395054913 to -7.423365833840591 from 1087ms to 1147ms ease linear
+  Rotate runner__rightFoot from -7.423365833840591 to -14.97514496394627 from 1147ms to 1208ms ease linear
+  Rotate runner__rightFoot from -14.97514496394627 to -51.202416468545756 from 1208ms to 1268ms ease linear
+  Rotate runner__rightFoot from -51.202416468545756 to -69.12227109958215 from 1268ms to 1329ms ease linear
+  Rotate runner__rightFoot from -69.12227109958215 to -40.19092215475147 from 1329ms to 1389ms ease linear
+  Rotate runner__rightFoot from -40.19092215475147 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__rightFoot from 0 to -18.132299199849037 from 1450ms to 1505ms ease linear
+  Rotate runner__rightFoot from -18.132299199849037 to -30.811500027660273 from 1505ms to 1560ms ease linear
+  Rotate runner__rightFoot from -30.811500027660273 to -35.89419844989597 from 1560ms to 1615ms ease linear
+  Rotate runner__rightFoot from -35.89419844989597 to -24.717257795240428 from 1615ms to 1670ms ease linear
+  Rotate runner__rightFoot from -24.717257795240428 to -21.98717505865229 from 1670ms to 1725ms ease linear
+  Rotate runner__rightFoot from -21.98717505865229 to -20.988680144810587 from 1725ms to 1780ms ease linear
+  Rotate runner__rightFoot from -20.988680144810587 to -19.807361832602446 from 1780ms to 1835ms ease linear
+  Rotate runner__rightFoot from -19.807361832602446 to -18.529513821586377 from 1835ms to 1890ms ease linear
+  Rotate runner__rightFoot from -18.529513821586377 to -17.568423819543952 from 1890ms to 1945ms ease linear
+  Rotate runner__rightFoot from -17.568423819543952 to -17.215435845446876 from 1945ms to 2000ms ease linear
+  Rotate runner__rightFoot from -17.215435845446876 to -17.568423819543938 from 2000ms to 2055ms ease linear
+  Rotate runner__rightFoot from -17.568423819543938 to -18.529513821586363 from 2055ms to 2110ms ease linear
+  Rotate runner__rightFoot from -18.529513821586363 to -19.80736183260243 from 2110ms to 2165ms ease linear
+  Rotate runner__rightFoot from -19.80736183260243 to -20.988680144810587 from 2165ms to 2220ms ease linear
+  Rotate runner__rightFoot from -20.988680144810587 to -21.98717505865229 from 2220ms to 2275ms ease linear
+  Rotate runner__rightFoot from -21.98717505865229 to -24.717257795240435 from 2275ms to 2330ms ease linear
+  Rotate runner__rightFoot from -24.717257795240435 to -35.89419844989597 from 2330ms to 2385ms ease linear
+  Rotate runner__rightFoot from -35.89419844989597 to -30.811500027660266 from 2385ms to 2440ms ease linear
+  Rotate runner__rightFoot from -30.811500027660266 to -18.132299199849037 from 2440ms to 2495ms ease linear
+  Rotate runner__rightFoot from -18.132299199849037 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__rightFoot from 0 to -5.1505319127193365 from 2550ms to 2655ms ease linear
+  Rotate runner__rightFoot from -5.1505319127193365 to -6.9662029504679595 from 2655ms to 2760ms ease linear
+  Rotate runner__rightFoot from -6.9662029504679595 to -18.995511959674488 from 2760ms to 2865ms ease linear
+  Rotate runner__rightFoot from -18.995511959674488 to -29.823117890205847 from 2865ms to 2970ms ease linear
+  Rotate runner__rightFoot from -29.823117890205847 to -54.82095534236343 from 2970ms to 3075ms ease linear
+  Rotate runner__rightFoot from -54.82095534236343 to -54.045598354102694 from 3075ms to 3180ms ease linear
+  Rotate runner__rightFoot from -54.045598354102694 to -14.449013109685254 from 3180ms to 3285ms ease linear
+  Rotate runner__rightFoot from -14.449013109685254 to -23.817690422307578 from 3285ms to 3390ms ease linear
+  Rotate runner__rightFoot from -23.817690422307578 to -16.142304477543355 from 3390ms to 3495ms ease linear
+  Rotate runner__rightFoot from -16.142304477543355 to -9.856097822650575 from 3495ms to 3600ms ease linear
+  Rotate runner__rightFoot from -9.856097822650575 to -20.08847343308743 from 3600ms to 3705ms ease linear
+  Rotate runner__rightFoot from -20.08847343308743 to -29.823117890205847 from 3705ms to 3810ms ease linear
+  Rotate runner__rightFoot from -29.823117890205847 to -54.82095534236344 from 3810ms to 3915ms ease linear
+  Rotate runner__rightFoot from -54.82095534236344 to -54.045598354102694 from 3915ms to 4020ms ease linear
+  Rotate runner__rightFoot from -54.045598354102694 to -14.449013109685254 from 4020ms to 4125ms ease linear
+  Rotate runner__rightFoot from -14.449013109685254 to -23.817690422307578 from 4125ms to 4230ms ease linear
+  Rotate runner__rightFoot from -23.817690422307578 to -19.19800353708267 from 4230ms to 4335ms ease linear
+  Rotate runner__rightFoot from -19.19800353708267 to -6.9662029504679595 from 4335ms to 4440ms ease linear
+  Rotate runner__rightFoot from -6.9662029504679595 to -5.1505319127193365 from 4440ms to 4545ms ease linear
+  Rotate runner__rightFoot from -5.1505319127193365 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__rightFoot from 0 to -5.1505319127193365 from 4650ms to 4712ms ease linear
+  Rotate runner__rightFoot from -5.1505319127193365 to -6.9662029504679595 from 4712ms to 4775ms ease linear
+  Rotate runner__rightFoot from -6.9662029504679595 to -16.953179031028515 from 4775ms to 4837ms ease linear
+  Rotate runner__rightFoot from -16.953179031028515 to -25.67876723405884 from 4837ms to 4900ms ease linear
+  Rotate runner__rightFoot from -25.67876723405884 to -34.164863460375486 from 4900ms to 4962ms ease linear
+  Rotate runner__rightFoot from -34.164863460375486 to -32.966979123931864 from 4962ms to 5025ms ease linear
+  Rotate runner__rightFoot from -32.966979123931864 to -15.154071014809027 from 5025ms to 5087ms ease linear
+  Rotate runner__rightFoot from -15.154071014809027 to -5.291944450541298 from 5087ms to 5150ms ease linear
+  Rotate runner__rightFoot from -5.291944450541298 to -8.006398511019324 from 5150ms to 5212ms ease linear
+  Rotate runner__rightFoot from -8.006398511019324 to -9.856097822650575 from 5212ms to 5275ms ease linear
+  Rotate runner__rightFoot from -9.856097822650575 to -18.039002711179954 from 5275ms to 5337ms ease linear
+  Rotate runner__rightFoot from -18.039002711179954 to -25.67876723405884 from 5337ms to 5400ms ease linear
+  Rotate runner__rightFoot from -25.67876723405884 to -34.164863460375486 from 5400ms to 5462ms ease linear
+  Rotate runner__rightFoot from -34.164863460375486 to -32.966979123931864 from 5462ms to 5525ms ease linear
+  Rotate runner__rightFoot from -32.966979123931864 to -15.154071014809027 from 5525ms to 5587ms ease linear
+  Rotate runner__rightFoot from -15.154071014809027 to -5.291944450541298 from 5587ms to 5650ms ease linear
+  Rotate runner__rightFoot from -5.291944450541298 to -6.96546809500672 from 5650ms to 5712ms ease linear
+  Rotate runner__rightFoot from -6.96546809500672 to -6.9662029504679595 from 5712ms to 5775ms ease linear
+  Rotate runner__rightFoot from -6.9662029504679595 to -5.1505319127193365 from 5775ms to 5837ms ease linear
+  Rotate runner__rightFoot from -5.1505319127193365 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__rightFoot from 0 to -13.26312394333786 from 5900ms to 5983ms ease linear
+  Rotate runner__rightFoot from -13.26312394333786 to -24.077423759443707 from 5983ms to 6066ms ease linear
+  Rotate runner__rightFoot from -24.077423759443707 to -32.29790895771588 from 6066ms to 6150ms ease linear
+  Rotate runner__rightFoot from -32.29790895771588 to -37.74184720308323 from 6150ms to 6233ms ease linear
+  Rotate runner__rightFoot from -37.74184720308323 to -40.532188610874044 from 6233ms to 6316ms ease linear
+  Rotate runner__rightFoot from -40.532188610874044 to -41.314593495451874 from 6316ms to 6400ms ease linear
+  Rotate runner__rightFoot from -41.314593495451874 to -40.532188610874044 from 6400ms to 6500ms ease linear
+  Rotate runner__rightFoot from -40.532188610874044 to -37.74184720308323 from 6500ms to 6600ms ease linear
+  Rotate runner__rightFoot from -37.74184720308323 to -32.29790895771588 from 6600ms to 6700ms ease linear
+  Rotate runner__rightFoot from -32.29790895771588 to -24.077423759443707 from 6700ms to 6800ms ease linear
+  Rotate runner__rightFoot from -24.077423759443707 to -13.26312394333786 from 6800ms to 6900ms ease linear
+  Rotate runner__rightFoot from -13.26312394333786 to 0 from 6900ms to 7000ms ease linear
+  Object runner__rightFootView0 image
+    Center: 0,0
+    Parent: runner__rightFoot
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_84b232c07012e55ba88dc2f1489df5e3
+  End
+  Object runner__leftArmYaw group
+    Center: 52,0
+    Parent: runner
+  End
+  Object runner__leftArm image
+    Center: -62,-26
+    Parent: runner__leftArmYaw
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_d29a9a824fb863f2e6cb11db28f2106e
+  End
+  Rotate runner__leftArm from 0 to -1.553300858899107 from 0ms to 60ms ease linear
+  Rotate runner__leftArm from -1.553300858899107 to 11.999999999999998 from 60ms to 120ms ease linear
+  Rotate runner__leftArm from 11.999999999999998 to 48.88782463805517 from 120ms to 181ms ease linear
+  Rotate runner__leftArm from 48.88782463805517 to 72 from 181ms to 241ms ease linear
+  Rotate runner__leftArm from 72 to 57.941125496954285 from 241ms to 302ms ease linear
+  Rotate runner__leftArm from 57.941125496954285 to 24.000000000000007 from 302ms to 362ms ease linear
+  Rotate runner__leftArm from 24.000000000000007 to -9.941125496954271 from 362ms to 422ms ease linear
+  Rotate runner__leftArm from -9.941125496954271 to -24 from 422ms to 483ms ease linear
+  Rotate runner__leftArm from -24 to -9.941125496954285 from 483ms to 543ms ease linear
+  Rotate runner__leftArm from -9.941125496954285 to 23.999999999999986 from 543ms to 604ms ease linear
+  Rotate runner__leftArm from 23.999999999999986 to 57.94112549695424 from 604ms to 664ms ease linear
+  Rotate runner__leftArm from 57.94112549695424 to 72 from 664ms to 725ms ease linear
+  Rotate runner__leftArm from 72 to 57.941125496954264 from 725ms to 785ms ease linear
+  Rotate runner__leftArm from 57.941125496954264 to 24.00000000000002 from 785ms to 845ms ease linear
+  Rotate runner__leftArm from 24.00000000000002 to -9.941125496954236 from 845ms to 906ms ease linear
+  Rotate runner__leftArm from -9.941125496954236 to -24 from 906ms to 966ms ease linear
+  Rotate runner__leftArm from -24 to -9.941125496954271 from 966ms to 1027ms ease linear
+  Rotate runner__leftArm from -9.941125496954271 to 23.999999999999975 from 1027ms to 1087ms ease linear
+  Rotate runner__leftArm from 23.999999999999975 to 57.94112549695423 from 1087ms to 1147ms ease linear
+  Rotate runner__leftArm from 57.94112549695423 to 72 from 1147ms to 1208ms ease linear
+  Rotate runner__leftArm from 72 to 48.887824638055164 from 1208ms to 1268ms ease linear
+  Rotate runner__leftArm from 48.887824638055164 to 12.000000000000059 from 1268ms to 1329ms ease linear
+  Rotate runner__leftArm from 12.000000000000059 to -1.5533008588990982 from 1329ms to 1389ms ease linear
+  Rotate runner__leftArm from -1.5533008588990982 to -0 from 1389ms to 1450ms ease linear
+  Rotate runner__leftArm from -0 to 7.777777777777779 from 1450ms to 1505ms ease linear
+  Rotate runner__leftArm from 7.777777777777779 to 22.222222222222225 from 1505ms to 1560ms ease linear
+  Rotate runner__leftArm from 22.222222222222225 to 30 from 1560ms to 1615ms ease linear
+  Rotate runner__leftArm from 30 to -6.381734425871777 from 1615ms to 1670ms ease linear
+  Rotate runner__leftArm from -6.381734425871777 to -25.885556500562643 from 1670ms to 1725ms ease linear
+  Rotate runner__leftArm from -25.885556500562643 to -38.046706035472866 from 1725ms to 1780ms ease linear
+  Rotate runner__leftArm from -38.046706035472866 to -46.49646882867249 from 1780ms to 1835ms ease linear
+  Rotate runner__leftArm from -46.49646882867249 to -52.345606552593914 from 1835ms to 1890ms ease linear
+  Rotate runner__leftArm from -52.345606552593914 to -55.83672948988179 from 1890ms to 1945ms ease linear
+  Rotate runner__leftArm from -55.83672948988179 to -57 from 1945ms to 2000ms ease linear
+  Rotate runner__leftArm from -57 to -55.83672948988178 from 2000ms to 2055ms ease linear
+  Rotate runner__leftArm from -55.83672948988178 to -52.34560655259392 from 2055ms to 2110ms ease linear
+  Rotate runner__leftArm from -52.34560655259392 to -46.49646882867249 from 2110ms to 2165ms ease linear
+  Rotate runner__leftArm from -46.49646882867249 to -38.046706035472866 from 2165ms to 2220ms ease linear
+  Rotate runner__leftArm from -38.046706035472866 to -25.885556500562625 from 2220ms to 2275ms ease linear
+  Rotate runner__leftArm from -25.885556500562625 to -6.381734425871718 from 2275ms to 2330ms ease linear
+  Rotate runner__leftArm from -6.381734425871718 to 30 from 2330ms to 2385ms ease linear
+  Rotate runner__leftArm from 30 to 22.222222222222218 from 2385ms to 2440ms ease linear
+  Rotate runner__leftArm from 22.222222222222218 to 7.777777777777791 from 2440ms to 2495ms ease linear
+  Rotate runner__leftArm from 7.777777777777791 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__leftArm from 0 to -2.87262129857035 from 2550ms to 2655ms ease linear
+  Rotate runner__leftArm from -2.87262129857035 to -0.0000000000000007960204194457795 from 2655ms to 2760ms ease linear
+  Rotate runner__leftArm from -0.0000000000000007960204194457795 to 15.512155012279885 from 2760ms to 2865ms ease linear
+  Rotate runner__leftArm from 15.512155012279885 to 26 from 2865ms to 2970ms ease linear
+  Rotate runner__leftArm from 26 to 18.38477631085024 from 2970ms to 3075ms ease linear
+  Rotate runner__leftArm from 18.38477631085024 to 0.000000000000004776122516674677 from 3075ms to 3180ms ease linear
+  Rotate runner__leftArm from 0.000000000000004776122516674677 to -18.38477631085023 from 3180ms to 3285ms ease linear
+  Rotate runner__leftArm from -18.38477631085023 to -26 from 3285ms to 3390ms ease linear
+  Rotate runner__leftArm from -26 to -18.38477631085024 from 3390ms to 3495ms ease linear
+  Rotate runner__leftArm from -18.38477631085024 to -0.000000000000007960204194457796 from 3495ms to 3600ms ease linear
+  Rotate runner__leftArm from -0.000000000000007960204194457796 to 18.384776310850214 from 3600ms to 3705ms ease linear
+  Rotate runner__leftArm from 18.384776310850214 to 26 from 3705ms to 3810ms ease linear
+  Rotate runner__leftArm from 26 to 18.384776310850224 from 3810ms to 3915ms ease linear
+  Rotate runner__leftArm from 18.384776310850224 to 0.000000000000011144285872240914 from 3915ms to 4020ms ease linear
+  Rotate runner__leftArm from 0.000000000000011144285872240914 to -18.38477631085021 from 4020ms to 4125ms ease linear
+  Rotate runner__leftArm from -18.38477631085021 to -26 from 4125ms to 4230ms ease linear
+  Rotate runner__leftArm from -26 to -15.51215501227988 from 4230ms to 4335ms ease linear
+  Rotate runner__leftArm from -15.51215501227988 to -0.000000000000007164183775012016 from 4335ms to 4440ms ease linear
+  Rotate runner__leftArm from -0.000000000000007164183775012016 to 2.872621298570345 from 4440ms to 4545ms ease linear
+  Rotate runner__leftArm from 2.872621298570345 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__leftArm from 0 to -2.87262129857035 from 4650ms to 4712ms ease linear
+  Rotate runner__leftArm from -2.87262129857035 to -0.0000000000000007960204194457795 from 4712ms to 4775ms ease linear
+  Rotate runner__leftArm from -0.0000000000000007960204194457795 to 15.512155012279885 from 4775ms to 4837ms ease linear
+  Rotate runner__leftArm from 15.512155012279885 to 26 from 4837ms to 4900ms ease linear
+  Rotate runner__leftArm from 26 to 18.38477631085024 from 4900ms to 4962ms ease linear
+  Rotate runner__leftArm from 18.38477631085024 to 0.000000000000004776122516674677 from 4962ms to 5025ms ease linear
+  Rotate runner__leftArm from 0.000000000000004776122516674677 to -18.38477631085023 from 5025ms to 5087ms ease linear
+  Rotate runner__leftArm from -18.38477631085023 to -26 from 5087ms to 5150ms ease linear
+  Rotate runner__leftArm from -26 to -18.38477631085024 from 5150ms to 5212ms ease linear
+  Rotate runner__leftArm from -18.38477631085024 to -0.000000000000007960204194457796 from 5212ms to 5275ms ease linear
+  Rotate runner__leftArm from -0.000000000000007960204194457796 to 18.384776310850214 from 5275ms to 5337ms ease linear
+  Rotate runner__leftArm from 18.384776310850214 to 26 from 5337ms to 5400ms ease linear
+  Rotate runner__leftArm from 26 to 18.384776310850224 from 5400ms to 5462ms ease linear
+  Rotate runner__leftArm from 18.384776310850224 to 0.000000000000011144285872240914 from 5462ms to 5525ms ease linear
+  Rotate runner__leftArm from 0.000000000000011144285872240914 to -18.38477631085021 from 5525ms to 5587ms ease linear
+  Rotate runner__leftArm from -18.38477631085021 to -26 from 5587ms to 5650ms ease linear
+  Rotate runner__leftArm from -26 to -15.51215501227988 from 5650ms to 5712ms ease linear
+  Rotate runner__leftArm from -15.51215501227988 to -0.000000000000007164183775012016 from 5712ms to 5775ms ease linear
+  Rotate runner__leftArm from -0.000000000000007164183775012016 to 2.872621298570345 from 5775ms to 5837ms ease linear
+  Rotate runner__leftArm from 2.872621298570345 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__leftArm from 0 to -3.8518518518518516 from 5900ms to 5983ms ease linear
+  Rotate runner__leftArm from -3.8518518518518516 to -13.481481481481481 from 5983ms to 6066ms ease linear
+  Rotate runner__leftArm from -13.481481481481481 to -26 from 6066ms to 6150ms ease linear
+  Rotate runner__leftArm from -26 to -38.51851851851852 from 6150ms to 6233ms ease linear
+  Rotate runner__leftArm from -38.51851851851852 to -48.14814814814815 from 6233ms to 6316ms ease linear
+  Rotate runner__leftArm from -48.14814814814815 to -52 from 6316ms to 6400ms ease linear
+  Rotate runner__leftArm from -52 to -48.148148148148145 from 6400ms to 6500ms ease linear
+  Rotate runner__leftArm from -48.148148148148145 to -38.51851851851852 from 6500ms to 6600ms ease linear
+  Rotate runner__leftArm from -38.51851851851852 to -26 from 6600ms to 6700ms ease linear
+  Rotate runner__leftArm from -26 to -13.481481481481481 from 6700ms to 6800ms ease linear
+  Rotate runner__leftArm from -13.481481481481481 to -3.8518518518518476 from 6800ms to 6900ms ease linear
+  Rotate runner__leftArm from -3.8518518518518476 to 0 from 6900ms to 7000ms ease linear
+  Object runner__leftForearm image
+    Center: 0,60
+    Parent: runner__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_d29a9a824fb863f2e6cb11db28f2106e
+  End
+  Rotate runner__leftForearm from 0 to -11.875 from 0ms to 60ms ease linear
+  Rotate runner__leftForearm from -11.875 to -38 from 60ms to 120ms ease linear
+  Rotate runner__leftForearm from -38 to -64.125 from 120ms to 181ms ease linear
+  Rotate runner__leftForearm from -64.125 to -76 from 181ms to 241ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 241ms to 302ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 302ms to 362ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 362ms to 422ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 422ms to 483ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 483ms to 543ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 543ms to 604ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 604ms to 664ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 664ms to 725ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 725ms to 785ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 785ms to 845ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 845ms to 906ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 906ms to 966ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 966ms to 1027ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 1027ms to 1087ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 1087ms to 1147ms ease linear
+  Rotate runner__leftForearm from -76 to -76 from 1147ms to 1208ms ease linear
+  Rotate runner__leftForearm from -76 to -64.125 from 1208ms to 1268ms ease linear
+  Rotate runner__leftForearm from -64.125 to -38 from 1268ms to 1329ms ease linear
+  Rotate runner__leftForearm from -38 to -11.875 from 1329ms to 1389ms ease linear
+  Rotate runner__leftForearm from -11.875 to -0 from 1389ms to 1450ms ease linear
+  Rotate runner__leftForearm from -0 to -0 from 1450ms to 1505ms ease linear
+  Rotate runner__leftForearm from -0 to -0 from 1505ms to 1560ms ease linear
+  Rotate runner__leftForearm from -0 to -0 from 1560ms to 1615ms ease linear
+  Rotate runner__leftForearm from -0 to -6.367346938775512 from 1615ms to 1670ms ease linear
+  Rotate runner__leftForearm from -6.367346938775512 to -11.755102040816327 from 1670ms to 1725ms ease linear
+  Rotate runner__leftForearm from -11.755102040816327 to -16.16326530612245 from 1725ms to 1780ms ease linear
+  Rotate runner__leftForearm from -16.16326530612245 to -19.591836734693878 from 1780ms to 1835ms ease linear
+  Rotate runner__leftForearm from -19.591836734693878 to -22.04081632653061 from 1835ms to 1890ms ease linear
+  Rotate runner__leftForearm from -22.04081632653061 to -23.510204081632658 from 1890ms to 1945ms ease linear
+  Rotate runner__leftForearm from -23.510204081632658 to -24 from 1945ms to 2000ms ease linear
+  Rotate runner__leftForearm from -24 to -23.51020408163265 from 2000ms to 2055ms ease linear
+  Rotate runner__leftForearm from -23.51020408163265 to -22.040816326530614 from 2055ms to 2110ms ease linear
+  Rotate runner__leftForearm from -22.040816326530614 to -19.591836734693878 from 2110ms to 2165ms ease linear
+  Rotate runner__leftForearm from -19.591836734693878 to -16.16326530612245 from 2165ms to 2220ms ease linear
+  Rotate runner__leftForearm from -16.16326530612245 to -11.755102040816322 from 2220ms to 2275ms ease linear
+  Rotate runner__leftForearm from -11.755102040816322 to -6.367346938775499 from 2275ms to 2330ms ease linear
+  Rotate runner__leftForearm from -6.367346938775499 to -0 from 2330ms to 2385ms ease linear
+  Rotate runner__leftForearm from -0 to -0 from 2385ms to 2440ms ease linear
+  Rotate runner__leftForearm from -0 to -0 from 2440ms to 2495ms ease linear
+  Rotate runner__leftForearm from -0 to -0 from 2495ms to 2550ms ease linear
+  Rotate runner__leftForearm from -0 to -2.8125 from 2550ms to 2655ms ease linear
+  Rotate runner__leftForearm from -2.8125 to -9 from 2655ms to 2760ms ease linear
+  Rotate runner__leftForearm from -9 to -15.1875 from 2760ms to 2865ms ease linear
+  Rotate runner__leftForearm from -15.1875 to -18 from 2865ms to 2970ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 2970ms to 3075ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3075ms to 3180ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3180ms to 3285ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3285ms to 3390ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3390ms to 3495ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3495ms to 3600ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3600ms to 3705ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3705ms to 3810ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3810ms to 3915ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 3915ms to 4020ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 4020ms to 4125ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 4125ms to 4230ms ease linear
+  Rotate runner__leftForearm from -18 to -15.1875 from 4230ms to 4335ms ease linear
+  Rotate runner__leftForearm from -15.1875 to -9 from 4335ms to 4440ms ease linear
+  Rotate runner__leftForearm from -9 to -2.8125 from 4440ms to 4545ms ease linear
+  Rotate runner__leftForearm from -2.8125 to -0 from 4545ms to 4650ms ease linear
+  Rotate runner__leftForearm from -0 to -2.8125 from 4650ms to 4712ms ease linear
+  Rotate runner__leftForearm from -2.8125 to -9 from 4712ms to 4775ms ease linear
+  Rotate runner__leftForearm from -9 to -15.1875 from 4775ms to 4837ms ease linear
+  Rotate runner__leftForearm from -15.1875 to -18 from 4837ms to 4900ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 4900ms to 4962ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 4962ms to 5025ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5025ms to 5087ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5087ms to 5150ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5150ms to 5212ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5212ms to 5275ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5275ms to 5337ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5337ms to 5400ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5400ms to 5462ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5462ms to 5525ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5525ms to 5587ms ease linear
+  Rotate runner__leftForearm from -18 to -18 from 5587ms to 5650ms ease linear
+  Rotate runner__leftForearm from -18 to -15.1875 from 5650ms to 5712ms ease linear
+  Rotate runner__leftForearm from -15.1875 to -9 from 5712ms to 5775ms ease linear
+  Rotate runner__leftForearm from -9 to -2.8125 from 5775ms to 5837ms ease linear
+  Rotate runner__leftForearm from -2.8125 to -0 from 5837ms to 5900ms ease linear
+  Rotate runner__leftForearm from -0 to 1.3333333333333333 from 5900ms to 5983ms ease linear
+  Rotate runner__leftForearm from 1.3333333333333333 to 4.666666666666666 from 5983ms to 6066ms ease linear
+  Rotate runner__leftForearm from 4.666666666666666 to 9 from 6066ms to 6150ms ease linear
+  Rotate runner__leftForearm from 9 to 13.333333333333332 from 6150ms to 6233ms ease linear
+  Rotate runner__leftForearm from 13.333333333333332 to 16.666666666666668 from 6233ms to 6316ms ease linear
+  Rotate runner__leftForearm from 16.666666666666668 to 18 from 6316ms to 6400ms ease linear
+  Rotate runner__leftForearm from 18 to 16.666666666666668 from 6400ms to 6500ms ease linear
+  Rotate runner__leftForearm from 16.666666666666668 to 13.333333333333334 from 6500ms to 6600ms ease linear
+  Rotate runner__leftForearm from 13.333333333333334 to 9 from 6600ms to 6700ms ease linear
+  Rotate runner__leftForearm from 9 to 4.666666666666668 from 6700ms to 6800ms ease linear
+  Rotate runner__leftForearm from 4.666666666666668 to 1.3333333333333321 from 6800ms to 6900ms ease linear
+  Rotate runner__leftForearm from 1.3333333333333321 to 0 from 6900ms to 7000ms ease linear
+  Object runner__leftHand image
+    Center: 0,76
+    Parent: runner__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_2b67c2495ee9262df68a92087d237dfc
+  End
+  Object runner__rightArmYaw group
+    Center: -52,0
+    Parent: runner
+  End
+  Object runner__rightArm image
+    Center: 62,-26
+    Parent: runner__rightArmYaw
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_d29a9a824fb863f2e6cb11db28f2106e
+  End
+  Rotate runner__rightArm from 0 to 9.053300858899107 from 0ms to 60ms ease linear
+  Rotate runner__rightArm from 9.053300858899107 to 12.000000000000002 from 60ms to 120ms ease linear
+  Rotate runner__rightArm from 12.000000000000002 to -8.387824638055172 from 120ms to 181ms ease linear
+  Rotate runner__rightArm from -8.387824638055172 to -24 from 181ms to 241ms ease linear
+  Rotate runner__rightArm from -24 to -9.941125496954285 from 241ms to 302ms ease linear
+  Rotate runner__rightArm from -9.941125496954285 to 23.999999999999993 from 302ms to 362ms ease linear
+  Rotate runner__rightArm from 23.999999999999993 to 57.94112549695427 from 362ms to 422ms ease linear
+  Rotate runner__rightArm from 57.94112549695427 to 72 from 422ms to 483ms ease linear
+  Rotate runner__rightArm from 72 to 57.941125496954285 from 483ms to 543ms ease linear
+  Rotate runner__rightArm from 57.941125496954285 to 24.000000000000014 from 543ms to 604ms ease linear
+  Rotate runner__rightArm from 24.000000000000014 to -9.941125496954243 from 604ms to 664ms ease linear
+  Rotate runner__rightArm from -9.941125496954243 to -24 from 664ms to 725ms ease linear
+  Rotate runner__rightArm from -24 to -9.941125496954264 from 725ms to 785ms ease linear
+  Rotate runner__rightArm from -9.941125496954264 to 23.99999999999998 from 785ms to 845ms ease linear
+  Rotate runner__rightArm from 23.99999999999998 to 57.941125496954236 from 845ms to 906ms ease linear
+  Rotate runner__rightArm from 57.941125496954236 to 72 from 906ms to 966ms ease linear
+  Rotate runner__rightArm from 72 to 57.94112549695427 from 966ms to 1027ms ease linear
+  Rotate runner__rightArm from 57.94112549695427 to 24.000000000000025 from 1027ms to 1087ms ease linear
+  Rotate runner__rightArm from 24.000000000000025 to -9.941125496954228 from 1087ms to 1147ms ease linear
+  Rotate runner__rightArm from -9.941125496954228 to -24 from 1147ms to 1208ms ease linear
+  Rotate runner__rightArm from -24 to -8.387824638055166 from 1208ms to 1268ms ease linear
+  Rotate runner__rightArm from -8.387824638055166 to 11.999999999999941 from 1268ms to 1329ms ease linear
+  Rotate runner__rightArm from 11.999999999999941 to 9.053300858899098 from 1329ms to 1389ms ease linear
+  Rotate runner__rightArm from 9.053300858899098 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__rightArm from 0 to 7.777777777777779 from 1450ms to 1505ms ease linear
+  Rotate runner__rightArm from 7.777777777777779 to 22.222222222222225 from 1505ms to 1560ms ease linear
+  Rotate runner__rightArm from 22.222222222222225 to 30 from 1560ms to 1615ms ease linear
+  Rotate runner__rightArm from 30 to -28.136836466688113 from 1615ms to 1670ms ease linear
+  Rotate runner__rightArm from -28.136836466688113 to -66.0488218066851 from 1670ms to 1725ms ease linear
+  Rotate runner__rightArm from -66.0488218066851 to -93.27119583139125 from 1725ms to 1780ms ease linear
+  Rotate runner__rightArm from -93.27119583139125 to -113.43524433887657 from 1780ms to 1835ms ease linear
+  Rotate runner__rightArm from -113.43524433887657 to -127.65172900157351 from 1835ms to 1890ms ease linear
+  Rotate runner__rightArm from -127.65172900157351 to -136.1632601021267 from 1890ms to 1945ms ease linear
+  Rotate runner__rightArm from -136.1632601021267 to -139 from 1945ms to 2000ms ease linear
+  Rotate runner__rightArm from -139 to -136.16326010212669 from 2000ms to 2055ms ease linear
+  Rotate runner__rightArm from -136.16326010212669 to -127.65172900157353 from 2055ms to 2110ms ease linear
+  Rotate runner__rightArm from -127.65172900157353 to -113.43524433887657 from 2110ms to 2165ms ease linear
+  Rotate runner__rightArm from -113.43524433887657 to -93.27119583139125 from 2165ms to 2220ms ease linear
+  Rotate runner__rightArm from -93.27119583139125 to -66.04882180668507 from 2220ms to 2275ms ease linear
+  Rotate runner__rightArm from -66.04882180668507 to -28.13683646668801 from 2275ms to 2330ms ease linear
+  Rotate runner__rightArm from -28.13683646668801 to 30 from 2330ms to 2385ms ease linear
+  Rotate runner__rightArm from 30 to 22.222222222222218 from 2385ms to 2440ms ease linear
+  Rotate runner__rightArm from 22.222222222222218 to 7.777777777777791 from 2440ms to 2495ms ease linear
+  Rotate runner__rightArm from 7.777777777777791 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__rightArm from 0 to 2.87262129857035 from 2550ms to 2655ms ease linear
+  Rotate runner__rightArm from 2.87262129857035 to 0.0000000000000007960204194457795 from 2655ms to 2760ms ease linear
+  Rotate runner__rightArm from 0.0000000000000007960204194457795 to -15.512155012279885 from 2760ms to 2865ms ease linear
+  Rotate runner__rightArm from -15.512155012279885 to -26 from 2865ms to 2970ms ease linear
+  Rotate runner__rightArm from -26 to -18.38477631085024 from 2970ms to 3075ms ease linear
+  Rotate runner__rightArm from -18.38477631085024 to -0.000000000000004776122516674677 from 3075ms to 3180ms ease linear
+  Rotate runner__rightArm from -0.000000000000004776122516674677 to 18.38477631085023 from 3180ms to 3285ms ease linear
+  Rotate runner__rightArm from 18.38477631085023 to 26 from 3285ms to 3390ms ease linear
+  Rotate runner__rightArm from 26 to 18.38477631085024 from 3390ms to 3495ms ease linear
+  Rotate runner__rightArm from 18.38477631085024 to 0.000000000000007960204194457796 from 3495ms to 3600ms ease linear
+  Rotate runner__rightArm from 0.000000000000007960204194457796 to -18.384776310850214 from 3600ms to 3705ms ease linear
+  Rotate runner__rightArm from -18.384776310850214 to -26 from 3705ms to 3810ms ease linear
+  Rotate runner__rightArm from -26 to -18.384776310850224 from 3810ms to 3915ms ease linear
+  Rotate runner__rightArm from -18.384776310850224 to -0.000000000000011144285872240914 from 3915ms to 4020ms ease linear
+  Rotate runner__rightArm from -0.000000000000011144285872240914 to 18.38477631085021 from 4020ms to 4125ms ease linear
+  Rotate runner__rightArm from 18.38477631085021 to 26 from 4125ms to 4230ms ease linear
+  Rotate runner__rightArm from 26 to 15.51215501227988 from 4230ms to 4335ms ease linear
+  Rotate runner__rightArm from 15.51215501227988 to 0.000000000000007164183775012016 from 4335ms to 4440ms ease linear
+  Rotate runner__rightArm from 0.000000000000007164183775012016 to -2.872621298570345 from 4440ms to 4545ms ease linear
+  Rotate runner__rightArm from -2.872621298570345 to -0 from 4545ms to 4650ms ease linear
+  Rotate runner__rightArm from -0 to 2.87262129857035 from 4650ms to 4712ms ease linear
+  Rotate runner__rightArm from 2.87262129857035 to 0.0000000000000007960204194457795 from 4712ms to 4775ms ease linear
+  Rotate runner__rightArm from 0.0000000000000007960204194457795 to -15.512155012279885 from 4775ms to 4837ms ease linear
+  Rotate runner__rightArm from -15.512155012279885 to -26 from 4837ms to 4900ms ease linear
+  Rotate runner__rightArm from -26 to -18.38477631085024 from 4900ms to 4962ms ease linear
+  Rotate runner__rightArm from -18.38477631085024 to -0.000000000000004776122516674677 from 4962ms to 5025ms ease linear
+  Rotate runner__rightArm from -0.000000000000004776122516674677 to 18.38477631085023 from 5025ms to 5087ms ease linear
+  Rotate runner__rightArm from 18.38477631085023 to 26 from 5087ms to 5150ms ease linear
+  Rotate runner__rightArm from 26 to 18.38477631085024 from 5150ms to 5212ms ease linear
+  Rotate runner__rightArm from 18.38477631085024 to 0.000000000000007960204194457796 from 5212ms to 5275ms ease linear
+  Rotate runner__rightArm from 0.000000000000007960204194457796 to -18.384776310850214 from 5275ms to 5337ms ease linear
+  Rotate runner__rightArm from -18.384776310850214 to -26 from 5337ms to 5400ms ease linear
+  Rotate runner__rightArm from -26 to -18.384776310850224 from 5400ms to 5462ms ease linear
+  Rotate runner__rightArm from -18.384776310850224 to -0.000000000000011144285872240914 from 5462ms to 5525ms ease linear
+  Rotate runner__rightArm from -0.000000000000011144285872240914 to 18.38477631085021 from 5525ms to 5587ms ease linear
+  Rotate runner__rightArm from 18.38477631085021 to 26 from 5587ms to 5650ms ease linear
+  Rotate runner__rightArm from 26 to 15.51215501227988 from 5650ms to 5712ms ease linear
+  Rotate runner__rightArm from 15.51215501227988 to 0.000000000000007164183775012016 from 5712ms to 5775ms ease linear
+  Rotate runner__rightArm from 0.000000000000007164183775012016 to -2.872621298570345 from 5775ms to 5837ms ease linear
+  Rotate runner__rightArm from -2.872621298570345 to -0 from 5837ms to 5900ms ease linear
+  Rotate runner__rightArm from -0 to -3.8518518518518516 from 5900ms to 5983ms ease linear
+  Rotate runner__rightArm from -3.8518518518518516 to -13.481481481481481 from 5983ms to 6066ms ease linear
+  Rotate runner__rightArm from -13.481481481481481 to -26 from 6066ms to 6150ms ease linear
+  Rotate runner__rightArm from -26 to -38.51851851851852 from 6150ms to 6233ms ease linear
+  Rotate runner__rightArm from -38.51851851851852 to -48.14814814814815 from 6233ms to 6316ms ease linear
+  Rotate runner__rightArm from -48.14814814814815 to -52 from 6316ms to 6400ms ease linear
+  Rotate runner__rightArm from -52 to -48.148148148148145 from 6400ms to 6500ms ease linear
+  Rotate runner__rightArm from -48.148148148148145 to -38.51851851851852 from 6500ms to 6600ms ease linear
+  Rotate runner__rightArm from -38.51851851851852 to -26 from 6600ms to 6700ms ease linear
+  Rotate runner__rightArm from -26 to -13.481481481481481 from 6700ms to 6800ms ease linear
+  Rotate runner__rightArm from -13.481481481481481 to -3.8518518518518476 from 6800ms to 6900ms ease linear
+  Rotate runner__rightArm from -3.8518518518518476 to 0 from 6900ms to 7000ms ease linear
+  Object runner__rightForearm image
+    Center: 0,60
+    Parent: runner__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_d29a9a824fb863f2e6cb11db28f2106e
+  End
+  Rotate runner__rightForearm from 0 to -11.875 from 0ms to 60ms ease linear
+  Rotate runner__rightForearm from -11.875 to -38 from 60ms to 120ms ease linear
+  Rotate runner__rightForearm from -38 to -64.125 from 120ms to 181ms ease linear
+  Rotate runner__rightForearm from -64.125 to -76 from 181ms to 241ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 241ms to 302ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 302ms to 362ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 362ms to 422ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 422ms to 483ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 483ms to 543ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 543ms to 604ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 604ms to 664ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 664ms to 725ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 725ms to 785ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 785ms to 845ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 845ms to 906ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 906ms to 966ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 966ms to 1027ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 1027ms to 1087ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 1087ms to 1147ms ease linear
+  Rotate runner__rightForearm from -76 to -76 from 1147ms to 1208ms ease linear
+  Rotate runner__rightForearm from -76 to -64.125 from 1208ms to 1268ms ease linear
+  Rotate runner__rightForearm from -64.125 to -38 from 1268ms to 1329ms ease linear
+  Rotate runner__rightForearm from -38 to -11.875 from 1329ms to 1389ms ease linear
+  Rotate runner__rightForearm from -11.875 to -0 from 1389ms to 1450ms ease linear
+  Rotate runner__rightForearm from -0 to -0 from 1450ms to 1505ms ease linear
+  Rotate runner__rightForearm from -0 to -0 from 1505ms to 1560ms ease linear
+  Rotate runner__rightForearm from -0 to -0 from 1560ms to 1615ms ease linear
+  Rotate runner__rightForearm from -0 to -6.367346938775512 from 1615ms to 1670ms ease linear
+  Rotate runner__rightForearm from -6.367346938775512 to -11.755102040816327 from 1670ms to 1725ms ease linear
+  Rotate runner__rightForearm from -11.755102040816327 to -16.16326530612245 from 1725ms to 1780ms ease linear
+  Rotate runner__rightForearm from -16.16326530612245 to -19.591836734693878 from 1780ms to 1835ms ease linear
+  Rotate runner__rightForearm from -19.591836734693878 to -22.04081632653061 from 1835ms to 1890ms ease linear
+  Rotate runner__rightForearm from -22.04081632653061 to -23.510204081632658 from 1890ms to 1945ms ease linear
+  Rotate runner__rightForearm from -23.510204081632658 to -24 from 1945ms to 2000ms ease linear
+  Rotate runner__rightForearm from -24 to -23.51020408163265 from 2000ms to 2055ms ease linear
+  Rotate runner__rightForearm from -23.51020408163265 to -22.040816326530614 from 2055ms to 2110ms ease linear
+  Rotate runner__rightForearm from -22.040816326530614 to -19.591836734693878 from 2110ms to 2165ms ease linear
+  Rotate runner__rightForearm from -19.591836734693878 to -16.16326530612245 from 2165ms to 2220ms ease linear
+  Rotate runner__rightForearm from -16.16326530612245 to -11.755102040816322 from 2220ms to 2275ms ease linear
+  Rotate runner__rightForearm from -11.755102040816322 to -6.367346938775499 from 2275ms to 2330ms ease linear
+  Rotate runner__rightForearm from -6.367346938775499 to -0 from 2330ms to 2385ms ease linear
+  Rotate runner__rightForearm from -0 to -0 from 2385ms to 2440ms ease linear
+  Rotate runner__rightForearm from -0 to -0 from 2440ms to 2495ms ease linear
+  Rotate runner__rightForearm from -0 to -0 from 2495ms to 2550ms ease linear
+  Rotate runner__rightForearm from -0 to -2.8125 from 2550ms to 2655ms ease linear
+  Rotate runner__rightForearm from -2.8125 to -9 from 2655ms to 2760ms ease linear
+  Rotate runner__rightForearm from -9 to -15.1875 from 2760ms to 2865ms ease linear
+  Rotate runner__rightForearm from -15.1875 to -18 from 2865ms to 2970ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 2970ms to 3075ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3075ms to 3180ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3180ms to 3285ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3285ms to 3390ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3390ms to 3495ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3495ms to 3600ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3600ms to 3705ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3705ms to 3810ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3810ms to 3915ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 3915ms to 4020ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 4020ms to 4125ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 4125ms to 4230ms ease linear
+  Rotate runner__rightForearm from -18 to -15.1875 from 4230ms to 4335ms ease linear
+  Rotate runner__rightForearm from -15.1875 to -9 from 4335ms to 4440ms ease linear
+  Rotate runner__rightForearm from -9 to -2.8125 from 4440ms to 4545ms ease linear
+  Rotate runner__rightForearm from -2.8125 to -0 from 4545ms to 4650ms ease linear
+  Rotate runner__rightForearm from -0 to -2.8125 from 4650ms to 4712ms ease linear
+  Rotate runner__rightForearm from -2.8125 to -9 from 4712ms to 4775ms ease linear
+  Rotate runner__rightForearm from -9 to -15.1875 from 4775ms to 4837ms ease linear
+  Rotate runner__rightForearm from -15.1875 to -18 from 4837ms to 4900ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 4900ms to 4962ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 4962ms to 5025ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5025ms to 5087ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5087ms to 5150ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5150ms to 5212ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5212ms to 5275ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5275ms to 5337ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5337ms to 5400ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5400ms to 5462ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5462ms to 5525ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5525ms to 5587ms ease linear
+  Rotate runner__rightForearm from -18 to -18 from 5587ms to 5650ms ease linear
+  Rotate runner__rightForearm from -18 to -15.1875 from 5650ms to 5712ms ease linear
+  Rotate runner__rightForearm from -15.1875 to -9 from 5712ms to 5775ms ease linear
+  Rotate runner__rightForearm from -9 to -2.8125 from 5775ms to 5837ms ease linear
+  Rotate runner__rightForearm from -2.8125 to -0 from 5837ms to 5900ms ease linear
+  Rotate runner__rightForearm from -0 to 1.3333333333333333 from 5900ms to 5983ms ease linear
+  Rotate runner__rightForearm from 1.3333333333333333 to 4.666666666666666 from 5983ms to 6066ms ease linear
+  Rotate runner__rightForearm from 4.666666666666666 to 9 from 6066ms to 6150ms ease linear
+  Rotate runner__rightForearm from 9 to 13.333333333333332 from 6150ms to 6233ms ease linear
+  Rotate runner__rightForearm from 13.333333333333332 to 16.666666666666668 from 6233ms to 6316ms ease linear
+  Rotate runner__rightForearm from 16.666666666666668 to 18 from 6316ms to 6400ms ease linear
+  Rotate runner__rightForearm from 18 to 16.666666666666668 from 6400ms to 6500ms ease linear
+  Rotate runner__rightForearm from 16.666666666666668 to 13.333333333333334 from 6500ms to 6600ms ease linear
+  Rotate runner__rightForearm from 13.333333333333334 to 9 from 6600ms to 6700ms ease linear
+  Rotate runner__rightForearm from 9 to 4.666666666666668 from 6700ms to 6800ms ease linear
+  Rotate runner__rightForearm from 4.666666666666668 to 1.3333333333333321 from 6800ms to 6900ms ease linear
+  Rotate runner__rightForearm from 1.3333333333333321 to 0 from 6900ms to 7000ms ease linear
+  Object runner__rightHand image
+    Center: 0,76
+    Parent: runner__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_91a40b7305ea939f69b0e1583760f95f
+  End
+  Object runner__body group
+    Center: 0,0
+    Parent: runner
+  End
+  Rotate runner__body from 0 to 1.875 from 0ms to 60ms ease linear
+  Rotate runner__body from 1.875 to 6 from 60ms to 120ms ease linear
+  Rotate runner__body from 6 to 10.125 from 120ms to 181ms ease linear
+  Rotate runner__body from 10.125 to 12 from 181ms to 241ms ease linear
+  Rotate runner__body from 12 to 12 from 241ms to 302ms ease linear
+  Rotate runner__body from 12 to 12 from 302ms to 362ms ease linear
+  Rotate runner__body from 12 to 12 from 362ms to 422ms ease linear
+  Rotate runner__body from 12 to 12 from 422ms to 483ms ease linear
+  Rotate runner__body from 12 to 12 from 483ms to 543ms ease linear
+  Rotate runner__body from 12 to 12 from 543ms to 604ms ease linear
+  Rotate runner__body from 12 to 12 from 604ms to 664ms ease linear
+  Rotate runner__body from 12 to 12 from 664ms to 725ms ease linear
+  Rotate runner__body from 12 to 12 from 725ms to 785ms ease linear
+  Rotate runner__body from 12 to 12 from 785ms to 845ms ease linear
+  Rotate runner__body from 12 to 12 from 845ms to 906ms ease linear
+  Rotate runner__body from 12 to 12 from 906ms to 966ms ease linear
+  Rotate runner__body from 12 to 12 from 966ms to 1027ms ease linear
+  Rotate runner__body from 12 to 12 from 1027ms to 1087ms ease linear
+  Rotate runner__body from 12 to 12 from 1087ms to 1147ms ease linear
+  Rotate runner__body from 12 to 12 from 1147ms to 1208ms ease linear
+  Rotate runner__body from 12 to 10.125 from 1208ms to 1268ms ease linear
+  Rotate runner__body from 10.125 to 6 from 1268ms to 1329ms ease linear
+  Rotate runner__body from 6 to 1.875 from 1329ms to 1389ms ease linear
+  Rotate runner__body from 1.875 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__body from 0 to 2.592592592592593 from 1450ms to 1505ms ease linear
+  Rotate runner__body from 2.592592592592593 to 7.407407407407408 from 1505ms to 1560ms ease linear
+  Rotate runner__body from 7.407407407407408 to 10 from 1560ms to 1615ms ease linear
+  Rotate runner__body from 10 to 1.5870409056617896 from 1615ms to 1670ms ease linear
+  Rotate runner__body from 1.5870409056617896 to -1.771375976378023 from 1670ms to 1725ms ease linear
+  Rotate runner__body from -1.771375976378023 to -3.253663916586193 from 1725ms to 1780ms ease linear
+  Rotate runner__body from -3.253663916586193 to -4.070251514319402 from 1780ms to 1835ms ease linear
+  Rotate runner__body from -4.070251514319402 to -4.5913926603884505 from 1835ms to 1890ms ease linear
+  Rotate runner__body from -4.5913926603884505 to -4.8979574490082145 from 1890ms to 1945ms ease linear
+  Rotate runner__body from -4.8979574490082145 to -5 from 1945ms to 2000ms ease linear
+  Rotate runner__body from -5 to -4.897957449008214 from 2000ms to 2055ms ease linear
+  Rotate runner__body from -4.897957449008214 to -4.591392660388451 from 2055ms to 2110ms ease linear
+  Rotate runner__body from -4.591392660388451 to -4.070251514319402 from 2110ms to 2165ms ease linear
+  Rotate runner__body from -4.070251514319402 to -3.253663916586193 from 2165ms to 2220ms ease linear
+  Rotate runner__body from -3.253663916586193 to -1.771375976378021 from 2220ms to 2275ms ease linear
+  Rotate runner__body from -1.771375976378021 to 1.5870409056618011 from 2275ms to 2330ms ease linear
+  Rotate runner__body from 1.5870409056618011 to 10 from 2330ms to 2385ms ease linear
+  Rotate runner__body from 10 to 7.407407407407406 from 2385ms to 2440ms ease linear
+  Rotate runner__body from 7.407407407407406 to 2.592592592592597 from 2440ms to 2495ms ease linear
+  Rotate runner__body from 2.592592592592597 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__body from 0 to 0.625 from 2550ms to 2655ms ease linear
+  Rotate runner__body from 0.625 to 2 from 2655ms to 2760ms ease linear
+  Rotate runner__body from 2 to 3.375 from 2760ms to 2865ms ease linear
+  Rotate runner__body from 3.375 to 4 from 2865ms to 2970ms ease linear
+  Rotate runner__body from 4 to 4 from 2970ms to 3075ms ease linear
+  Rotate runner__body from 4 to 4 from 3075ms to 3180ms ease linear
+  Rotate runner__body from 4 to 4 from 3180ms to 3285ms ease linear
+  Rotate runner__body from 4 to 4 from 3285ms to 3390ms ease linear
+  Rotate runner__body from 4 to 4 from 3390ms to 3495ms ease linear
+  Rotate runner__body from 4 to 4 from 3495ms to 3600ms ease linear
+  Rotate runner__body from 4 to 4 from 3600ms to 3705ms ease linear
+  Rotate runner__body from 4 to 4 from 3705ms to 3810ms ease linear
+  Rotate runner__body from 4 to 4 from 3810ms to 3915ms ease linear
+  Rotate runner__body from 4 to 4 from 3915ms to 4020ms ease linear
+  Rotate runner__body from 4 to 4 from 4020ms to 4125ms ease linear
+  Rotate runner__body from 4 to 4 from 4125ms to 4230ms ease linear
+  Rotate runner__body from 4 to 3.375 from 4230ms to 4335ms ease linear
+  Rotate runner__body from 3.375 to 2 from 4335ms to 4440ms ease linear
+  Rotate runner__body from 2 to 0.625 from 4440ms to 4545ms ease linear
+  Rotate runner__body from 0.625 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__body from 0 to 0.625 from 4650ms to 4712ms ease linear
+  Rotate runner__body from 0.625 to 2 from 4712ms to 4775ms ease linear
+  Rotate runner__body from 2 to 3.375 from 4775ms to 4837ms ease linear
+  Rotate runner__body from 3.375 to 4 from 4837ms to 4900ms ease linear
+  Rotate runner__body from 4 to 4 from 4900ms to 4962ms ease linear
+  Rotate runner__body from 4 to 4 from 4962ms to 5025ms ease linear
+  Rotate runner__body from 4 to 4 from 5025ms to 5087ms ease linear
+  Rotate runner__body from 4 to 4 from 5087ms to 5150ms ease linear
+  Rotate runner__body from 4 to 4 from 5150ms to 5212ms ease linear
+  Rotate runner__body from 4 to 4 from 5212ms to 5275ms ease linear
+  Rotate runner__body from 4 to 4 from 5275ms to 5337ms ease linear
+  Rotate runner__body from 4 to 4 from 5337ms to 5400ms ease linear
+  Rotate runner__body from 4 to 4 from 5400ms to 5462ms ease linear
+  Rotate runner__body from 4 to 4 from 5462ms to 5525ms ease linear
+  Rotate runner__body from 4 to 4 from 5525ms to 5587ms ease linear
+  Rotate runner__body from 4 to 4 from 5587ms to 5650ms ease linear
+  Rotate runner__body from 4 to 3.375 from 5650ms to 5712ms ease linear
+  Rotate runner__body from 3.375 to 2 from 5712ms to 5775ms ease linear
+  Rotate runner__body from 2 to 0.625 from 5775ms to 5837ms ease linear
+  Rotate runner__body from 0.625 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__body from 0 to 1.037037037037037 from 5900ms to 5983ms ease linear
+  Rotate runner__body from 1.037037037037037 to 3.6296296296296293 from 5983ms to 6066ms ease linear
+  Rotate runner__body from 3.6296296296296293 to 7 from 6066ms to 6150ms ease linear
+  Rotate runner__body from 7 to 10.37037037037037 from 6150ms to 6233ms ease linear
+  Rotate runner__body from 10.37037037037037 to 12.962962962962965 from 6233ms to 6316ms ease linear
+  Rotate runner__body from 12.962962962962965 to 14 from 6316ms to 6400ms ease linear
+  Rotate runner__body from 14 to 12.962962962962964 from 6400ms to 6500ms ease linear
+  Rotate runner__body from 12.962962962962964 to 10.37037037037037 from 6500ms to 6600ms ease linear
+  Rotate runner__body from 10.37037037037037 to 7 from 6600ms to 6700ms ease linear
+  Rotate runner__body from 7 to 3.6296296296296298 from 6700ms to 6800ms ease linear
+  Rotate runner__body from 3.6296296296296298 to 1.0370370370370345 from 6800ms to 6900ms ease linear
+  Rotate runner__body from 1.0370370370370345 to 0 from 6900ms to 7000ms ease linear
+  Object runner__bodyView0 image
+    Center: 0,0
+    Parent: runner__body
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_9043e5c623a1e3f9bd5b3e2f081ff3c6
+  End
+  Object runner__head group
+    Center: 0,-49
+    Parent: runner
+  End
+  Rotate runner__head from 0 to 0.84375 from 0ms to 60ms ease linear
+  Rotate runner__head from 0.84375 to 2.7 from 60ms to 120ms ease linear
+  Rotate runner__head from 2.7 to 4.55625 from 120ms to 181ms ease linear
+  Rotate runner__head from 4.55625 to 5.4 from 181ms to 241ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 241ms to 302ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 302ms to 362ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 362ms to 422ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 422ms to 483ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 483ms to 543ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 543ms to 604ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 604ms to 664ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 664ms to 725ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 725ms to 785ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 785ms to 845ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 845ms to 906ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 906ms to 966ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 966ms to 1027ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 1027ms to 1087ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 1087ms to 1147ms ease linear
+  Rotate runner__head from 5.4 to 5.4 from 1147ms to 1208ms ease linear
+  Rotate runner__head from 5.4 to 4.55625 from 1208ms to 1268ms ease linear
+  Rotate runner__head from 4.55625 to 2.7 from 1268ms to 1329ms ease linear
+  Rotate runner__head from 2.7 to 0.84375 from 1329ms to 1389ms ease linear
+  Rotate runner__head from 0.84375 to 0 from 1389ms to 1450ms ease linear
+  Rotate runner__head from 0 to 1.166666666666667 from 1450ms to 1505ms ease linear
+  Rotate runner__head from 1.166666666666667 to 3.333333333333334 from 1505ms to 1560ms ease linear
+  Rotate runner__head from 3.333333333333334 to 4.5 from 1560ms to 1615ms ease linear
+  Rotate runner__head from 4.5 to 0.7141684075478053 from 1615ms to 1670ms ease linear
+  Rotate runner__head from 0.7141684075478053 to -0.7971191893701104 from 1670ms to 1725ms ease linear
+  Rotate runner__head from -0.7971191893701104 to -1.464148762463787 from 1725ms to 1780ms ease linear
+  Rotate runner__head from -1.464148762463787 to -1.8316131814437309 from 1780ms to 1835ms ease linear
+  Rotate runner__head from -1.8316131814437309 to -2.066126697174803 from 1835ms to 1890ms ease linear
+  Rotate runner__head from -2.066126697174803 to -2.2040808520536967 from 1890ms to 1945ms ease linear
+  Rotate runner__head from -2.2040808520536967 to -2.25 from 1945ms to 2000ms ease linear
+  Rotate runner__head from -2.25 to -2.2040808520536963 from 2000ms to 2055ms ease linear
+  Rotate runner__head from -2.2040808520536963 to -2.0661266971748034 from 2055ms to 2110ms ease linear
+  Rotate runner__head from -2.0661266971748034 to -1.8316131814437309 from 2110ms to 2165ms ease linear
+  Rotate runner__head from -1.8316131814437309 to -1.464148762463787 from 2165ms to 2220ms ease linear
+  Rotate runner__head from -1.464148762463787 to -0.7971191893701095 from 2220ms to 2275ms ease linear
+  Rotate runner__head from -0.7971191893701095 to 0.7141684075478105 from 2275ms to 2330ms ease linear
+  Rotate runner__head from 0.7141684075478105 to 4.5 from 2330ms to 2385ms ease linear
+  Rotate runner__head from 4.5 to 3.3333333333333326 from 2385ms to 2440ms ease linear
+  Rotate runner__head from 3.3333333333333326 to 1.1666666666666687 from 2440ms to 2495ms ease linear
+  Rotate runner__head from 1.1666666666666687 to 0 from 2495ms to 2550ms ease linear
+  Rotate runner__head from 0 to 0.28125 from 2550ms to 2655ms ease linear
+  Rotate runner__head from 0.28125 to 0.9 from 2655ms to 2760ms ease linear
+  Rotate runner__head from 0.9 to 1.51875 from 2760ms to 2865ms ease linear
+  Rotate runner__head from 1.51875 to 1.8 from 2865ms to 2970ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 2970ms to 3075ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3075ms to 3180ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3180ms to 3285ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3285ms to 3390ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3390ms to 3495ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3495ms to 3600ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3600ms to 3705ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3705ms to 3810ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3810ms to 3915ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 3915ms to 4020ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 4020ms to 4125ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 4125ms to 4230ms ease linear
+  Rotate runner__head from 1.8 to 1.51875 from 4230ms to 4335ms ease linear
+  Rotate runner__head from 1.51875 to 0.9 from 4335ms to 4440ms ease linear
+  Rotate runner__head from 0.9 to 0.28125 from 4440ms to 4545ms ease linear
+  Rotate runner__head from 0.28125 to 0 from 4545ms to 4650ms ease linear
+  Rotate runner__head from 0 to 0.28125 from 4650ms to 4712ms ease linear
+  Rotate runner__head from 0.28125 to 0.9 from 4712ms to 4775ms ease linear
+  Rotate runner__head from 0.9 to 1.51875 from 4775ms to 4837ms ease linear
+  Rotate runner__head from 1.51875 to 1.8 from 4837ms to 4900ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 4900ms to 4962ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 4962ms to 5025ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5025ms to 5087ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5087ms to 5150ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5150ms to 5212ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5212ms to 5275ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5275ms to 5337ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5337ms to 5400ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5400ms to 5462ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5462ms to 5525ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5525ms to 5587ms ease linear
+  Rotate runner__head from 1.8 to 1.8 from 5587ms to 5650ms ease linear
+  Rotate runner__head from 1.8 to 1.51875 from 5650ms to 5712ms ease linear
+  Rotate runner__head from 1.51875 to 0.9 from 5712ms to 5775ms ease linear
+  Rotate runner__head from 0.9 to 0.28125 from 5775ms to 5837ms ease linear
+  Rotate runner__head from 0.28125 to 0 from 5837ms to 5900ms ease linear
+  Rotate runner__head from 0 to 0.4666666666666667 from 5900ms to 5983ms ease linear
+  Rotate runner__head from 0.4666666666666667 to 1.6333333333333333 from 5983ms to 6066ms ease linear
+  Rotate runner__head from 1.6333333333333333 to 3.15 from 6066ms to 6150ms ease linear
+  Rotate runner__head from 3.15 to 4.666666666666667 from 6150ms to 6233ms ease linear
+  Rotate runner__head from 4.666666666666667 to 5.833333333333335 from 6233ms to 6316ms ease linear
+  Rotate runner__head from 5.833333333333335 to 6.3 from 6316ms to 6400ms ease linear
+  Rotate runner__head from 6.3 to 5.833333333333334 from 6400ms to 6500ms ease linear
+  Rotate runner__head from 5.833333333333334 to 4.666666666666667 from 6500ms to 6600ms ease linear
+  Rotate runner__head from 4.666666666666667 to 3.15 from 6600ms to 6700ms ease linear
+  Rotate runner__head from 3.15 to 1.6333333333333335 from 6700ms to 6800ms ease linear
+  Rotate runner__head from 1.6333333333333335 to 0.46666666666666556 from 6800ms to 6900ms ease linear
+  Rotate runner__head from 0.46666666666666556 to 0 from 6900ms to 7000ms ease linear
+  Object runner__headView0 image
+    Center: 0,0
+    Parent: runner__head
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_f3c97844a2064e8beef588918eeca46b
+  End
+  Object runner__faceGate group
+    Center: 0,0
+    Parent: runner__head
+    Opacity: 0
+  End
+  Object runner__face group
+    Center: 29,-64
+    Parent: runner__faceGate
+    Scale: 0.47
+  End
+  Object runner__face__lids group
+    Center: 0,0
+    Parent: runner__face
+  End
+  Opacity runner__face__lids from 1 to 1 from 0ms to 1790ms ease smooth
+  Opacity runner__face__lids from 1 to 0 from 1790ms to 1860ms ease smooth
+  Opacity runner__face__lids from 0 to 0 from 1860ms to 1890ms ease smooth
+  Opacity runner__face__lids from 0 to 1 from 1890ms to 1950ms ease smooth
+  Opacity runner__face__lids from 1 to 1 from 1950ms to 5190ms ease smooth
+  Opacity runner__face__lids from 1 to 0 from 5190ms to 5260ms ease smooth
+  Opacity runner__face__lids from 0 to 0 from 5260ms to 5290ms ease smooth
+  Opacity runner__face__lids from 0 to 1 from 5290ms to 5350ms ease smooth
+  Object runner__face__gaze group
+    Center: 0,0
+    Parent: runner__face__lids
+  End
+  Object runner__face__blink image
+    Center: 0,20
+    Parent: runner__face
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Opacity: 0
+  End
+  Opacity runner__face__blink from 0 to 0 from 0ms to 1790ms ease smooth
+  Opacity runner__face__blink from 0 to 1 from 1790ms to 1860ms ease smooth
+  Opacity runner__face__blink from 1 to 1 from 1860ms to 1890ms ease smooth
+  Opacity runner__face__blink from 1 to 0 from 1890ms to 1950ms ease smooth
+  Opacity runner__face__blink from 0 to 0 from 1950ms to 5190ms ease smooth
+  Opacity runner__face__blink from 0 to 1 from 5190ms to 5260ms ease smooth
+  Opacity runner__face__blink from 1 to 1 from 5260ms to 5290ms ease smooth
+  Opacity runner__face__blink from 1 to 0 from 5290ms to 5350ms ease smooth
+  Object runner__face__sockets1 image
+    Center: 0,20
+    Parent: runner__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+  End
+  Object runner__face__pupils1 image
+    Center: 0,20
+    Parent: runner__face__gaze
+    Size: 160,120
+    Asset: Cast_13d376b37c69e6a93fac768c5144bb58
+  End
+  Object runner__face__brows1 image
+    Center: 0,20
+    Parent: runner__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+  End
+  Object runner__face__lips1 image
+    Center: 0,20
+    Parent: runner__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+  End
+  Object runner__faceRightGate group
+    Center: 0,0
+    Parent: runner__head
+  End
+  Object runner__faceRight group
+    Center: 45,-64
+    Parent: runner__faceRightGate
+    Scale: 0.52
+  End
+  Object runner__faceRight__lids group
+    Center: 0,0
+    Parent: runner__faceRight
+  End
+  Opacity runner__faceRight__lids from 1 to 1 from 0ms to 1790ms ease smooth
+  Opacity runner__faceRight__lids from 1 to 0 from 1790ms to 1860ms ease smooth
+  Opacity runner__faceRight__lids from 0 to 0 from 1860ms to 1890ms ease smooth
+  Opacity runner__faceRight__lids from 0 to 1 from 1890ms to 1950ms ease smooth
+  Opacity runner__faceRight__lids from 1 to 1 from 1950ms to 5190ms ease smooth
+  Opacity runner__faceRight__lids from 1 to 0 from 5190ms to 5260ms ease smooth
+  Opacity runner__faceRight__lids from 0 to 0 from 5260ms to 5290ms ease smooth
+  Opacity runner__faceRight__lids from 0 to 1 from 5290ms to 5350ms ease smooth
+  Object runner__faceRight__gaze group
+    Center: 0,0
+    Parent: runner__faceRight__lids
+  End
+  Object runner__faceRight__blink image
+    Center: 0,20
+    Parent: runner__faceRight
+    Size: 160,120
+    Asset: Cast_cffa75353aff1f0f128a8ac1b2fdbc88
+    Opacity: 0
+  End
+  Opacity runner__faceRight__blink from 0 to 0 from 0ms to 1790ms ease smooth
+  Opacity runner__faceRight__blink from 0 to 1 from 1790ms to 1860ms ease smooth
+  Opacity runner__faceRight__blink from 1 to 1 from 1860ms to 1890ms ease smooth
+  Opacity runner__faceRight__blink from 1 to 0 from 1890ms to 1950ms ease smooth
+  Opacity runner__faceRight__blink from 0 to 0 from 1950ms to 5190ms ease smooth
+  Opacity runner__faceRight__blink from 0 to 1 from 5190ms to 5260ms ease smooth
+  Opacity runner__faceRight__blink from 1 to 1 from 5260ms to 5290ms ease smooth
+  Opacity runner__faceRight__blink from 1 to 0 from 5290ms to 5350ms ease smooth
+  Object runner__faceRight__sockets1 image
+    Center: 0,20
+    Parent: runner__faceRight__lids
+    Size: 160,120
+    Asset: Cast_ce9fca953678f83dad447fcaad9003f6
+  End
+  Object runner__faceRight__pupils1 image
+    Center: 0,20
+    Parent: runner__faceRight__gaze
+    Size: 160,120
+    Asset: Cast_3631dd77ee34e87c47b69eb1cfe4ae8e
+  End
+  Object runner__faceRight__brows1 image
+    Center: 0,20
+    Parent: runner__faceRight
+    Size: 160,120
+    Asset: Cast_b10d39661b6762277c0ed40adb44e23d
+  End
+  Object runner__faceRight__lips1 image
+    Center: 0,20
+    Parent: runner__faceRight
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+  End
+  Object runner__leftArmNear image
+    Center: 0,0
+    Parent: runner__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_d29a9a824fb863f2e6cb11db28f2106e
+  End
+  Object runner__leftForearmNear image
+    Center: 0,0
+    Parent: runner__leftForearm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_d29a9a824fb863f2e6cb11db28f2106e
+  End
+  Object runner__leftHandNear image
+    Center: 0,0
+    Parent: runner__leftHand
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_2b67c2495ee9262df68a92087d237dfc
+  End
+End

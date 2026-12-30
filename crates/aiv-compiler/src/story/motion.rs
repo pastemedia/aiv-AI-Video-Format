@@ -310,7 +310,8 @@ pub(super) fn prepare(
         )
         .with_context(|| format!("scenes[{si}].audio"))?;
         for l in &mut scene.layers {
-            if l.walk_path.is_none()
+            if l.moves.is_none()
+                && l.walk_path.is_none()
                 && l.reach.is_none()
                 && l.look_at.is_none()
                 && l.voice.is_none()
@@ -332,6 +333,10 @@ pub(super) fn prepare(
                 .characters
                 .iter()
                 .any(|c| Some(&c.id) == l.character.as_ref() && c.human.is_some());
+            if l.moves.is_some() {
+                ensure!(human, "moves require a named human character");
+                locomotion::prepare(l, len).with_context(|| format!("scenes[{si}].moves"))?;
+            }
             path(l, len, human)?;
         }
         direction::prepare(scene, size, titles, |alias| {

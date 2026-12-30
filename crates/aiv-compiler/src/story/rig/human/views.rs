@@ -29,8 +29,8 @@ impl Facing {
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::story) struct Turn {
-    at: f64,
-    facing: Facing,
+    pub(in crate::story) at: f64,
+    pub(in crate::story) facing: Facing,
 }
 
 #[derive(Clone, Copy)]
@@ -340,6 +340,7 @@ pub(in crate::story::rig) fn dress(
                     || (actor.drive.arms[index].is_empty() && actor.drive.grabs[index].is_empty())
                 {
                     if arm
+                        && actor.stride_frames.is_empty()
                         && actor.pose.is_none()
                         && actor.beats.is_empty()
                         && matches!(

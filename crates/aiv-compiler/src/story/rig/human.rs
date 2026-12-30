@@ -332,6 +332,7 @@ pub(super) fn dress(
             _ => (),
         }
     }
+    locomotion::animate(actor, parts, &mut extra);
     accessories(style, duration, &mut extra, artwork);
     parts.extend(extra);
     for side in ["left", "right"] {

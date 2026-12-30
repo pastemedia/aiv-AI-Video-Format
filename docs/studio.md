@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Edit a movement sequence
+
+Choose **AI story → Moves demo → Preview** and scrub to two seconds.
+Change the jump height and preview again. Keep the four stair steps
+aligned with the drawings. Apply the storyboard to inspect the shin
+and foot tracks. Save the JSON separately to edit the route later.
+
 ## Preview a turn
 
 Choose **AI story → Turn demo → Preview**. Scrub to two seconds for

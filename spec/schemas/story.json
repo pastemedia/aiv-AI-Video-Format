@@ -2100,6 +2100,90 @@
               }
             }
           }
+        },
+        "moves": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "at"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "walk",
+                  "run",
+                  "stairs",
+                  "climb",
+                  "jump",
+                  "crouch",
+                  "sit",
+                  "stand"
+                ]
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0.12,
+                "maximum": 86400
+              },
+              "to": {
+                "$ref": "#/$defs/point"
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "walk",
+                      "run",
+                      "stairs",
+                      "climb"
+                    ]
+                  },
+                  "height": false
+                },
+                "required": [
+                  "to"
+                ]
+              },
+              {
+                "properties": {
+                  "action": {
+                    "const": "jump"
+                  },
+                  "steps": false
+                }
+              },
+              {
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "sit",
+                      "stand",
+                      "crouch"
+                    ]
+                  },
+                  "steps": false,
+                  "to": false,
+                  "height": false
+                }
+              }
+            ]
+          }
         }
       },
       "oneOf": [
@@ -3066,8 +3150,49 @@
                     "const": "walk"
                   }
                 }
+              },
+              {
+                "required": [
+                  "moves"
+                ]
               }
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "moves"
+            ]
+          },
+          "then": {
+            "required": [
+              "center",
+              "character"
+            ],
+            "properties": {
+              "kind": {
+                "const": "character"
+              },
+              "count": {
+                "const": 1
+              },
+              "rotation": {
+                "const": 0
+              },
+              "action": false,
+              "head": false,
+              "keys": false,
+              "turns": false,
+              "pose": false,
+              "beats": false,
+              "path": false,
+              "walkPath": false,
+              "parent": false,
+              "delay": false,
+              "reach": false,
+              "routine": false
+            }
           }
         }
       ]
