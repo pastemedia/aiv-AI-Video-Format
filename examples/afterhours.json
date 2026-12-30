@@ -1,0 +1,6 @@
+{
+  "title":"After Hours",
+  "fps":24,
+  "characters":[{"id":"Mira","human":{"hair":"ponytail","skin":"#B76A48","shirt":"#197576","outfit":"jacket","hairColor":"#34213C","earrings":"#FFDB56"}}],
+  "directions":"Scene classroom at day for 3s\nMira walks to the table\nScene cafe at sunset for 4s\nMira walks to the chair\nScene library at night for 4s\nWeather rain\nMira walks to the door"
+}

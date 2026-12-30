@@ -24,6 +24,18 @@ enum Landscape {
     City,
     Harbor,
     Street,
+    Library,
+    Cafe,
+    Classroom,
+    Lounge,
+}
+impl Landscape {
+    fn indoor(self) -> bool {
+        matches!(
+            self,
+            Self::Library | Self::Cafe | Self::Classroom | Self::Lounge
+        )
+    }
 }
 #[derive(Clone, Copy, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]

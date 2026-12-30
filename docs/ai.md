@@ -41,7 +41,7 @@ title, frame rate, canvas or custom human characters, put the script in
 
 - Begin with `Cast Nia and Bo`. Use distinct, case-sensitive AIV IDs. Separate three to six names with commas.
 - A location starts with `Scene forest at sunset`. Use forest, harbor,
-  mountains or city and day, sunset or night. The default is forest by day.
+  mountains, city, library, cafe, classroom or lounge and day, sunset or night. The default is forest by day.
 - For dialogue, write `Nia: Hello!` or `Nia (happy): Hello!`. Use up to
   120 characters per line. Emotions are neutral, happy, sad, angry,
   surprised, curious, laugh, sleepy, wink, blink and talk.
@@ -98,6 +98,44 @@ Each crossing takes one action beat. In expanded JSON, use
 and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
+
+## Indoor scenes and destinations
+
+Use `library`, `cafe`, `classroom` or `lounge` wherever you would use
+`forest` in a scene header. For example, give a model the following
+[After Hours](../examples/afterhours.json) pattern.
+
+```json
+{"title":"Closing time","directions":"Scene library at night for 4s\nWeather rain\nMira walks to the door"}
+```
+
+In Scene commands, use one actor for a walk to furniture. You can also
+use a title, subtitle, weather or zoom. The compiler sets the actor's
+starting position, scale and destination.
+
+| Direction | Expanded target | Result |
+| --- | --- | --- |
+| `Mira walks to the chair` | `roomSeat` | Add a chair, walk to it and sit down. |
+| `Mira walks to the table` | `roomTable` | Stop next to the table. |
+| `Mira walks to the door` | `roomDoor` | Stop beside the door and open it. |
+
+For dialogue, use a Cast script such as [A quiet evening](../examples/quick-room.json).
+Use `They sit.` for a group. A scene with three or more character layers
+leaves out the side table and planter for extra space unless the table
+is requested as a destination.
+
+In full JSON use an environment such as
+`{"id":"reading","landscape":"library","time":"sunset","seed":7}`.
+Set `"environment":"reading"` on each scene. Use the target IDs above
+with `goTo` on a character with a starting center. Place the actor to
+the left of the door or to the right of the table or chair. Keep the
+chair for a single occupant. The default floor is 83% of the canvas height.
+The route planner works in side view and needs clearance for walking.
+
+Reserve `roomView`, `roomWalls`, `roomPlant`, the three destination IDs
+and `roomDoor__open1` through `roomDoor__open6` for generated layers.
+Weather appears outside the window. The seed keeps the skyline and
+book arrangement consistent. The furniture drawn on the wall is scenery.
 
 ## Seated conversations and group handoffs
 
@@ -931,8 +969,9 @@ this complete storyboard. Escape dialogue quotes inside JSON.
 
 The offline parser supports the following controlled English.
 
-- Start a location with `In the forest,`, `In the mountains,`, `In the harbor,` or
-  `In the city,`. Optionally add `at day`, `at sunset` or `at night`
+- Start a location with `In the forest,`, `In the mountains,`, `In the harbor,`,
+  `In the city,`, `In the library,`, `In the cafe,`, `In the classroom,` or
+  `In the lounge,`. Optionally add `at day`, `at sunset` or `at night`
   before the comma. Include the opening action after the comma.
 - Use a period or newline between shots. An optional `Then` can start
   the next sentence. Join simultaneous actions with lower-case ` and `.
@@ -986,7 +1025,7 @@ from left to right. Start a new shot for sequential actions.
 
 | Example | Choices |
 | --- | --- |
-| Scene forest at sunset for 3s | forest, mountains, harbor or city. Optional time day, sunset or night. Optional duration 1–30 seconds. |
+| Scene forest at sunset for 3s | forest, mountains, harbor, city, library, cafe, classroom or lounge. Optional time day, sunset or night. Optional duration 1–30 seconds. |
 | Title Welcome home | One title and one Subtitle, each 1–48 characters |
 | Weather snow | snow, rain or clear |
 | Zoom in | in or out |
@@ -1881,7 +1920,7 @@ This complete [example](../examples/quick-world.json) uses no attachments.
 ```
 
 **Location.** Define up to 64 named environments. Pick `street`, `city`, `forest`, `harbor`
-or `mountains` for landscape and `day`, `sunset` or `night` for time.
+`mountains`, `library`, `cafe`, `classroom` or `lounge` for landscape and `day`, `sunset` or `night` for time.
 Use a seed from 0 to 4294967295, default 0. Reuse the environment id
 to keep the same skyline, mountains or trees. To add a landmark, set
 `component` on the environment to an existing component id. Its origin

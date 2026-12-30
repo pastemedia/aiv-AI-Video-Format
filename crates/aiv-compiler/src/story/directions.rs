@@ -63,7 +63,19 @@ impl Reader {
         let [place, rest @ ..] = words else {
             bail!("try Scene forest at sunset")
         };
-        let place = self.word(place, &["city", "forest", "mountains", "harbor"])?;
+        let place = self.word(
+            place,
+            &[
+                "city",
+                "forest",
+                "mountains",
+                "harbor",
+                "library",
+                "cafe",
+                "classroom",
+                "lounge",
+            ],
+        )?;
         let (time, rest) = match rest {
             [at, time, rest @ ..] if at.eq_ignore_ascii_case("at") => {
                 (self.word(time, &["day", "night", "sunset"])?, rest)
@@ -108,6 +120,15 @@ impl Reader {
             name(Some(first), "", 0)?;
             let verb = self.word(rest[0], &verbs)?;
             let action = match (verb, rest) {
+                ("walks", [_, to, the, target])
+                    if to.eq_ignore_ascii_case("to") && the.eq_ignore_ascii_case("the") =>
+                {
+                    ensure!(
+                        matches!(shot.place, "library" | "cafe" | "classroom" | "lounge"),
+                        "walking to furniture requires an indoor scene"
+                    );
+                    self.word(target, &["door", "chair", "table"])?
+                }
                 ("walks", [_, side]) => self.word(side, &["left", "right"])?,
                 ("walks", _) => bail!("try Mira walks right"),
                 (_, [_]) => verb,
@@ -162,6 +183,14 @@ impl Reader {
                 _ => bail!("try Zoom in, Weather snow or Show gold star"),
             }
         }
+        ensure!(
+            shot.subjects.len() <= 1
+                || !shot
+                    .subjects
+                    .iter()
+                    .any(|s| matches!(s, Subject::Actor(_, "door" | "chair" | "table"))),
+            "use one subject for an indoor walk"
+        );
         ensure!(shot.subjects.len() <= 4, "maximum four subjects per scene");
         Ok(())
     }
@@ -206,10 +235,12 @@ impl Shot {
             .chain(&self.subtitle)
             .map(|s| s.chars().count())
             .sum::<usize>();
-        let walking = self
-            .subjects
-            .iter()
-            .any(|s| matches!(s, Subject::Actor(_, "left" | "right")));
+        let walking = self.subjects.iter().any(|s| {
+            matches!(
+                s,
+                Subject::Actor(_, "left" | "right" | "door" | "chair" | "table")
+            )
+        });
         let seconds = self
             .duration
             .unwrap_or_else(|| (1.4 + chars as f64 * 0.065).max(if walking { 3.6 } else { 2.5 }));
@@ -237,6 +268,16 @@ impl Shot {
             match subject {
                 Subject::Actor(id, act) => {
                     ensure_actor(cast, &id);
+                    if matches!(act, "door" | "chair" | "table") {
+                        let scale = (h / 740.).min(w / 900.);
+                        let (start, target) = match act {
+                            "door" => (0.32, "roomDoor"),
+                            "chair" => (0.74, "roomSeat"),
+                            _ => (0.71, "roomTable"),
+                        };
+                        layers.push(json!({"id":format!("subject{i}"),"kind":"character","character":id,"scale":scale,"center":[start*w,h*0.83-190.*scale],"goTo":target}));
+                        continue;
+                    }
                     let scale = (h / 810.).min(lane / 490.);
                     let floor = y + scale * 211.;
                     let mut shadow = json!({"kind":"ellipse","center":[x,floor],"size":[scale*226.,scale*24.],"color":"#0F0B25","opacity":0.42});

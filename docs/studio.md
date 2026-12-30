@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Stage a room
+
+Choose **AI story → Indoor demo → Preview** to play After Hours. Scrub
+to the café scene to see Mira sit, then to the library to see the door
+open. **Expand scenes** shows the navigation targets. See the
+[indoor guide](ai.md#indoor-scenes-and-destinations).
+
 ## Seat actors and pass a prop
 
 Choose **AI story → Seating demo → Preview**. Scrub through the cut

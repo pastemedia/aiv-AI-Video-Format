@@ -1,0 +1,98 @@
+{
+  "characters": [
+    {
+      "human": {
+        "earrings": "#FFDB56",
+        "hair": "ponytail",
+        "hairColor": "#34213C",
+        "outfit": "jacket",
+        "shirt": "#197576",
+        "skin": "#B76A48"
+      },
+      "id": "Mira"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_classroom_day",
+      "landscape": "classroom",
+      "seed": 17,
+      "time": "day"
+    },
+    {
+      "id": "setting_cafe_sunset",
+      "landscape": "cafe",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_library_night",
+      "landscape": "library",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "duration": 3.0,
+      "environment": "setting_classroom_day",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            908.8,
+            412.7351351351351
+          ],
+          "character": "Mira",
+          "goTo": "roomTable",
+          "id": "subject0",
+          "kind": "character",
+          "scale": 0.972972972972973
+        }
+      ]
+    },
+    {
+      "duration": 4.0,
+      "environment": "setting_cafe_sunset",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            947.2,
+            412.7351351351351
+          ],
+          "character": "Mira",
+          "goTo": "roomSeat",
+          "id": "subject0",
+          "kind": "character",
+          "scale": 0.972972972972973
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32
+    },
+    {
+      "duration": 4.0,
+      "environment": "setting_library_night",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            409.6,
+            412.7351351351351
+          ],
+          "character": "Mira",
+          "goTo": "roomDoor",
+          "id": "subject0",
+          "kind": "character",
+          "scale": 0.972972972972973
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32,
+      "weather": "rain"
+    }
+  ],
+  "title": "After Hours"
+}

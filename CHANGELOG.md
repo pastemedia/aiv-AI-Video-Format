@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.42
+
+Adds four indoor environments, window weather and directions for walking
+to chairs, doors and tables. Includes After Hours and opens RC41 files.
+
 ## 1.0.0-rc.41
 
 Adds Cast seating, speaker gaze, group handoffs and combined jumps over

@@ -1,5 +1,6 @@
 use super::*;
 mod harbor;
+mod interior;
 use illustration::Palette;
 use std::f64::consts::TAU;
 
@@ -96,7 +97,12 @@ fn landscape(
     } else {
         for (i, color) in [far, near].into_iter().enumerate() {
             let count = match e.landscape {
-                Landscape::Harbor | Landscape::Street => unreachable!(),
+                Landscape::Harbor
+                | Landscape::Street
+                | Landscape::Library
+                | Landscape::Cafe
+                | Landscape::Classroom
+                | Landscape::Lounge => unreachable!(),
                 Landscape::City => 20,
                 Landscape::Mountains => 7,
                 Landscape::Forest => {
@@ -242,7 +248,10 @@ pub(super) fn build(
     }
     let crowd = s.crowd.or(env.and_then(|e| e.crowd)).unwrap_or(0);
     let mut layers = Vec::new();
-    if let Some(e) = env {
+    let indoors = env.is_some_and(|e| e.landscape.indoor());
+    if let Some(e) = env.filter(|e| e.landscape.indoor()) {
+        interior::build(s, e, size, palette, artwork, &mut layers)?;
+    } else if let Some(e) = env {
         landscape(
             e,
             size,
@@ -253,8 +262,10 @@ pub(super) fn build(
         );
     }
     for (i, l) in layers.iter_mut().enumerate() {
-        l.id = Some(format!("scenery{i}"));
-        l.depth = -1000;
+        if !indoors {
+            l.id = Some(format!("scenery{i}"));
+            l.depth = -1000;
+        }
         if s.lens.is_some()
             && let Some(f) = l.parallax.take()
         {
@@ -342,8 +353,8 @@ pub(super) fn build(
                 dot(0., 0., 1.5 + 3. * z, "#F5FCFF")
             };
             p.id = Some(format!("weather{i}"));
-            p.depth = 500;
-            p.fixed = true;
+            p.depth = if indoors { -1001 } else { 500 };
+            p.fixed = !indoors;
             p.opacity = Some(0.4 + 0.5 * z);
             let period = if rain {
                 800 + ((1. - z) * 700.) as u64

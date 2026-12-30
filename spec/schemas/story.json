@@ -294,7 +294,11 @@
               "city",
               "mountains",
               "harbor",
-              "street"
+              "street",
+              "library",
+              "cafe",
+              "classroom",
+              "lounge"
             ]
           },
           "time": {

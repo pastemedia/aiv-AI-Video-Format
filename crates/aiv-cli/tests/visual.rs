@@ -1147,3 +1147,77 @@ fn close_obstacles_share_a_jump_in_both_directions() {
         assert!(compile(v).is_err());
     }
 }
+
+#[test]
+fn indoor_routes_expand_recompile_and_seek() {
+    let input = include_str!("../../../examples/afterhours.json");
+    let (p, plan) = story::compile_with_plan(input, |_| panic!("external file")).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    for (scene, target) in
+        board["scenes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(["roomTable", "roomSeat", "roomDoor"])
+    {
+        assert_eq!(scene["layers"][0]["goTo"], target);
+    }
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(board).unwrap().encode().unwrap());
+    assert!(p.source.contains("Object roomDoor__open6 image"));
+    assert_eq!(p.source.matches("Object roomSeat image").count(), 1);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("rooms.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let reopened = open(&path).unwrap();
+    for time in [10.9, 2.7, 6.8, 7.5, 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, time * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&reopened).data());
+    }
+    compile(serde_json::from_str(include_str!("../../../examples/quick-room.json")).unwrap())
+        .unwrap();
+}
+
+#[test]
+fn indoor_weather_stays_outside_and_crowds_leave_space() {
+    let room = |weather: &str| {
+        compile(json!({"title":"Rain","environments":[{"id":"inside","landscape":"cafe","weather":weather}],"scenes":[{"environment":"inside","duration":2,"layers":[]}]})).unwrap()
+    };
+    let frame = |p: &Project| render(&p.movie, &p.assets, 31200., [320, 180]).unwrap();
+    let dry = frame(&room("clear"));
+    for weather in ["rain", "snow"] {
+        let wet = frame(&room(weather));
+        let mut changed = 0;
+        for y in 0..180 {
+            for x in 0..320 {
+                if wet.pixel(x, y) != dry.pixel(x, y) {
+                    assert!((97..=223).contains(&x) && (22..=97).contains(&y));
+                    changed += 1;
+                }
+            }
+        }
+        assert!(changed > 0);
+    }
+    let group = compile(
+        json!({"title":"Study","directions":"Cast A, B, C\nScene library at day\nThey sit."}),
+    )
+    .unwrap();
+    assert!(group.source.contains("Object seat3 image"));
+    assert!(!group.source.contains("Object roomTable image"));
+}
+
+#[test]
+fn indoor_directions_reject_ambiguous_destinations() {
+    for script in [
+        "Scene city\nJay walks to the door",
+        "Scene cafe\nJay walks to the chair\nAri waves",
+        "Scene classroom\nJay walks to the sofa",
+    ] {
+        assert!(
+            compile(json!({"title":"Invalid","directions":script})).is_err(),
+            "{script}"
+        );
+    }
+    let actor = json!({"kind":"character","character":"Mira","goTo":"roomSeat","center":[900,410]});
+    assert!(compile(json!({"title":"Occupied","characters":[{"id":"Mira","human":{}}],"environments":[{"id":"inside","landscape":"library"}],"scenes":[{"environment":"inside","duration":4,"layers":[actor,actor]}]})).is_err());
+}
