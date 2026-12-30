@@ -1,5 +1,7 @@
 name: AIV conformance
 on: [push, pull_request, workflow_dispatch]
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
 permissions:
   contents: read
 jobs:
@@ -11,6 +13,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
       - run: rustup show
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
@@ -27,12 +31,23 @@ jobs:
           target/release/aiv validate red.aiv --strict
           target/release/aiv validate examples/output/sync.aiv --strict
           target/release/aiv render examples/output/sync.aiv --out mix.wav
+          target/release/aiv validate examples/output/orbit.aiv --strict
+          target/release/aiv render examples/output/orbit.aiv --at 3s --out orbit.png
+      - name: Native player smoke test
+        shell: bash
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        timeout-minutes: 2
+        run: target/release/aiv play examples/output/sync.aiv --exit-at-end
       - uses: actions/upload-artifact@v6
         with:
           name: omega-aiv-${{ matrix.os }}
           path: |
             target/release/aiv
             target/release/aiv.exe
+            target/release/aiv-player
+            target/release/aiv-player.exe
             sunrise.aiv
             frame.png
             crates/aiv-assets/fonts/NOTICE
@@ -47,7 +62,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.2.0-alpha'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.3.0-alpha'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -64,7 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync}.{aiv,mp4} packages/
-          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* > SHA256SUMS)
+          cp examples/output/{sunrise,sync,orbit}.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

@@ -12,6 +12,10 @@ fn font(alias: &str) -> Result<&'static [u8]> {
     })
 }
 pub fn image_size(data: &[u8]) -> Result<[u32; 2]> {
+    if !is_png(data) {
+        let s = svg(data)?.size().to_int_size();
+        return Ok([s.width(), s.height()]);
+    }
     ensure!(
         data.len() >= 24 && data.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"),
         "expected PNG"
@@ -41,7 +45,9 @@ pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> 
                 let [w, h] = image_size(&bytes)?;
                 pixels += w * h;
                 ensure!(pixels <= 32 * 1024 * 1024, "pixel budget exceeded");
-                tiny_skia::Pixmap::decode_png(&bytes).context("invalid PNG")?;
+                if is_png(&bytes) {
+                    tiny_skia::Pixmap::decode_png(&bytes).context("invalid PNG")?;
+                }
                 bytes
             };
             total += bytes.len();
@@ -64,4 +70,129 @@ pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> 
         }
     }
     Ok(assets)
+}
+
+pub fn is_png(data: &[u8]) -> bool {
+    data.starts_with(b"\x89PNG\r\n\x1a\n")
+}
+
+/// Only self-contained geometry is allowed. Inspect decoded XML attributes
+/// before handing the document to the vector parser, with all loaders disabled.
+pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
+    use resvg::usvg::{ImageHrefResolver, Options, Tree};
+    ensure!(data.len() <= 1024 * 1024, "SVG budget exceeded");
+    let source = std::str::from_utf8(data)?;
+    let doc = roxmltree::Document::parse_with_options(
+        source,
+        roxmltree::ParsingOptions {
+            nodes_limit: 8192,
+            ..Default::default()
+        },
+    )?;
+    let root = doc.root_element();
+    ensure!(
+        root.has_tag_name(("http://www.w3.org/2000/svg", "svg")),
+        "expected SVG root"
+    );
+    for node in doc.descendants() {
+        ensure!(
+            !node.is_pi() && (!node.is_text() || node.text().unwrap_or("").trim().is_empty()),
+            "unsupported SVG content"
+        );
+        if !node.is_element() {
+            continue;
+        }
+        ensure!(
+            node.ancestors().count() <= 32,
+            "SVG nesting budget exceeded"
+        );
+        ensure!(
+            node.tag_name().namespace() == root.tag_name().namespace()
+                && (node == root
+                    || matches!(
+                        node.tag_name().name(),
+                        "g" | "circle"
+                            | "rect"
+                            | "path"
+                            | "ellipse"
+                            | "polygon"
+                            | "line"
+                            | "polyline"
+                    )),
+            "unsupported SVG element"
+        );
+        for a in node.attributes() {
+            ensure!(
+                a.namespace().is_none()
+                    && matches!(
+                        a.name(),
+                        "width"
+                            | "height"
+                            | "viewBox"
+                            | "preserveAspectRatio"
+                            | "cx"
+                            | "cy"
+                            | "r"
+                            | "rx"
+                            | "ry"
+                            | "x"
+                            | "y"
+                            | "x1"
+                            | "y1"
+                            | "x2"
+                            | "y2"
+                            | "fill"
+                            | "fill-rule"
+                            | "fill-opacity"
+                            | "stroke"
+                            | "stroke-width"
+                            | "stroke-linejoin"
+                            | "stroke-linecap"
+                            | "stroke-opacity"
+                            | "opacity"
+                            | "d"
+                            | "transform"
+                            | "points"
+                            | "id"
+                    )
+                    && !a.value().to_ascii_lowercase().contains("url"),
+                "unsupported SVG attribute {}",
+                a.name()
+            );
+        }
+    }
+    let opt = Options {
+        image_href_resolver: ImageHrefResolver {
+            resolve_data: Box::new(|_, _, _| None),
+            resolve_string: Box::new(|_, _| None),
+        },
+        ..Options::default()
+    };
+    let tree = Tree::from_str(source, &opt)?;
+    let size = tree.size();
+    ensure!(
+        size.width() <= 8192.
+            && size.height() <= 8192.
+            && size.width() * size.height() <= 16777216.,
+        "SVG dimensions exceed budget"
+    );
+    ensure!(!tree.root().children().is_empty(), "empty SVG");
+    Ok(tree)
+}
+pub fn draw_svg(
+    bytes: &[u8],
+    size: [f32; 2],
+    transform: tiny_skia::Transform,
+    canvas: &mut tiny_skia::Pixmap,
+) -> Result<()> {
+    let tree = svg(bytes)?;
+    resvg::render(
+        &tree,
+        transform.pre_scale(
+            size[0] / tree.size().width(),
+            size[1] / tree.size().height(),
+        ),
+        &mut canvas.as_mut(),
+    );
+    Ok(())
 }

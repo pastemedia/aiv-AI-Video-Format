@@ -120,9 +120,25 @@ pub fn write_wav(
     }
     out.write_all(b"data")?;
     out.write_all(&size.to_le_bytes())?;
-    let mut scene = 0;
-    let mut buffer = Vec::with_capacity(16384);
-    for tick in 0..movie.duration {
+    let mut samples = [0i16; 8192];
+    let mut bytes = Vec::with_capacity(16384);
+    for start in (0..movie.duration).step_by(4096) {
+        let frames = (movie.duration - start).min(4096) as usize;
+        let part = &mut samples[..frames * 2];
+        mix_into(movie, &waves, start, part);
+        bytes.clear();
+        for sample in part {
+            bytes.extend_from_slice(&sample.to_le_bytes());
+        }
+        out.write_all(&bytes)?;
+    }
+    Ok(())
+}
+/// Fill interleaved stereo samples from any timeline tick, including after seeks.
+pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, output: &mut [i16]) {
+    let mut scene = movie.scenes.partition_point(|s| s.end <= start);
+    for (i, stereo) in output.chunks_exact_mut(2).enumerate() {
+        let tick = start + i as u64;
         while scene < movie.scenes.len() && movie.scenes[scene].end <= tick {
             scene += 1;
         }
@@ -150,14 +166,8 @@ pub fn write_wav(
                 }
             }
         }
-        for v in mix {
-            buffer.extend_from_slice(&(v.round().clamp(-32768., 32767.) as i16).to_le_bytes());
-        }
-        if buffer.len() == 16384 {
-            out.write_all(&buffer)?;
-            buffer.clear();
+        for (out, v) in stereo.iter_mut().zip(mix) {
+            *out = v.round().clamp(-32768., 32767.) as i16;
         }
     }
-    out.write_all(&buffer)?;
-    Ok(())
 }

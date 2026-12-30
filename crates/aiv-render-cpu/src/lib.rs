@@ -77,12 +77,12 @@ fn srgb(x: f32) -> u8 {
     };
     (v * 255.).round() as u8
 }
-fn over(dst: &mut [u8], src: &[u8]) {
+fn over(dst: &mut [u8], src: &[u8], opacity: f32) {
     match src[3] {
         0 => (),
-        255 => dst[..3].copy_from_slice(&src[..3]),
+        255 if opacity == 1. => dst[..3].copy_from_slice(&src[..3]),
         alpha => {
-            let a = alpha as f32 / 255.;
+            let a = opacity * alpha as f32 / 255.;
             for i in 0..3 {
                 dst[i] = srgb(
                     a * linear(src[i] as f32 / alpha as f32)
@@ -153,10 +153,23 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pi
             }
         };
         let b = path.bounds();
-        let l = ((x + scale * b.left()).floor() as u32).max(x0);
-        let top = ((y + scale * b.top()).floor() as u32).max(y0);
-        let right = ((x + scale * b.right()).ceil() as u32).min(w - x0);
-        let bottom = ((y + scale * b.bottom()).ceil() as u32).min(h - y0);
+        let value = |key: &str, default: f32| {
+            n.tracks
+                .get(key)
+                .map_or(default, |v| v.at(t - scene.start as f64) as f32)
+        };
+        let opacity = value("opacity", 1.);
+        if opacity == 0. {
+            continue;
+        }
+        let zoom = scale * value("scale", 1.);
+        let (sin, cos) = value("rotation", 0.).to_radians().sin_cos();
+        let world = Transform::from_row(zoom * cos, zoom * sin, -zoom * sin, zoom * cos, x, y);
+        let bounds = b.transform(world).context("invalid transform")?;
+        let l = (bounds.left().floor() as u32).max(x0);
+        let top = (bounds.top().floor() as u32).max(y0);
+        let right = (bounds.right().ceil() as u32).min(w - x0);
+        let bottom = (bounds.bottom().ceil() as u32).min(h - y0);
         if right <= l || bottom <= top {
             continue;
         }
@@ -164,36 +177,30 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pi
         work += wi as u64 * hi as u64;
         ensure!(work <= 128 * 1024 * 1024, "frame budget exceeded");
         let mut tile = Pixmap::new(wi, hi).context("tile")?;
-        let tx = x - l as f32;
-        let ty = y - top as f32;
+        let local = world.post_translate(-(l as f32), -(top as f32));
         if let Some(bytes) = image {
-            let img = Pixmap::decode_png(bytes)?;
-            tile.draw_pixmap(
-                0,
-                0,
-                img.as_ref(),
-                &PixmapPaint::default(),
-                Transform::from_row(
-                    scale * b.width() / img.width() as f32,
-                    0.,
-                    0.,
-                    scale * b.height() / img.height() as f32,
-                    tx + b.left() * scale,
-                    ty + b.top() * scale,
-                ),
-                None,
-            );
+            let transform = local.pre_translate(b.left(), b.top());
+            if aiv_assets::is_png(bytes) {
+                let img = Pixmap::decode_png(bytes)?;
+                tile.draw_pixmap(
+                    0,
+                    0,
+                    img.as_ref(),
+                    &PixmapPaint::default(),
+                    transform.pre_scale(
+                        b.width() / img.width() as f32,
+                        b.height() / img.height() as f32,
+                    ),
+                    None,
+                );
+            } else {
+                aiv_assets::draw_svg(bytes, [b.width(), b.height()], transform, &mut tile)?;
+            }
         } else {
             let mut paint = Paint::default();
             let [r, g, b] = rgb(n.color);
             paint.set_color_rgba8(r, g, b, 255);
-            tile.fill_path(
-                &path,
-                &paint,
-                FillRule::Winding,
-                Transform::from_row(scale, 0., 0., scale, tx, ty),
-                None,
-            );
+            tile.fill_path(&path, &paint, FillRule::Winding, local, None);
         }
         for (i, row) in tile.data().chunks_exact(wi as usize * 4).enumerate() {
             let offset = 4 * ((top as usize + i) * w as usize + l as usize);
@@ -201,7 +208,7 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pi
                 .chunks_exact_mut(4)
                 .zip(row.chunks_exact(4))
             {
-                over(d, s)
+                over(d, s, opacity)
             }
         }
     }

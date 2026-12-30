@@ -8,3 +8,5 @@ anyhow.workspace = true
 tiny-skia.workspace = true
 rustybuzz.workspace = true
 aiv-ir = { path = "../aiv-ir" }
+resvg = { version="0.45.1", default-features=false }
+roxmltree = "0.20"

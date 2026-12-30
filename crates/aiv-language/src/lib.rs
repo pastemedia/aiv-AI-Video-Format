@@ -95,6 +95,16 @@ fn px(s: &str) -> Result<f64> {
     ensure!(n > 0., "positive dimension required");
     Ok(n)
 }
+fn scalar(name: &str, value: &str) -> Result<f64> {
+    let n = number(value)?;
+    match name {
+        "scale" => ensure!((0.001..=100.).contains(&n), "Scale must be 0.001 to 100"),
+        "opacity" => ensure!((0.0..=1.0).contains(&n), "Opacity must be 0 to 1"),
+        "rotation" => (),
+        _ => bail!("invalid track"),
+    }
+    Ok(n)
+}
 fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
     let center = pair(get(&mut p, "center")?)?;
     let layer = p.remove("layer").unwrap_or("0").parse()?;
@@ -139,6 +149,18 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         }
         _ => bail!("unknown shape {k}"),
     };
+    let mut tracks = BTreeMap::new();
+    for key in ["rotation", "scale", "opacity"] {
+        if let Some(value) = p.remove(key) {
+            tracks.insert(
+                key.into(),
+                Track {
+                    initial: scalar(key, value)?,
+                    keys: vec![],
+                },
+            );
+        }
+    }
     ensure!(p.is_empty(), "unexpected properties {:?}", p.keys());
     Ok(Node {
         id: id(name)?,
@@ -148,6 +170,7 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         layer,
         shape,
         moves: vec![],
+        tracks,
     })
 }
 fn kw(a: &str, b: &str) -> bool {
@@ -245,6 +268,7 @@ pub fn parse(src: &str) -> Result<Movie> {
             };
             let mut bg = false;
             let mut moves = vec![];
+            let mut tracks = vec![];
             let mut names = BTreeMap::new();
             loop {
                 let (i, s) = lines.next().context("missing scene End")?;
@@ -275,6 +299,39 @@ pub fn parse(src: &str) -> Result<Movie> {
                     line = i;
                     sc.nodes
                         .push(object(i, words[1], &words[2].to_ascii_lowercase(), p)?)
+                } else if ["rotate", "scale", "opacity"]
+                    .iter()
+                    .any(|k| kw(words[0], k))
+                {
+                    ensure!(
+                        words.len() == 12
+                            && kw(words[2], "from")
+                            && kw(words[4], "to")
+                            && kw(words[6], "from")
+                            && kw(words[8], "to")
+                            && kw(words[10], "ease")
+                            && (kw(words[11], "linear") || kw(words[11], "smooth")),
+                        "invalid animation"
+                    );
+                    let prop = if kw(words[0], "rotate") {
+                        "rotation"
+                    } else if kw(words[0], "scale") {
+                        "scale"
+                    } else {
+                        "opacity"
+                    };
+                    tracks.push((
+                        i,
+                        words[1],
+                        prop,
+                        Key {
+                            start: ticks(words[7])?,
+                            end: ticks(words[9])?,
+                            from: scalar(prop, words[3])?,
+                            to: scalar(prop, words[5])?,
+                            smooth: kw(words[11], "smooth"),
+                        },
+                    ));
                 } else if kw(words[0], "move") {
                     moves.push((i, motion(s)?))
                 } else {
@@ -304,6 +361,28 @@ pub fn parse(src: &str) -> Result<Movie> {
                     "overlap, discontinuity or out of range Move"
                 );
                 node.moves.push(m);
+            }
+            for (i, target, prop, k) in tracks {
+                line = i;
+                let idx = *names
+                    .get(target)
+                    .with_context(|| format!("AIV-E021 unknown object {target}"))?;
+                let track = sc.nodes[idx]
+                    .tracks
+                    .entry(prop.into())
+                    .or_insert_with(|| Track {
+                        initial: if prop == "rotation" { 0. } else { 1. },
+                        keys: vec![],
+                    });
+                let (last, pos) = track
+                    .keys
+                    .last()
+                    .map_or((0, track.initial), |key| (key.end, key.to));
+                ensure!(
+                    last <= k.start && k.end > k.start && k.end <= end - start && pos == k.from,
+                    "overlap, discontinuity or out of range {prop}"
+                );
+                track.keys.push(k);
             }
             sc.nodes.sort_by_key(|n| n.layer);
             scenes.push(sc);

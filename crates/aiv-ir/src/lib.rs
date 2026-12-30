@@ -37,6 +37,35 @@ pub struct Node {
     pub layer: u32,
     pub shape: Shape,
     pub moves: Vec<Motion>,
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub tracks: std::collections::BTreeMap<String, Track>,
+}
+#[derive(Serialize, Debug)]
+pub struct Track {
+    pub initial: f64,
+    pub keys: Vec<Key>,
+}
+#[derive(Serialize, Debug)]
+pub struct Key {
+    pub start: u64,
+    pub end: u64,
+    pub from: f64,
+    pub to: f64,
+    pub smooth: bool,
+}
+impl Track {
+    pub fn at(&self, t: f64) -> f64 {
+        let i = self.keys.partition_point(|k| k.start as f64 <= t);
+        if i == 0 {
+            return self.initial;
+        }
+        let k = &self.keys[i - 1];
+        if t >= k.end as f64 {
+            return k.to;
+        }
+        let u = (t - k.start as f64) / (k.end - k.start) as f64;
+        k.from + (k.to - k.from) * if k.smooth { u * u * (3. - 2. * u) } else { u }
+    }
 }
 #[derive(Serialize, Debug)]
 pub enum Shape {

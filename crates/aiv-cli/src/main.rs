@@ -68,9 +68,11 @@ enum Action {
         #[arg(long)]
         size: Option<String>,
     },
-    /// Pre-render a seekable temporary preview and open FFplay.
+    /// Open the native AIV player.
     Play {
         file: PathBuf,
+        #[arg(long)]
+        exit_at_end: bool,
     },
     /// Apply a source-hash-guarded color change.
     Edit {
@@ -180,7 +182,11 @@ fn run(action: Action) -> Result<()> {
                 "wav"
             } else {
                 aiv_assets::image_size(&bytes)?;
-                "png"
+                if aiv_assets::is_png(&bytes) {
+                    "png"
+                } else {
+                    "svg"
+                }
             };
             let dir = project.join("assets");
             fs::create_dir_all(&dir)?;
@@ -188,9 +194,11 @@ fn run(action: Action) -> Result<()> {
                 dir.canonicalize()?.starts_with(project.canonicalize()?),
                 "external directory"
             );
-            let other = if ext == "wav" { "png" } else { "wav" };
+
             ensure!(
-                !dir.join(format!("{alias}.{other}")).exists(),
+                ["png", "svg", "wav"]
+                    .iter()
+                    .all(|other| !dir.join(format!("{alias}.{other}")).exists()),
                 "asset alias already in use"
             );
             save(&dir.join(format!("{alias}.{ext}")), &bytes, false)?;
@@ -295,20 +303,7 @@ fn run(action: Action) -> Result<()> {
                 _ => bail!("expected .png, .wav or .mp4 (use --at only for PNG)"),
             }
         }
-        Action::Play { file } => {
-            let p = open(&file)?;
-            let temp = tempfile::tempdir()?;
-            let out = temp.path().join("preview.mp4");
-            video(&p, p.movie.size, &out).context("render preview")?;
-            ensure!(
-                Command::new("ffplay")
-                    .args(["-autoexit", "-loglevel", "error"])
-                    .arg(out)
-                    .status()?
-                    .success(),
-                "ffplay failed"
-            );
-        }
+        Action::Play { file, exit_at_end } => aiv_cli::play(Some(file), exit_at_end)?,
     }
     Ok(())
 }

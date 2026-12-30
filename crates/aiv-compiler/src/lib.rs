@@ -39,6 +39,15 @@ pub fn compile(folder: &Path) -> Result<Project> {
     let source = String::from_utf8(bounded(&folder.join("video.txt"), 16 * MIB)?)?;
     let movie = aiv_language::parse(&source)?;
     let assets = load_assets(&movie, |name, ext| {
+        let ext = if ext == "png" && folder.join("assets").join(format!("{name}.svg")).exists() {
+            ensure!(
+                !folder.join("assets").join(format!("{name}.png")).exists(),
+                "ambiguous image alias"
+            );
+            "svg"
+        } else {
+            ext
+        };
         let p = folder
             .join("assets")
             .join(format!("{name}.{ext}"))
@@ -59,6 +68,7 @@ impl Project {
         let mut seen = BTreeMap::new();
         let mut assets = BTreeMap::new();
         let mut blobs = vec![];
+        let mut vector = false;
         for (name, data) in &self.assets {
             let digest = hash(data);
             let font = name.starts_with('@');
@@ -66,6 +76,9 @@ impl Project {
                 "font/ttf"
             } else if waves.contains_key(name) {
                 "audio/wav"
+            } else if !aiv_assets::is_png(data) {
+                vector = true;
+                "image/svg+xml"
             } else {
                 "image/png"
             };
@@ -87,11 +100,28 @@ impl Project {
             assets.insert(name, descriptor);
         }
         let build = json!({"compiler":version,"source_sha256":hash(self.source.as_bytes()),"assets_sha256":hash(&to_vec(&assets)?)});
-        let features = if waves.is_empty() {
+        let mut features = if waves.is_empty() {
             vec!["omega-2d-alpha1"]
         } else {
             vec!["omega-2d-alpha1", "pcm_audio"]
         };
+        let animated = m
+            .scenes
+            .iter()
+            .flat_map(|s| &s.nodes)
+            .any(|n| !n.tracks.is_empty());
+        if animated || vector {
+            ensure!(
+                version == env!("CARGO_PKG_VERSION"),
+                "unsupported legacy feature"
+            );
+        }
+        if vector {
+            features.push("svg-basic");
+        }
+        if animated {
+            features.push("transform2d");
+        }
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
         let map: Vec<_> = m
             .scenes
@@ -120,8 +150,12 @@ pub fn open(path: &Path) -> Result<Project> {
     let mut doc = Document::open(path)?;
     let manifest: Value = serde_json::from_slice(&doc.kind("MANF")?)?;
     ensure!(
-        manifest["required_features"] == json!(["omega-2d-alpha1"])
-            || manifest["required_features"] == json!(["omega-2d-alpha1", "pcm_audio"]),
+        manifest["required_features"]
+            .as_array()
+            .is_some_and(|a| a.iter().all(|x| matches!(
+                x.as_str(),
+                Some("omega-2d-alpha1" | "pcm_audio" | "transform2d" | "svg-basic")
+            ))),
         "unsupported feature set"
     );
     let source = String::from_utf8(doc.kind("SRCE")?)?;
@@ -143,6 +177,7 @@ pub fn open(path: &Path) -> Result<Project> {
         .context("missing compiler version")?;
     ensure!(
         version == env!("CARGO_PKG_VERSION")
+            || version == "0.2.0-alpha"
             || (version == "0.1.0-alpha" && !aiv_audio::has_audio(&project.movie)),
         "unsupported compiler version"
     );
