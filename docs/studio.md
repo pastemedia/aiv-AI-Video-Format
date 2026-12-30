@@ -175,3 +175,16 @@ light in Form and adjust its fill, width, height and opacity. Remove any
 gradient and shadow first. Use the Transition control on the second scene
 to compare reveals. Save the JSON separately to reuse a preset or change a
 particle seed. Applying a story expands the effects into editable objects.
+
+## Edit a title sequence
+
+Open **AI story**, choose **Title demo**, preview and apply. Select
+**headline** in the layer list. Edit the two lines, adjust **Tracking**
+and try **wave** under **Text animation**. Scrub through the first
+second to check the reveal. Change **Film filter** and compare the
+two scenes. Undo restores the previous settings and source together.
+
+Select the landscape to inspect its mask, clip and blend settings. A mask
+source contributes opacity to its targets. Remove the references before
+deleting the source. Save the storyboard JSON separately if you plan to
+generate more scenes from the same layout.

@@ -194,6 +194,60 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         form.as_deref() != Some("light") || (shadow.is_none() && gradient.is_none()),
         "light cannot take a shadow or gradient"
     );
+    let typography = if let Some(raw) = p.remove("typography") {
+        let v: Typography = serde_json::from_str(raw)?;
+        ensure!(
+            k == "text"
+                && v.tracking.abs() <= 500.
+                && (0.5..=4.).contains(&v.leading.unwrap_or(1.15))
+                && matches!(v.align.as_deref(), None | Some("left" | "center" | "right")),
+            "invalid typography or non-text layer"
+        );
+        ensure!(
+            matches!(
+                v.reveal.as_deref(),
+                None | Some("typewriter" | "rise" | "wave")
+            ) && v
+                .seconds
+                .is_none_or(|t| v.reveal.is_some() && (0.001..=86400.).contains(&t)),
+            "invalid text reveal or seconds"
+        );
+        Some(v)
+    } else {
+        None
+    };
+    if let Shape::Text { value, .. } = &shape {
+        ensure!(
+            !value.contains('\r')
+                && (!value.contains('\n')
+                    || (typography.is_some() && value.split('\n').count() <= 32)),
+            "multiline text requires typography and up to 32 lines"
+        );
+    }
+    let mask = p.remove("mask").map(id).transpose()?;
+    let clip = if let Some(raw) = p.remove("clip") {
+        let v: [f64; 4] = serde_json::from_str(raw)?;
+        ensure!(
+            v.iter().all(|x| x.abs() <= 100000.) && v[2] > 0. && v[3] > 0.,
+            "clip needs [x,y,positive width,positive height]"
+        );
+        Some(v)
+    } else {
+        None
+    };
+    let blend = p.remove("blend").map(str::to_ascii_lowercase);
+    ensure!(
+        matches!(
+            blend.as_deref(),
+            None | Some("normal" | "multiply" | "screen" | "overlay" | "add" | "difference")
+        ),
+        "unknown blend mode"
+    );
+    ensure!(
+        (mask.is_none() && clip.is_none() && blend.is_none())
+            || (k != "group" && form.as_deref() != Some("light")),
+        "compositing requires painted artwork"
+    );
     let mut tracks = BTreeMap::new();
     for key in ["rotation", "scale", "opacity"] {
         if let Some(value) = p.remove(key) {
@@ -234,6 +288,10 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         color,
         layer,
         shape,
+        typography,
+        mask,
+        clip,
+        blend,
         shadow,
         parent,
         pivot,
@@ -334,6 +392,7 @@ pub fn parse(src: &str) -> Result<Movie> {
                 start,
                 end,
                 background: 0,
+                grade: None,
                 transition: None,
                 nodes: vec![],
                 notes: vec![],
@@ -425,6 +484,21 @@ pub fn parse(src: &str) -> Result<Movie> {
                             );
                             sc.transition = Some(Transition { kind, duration });
                         }
+                        "grade" if sc.grade.is_none() => {
+                            let g: Grade = serde_json::from_str(val)?;
+                            ensure!(
+                                matches!(
+                                    g.filter.as_deref(),
+                                    None | Some("noir" | "sunset" | "teal" | "vintage")
+                                ) && g.exposure.abs() <= 3.
+                                    && (0.0..=3.).contains(&g.saturation.unwrap_or(1.))
+                                    && (0.0..=3.).contains(&g.contrast.unwrap_or(1.))
+                                    && (0.0..=1.).contains(&g.vignette)
+                                    && (0.0..=1.).contains(&g.grain),
+                                "invalid grade values or filter"
+                            );
+                            sc.grade = Some(g);
+                        }
                         "background" if !bg => {
                             sc.background = color(val)?;
                             bg = true
@@ -480,6 +554,27 @@ pub fn parse(src: &str) -> Result<Movie> {
             );
             for node in &sc.nodes {
                 line = node.line;
+                if let Some(mask) = &node.mask {
+                    let target = &sc.nodes[*names
+                        .get(mask.as_str())
+                        .with_context(|| format!("unknown mask {mask}"))?];
+                    ensure!(
+                        target.mask.is_none()
+                            && target.blend.is_none()
+                            && target.shadow.is_none()
+                            && target.form.as_deref() != Some("light")
+                            && !matches!(target.shape, Shape::Group {}),
+                        "mask source must be plain artwork without shadow, blend or another mask"
+                    );
+                }
+                if let Some(seconds) = node.typography.as_ref().and_then(|v| v.seconds) {
+                    ensure!(
+                        seconds * 48000.
+                            <= node.span.as_ref().map_or(end - start, |s| s.end - s.start) as f64
+                                + 1e-6,
+                        "text reveal exceeds layer"
+                    );
+                }
                 let mut parent = node.parent.as_deref();
                 let mut depth = 0;
                 while let Some(id) = parent {

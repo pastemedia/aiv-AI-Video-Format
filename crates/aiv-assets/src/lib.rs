@@ -60,17 +60,19 @@ pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> 
         }
         if let Shape::Text { value, .. } = &node.shape {
             let face = rustybuzz::Face::from_slice(&assets[name], 0).context("font")?;
-            let mut buf = rustybuzz::UnicodeBuffer::new();
-            buf.push_str(value);
-            buf.guess_segment_properties();
-            ensure!(
-                rustybuzz::shape(&face, &[], buf)
-                    .glyph_infos()
-                    .iter()
-                    .all(|g| g.glyph_id != 0),
-                "missing glyph on line {}",
-                node.line
-            );
+            for value in value.split('\n') {
+                let mut buf = rustybuzz::UnicodeBuffer::new();
+                buf.push_str(value);
+                buf.guess_segment_properties();
+                ensure!(
+                    rustybuzz::shape(&face, &[], buf)
+                        .glyph_infos()
+                        .iter()
+                        .all(|g| g.glyph_id != 0),
+                    "missing glyph on line {}",
+                    node.line
+                );
+            }
         }
     }
     Ok(assets)

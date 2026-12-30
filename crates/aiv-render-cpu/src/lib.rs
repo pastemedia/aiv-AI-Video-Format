@@ -1,3 +1,4 @@
+mod composite;
 use aiv_assets::Assets;
 use aiv_ir::*;
 use anyhow::{Context, Result, ensure};
@@ -236,7 +237,27 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
     let mut work = 0u64;
     let local_tick = t - scene.start as f64;
     let poses = scene.poses(local_tick)?;
-    for (n, pose) in scene.nodes.iter().zip(poses) {
+    let sources: std::collections::BTreeSet<_> = scene
+        .nodes
+        .iter()
+        .filter_map(|n| n.mask.as_deref())
+        .collect();
+    let mut masks = std::collections::BTreeMap::<&str, composite::Matte>::new();
+    let mut mask_bytes = 0u64;
+    let mut order: Vec<_> = scene.nodes.iter().zip(poses).collect();
+    if !sources.is_empty() {
+        order.sort_by_key(|(n, _)| !sources.contains(n.id.as_str()));
+    }
+    for (n, pose) in order {
+        let source = sources.contains(n.id.as_str());
+        let mask = if let Some(name) = &n.mask {
+            let Some(m) = masks.get(name.as_str()) else {
+                continue;
+            };
+            Some(m)
+        } else {
+            None
+        };
         if pose.opacity == 0. || matches!(n.shape, Shape::Group {}) {
             continue;
         }
@@ -284,12 +305,25 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                 PathBuilder::from_circle(0., 0., *radius as f32).context("circle")?
             }
             Shape::Text { value, size, font } => {
-                let Some(p) = text(
-                    assets.get(font).context("missing font")?,
-                    value,
-                    *size as f32,
-                )?
-                else {
+                let font = assets.get(font).context("missing font")?;
+                let layout = if let Some(style) = &n.typography {
+                    let len = n
+                        .span
+                        .as_ref()
+                        .map_or(scene.end - scene.start, |s| s.end - s.start)
+                        as f64;
+                    let duration = style.seconds.map_or(len.min(48000.), |s| s * 48000.);
+                    composite::styled(
+                        font,
+                        value,
+                        *size as f32,
+                        style,
+                        (source_tick / duration).clamp(0., 1.) as f32,
+                    )?
+                } else {
+                    text(font, value, *size as f32)?
+                };
+                let Some(p) = layout else {
                     continue;
                 };
                 p
@@ -303,6 +337,12 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             }
         };
         let b = path.bounds();
+        let bold = match n.shape {
+            Shape::Text { size, .. } if n.typography.as_ref().is_some_and(|s| s.bold) => {
+                size as f32 * 0.045
+            }
+            _ => 0.,
+        };
         let opacity = pose.opacity as f32;
         let zoom = scale * pose.scale as f32;
         let (sin, cos) = (pose.angle as f32).to_radians().sin_cos();
@@ -314,10 +354,21 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             let (x, y) = (x + sx, y + sy);
             let world = Transform::from_row(zoom * cos, zoom * sin, -zoom * sin, zoom * cos, x, y);
             let bounds = b.transform(world).context("invalid transform")?;
-            let l = ((bounds.left() - blur as f32).floor() as u32).max(x0);
-            let top = ((bounds.top() - blur as f32).floor() as u32).max(y0);
-            let right = ((bounds.right() + blur as f32).ceil() as u32).min(w - x0);
-            let bottom = ((bounds.bottom() + blur as f32).ceil() as u32).min(h - y0);
+            let pad = blur as f32 + bold * zoom;
+            let [cx, cy, cr, cb] = if let Some([a, b, w, h]) = n.clip {
+                [
+                    (dx + a as f32 * scale).round() as u32,
+                    (dy + b as f32 * scale).round() as u32,
+                    (dx + (a + w) as f32 * scale).round() as u32,
+                    (dy + (b + h) as f32 * scale).round() as u32,
+                ]
+            } else {
+                [0, 0, w, h]
+            };
+            let l = ((bounds.left() - pad).floor() as u32).max(x0).max(cx);
+            let top = ((bounds.top() - pad).floor() as u32).max(y0).max(cy);
+            let right = ((bounds.right() + pad).ceil() as u32).min(w - x0).min(cr);
+            let bottom = ((bounds.bottom() + pad).ceil() as u32).min(h - y0).min(cb);
             if right <= l || bottom <= top {
                 continue;
             }
@@ -368,6 +419,47 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                     paint.set_color_rgba8(r, g, blue, 255);
                 }
                 tile.fill_path(&path, &paint, FillRule::Winding, local, None);
+                if bold > 0. {
+                    tile.stroke_path(
+                        &path,
+                        &paint,
+                        &Stroke {
+                            width: bold,
+                            line_join: LineJoin::Round,
+                            ..Default::default()
+                        },
+                        local,
+                        None,
+                    );
+                }
+            }
+            if source {
+                mask_bytes += u64::from(wi) * u64::from(hi);
+                ensure!(mask_bytes <= 32 * 1024 * 1024, "mask budget exceeded");
+                let alpha = tile
+                    .data()
+                    .chunks_exact(4)
+                    .map(|v| (v[3] as f32 * opacity).round() as u8)
+                    .collect();
+                masks.insert(
+                    &n.id,
+                    composite::Matte {
+                        x: l,
+                        y: top,
+                        w: wi,
+                        h: hi,
+                        alpha,
+                    },
+                );
+                break;
+            }
+            if let Some(mask) = mask {
+                for (i, px) in tile.data_mut().chunks_exact_mut(4).enumerate() {
+                    let a = u16::from(mask.at(l + i as u32 % wi, top + i as u32 / wi));
+                    for c in px {
+                        *c = ((u16::from(*c) * a + 127) / 255) as u8;
+                    }
+                }
             }
             if let Some(style) = shadow {
                 let [r, g, b] = rgb(style.color);
@@ -403,10 +495,18 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                     .chunks_exact_mut(4)
                     .zip(row.chunks_exact(4))
                 {
-                    over(d, s, opacity)
+                    composite::blend(d, s, opacity, n.blend.as_deref())
                 }
             }
         }
+    }
+    if let Some(g) = &scene.grade {
+        composite::grade(
+            &mut out,
+            g,
+            [x0, y0],
+            (t * m.fps[0] as f64 / 48000. / m.fps[1] as f64).floor() as u32,
+        );
     }
     Ok(out)
 }
@@ -431,7 +531,20 @@ fn box_pass(src: &[u8], dst: &mut [u8], width: usize, radius: usize) {
 
 /// Return the same shaped ink bounds used for centering the rendered text.
 pub fn text_size(font: &[u8], value: &str, size: f32) -> Result<[f32; 2]> {
-    Ok(text(font, value, size)?
+    styled_text_size(font, value, size, None)
+}
+pub fn styled_text_size(
+    font: &[u8],
+    value: &str,
+    size: f32,
+    style: Option<&Typography>,
+) -> Result<[f32; 2]> {
+    let path = if let Some(s) = style {
+        composite::styled(font, value, size, s, 1.)?
+    } else {
+        text(font, value, size)?
+    };
+    Ok(path
         .map(|p| [p.bounds().width(), p.bounds().height()])
         .unwrap_or([size, size]))
 }

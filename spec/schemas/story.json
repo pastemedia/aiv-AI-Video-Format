@@ -134,6 +134,75 @@
           }
         }
       }
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "background": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "grade": {
+            "type": "object",
+            "properties": {
+              "filter": {
+                "enum": [
+                  "sunset",
+                  "teal",
+                  "noir",
+                  "vintage"
+                ]
+              },
+              "contrast": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "exposure": {
+                "type": "number",
+                "minimum": -3,
+                "maximum": 3
+              },
+              "saturation": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "grain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vignette": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/layer"
+            },
+            "minItems": 1,
+            "maxItems": 4096
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "layers"
+        ]
+      },
+      "maxItems": 64
     }
   },
   "$defs": {
@@ -264,7 +333,7 @@
         "text": {
           "type": "string",
           "maxLength": 4096,
-          "pattern": "^[^\\r\\n]*$"
+          "pattern": "^[^\\r]*$"
         },
         "font": {
           "type": "number",
@@ -556,6 +625,93 @@
               }
             }
           ]
+        },
+        "mask": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "clip": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            }
+          ]
+        },
+        "blend": {
+          "enum": [
+            "normal",
+            "multiply",
+            "screen",
+            "overlay",
+            "add",
+            "difference"
+          ]
+        },
+        "typography": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "enum": [
+                "left",
+                "right",
+                "center"
+              ]
+            },
+            "tracking": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 500
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "italic": {
+              "type": "boolean"
+            },
+            "leading": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 4
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 86400
+            },
+            "reveal": {
+              "enum": [
+                "rise",
+                "wave",
+                "typewriter"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "dependentRequired": {
+            "seconds": [
+              "reveal"
+            ]
+          }
         }
       },
       "oneOf": [
@@ -584,7 +740,8 @@
             "beats": false,
             "seed": false,
             "amount": false,
-            "effect": false
+            "effect": false,
+            "typography": false
           },
           "required": [
             "radius"
@@ -651,7 +808,8 @@
             "beats": false,
             "seed": false,
             "amount": false,
-            "effect": false
+            "effect": false,
+            "typography": false
           },
           "required": [
             "size"
@@ -685,7 +843,8 @@
             "beats": false,
             "seed": false,
             "amount": false,
-            "effect": false
+            "effect": false,
+            "typography": false
           }
         },
         {
@@ -716,7 +875,11 @@
             "seed": false,
             "amount": false,
             "effect": false,
-            "shadow": false
+            "shadow": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false
           }
         },
         {
@@ -746,7 +909,11 @@
             "seed": false,
             "amount": false,
             "effect": false,
-            "shadow": false
+            "shadow": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false
           },
           "required": [
             "component"
@@ -769,7 +936,11 @@
             "seed": false,
             "amount": false,
             "effect": false,
-            "shadow": false
+            "shadow": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false
           }
         },
         {
@@ -798,7 +969,11 @@
             "seed": false,
             "amount": false,
             "effect": false,
-            "shadow": false
+            "shadow": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false
           }
         },
         {
@@ -826,7 +1001,11 @@
             "shadow": false,
             "seed": false,
             "amount": false,
-            "effect": false
+            "effect": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false
           },
           "required": [
             "size"
@@ -854,7 +1033,11 @@
             "pose": false,
             "beats": false,
             "gradient": false,
-            "shadow": false
+            "shadow": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false
           },
           "required": [
             "effect"
@@ -919,6 +1102,23 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "pattern": "\\n"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "typography"
+            ]
+          }
         }
       ]
     },
@@ -926,8 +1126,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "duration",
-        "layers"
+        "duration"
       ],
       "properties": {
         "id": {
@@ -1103,13 +1302,78 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 86400
+        },
+        "template": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "grade": {
+          "type": "object",
+          "properties": {
+            "filter": {
+              "enum": [
+                "sunset",
+                "teal",
+                "noir",
+                "vintage"
+              ]
+            },
+            "contrast": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "exposure": {
+              "type": "number",
+              "minimum": -3,
+              "maximum": 3
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "grain": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "vignette": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
         }
       },
       "dependentRequired": {
         "transitionDuration": [
           "transition"
+        ],
+        "values": [
+          "template"
         ]
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "layers"
+          ]
+        },
+        {
+          "required": [
+            "template"
+          ]
+        }
+      ]
     },
     "artwork": {
       "type": "object",

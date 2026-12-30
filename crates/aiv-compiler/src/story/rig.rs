@@ -217,6 +217,9 @@ impl Writer<'_> {
                 let id = format!("{prefix}{base}{suffix}");
                 let mut item = l.clone();
                 item.parent = parent.clone();
+                if let Some(mask) = &l.mask {
+                    item.mask = Some(format!("{prefix}{}", aiv_language::id(mask)?));
+                }
                 if item.center.is_none() && (scope.root.is_some() || l.parent.is_some()) {
                     item.center = Some([0., 0.]);
                 }

@@ -1,0 +1,318 @@
+AIV 1.0
+Title: "Field Atlas"
+Size: 1280x720
+FPS: 30
+Duration: 8000ms
+Scene scene1 from 0ms to 4000ms
+  Background: #101E2C
+  Grade: {"filter":"sunset","exposure":0.0,"vignette":0.32,"grain":0.09}
+  Object layer1 circle
+    Center: 903,360
+    Radius: 286px
+    Color: #DCA574
+  End
+  Object layer2 circle
+    Center: 903,360
+    Radius: 284px
+    Color: #101E2C
+  End
+  Object window circle
+    Center: 903,360
+    Radius: 268px
+    Color: #FFFFFF
+    Scale: 0.05
+  End
+  Scale window from 0.05 to 1 from 0ms to 900ms ease smooth
+  Object layer4 rect
+    Center: 903,360
+    Mask: window
+    Size: 640,640
+    Color: #CC4D54
+    Gradient: #FFDE93
+  End
+  Object layer5 circle
+    Center: 931,322
+    Mask: window
+    Radius: 92px
+    Color: #FFF3C6
+  End
+  Move layer5 from 931,322 to 931,234 from 0ms to 3500ms ease smooth
+  Object layer6 rect
+    Center: 775,202
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer6_2 rect
+    Center: 745,216
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer6_3 rect
+    Center: 715,230
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer6_4 rect
+    Center: 685,244
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer7 image
+    Center: 903,464
+    Mask: window
+    Size: 850,430
+    Asset: peaks
+  End
+  Move layer7 from 903,464 to 845,464 from 0ms to 4000ms ease smooth
+  Object layer8 image
+    Center: 632,237
+    Mask: window
+    Size: 104,59
+    Asset: flock
+  End
+  Move layer8 from 632,237 to 641.568359375,231.9365234375 from 0ms to 167ms ease linear
+  Move layer8 from 641.568359375,231.9365234375 to 653.609375,224.8984375 from 167ms to 333ms ease linear
+  Move layer8 from 653.609375,224.8984375 to 667.876953125,216.4892578125 from 333ms to 500ms ease linear
+  Move layer8 from 667.876953125,216.4892578125 to 684.125,207.3125 from 500ms to 667ms ease linear
+  Move layer8 from 684.125,207.3125 to 702.107421875,197.9716796875 from 667ms to 833ms ease linear
+  Move layer8 from 702.107421875,197.9716796875 to 721.578125,189.0703125 from 833ms to 1000ms ease linear
+  Move layer8 from 721.578125,189.0703125 to 742.291015625,181.2119140625 from 1000ms to 1167ms ease linear
+  Move layer8 from 742.291015625,181.2119140625 to 764,175 from 1167ms to 1333ms ease linear
+  Move layer8 from 764,175 to 787.689453125,170.419921875 from 1333ms to 1500ms ease linear
+  Move layer8 from 787.689453125,170.419921875 to 814.015625,166.890625 from 1500ms to 1667ms ease linear
+  Move layer8 from 814.015625,166.890625 to 842.240234375,164.166015625 from 1667ms to 1833ms ease linear
+  Move layer8 from 842.240234375,164.166015625 to 871.625,162 from 1833ms to 2000ms ease linear
+  Move layer8 from 871.625,162 to 901.431640625,160.146484375 from 2000ms to 2167ms ease linear
+  Move layer8 from 901.431640625,160.146484375 to 930.921875,158.359375 from 2167ms to 2333ms ease linear
+  Move layer8 from 930.921875,158.359375 to 959.357421875,156.392578125 from 2333ms to 2500ms ease linear
+  Move layer8 from 959.357421875,156.392578125 to 986,154 from 2500ms to 2667ms ease linear
+  Move layer8 from 986,154 to 1012.244140625,151.1474609375 from 2667ms to 2833ms ease linear
+  Move layer8 from 1012.244140625,151.1474609375 to 1039.390625,148.0546875 from 2833ms to 3000ms ease linear
+  Move layer8 from 1039.390625,148.0546875 to 1066.560546875,144.8564453125 from 3000ms to 3167ms ease linear
+  Move layer8 from 1066.560546875,144.8564453125 to 1092.875,141.6875 from 3167ms to 3333ms ease linear
+  Move layer8 from 1092.875,141.6875 to 1117.455078125,138.6826171875 from 3333ms to 3500ms ease linear
+  Move layer8 from 1117.455078125,138.6826171875 to 1139.421875,135.9765625 from 3500ms to 3667ms ease linear
+  Move layer8 from 1139.421875,135.9765625 to 1157.896484375,133.7041015625 from 3667ms to 3833ms ease linear
+  Move layer8 from 1157.896484375,133.7041015625 to 1172,132 from 3833ms to 4000ms ease linear
+  Object layer9 text
+    Center: 223,112
+    Typography: {"tracking":5.0,"bold":true,"italic":false}
+    Text: "FIELD   /   ATLAS"
+    FontSize: 21px
+    Color: #FFBF75
+  End
+  Object layer10 rect
+    Center: -140,150
+    Clip: [92.0,144.0,465.0,12.0]
+    Size: 465,2
+    Color: #C48D62
+  End
+  Move layer10 from -140,150 to 325,150 from 0ms to 900ms ease smooth
+  Object headline text
+    Center: 320,334
+    Typography: {"tracking":2.0,"leading":1.04,"align":"left","bold":true,"italic":false,"reveal":"rise","seconds":1.15}
+    Text: "FIRST\nLIGHT"
+    FontSize: 112px
+    Color: #FFF3DC
+  End
+  Object layer12 text
+    Center: 320,502
+    Typography: {"tracking":0.0,"bold":false,"italic":true,"reveal":"typewriter","seconds":1.5}
+    Text: "Over the eastern peaks"
+    FontSize: 28px
+    Color: #FFBE7C
+    Span: 750ms 4000ms
+  End
+  Object layer13 text
+    Center: 156,602
+    Typography: {"tracking":3.0,"bold":false,"italic":false}
+    Text: "01    /    02"
+    FontSize: 20px
+    Color: #ABC3CB
+  End
+  Object layer14 rect
+    Center: 375,602
+    Size: 270,2
+    Color: #5C7987
+  End
+  Object layer15 rect
+    Center: 106,602
+    Clip: [240.0,590.0,270.0,22.0]
+    Size: 270,3
+    Color: #FFBC75
+  End
+  Move layer15 from 106,602 to 375,602 from 0ms to 4000ms ease linear
+End
+Scene scene2 from 4000ms to 8000ms
+  Background: #101E2C
+  Grade: {"filter":"noir","exposure":0.0,"vignette":0.45,"grain":0.22}
+  Transition: fade 500ms
+  Object layer1 circle
+    Center: 903,360
+    Radius: 286px
+    Color: #DCA574
+  End
+  Object layer2 circle
+    Center: 903,360
+    Radius: 284px
+    Color: #101E2C
+  End
+  Object window circle
+    Center: 903,360
+    Radius: 268px
+    Color: #FFFFFF
+    Scale: 0.05
+  End
+  Scale window from 0.05 to 1 from 0ms to 900ms ease smooth
+  Object layer4 rect
+    Center: 903,360
+    Mask: window
+    Size: 640,640
+    Color: #CC4D54
+    Gradient: #FFDE93
+  End
+  Object layer5 circle
+    Center: 931,322
+    Mask: window
+    Radius: 92px
+    Color: #FFF3C6
+  End
+  Move layer5 from 931,322 to 931,234 from 0ms to 3500ms ease smooth
+  Object layer6 rect
+    Center: 775,202
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer6_2 rect
+    Center: 745,216
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer6_3 rect
+    Center: 715,230
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer6_4 rect
+    Center: 685,244
+    Mask: window
+    Blend: screen
+    Size: 275,8
+    Form: pill
+    Color: #FFC687
+    Opacity: 0.32
+  End
+  Object layer7 image
+    Center: 903,464
+    Mask: window
+    Size: 850,430
+    Asset: peaks
+  End
+  Move layer7 from 903,464 to 845,464 from 0ms to 4000ms ease smooth
+  Object layer8 image
+    Center: 632,237
+    Mask: window
+    Size: 104,59
+    Asset: flock
+  End
+  Move layer8 from 632,237 to 641.568359375,231.9365234375 from 0ms to 167ms ease linear
+  Move layer8 from 641.568359375,231.9365234375 to 653.609375,224.8984375 from 167ms to 333ms ease linear
+  Move layer8 from 653.609375,224.8984375 to 667.876953125,216.4892578125 from 333ms to 500ms ease linear
+  Move layer8 from 667.876953125,216.4892578125 to 684.125,207.3125 from 500ms to 667ms ease linear
+  Move layer8 from 684.125,207.3125 to 702.107421875,197.9716796875 from 667ms to 833ms ease linear
+  Move layer8 from 702.107421875,197.9716796875 to 721.578125,189.0703125 from 833ms to 1000ms ease linear
+  Move layer8 from 721.578125,189.0703125 to 742.291015625,181.2119140625 from 1000ms to 1167ms ease linear
+  Move layer8 from 742.291015625,181.2119140625 to 764,175 from 1167ms to 1333ms ease linear
+  Move layer8 from 764,175 to 787.689453125,170.419921875 from 1333ms to 1500ms ease linear
+  Move layer8 from 787.689453125,170.419921875 to 814.015625,166.890625 from 1500ms to 1667ms ease linear
+  Move layer8 from 814.015625,166.890625 to 842.240234375,164.166015625 from 1667ms to 1833ms ease linear
+  Move layer8 from 842.240234375,164.166015625 to 871.625,162 from 1833ms to 2000ms ease linear
+  Move layer8 from 871.625,162 to 901.431640625,160.146484375 from 2000ms to 2167ms ease linear
+  Move layer8 from 901.431640625,160.146484375 to 930.921875,158.359375 from 2167ms to 2333ms ease linear
+  Move layer8 from 930.921875,158.359375 to 959.357421875,156.392578125 from 2333ms to 2500ms ease linear
+  Move layer8 from 959.357421875,156.392578125 to 986,154 from 2500ms to 2667ms ease linear
+  Move layer8 from 986,154 to 1012.244140625,151.1474609375 from 2667ms to 2833ms ease linear
+  Move layer8 from 1012.244140625,151.1474609375 to 1039.390625,148.0546875 from 2833ms to 3000ms ease linear
+  Move layer8 from 1039.390625,148.0546875 to 1066.560546875,144.8564453125 from 3000ms to 3167ms ease linear
+  Move layer8 from 1066.560546875,144.8564453125 to 1092.875,141.6875 from 3167ms to 3333ms ease linear
+  Move layer8 from 1092.875,141.6875 to 1117.455078125,138.6826171875 from 3333ms to 3500ms ease linear
+  Move layer8 from 1117.455078125,138.6826171875 to 1139.421875,135.9765625 from 3500ms to 3667ms ease linear
+  Move layer8 from 1139.421875,135.9765625 to 1157.896484375,133.7041015625 from 3667ms to 3833ms ease linear
+  Move layer8 from 1157.896484375,133.7041015625 to 1172,132 from 3833ms to 4000ms ease linear
+  Object layer9 text
+    Center: 223,112
+    Typography: {"tracking":5.0,"bold":true,"italic":false}
+    Text: "FIELD   /   ATLAS"
+    FontSize: 21px
+    Color: #FFBF75
+  End
+  Object layer10 rect
+    Center: -140,150
+    Clip: [92.0,144.0,465.0,12.0]
+    Size: 465,2
+    Color: #C48D62
+  End
+  Move layer10 from -140,150 to 325,150 from 0ms to 900ms ease smooth
+  Object headline text
+    Center: 320,334
+    Typography: {"tracking":2.0,"leading":1.04,"align":"left","bold":true,"italic":false,"reveal":"rise","seconds":1.15}
+    Text: "HIGH\nTRAILS"
+    FontSize: 112px
+    Color: #FFF3DC
+  End
+  Object layer12 text
+    Center: 320,502
+    Typography: {"tracking":0.0,"bold":false,"italic":true,"reveal":"typewriter","seconds":1.5}
+    Text: "Beyond the last ridge"
+    FontSize: 28px
+    Color: #FFBE7C
+    Span: 750ms 4000ms
+  End
+  Object layer13 text
+    Center: 156,602
+    Typography: {"tracking":3.0,"bold":false,"italic":false}
+    Text: "02    /    02"
+    FontSize: 20px
+    Color: #ABC3CB
+  End
+  Object layer14 rect
+    Center: 375,602
+    Size: 270,2
+    Color: #5C7987
+  End
+  Object layer15 rect
+    Center: 106,602
+    Clip: [240.0,590.0,270.0,22.0]
+    Size: 270,3
+    Color: #FFBC75
+  End
+  Move layer15 from 106,602 to 375,602 from 0ms to 4000ms ease linear
+End

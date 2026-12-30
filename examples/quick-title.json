@@ -1,0 +1,11 @@
+{
+  "title":"Two cards",
+  "templates":[{"id":"card","layers":[
+    {"kind":"text","text":"{{line}}","font":96,
+     "typography":{"bold":true,"tracking":4,"reveal":"rise","seconds":0.8}}
+  ]}],
+  "scenes":[
+    {"duration":2,"template":"card","values":{"line":"SUNRISE"},"grade":{"filter":"sunset"}},
+    {"duration":2,"template":"card","values":{"line":"MOONLIGHT"},"transition":"fade","grade":{"filter":"teal"}}
+  ]
+}

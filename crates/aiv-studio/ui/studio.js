@@ -817,6 +817,164 @@ function input(parent, name, value, onchange, type = "number") {
   };
   return i;
 }
+function options(panel, label, choices, current, save) {
+  const select = el("select", el("label", panel, label));
+  select.setAttribute("aria-label", label);
+  for (const name of choices) el("option", select, name);
+  select.value = current;
+  select.onchange = () => save(select.value);
+}
+function clearField(n, field) {
+  const a = lines(),
+    stop = end(a, n.line);
+  for (let i = n.line; i < stop; i++) {
+    if (code(a[i]).trim().split(":")[0].toLowerCase() === field) {
+      a.splice(i, 1);
+      break;
+    }
+  }
+  edit(join(a));
+}
+function typeControls(p, n, row) {
+  const t = n.typography || {};
+  const update = (patch) =>
+    prop(n, "Typography", JSON.stringify({ ...t, ...patch }));
+  el("h4", p, "Typography");
+  const r = row();
+  input(r, "Tracking", t.tracking ?? 0, (v) => update({ tracking: v }));
+  input(r, "Line height", t.leading ?? 1.15, (v) => update({ leading: v }));
+  const style = row();
+  button(style, t.bold ? "Regular weight" : "Bold", () =>
+    update({ bold: !t.bold }),
+  );
+  button(style, t.italic ? "Upright" : "Italic", () =>
+    update({ italic: !t.italic }),
+  );
+  options(
+    p,
+    "Alignment",
+    ["center", "left", "right"],
+    t.align ?? "center",
+    (align) => update({ align }),
+  );
+  options(
+    p,
+    "Text animation",
+    ["none", "rise", "wave", "typewriter"],
+    t.reveal ?? "none",
+    (reveal) =>
+      update(
+        reveal === "none"
+          ? { reveal: undefined, seconds: undefined }
+          : { reveal },
+      ),
+  );
+  if (t.reveal)
+    input(
+      p,
+      "Reveal seconds",
+      t.seconds ??
+        Math.min(
+          1,
+          (n.span ? n.span.end - n.span.start : scene.end - scene.start) /
+            48000,
+        ),
+      (seconds) => update({ seconds }),
+    );
+}
+function compositeControls(p, n, row) {
+  el("h4", p, "Compositing");
+  const isMask = scene.nodes.some((l) => l.mask === n.id);
+  if (isMask) el("small", p, "This layer supplies an alpha mask.");
+  else {
+    options(
+      p,
+      "Blend mode",
+      ["normal", "screen", "multiply", "overlay", "add", "difference"],
+      n.blend || "normal",
+      (v) => (v === "normal" ? clearField(n, "blend") : prop(n, "Blend", v)),
+    );
+    const masks = scene.nodes.filter(
+      (v) =>
+        v !== n &&
+        !v.mask &&
+        !v.blend &&
+        !v.shadow &&
+        kind(v) !== "Group" &&
+        v.form !== "light",
+    );
+    options(
+      p,
+      "Mask",
+      ["No mask", ...masks.map((v) => v.id)],
+      n.mask || "No mask",
+      (v) => (v === "No mask" ? clearField(n, "mask") : prop(n, "Mask", v)),
+    );
+  }
+  if (n.clip) {
+    for (const i of [0, 2]) {
+      const r = row();
+      for (const j of [i, i + 1])
+        input(
+          r,
+          ["Clip X", "Clip Y", "Clip width", "Clip height"][j],
+          n.clip[j],
+          (v) => {
+            const box = n.clip.slice();
+            box[j] = v;
+            prop(n, "Clip", JSON.stringify(box));
+          },
+        );
+    }
+    button(p, "Remove clip", () => clearField(n, "clip"), "trash");
+  } else
+    button(
+      p,
+      "Add clip",
+      () => prop(n, "Clip", JSON.stringify([0, 0, ...m.size])),
+      "plus",
+    );
+}
+function gradeControls(p, row) {
+  const grade = scene.grade || {};
+  const update = (patch) => {
+    const a = lines(),
+      [lo, hi] = range(a);
+    const index = a.findIndex(
+      (v, i) => i > lo && i < hi && /^\s*grade\s*:/i.test(v),
+    );
+    const line = "  Grade: " + JSON.stringify({ ...grade, ...patch });
+    if (index >= 0) a.splice(index, 1, ...(patch ? [line] : []));
+    else if (patch) a.splice(lo + 1, 0, line);
+    edit(join(a));
+  };
+  options(
+    p,
+    "Film filter",
+    ["none", "sunset", "teal", "vintage", "noir"],
+    grade.filter || "none",
+    (v) => update({ filter: v === "none" ? undefined : v }),
+  );
+  if (!scene.grade) {
+    button(p, "Color grade", () => update({}), "plus");
+    return;
+  }
+  for (const keys of [
+    ["exposure", "contrast"],
+    ["saturation", "vignette"],
+    ["grain"],
+  ]) {
+    const r = row();
+    for (const key of keys)
+      input(
+        r,
+        key[0].toUpperCase() + key.slice(1),
+        grade[key] ?? (["contrast", "saturation"].includes(key) ? 1 : 0),
+        (v) => update({ [key]: v }),
+      );
+  }
+  button(p, "Reset grade", () => update(null), "trash");
+}
 function inspector() {
   let p = $("inspector");
   p.replaceChildren();
@@ -849,20 +1007,27 @@ function inspector() {
           return w;
         });
         b[n.line - 1] = b[n.line - 1].replace(/(object\s+)\S+/i, "$1" + name);
-        for (const child of scene.nodes)
+        for (const child of scene.nodes) {
           if (child.parent === n.id) setProp(b, child, "Parent", name);
+          if (child.mask === n.id) setProp(b, child, "Mask", name);
+        }
         edit(join(b), { selection: name });
       },
       "text",
     );
-    if (k === "Text")
-      input(
-        p,
-        "Text",
-        s.value,
-        (v) => prop(n, "Text", JSON.stringify(v)),
-        "text",
-      );
+    if (k === "Text") {
+      const field = el("textarea", el("label", p, "Text"));
+      field.setAttribute("aria-label", "Text");
+      field.rows = 3;
+      field.value = s.value;
+      field.onchange = () => {
+        const a = lines();
+        setProp(a, n, "Text", JSON.stringify(field.value));
+        if (field.value.includes("\n") && !n.typography)
+          setProp(a, n, "Typography", "{}");
+        edit(join(a));
+      };
+    }
     if (k === "Image") el("small", p, "Image  /  " + s.asset);
     let r = row();
     input(r, "Center X", n.center[0], (x) => move(n, x, n.center[1]));
@@ -899,7 +1064,14 @@ function inspector() {
         "triangle",
         "star",
         "hexagon",
-        ...(n.gradient == null && !n.shadow ? ["light"] : []),
+        ...(n.gradient == null &&
+        !n.shadow &&
+        !n.mask &&
+        !n.blend &&
+        !n.clip &&
+        !scene.nodes.some((v) => v.mask === n.id)
+          ? ["light"]
+          : []),
       ])
         el("option", form, value);
       form.value = n.form || "rect";
@@ -937,7 +1109,11 @@ function inspector() {
           "plus",
         );
     }
-    if (k !== "Group" && n.form !== "light") {
+    if (
+      k !== "Group" &&
+      n.form !== "light" &&
+      !scene.nodes.some((v) => v.mask === n.id)
+    ) {
       if (n.shadow) {
         const sh = n.shadow;
         const update = (patch) => {
@@ -995,6 +1171,8 @@ function inspector() {
           "plus",
         );
     }
+    if (k === "Text") typeControls(p, n, row);
+    if (k !== "Group" && n.form !== "light") compositeControls(p, n, row);
     el("h4", p, "Hierarchy");
     const parent = el("select", el("label", p, "Parent"));
     el("option", parent, "Scene root").value = "";
@@ -1094,6 +1272,7 @@ function inspector() {
   el("h4", p, "Scene");
   sceneTools(p);
   transitionPanel(p);
+  gradeControls(p, row);
   input(
     p,
     "Project title",
@@ -1158,7 +1337,10 @@ function panels() {
     el("small", b, n.layer);
   }
   for (const id of ["delete", "up", "down", "copy"]) $(id).disabled = !node;
-  if (node && scene.nodes.some((n) => n.parent === node.id)) {
+  if (
+    node &&
+    scene.nodes.some((n) => n.parent === node.id || n.mask === node.id)
+  ) {
     $("delete").disabled = true;
     $("copy").disabled = true;
   }

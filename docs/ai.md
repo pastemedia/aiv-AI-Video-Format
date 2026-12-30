@@ -428,3 +428,47 @@ to 64 ASCII bytes and strings to 4096 UTF-8 bytes per title or text layer.
 Use the bundled Latin, Bengali, Devanagari or Meetei Mayek fonts and keep
 scripts in separate layers. A canvas side may reach 8192 pixels with a
 16,777,216 pixel maximum area. Choose an integer frame rate from 1 to 240.
+
+## Design reusable title cards
+
+Ask the model to keep the layout fixed and supply a new line for each
+scene. This complete [example](../examples/quick-title.json) runs for four seconds.
+
+```json
+{
+  "title":"Two cards",
+  "templates":[{"id":"card","layers":[
+    {"kind":"text","text":"{{line}}","font":96,
+     "typography":{"bold":true,"tracking":4,"reveal":"rise","seconds":0.8}}
+  ]}],
+  "scenes":[
+    {"duration":2,"template":"card","values":{"line":"SUNRISE"},"grade":{"filter":"sunset"}},
+    {"duration":2,"template":"card","values":{"line":"MOONLIGHT"},"transition":"fade","grade":{"filter":"teal"}}
+  ]
+}
+```
+
+A template has an id, layers and optional background and grade. Scene
+layers follow template layers. A scene can replace the background or the
+entire grade. Supply a string for every slot and omit unused names. Only
+text fields in the template accept slots. Substitution happens once, so
+values cannot introduce instructions or further substitutions. Keep the
+JSON to reuse the design. The compiled file contains independently editable
+scenes. Use up to 64 templates and 4096 expanded template layers.
+
+For a working composition see [Field Atlas](../examples/atlas.json).
+
+- Include `"typography":{}` and write `"text":"FIRST\nLIGHT"` for two lines.
+  Set `align` to left, center or right within the block. Use `tracking` in
+  pixels and `leading` in multiples of font size (0.5–4). Optional `bold`
+  and `italic` simulate heavier and slanted type. Choose `typewriter`,
+  `rise` or `wave` for `reveal`. Keep `seconds` within the layer span.
+- Give a shape, text or image an id such as `window`. Add `"mask":"window"`
+  to each layer it reveals. The source becomes invisible. Keep it active
+  for the intended interval. Add `"clip":[100,50,400,300]` for a fixed
+  rectangle measured from the canvas top left in pixels, with width and height last.
+- Set `blend` to normal, multiply, screen, overlay, difference or add.
+  Try screen for highlights and multiply for tinted shadows.
+- Add a scene `"grade":{"filter":"vintage","vignette":0.3,"grain":0.05}`.
+  Choose noir, vintage, sunset or teal, or omit the filter. Exposure accepts
+  −3 to 3 stops, contrast and saturation 0–3, vignette and grain 0–1.

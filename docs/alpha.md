@@ -160,3 +160,25 @@ Depth is a stable sibling sort before source emission. Parallax compiles
 to additional pan groups beneath cameraView. Factor 1 follows the original
 pan. Other factors scale camera displacement from canvas center. Particles,
 paths and animation presets expand to ordinary objects and tracks.
+
+## Compositing in desktop RC8
+
+The optional `composite2d` feature describes the expanded native project.
+The storyboard compiler resolves templates before writing native source.
+
+- A Text layer accepts `Typography: {"align":"left","reveal":"rise","seconds":1}`.
+  Styled text uses JSON string escapes for explicit line breaks, with up to
+  32 lines and 4096 bytes. Layout uses the final block width throughout
+  animation. Glyph clusters animate relative to the layer start.
+- A layer can specify `Clip: [100,50,400,300]`, `Mask: window` and
+  `Blend: screen`. The canvas rectangle intersects the transformed alpha
+  of the named source. Sources must be plain artwork in the same scene
+  without masks, shadows or blends. They can be animated and shared.
+  Inactive sources hide their targets. The renderer limits mask storage to
+  32 MiB. Blending operates in linear light.
+- A scene can include `Grade: {"filter":"noir","grain":0.1}`. Grading runs
+  after layer composition and before transitions. It excludes the player
+  margins. Grain depends on frame and pixel so seeking reproduces the effect.
+
+See [the storyboard guide](ai.md#design-reusable-title-cards) for properties
+and [the expanded native source](../examples/output/atlas.txt) for syntax.

@@ -108,7 +108,12 @@ impl Editor {
             if let aiv_ir::Shape::Text { value, size, font } = &n.shape {
                 sizes.insert(
                     n.line.to_string(),
-                    aiv_render_cpu::text_size(&p.assets[font], value, *size as f32)?,
+                    aiv_render_cpu::styled_text_size(
+                        &p.assets[font],
+                        value,
+                        *size as f32,
+                        n.typography.as_ref(),
+                    )?,
                 );
             }
         }
@@ -149,6 +154,10 @@ impl Editor {
                 "prompt.txt" => (
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
+                ),
+                "atlas.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/atlas.json").to_vec(),
                 ),
                 "lanterns.json" => (
                     "application/json",

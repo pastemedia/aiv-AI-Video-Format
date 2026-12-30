@@ -2,7 +2,7 @@ document = "AIV", version, NL, header+, scene+, EOF ;
 header = "Title:", string, NL | "Size:", integer, "x", integer, NL
        | "FPS:", rate, NL | "Duration:", time, NL ;
 scene = "Scene", id, "from", time, "to", time, NL,
-        (background | transition | object | move | animate | clip | note)*, "End", NL ;
+        (background | grade | transition | object | move | animate | clip | note)*, "End", NL ;
 transition = "Transition:", ("dissolve" | "wipe" | "slide" | "iris" | "blinds" | "fade"), time, NL ;
 background = "Background:", color, NL ;
 object = "Object", id, ("circle" | "rect" | "text" | "image" | "group"), NL,
@@ -11,6 +11,9 @@ property = ("Center:", vec2 | "Radius:", dimension | "Size:", vec2
           | "Parent:", id | "Pivot:", vec2
           | "Form:", ("rect" | "pill" | "ellipse" | "diamond" | "triangle" | "hexagon" | "star" | "light")
           | "Shadow:", vec2, number, color, number
+          | "Typography:", json_object | "Mask:", id
+          | "Blend:", ("normal" | "screen" | "multiply" | "overlay" | "difference" | "add")
+          | "Clip:", "[", vec2, ",", vec2, "]"
           | "Gradient:", color
           | "Color:", color | "Layer:", integer | "Text:", string
           | "Span:", time, time, [time]
@@ -28,3 +31,5 @@ color = "#", hex, hex, hex, hex, hex, hex ;
 clip = "Clip", id, "from", time, "to", time, ["offset", time], ["gain", number], ["fade", time, time], NL ;
 animate = ("Rotate" | "Scale" | "Opacity"), id, "from", number, "to", number,
           "from", time, "to", time, "ease", ("linear" | "smooth"), NL ;
+grade = "Grade:", json_object, NL ;
+json_object = ? single-line JSON object per the corresponding IR schema ? ;

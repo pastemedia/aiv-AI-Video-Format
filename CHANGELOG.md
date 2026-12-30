@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.8
+
+Adds multiline animated typography, shared alpha masks, canvas clipping,
+layer blending, color grading and film filters. Storyboard templates accept
+text slots. Studio includes the Field Atlas demo and controls for the new
+properties. The reader retains support for RC7 projects.
+
 ## 1.0.0-rc.7
 
 Adds iris, slide, blinds and fade transitions, radial light layers and

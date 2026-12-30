@@ -50,6 +50,7 @@
           "mjpeg30",
           "hierarchy2d",
           "effects2d",
+          "composite2d",
           "vector-styles",
           "timeline2"
         ]

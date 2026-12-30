@@ -18,6 +18,13 @@ your model. Paste its JSON response into Studio, preview and apply it.
 The model supplies a storyboard. Studio builds an editable timeline locally.
 **Try example** works offline without a model.
 
+Choose **Title demo** to explore Field Atlas. One template creates two
+animated title cards with masked landscapes and different color grades.
+[Watch the film](examples/output/atlas.mp4) · [Open the project](examples/output/atlas.aiv) ·
+[Read the storyboard](examples/atlas.json) · [Try a minimal template](examples/quick-title.json)
+
+![Field Atlas title card](examples/output/atlas.png)
+
 Choose **Effects demo** to see lanterns follow curved paths above a lake.
 A shared motion preset rocks each lantern. The foreground trees move faster
 than the mountains as the camera pans. Try the [short example](examples/quick-effects.json)
@@ -73,7 +80,7 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 7** is available for testing. The format is
+**Desktop 1.0 release candidate 8** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -213,5 +220,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC7 reads the 0.1 through 0.5 samples and RC1–RC6 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC8 reads the 0.1 through 0.5 samples and RC1–RC7 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

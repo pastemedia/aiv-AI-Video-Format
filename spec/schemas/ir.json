@@ -322,6 +322,92 @@
                           "maximum": 16777215
                         }
                       }
+                    },
+                    "typography": {
+                      "type": "object",
+                      "properties": {
+                        "align": {
+                          "enum": [
+                            "left",
+                            "right",
+                            "center"
+                          ]
+                        },
+                        "tracking": {
+                          "type": "number",
+                          "minimum": -500,
+                          "maximum": 500
+                        },
+                        "bold": {
+                          "type": "boolean"
+                        },
+                        "italic": {
+                          "type": "boolean"
+                        },
+                        "leading": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 4
+                        },
+                        "seconds": {
+                          "type": "number",
+                          "minimum": 0.001,
+                          "maximum": 86400
+                        },
+                        "reveal": {
+                          "enum": [
+                            "rise",
+                            "wave",
+                            "typewriter"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "dependentRequired": {
+                        "seconds": [
+                          "reveal"
+                        ]
+                      }
+                    },
+                    "mask": {
+                      "type": "string"
+                    },
+                    "clip": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -100000,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -100000,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100000
+                        }
+                      ]
+                    },
+                    "blend": {
+                      "enum": [
+                        "normal",
+                        "multiply",
+                        "screen",
+                        "overlay",
+                        "add",
+                        "difference"
+                      ]
                     }
                   }
                 }
@@ -399,6 +485,45 @@
                     "minimum": 1
                   }
                 }
+              },
+              "grade": {
+                "type": "object",
+                "properties": {
+                  "filter": {
+                    "enum": [
+                      "sunset",
+                      "teal",
+                      "noir",
+                      "vintage"
+                    ]
+                  },
+                  "contrast": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "exposure": {
+                    "type": "number",
+                    "minimum": -3,
+                    "maximum": 3
+                  },
+                  "saturation": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "grain": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "vignette": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
               }
             }
           }

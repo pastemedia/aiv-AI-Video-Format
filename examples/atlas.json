@@ -1,0 +1,28 @@
+{
+  "title":"Field Atlas",
+  "art":[
+    {"id":"peaks","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 850 430'><path fill='#935961' d='M0 192L123 75 176 128 228 94 290 168 438 12 482 76 507 50 604 162 675 89 850 220V430H0Z'/><path fill='#FFE0A4' d='M290 168L438 12 482 76 507 50 579 136 509 91 473 111 456 83 414 119 429 64 353 138 364 113Z'/><path fill='#513E59' d='M0 120L150 203 198 160 355 248 492 146 569 181 677 112 850 178V430H0Z'/><path fill='#262F4A' d='M0 198Q168 124 391 279Q601 179 850 156V430H0Z'/><path fill='#101F34' d='M0 251Q135 174 416 307Q577 233 850 213V430H0Z'/><path fill='#FFB161' d='M395 297Q580 308 371 330T460 430H538Q213 353 408 331T395 297Z'/></svg>"},
+    {"id":"flock","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><path d='M3 32Q21 28 28 40Q37 28 54 30M70 15Q80 13 86 22Q96 11 106 13M96 63Q115 58 124 70Q134 56 154 59' fill='none' stroke='#31273C' stroke-width='5' stroke-linecap='round'/></svg>"}
+  ],
+  "templates":[{"id":"postcard","background":"#101E2C","layers":[
+    {"kind":"circle","center":[903,360],"radius":286,"color":"#DCA574"},
+    {"kind":"circle","center":[903,360],"radius":284,"color":"#101E2C"},
+    {"id":"window","kind":"circle","center":[903,360],"radius":268,"scale":0.05,"keys":[{"at":0.9,"scale":1}]},
+    {"kind":"rect","center":[903,360],"size":[640,640],"color":"#CC4D54","gradient":"#FFDE93","mask":"window"},
+    {"kind":"circle","radius":92,"center":[931,322],"color":"#FFF3C6","mask":"window","keys":[{"at":3.5,"center":[931,234]}]},
+    {"kind":"pill","size":[275,8],"center":[775,202],"color":"#FFC687","count":4,"step":[-30,14],"mask":"window","blend":"screen","opacity":0.32},
+    {"kind":"image","asset":"peaks","size":[850,430],"center":[903,464],"mask":"window","keys":[{"at":4,"center":[845,464]}]},
+    {"kind":"image","asset":"flock","size":[104,59],"mask":"window","path":[[632,237],[764,175],[986,154],[1172,132]]},
+    {"kind":"text","text":"FIELD   /   ATLAS","font":21,"center":[223,112],"color":"#FFBF75","typography":{"tracking":5,"bold":true}},
+    {"kind":"rect","center":[-140,150],"size":[465,2],"color":"#C48D62","clip":[92,144,465,12],"keys":[{"at":0.9,"center":[325,150]}]},
+    {"id":"headline","kind":"text","text":"{{title}}","center":[320,334],"font":112,"color":"#FFF3DC","typography":{"align":"left","bold":true,"tracking":2,"leading":1.04,"reveal":"rise","seconds":1.15}},
+    {"kind":"text","text":"{{note}}","center":[320,502],"font":28,"color":"#FFBE7C","typography":{"italic":true,"reveal":"typewriter","seconds":1.5},"start":0.75},
+    {"kind":"text","text":"{{number}}    /    02","center":[156,602],"font":20,"color":"#ABC3CB","typography":{"tracking":3}},
+    {"kind":"rect","center":[375,602],"size":[270,2],"color":"#5C7987"},
+    {"kind":"rect","center":[106,602],"size":[270,3],"color":"#FFBC75","clip":[240,590,270,22],"keys":[{"at":4,"center":[375,602],"ease":"linear"}]}
+  ]}],
+  "scenes":[
+    {"duration":4,"template":"postcard","values":{"title":"FIRST\nLIGHT","note":"Over the eastern peaks","number":"01"},"grade":{"filter":"sunset","vignette":0.32,"grain":0.09}},
+    {"duration":4,"transition":"fade","template":"postcard","values":{"title":"HIGH\nTRAILS","note":"Beyond the last ridge","number":"02"},"grade":{"filter":"noir","vignette":0.45,"grain":0.22}}
+  ]
+}

@@ -3,6 +3,7 @@ mod direction;
 mod effects;
 mod motion;
 mod rig;
+mod templates;
 use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -27,6 +28,8 @@ struct Story {
     size: Option<[u32; 2]>,
     fps: Option<u32>,
     scenes: Vec<Scene>,
+    #[serde(default)]
+    templates: Vec<templates::Template>,
     #[serde(default)]
     components: Vec<rig::Component>,
     #[serde(default)]
@@ -53,6 +56,13 @@ struct Scene {
     interactions: Vec<direction::Interaction>,
     #[serde(skip)]
     clips: Vec<(String, u64, u64)>,
+    grade: Option<aiv_ir::Grade>,
+    template: Option<String>,
+    #[serde(default)]
+    values: std::collections::BTreeMap<String, String>,
+    #[serde(rename = "layers")]
+    input_layers: Option<Vec<Layer>>,
+    #[serde(skip)]
     layers: Vec<Layer>,
 }
 #[derive(Clone, Default, Deserialize)]
@@ -97,6 +107,10 @@ struct Layer {
     radius: Option<f64>,
     text: Option<String>,
     font: Option<f64>,
+    typography: Option<aiv_ir::Typography>,
+    mask: Option<String>,
+    clip: Option<[f64; 4]>,
+    blend: Option<String>,
     color: Option<String>,
     gradient: Option<String>,
     start: Option<f64>,
@@ -198,6 +212,18 @@ impl Layer {
             ),
         };
         writeln!(out, "  Object {id} {kind}\n    Center: {pos}")?;
+        if let Some(v) = &self.typography {
+            writeln!(out, "    Typography: {}", serde_json::to_string(v)?)?;
+        }
+        if let Some(v) = &self.mask {
+            writeln!(out, "    Mask: {}", aiv_language::id(v)?)?;
+        }
+        if let Some(v) = &self.clip {
+            writeln!(out, "    Clip: {}", serde_json::to_string(v)?)?;
+        }
+        if let Some(v) = &self.blend {
+            writeln!(out, "    Blend: {}", aiv_language::id(v)?)?;
+        }
         if let Some(shadow) = &self.shadow {
             shadow.emit(out)?;
         }
@@ -232,7 +258,10 @@ impl Layer {
             "text" => writeln!(
                 out,
                 "    Text: {}\n    FontSize: {}px",
-                quoted(self.text.as_deref().context("missing text")?)?,
+                templates::text(
+                    self.text.as_deref().context("missing text")?,
+                    self.typography.is_some()
+                )?,
                 positive(self.font.unwrap_or(48.))?
             )?,
             "circle" => writeln!(
@@ -465,6 +494,7 @@ fn source(
     );
     let mut body = String::new();
     let mut clock = 0;
+    templates::expand(story)?;
     effects::prepare(story, size)?;
     motion::prepare(story, size, voices, load)?;
     rig::validate_components(&story.components)?;
@@ -489,6 +519,9 @@ fn source(
             "Scene {id} from {clock}ms to {}ms\n  Background: {bg}",
             clock + duration
         )?;
+        if let Some(g) = &s.grade {
+            writeln!(body, "  Grade: {}", serde_json::to_string(g)?)?;
+        }
         if let Some(tr) = &s.transition {
             ensure!(
                 index > 0

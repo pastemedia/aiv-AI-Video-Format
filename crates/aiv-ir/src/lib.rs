@@ -1,4 +1,34 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Typography {
+    pub tracking: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub leading: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub align: Option<String>,
+    pub bold: bool,
+    pub italic: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reveal: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<f64>,
+}
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Grade {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filter: Option<String>,
+    pub exposure: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub saturation: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contrast: Option<f64>,
+    pub vignette: f64,
+    pub grain: f64,
+}
+
 pub type Point = [f64; 2];
 #[derive(Serialize, Debug)]
 pub struct Movie {
@@ -14,6 +44,8 @@ pub struct Scene {
     pub start: u64,
     pub end: u64,
     pub background: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grade: Option<Grade>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transition: Option<Transition>,
     pub nodes: Vec<Node>,
@@ -58,6 +90,14 @@ pub struct Node {
     pub color: u32,
     pub layer: u32,
     pub shape: Shape,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub typography: Option<Typography>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mask: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clip: Option<[f64; 4]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blend: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shadow: Option<Shadow>,
     #[serde(skip_serializing_if = "Option::is_none")]
