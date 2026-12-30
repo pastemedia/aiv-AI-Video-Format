@@ -72,6 +72,16 @@ enum Action {
     Play {
         file: PathBuf,
     },
+    /// Apply a source-hash-guarded color change.
+    Edit {
+        file: PathBuf,
+        #[arg(long)]
+        patch: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        dry_run: bool,
+    },
     Extract {
         file: PathBuf,
         #[arg(long)]
@@ -204,6 +214,20 @@ fn run(action: Action) -> Result<()> {
                 println!("{scene}")
             } else {
                 println!("{}", String::from_utf8(doc.kind("MANF")?)?)
+            }
+        }
+        Action::Edit {
+            file,
+            patch,
+            out,
+            dry_run,
+        } => {
+            let patch = serde_json::from_slice(&bounded(&patch, 16384)?)?;
+            let p = aiv_compiler::edit(open(&file)?, patch)?;
+            if dry_run {
+                print!("{}", p.source)
+            } else {
+                save(&out, &p.encode()?, true)?
             }
         }
         Action::Extract { file, asset, out } => save(

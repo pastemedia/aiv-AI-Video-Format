@@ -1,0 +1,26 @@
+# Sunrise alpha verification
+
+Linux x86-64, AMD EPYC 9V74 virtual machine, four CPU quota, Rust 1.90,
+optimized build. Timings include process launch. Five warm runs per operation
+except the single FFmpeg export. These are measurements of the small sample
+and cannot establish general playback performance.
+
+| Operation | Time |
+|---|---:|
+| Compile, including first-frame smoke render | 39.7 ms median |
+| Strict validation | 14.1 ms median |
+| Open, seek to 5 s and encode 1080p PNG | 64.4 ms median |
+| Export all 300 frames to H.264 MP4 | 12.14 s |
+
+The generated AIV is 255,136 bytes. The embedded font is the only asset.
+FFprobe verified 1920 × 1080, 30/1 fps, 300 frames and 10.000000 seconds.
+The five-second frame shows the sun centered at x 960 and y 486.0546875.
+These results cover silent video. A clean two-PC offline transfer, GUI playback
+and sustained Windows performance remain manual acceptance checks.
+
+Run the integration suite with `cargo test --locked --workspace --release`.
+It covers seek equivalence, source preservation, edits, alpha package vectors,
+invalid language, PNG aliases, font coverage and the CLI. To independently
+inspect the trusted sample, install Python packages jsonschema and zstandard,
+then run `python tests/check_sample.py`. This fixture checker is intentionally
+limited to small trusted files. Do not use it to validate untrusted media.

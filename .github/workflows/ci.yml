@@ -22,6 +22,9 @@ jobs:
           target/release/aiv compile examples/sunrise --out sunrise.aiv
           target/release/aiv validate sunrise.aiv --strict --json
           target/release/aiv render sunrise.aiv --at 5s --out frame.png
+          target/release/aiv validate examples/output/sunrise.aiv --strict
+          target/release/aiv edit sunrise.aiv --patch examples/sunrise/red.json --out red.aiv
+          target/release/aiv validate red.aiv --strict
       - uses: actions/upload-artifact@v4
         with:
           name: omega-aiv-${{ matrix.os }}

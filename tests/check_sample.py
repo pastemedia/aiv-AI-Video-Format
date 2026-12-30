@@ -1,0 +1,63 @@
+"""Independent structural check of the small, trusted sunrise fixture."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import sys
+
+import jsonschema
+import zstandard
+
+root = Path(__file__).resolve().parents[1]
+schemas = root / "spec/schemas"
+source = root / "examples/sunrise/video.txt"
+sample = Path(sys.argv[1]) if len(sys.argv)>1 else root / "examples/output/sunrise.aiv"
+data = sample.read_bytes()
+
+
+def schema(name, value):
+    jsonschema.validate(value, json.loads((schemas / (name + ".json")).read_bytes()))
+
+
+def decode(offset):
+    kind, flags, codec, length, decoded, ident, digest = struct.unpack_from("<4sHHQQQ32s", data, offset)
+    assert decoded <= 64 * 1024 ** 2 and codec in (0, 1)
+    start = offset + 64
+    end = start + length
+    aligned = (end + 7) & ~7
+    assert not any(data[end:aligned])
+    raw = data[start:end]
+    if codec:
+        raw = zstandard.ZstdDecompressor().decompress(raw, max_output_size=decoded)
+    assert len(raw) == decoded and sha256(raw).digest() == digest
+    entry = dict(type=kind.decode(), flags=flags, codec=codec, id=str(ident), offset=str(offset),
+                 encoded_length=str(length), decoded_length=str(decoded), sha256=digest.hex())
+    return aligned, entry, raw
+
+
+magic, major, minor, size, flags, reserved, length, first, index, span, tail = struct.unpack_from("<8sHHIIIQQQQQ", data)
+assert (magic, major, minor, size, flags, reserved, length, first, tail) == (b"AIV\0\r\n\x1a\n", 1, 0, 64, 0, 0, len(data), 64, 0)
+stop, header, raw = decode(index)
+assert header["type"] == "INDX" and stop == length - 64 == index + span
+assert struct.unpack_from("<8sQQQ32s", data, stop) == (b"AIVEND10", index, span, length, sha256(raw).digest())
+entries = json.loads(raw)
+schema("index", entries)
+offset = first
+chunks = {}
+for e in entries:
+    offset, actual, payload = decode(offset)
+    assert actual == e and e["id"] not in chunks
+    chunks[e["id"]] = payload
+assert offset == index and chunks["2"] == source.read_bytes()
+manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
+schema("manifest", manifest)
+schema("ir", ir)
+schema("time-map", timeline)
+schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
+assert manifest["build"] == ir["build"]
+assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
+for asset in manifest["assets"].values():
+    blob = b"".join(chunks[c] for c in asset["chunks"])
+    assert sha256(blob).hexdigest() == asset["sha256"] and len(blob) == int(asset["bytes"])
+assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
+print("Sunrise verified:", len(entries), "chunks,", len(data), "bytes")

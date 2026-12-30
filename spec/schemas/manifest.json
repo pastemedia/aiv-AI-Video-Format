@@ -1,0 +1,156 @@
+{
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "state",
+    "profile",
+    "title",
+    "required_features",
+    "timebase",
+    "fps",
+    "duration_ticks",
+    "canvas",
+    "source_chunk",
+    "ir_chunk",
+    "time_map_chunk",
+    "assets",
+    "build"
+  ],
+  "properties": {
+    "format": {
+      "const": "AIV"
+    },
+    "version": {
+      "const": "1.0"
+    },
+    "state": {
+      "const": "published"
+    },
+    "profile": {
+      "const": "core2d"
+    },
+    "title": {
+      "type": "string"
+    },
+    "required_features": {
+      "const": [
+        "omega-2d-alpha1"
+      ]
+    },
+    "timebase": {
+      "const": {
+        "numerator": 1,
+        "denominator": 48000
+      }
+    },
+    "fps": {
+      "type": "object",
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "duration_ticks": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "canvas": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "color"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "color": {
+          "const": "srgb"
+        }
+      }
+    },
+    "source_chunk": {
+      "const": "2"
+    },
+    "ir_chunk": {
+      "const": "3"
+    },
+    "time_map_chunk": {
+      "const": "4"
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "mime",
+          "chunks",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "mime": {
+            "enum": [
+              "font/ttf",
+              "image/png"
+            ]
+          },
+          "chunks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "required": [
+        "compiler",
+        "source_sha256",
+        "assets_sha256"
+      ],
+      "properties": {
+        "compiler": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assets_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

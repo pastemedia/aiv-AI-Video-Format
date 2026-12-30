@@ -222,3 +222,21 @@ fn cli_roundtrip() {
             .contains("\"valid\":false")
     );
 }
+#[test]
+fn guarded_patch() {
+    let dir = tempdir().unwrap();
+    let src = SRC
+        .replace("Color: #F18B32", "Color: #F18B32 // preserve #F18B32")
+        .replace('\n', "\r\n");
+    fs::write(dir.path().join("video.txt"), &src).unwrap();
+    let patch = || aiv_compiler::ColorPatch {
+        version: 1,
+        source_sha256: aiv_container::hash(src.as_bytes()),
+        scene: "sunrise".into(),
+        object: "sun".into(),
+        color: "#AA0000".into(),
+    };
+    let changed = aiv_compiler::edit(compile(dir.path()).unwrap(), patch()).unwrap();
+    assert_eq!(changed.source, src.replacen("#F18B32", "#AA0000", 1));
+    assert!(aiv_compiler::edit(changed, patch()).is_err());
+}

@@ -49,6 +49,7 @@ dependencies = [
  "aiv-ir",
  "aiv-language",
  "anyhow",
+ "serde",
  "serde_json",
 ]
 

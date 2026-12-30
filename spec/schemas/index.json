@@ -1,0 +1,55 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "type",
+      "offset",
+      "encoded_length",
+      "decoded_length",
+      "codec",
+      "flags",
+      "sha256"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "type": {
+        "type": "string",
+        "pattern": "^[!-~]{4}$"
+      },
+      "offset": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "encoded_length": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "decoded_length": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "codec": {
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "flags": {
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

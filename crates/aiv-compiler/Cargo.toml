@@ -10,3 +10,4 @@ aiv-assets = { path = "../aiv-assets" }
 aiv-ir = { path = "../aiv-ir" }
 aiv-container = { path = "../aiv-container" }
 serde_json.workspace = true
+serde.workspace = true

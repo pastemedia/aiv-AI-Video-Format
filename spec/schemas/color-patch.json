@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "required": [
+    "version",
+    "source_sha256",
+    "scene",
+    "object",
+    "color"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scene": {
+      "type": "string"
+    },
+    "object": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[a-fA-F0-9]{6}$"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

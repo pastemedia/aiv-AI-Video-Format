@@ -118,3 +118,51 @@ pub fn open(path: &Path) -> Result<Project> {
     doc.verify()?;
     Ok(project)
 }
+
+/// The first patch operation changes a single explicit color token.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColorPatch {
+    pub version: u32,
+    pub source_sha256: String,
+    pub scene: String,
+    pub object: String,
+    pub color: String,
+}
+pub fn edit(mut p: Project, patch: ColorPatch) -> Result<Project> {
+    ensure!(
+        patch.version == 1 && patch.source_sha256 == hash(p.source.as_bytes()),
+        "patch conflict or version mismatch"
+    );
+    ensure!(
+        patch.color.len() == 7
+            && patch.color.starts_with('#')
+            && patch.color[1..].bytes().all(|x| x.is_ascii_hexdigit()),
+        "expected #RRGGBB"
+    );
+    let node = p
+        .movie
+        .scenes
+        .iter()
+        .find(|s| s.id == patch.scene)
+        .and_then(|s| s.nodes.iter().find(|n| n.id == patch.object))
+        .context("unknown patch target")?;
+    ensure!(
+        !matches!(node.shape, aiv_ir::Shape::Image { .. }),
+        "image has no color"
+    );
+    let mut offset = 0;
+    for (i, line) in p.source.split_inclusive('\n').enumerate() {
+        if i >= node.line
+            && let Some((key, _)) = line.split_once(':')
+            && key.trim().eq_ignore_ascii_case("color")
+        {
+            let start = offset + line.find('#').context("color token")?;
+            p.source.replace_range(start..start + 7, &patch.color);
+            p.movie = aiv_language::parse(&p.source)?;
+            return Ok(p);
+        }
+        offset += line.len();
+    }
+    anyhow::bail!("missing color property")
+}
