@@ -4,6 +4,50 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Automatic camera shots
+
+Add `"camera":{"auto":"balanced"}` to a character scene. The camera
+opens with the full canvas, switches to the speaker when there is time,
+and can show the listener during a pause. Captions stay fixed on screen.
+
+```json
+{
+  "title":"Two voices",
+  "scenes":[{
+    "duration":6,"background":"#FFE3AE",
+    "camera":{"auto":"balanced"},
+    "ensemble":{"cast":["Pia","Kit"],"action":"talk"},
+    "dialogue":[
+      {"speaker":"Pia","text":"Did you see that?","at":1,"duration":2},
+      {"speaker":"Kit","text":"A shooting star!","duration":2}
+    ]
+  }]
+}
+```
+
+| Pace | Minimum shot length |
+| --- | --- |
+| `calm` | 1.4 seconds |
+| `balanced` | 0.9 seconds |
+| `brisk` | 0.5 seconds |
+
+The planner uses resolved dialogue times, including recorded voice
+durations. Rapid exchanges can stay wide. With two actors, leave a
+pause at least as long as the minimum shot for a listener reaction.
+The compiler uses explicit expressions (`surprised`, `sad`, `angry`,
+`laugh` and `curious`) for tighter framing. It does not infer emotions
+from the words. A pass or handshake in an ensemble or sequence cues
+a detail shot. When cues compete, hand contact takes priority over
+faces, and reactions take priority over ordinary speaker shots.
+
+Use 1–16 individual, unparented character layers that span the whole
+scene, with constant scale, no root rotation and normal parallax.
+The planner samples moving subjects and keeps the crop inside the
+canvas. It allows up to 32 shots and 128 camera keys per scene.
+Each cut uses a one-millisecond transition between ordinary camera
+keys. Omit other camera fields and `lens`. Use manual keys for exact
+framing or timing. See [Glow](../examples/glow.json) for a complete scene.
+
 ## Connect actions across scenes
 
 Use a scene `sequence` to direct two people over several beats.

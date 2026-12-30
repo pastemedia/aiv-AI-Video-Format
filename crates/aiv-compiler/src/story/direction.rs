@@ -257,6 +257,7 @@ pub(super) fn prepare(
         "maximum 32 lines and 32 interactions"
     );
     let mut cursor = 0;
+    let mut lines = vec![];
     let mut speakers = vec![];
 
     for (i, line) in s.dialogue.iter().enumerate() {
@@ -291,6 +292,7 @@ pub(super) fn prepare(
         );
         articulate(l, line, start - origin, len, wav.as_ref())
             .with_context(|| format!("dialogue[{i}]"))?;
+        lines.push((start, end, actor));
         speakers.push((start, actor));
         if let Some(alias) = &line.voice {
             s.clips.push((alias.clone(), start, end));
@@ -301,6 +303,7 @@ pub(super) fn prepare(
         cursor = end;
     }
     interactions(s, middle, duration)?;
+    rig::coverage::prepare(s, size, &lines)?;
     rig::compose(s, size)?;
     if let Some(c) = &s.camera {
         if let Some(target) = &c.follow {

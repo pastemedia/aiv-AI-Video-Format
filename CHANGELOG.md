@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.36
+
+Adds automatic camera shots for dialogue, expression changes and handoffs
+with three pacing options. Includes Glow in Studio and accepts RC35 projects.
+
 ## 1.0.0-rc.35
 
 Adds connected action sequences for two actors, with automatic approaches,

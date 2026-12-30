@@ -767,3 +767,46 @@ fn sequence_requires_unambiguous_state() {
     );
     assert!(compile(gap).is_err());
 }
+
+#[test]
+fn auto_camera_cuts_reopen_and_seek() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/glow.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    for at in [2000, 4000, 6000, 8250] {
+        assert!(
+            p.source
+                .contains(&format!("from {}ms to {at}ms ease linear", at - 1))
+        );
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("glow.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    let frame = |p: &Project, t: f64| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+    for t in [8.25, 1.99, 2., 6., 4., 11., 4.] {
+        assert_eq!(frame(&p, t).data(), frame(&q, t).data());
+    }
+    assert_ne!(frame(&p, 5.99).data(), frame(&p, 6.).data());
+}
+
+#[test]
+fn auto_camera_rejects_conflicts() {
+    let mut v: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-cut.json")).unwrap();
+    for pace in ["balanced", "calm", "brisk"] {
+        v["scenes"][0]["camera"] = json!({"auto":pace});
+        assert!(compile(v.clone()).is_ok());
+    }
+    for c in [
+        json!({"auto":"rapid"}),
+        json!({"auto":"brisk","zoom":2}),
+        json!({"auto":"calm","follow":"speaker"}),
+        json!({"auto":"balanced","frame":["Pia"]}),
+    ] {
+        v["scenes"][0]["camera"] = c;
+        assert!(compile(v.clone()).is_err());
+    }
+    assert!(compile(json!({"title":"Empty","scenes":[{"duration":3,"camera":{"auto":"calm"},"layers":[{"kind":"circle","radius":20,"color":"#FFFFFF"}]}]})).is_err());
+}

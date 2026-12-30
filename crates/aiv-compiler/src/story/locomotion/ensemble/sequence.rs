@@ -135,6 +135,17 @@ impl Plan {
             };
             let moving = close != memory.close;
             let time = |k: u64| duration * (j as u64 * TICKS + k) / (n * TICKS);
+            use rig::coverage::Shot;
+            match beat {
+                Pass | Handshake => {
+                    let start = if moving { 8 } else { 0 };
+                    s.cuts
+                        .push((time(start), Shot::Detail([mid, y + 20. * scale], scale)));
+                    s.cuts.push((time(TICKS), Shot::Wide));
+                }
+                Meet | Part => s.cuts.push((time(0), Shot::Wide)),
+                _ => {}
+            }
             if beat == React {
                 for (i, l) in actors.iter_mut().enumerate() {
                     let first = i == memory.owner;

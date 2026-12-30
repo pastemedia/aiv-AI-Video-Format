@@ -3338,6 +3338,13 @@
               "type": "number",
               "minimum": 0,
               "maximum": 0.4
+            },
+            "auto": {
+              "enum": [
+                "calm",
+                "balanced",
+                "brisk"
+              ]
             }
           },
           "dependentRequired": {
@@ -3395,6 +3402,25 @@
                       ]
                     }
                   ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "auto"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "center": false,
+                  "zoom": false,
+                  "rotation": false,
+                  "keys": false,
+                  "follow": false,
+                  "offset": false,
+                  "frame": false,
+                  "padding": false
                 }
               }
             }

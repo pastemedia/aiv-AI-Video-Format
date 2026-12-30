@@ -1,0 +1,12 @@
+{
+  "title":"Two voices",
+  "scenes":[{
+    "duration":6,"background":"#FFE3AE",
+    "camera":{"auto":"balanced"},
+    "ensemble":{"cast":["Pia","Kit"],"action":"talk"},
+    "dialogue":[
+      {"speaker":"Pia","text":"Did you see that?","at":1,"duration":2},
+      {"speaker":"Kit","text":"A shooting star!","duration":2}
+    ]
+  }]
+}

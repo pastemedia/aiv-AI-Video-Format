@@ -1,5 +1,6 @@
 //! Lower actors, reusable local layers and a camera into ordinary parented tracks.
 use super::*;
+pub(super) mod coverage;
 pub(super) mod facial;
 pub(super) mod human;
 mod robot;
@@ -20,6 +21,7 @@ pub(super) struct Expression {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Camera {
+    auto: Option<coverage::Pace>,
     pub frame: Option<Vec<String>>,
     pub padding: Option<f64>,
     pub follow: Option<String>,

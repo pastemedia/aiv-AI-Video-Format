@@ -1,0 +1,31 @@
+{
+  "title":"Glow",
+  "fps":24,
+  "characters":[
+    {"id":"Pia","human":{"hair":"ponytail","hairColor":"#352444","shirt":"#E05347","outfit":"jacket","pants":"#333352","skin":"#C77950","shoes":"#FFB443","features":{"iris":"#167A73"}}},
+    {"id":"Kit","human":{"hair":"curls","hairColor":"#211E37","shirt":"#198D98","outfit":"hoodie","pants":"#24304B","skin":"#FFB181","shoes":"#FFDB9A","features":{"iris":"#564284"}}}
+  ],
+  "scenes":[{
+    "duration":12,"background":"#18214D",
+    "camera":{"auto":"balanced"},
+    "sequence":{"cast":["Pia","Kit"],"object":"spark","actions":["meet","talk","talk","pass","react","part"]},
+    "dialogue":[
+      {"speaker":"Pia","text":"I caught a falling star.","at":2,"duration":1.9},
+      {"speaker":"Kit","text":"Can I hold it?","at":4,"duration":1.95}
+    ],
+    "layers":[
+      {"kind":"rect","center":[640,315],"size":[1280,630],"color":"#282453","gradient":"#E08083"},
+      {"kind":"circle","center":[994,136],"radius":73,"color":"#FFEDB7"},
+      {"kind":"circle","center":[55,158],"radius":2,"color":"#FFF3B5","count":10,"step":[137,-13]},
+      {"kind":"circle","center":[112,49],"radius":3,"color":"#FFF3B5","count":8,"step":[169,21]},
+      {"kind":"prop","prop":"tower","center":[110,366],"scale":1.65,"color":"#474376","lit":true},
+      {"kind":"prop","prop":"house","center":[355,424],"scale":1.45,"color":"#785087","lit":true},
+      {"kind":"prop","prop":"shop","center":[917,418],"scale":1.55,"color":"#935878","lit":true},
+      {"kind":"prop","prop":"tower","center":[1192,374],"scale":1.6,"color":"#444176","lit":true},
+      {"kind":"rect","center":[640,625],"size":[1280,190],"color":"#675075","gradient":"#26223E"},
+      {"kind":"rect","center":[640,541],"size":[1280,7],"color":"#ED9C80"},
+      {"kind":"prop","prop":"lamp","center":[221,369],"scale":1.72,"count":2,"step":[838,0]},
+      {"id":"spark","kind":"star","size":[82,82],"color":"#FFF6AD","gradient":"#FFAF22"}
+    ]
+  }]
+}

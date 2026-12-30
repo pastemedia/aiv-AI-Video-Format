@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Automatic camera shots
+
+Choose **AI story → Auto camera demo → Preview**. Scrub to two seconds
+for Pia, four for Kit, seven for the handoff and 8.5 for the reaction.
+Apply the storyboard to inspect the generated cameraView and cameraPan
+tracks. Keep the JSON to adjust the pace or dialogue timing later.
+
 ## Connect actions across scenes
 
 Choose **AI story → Sequence demo → Preview**. Scrub across the cut

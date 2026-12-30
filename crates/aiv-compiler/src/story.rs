@@ -118,6 +118,8 @@ struct Scene {
     #[serde(rename = "transitionDuration")]
     transition_duration: Option<f64>,
     camera: Option<rig::Camera>,
+    #[serde(skip)]
+    cuts: Vec<(u64, rig::coverage::Shot)>,
     #[serde(default)]
     dialogue: Vec<direction::Line>,
     captions: Option<bool>,

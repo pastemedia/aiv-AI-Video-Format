@@ -168,6 +168,18 @@ impl Plan {
             Cue::Pass | Cue::Handshake => 108.,
             Cue::Walk => 0.,
         };
+        if matches!(self.action, Cue::Pass | Cue::Handshake) {
+            let start = if self.action == Cue::Handshake {
+                duration * 3 / 8
+            } else {
+                duration / 4
+            };
+            s.cuts.push((
+                start,
+                rig::coverage::Shot::Detail([mid, y + 20. * scale], scale),
+            ));
+            s.cuts.push((duration * 7 / 8, rig::coverage::Shot::Wide));
+        }
         let time = |k| (duration * k / SAMPLES) as f64 / 1000.;
         let object = if let Some(id) = &self.object {
             let mut l = take_object(s, id)?;
