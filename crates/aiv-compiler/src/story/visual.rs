@@ -1,6 +1,8 @@
 //! Bake visual cues into ordinary SVG assets and non-overlapping image spans.
 use super::*;
+mod tween;
 use svgtypes::{SimplePathSegment as Segment, SimplifyingPathParser};
+pub(super) use tween::Tween;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -30,6 +32,7 @@ pub(super) enum Material {
 }
 
 pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
+    tween::prepare(&mut story.tweens)?;
     let mut ids = BTreeSet::new();
     ensure!(story.looks.len() <= 32, "maximum 32 looks");
     for look in &story.looks {
@@ -221,6 +224,7 @@ fn save(art: &mut rig::human::Artwork, body: String, reflection: Option<f64>) ->
 }
 
 pub(super) fn expand(
+    tweens: &[Tween],
     l: &mut Layer,
     len: u64,
     fps: u32,
@@ -241,7 +245,25 @@ pub(super) fn expand(
         return Ok(vec![]);
     }
     ensure!(l.kind == "vector", "texture needs material");
-    let from = path(l.d.as_deref().context("vector needs d")?)?;
+    let tween = l
+        .tween
+        .as_ref()
+        .map(|id| {
+            tweens
+                .iter()
+                .find(|s| &s.id == id)
+                .with_context(|| format!("unknown tween {id}"))
+        })
+        .transpose()?;
+    ensure!(
+        tween.is_none() || (l.d.is_none() && l.morph.is_none() && l.draw.is_none()),
+        "tween replaces d, morph and draw"
+    );
+    let from = if tween.is_some() {
+        vec![]
+    } else {
+        path(l.d.as_deref().context("vector needs d or tween")?)?
+    };
     let target = l.morph.as_deref().map(path).transpose()?;
     let to = target.as_ref().unwrap_or(&from);
     ensure!(
@@ -263,13 +285,18 @@ pub(super) fn expand(
     } else {
         format!("fill='{fill}'")
     };
-    let animated = target.is_some() || l.draw.is_some();
+    let animated = tween.is_some() || target.is_some() || l.draw.is_some();
     let n = if animated {
         (len * fps as u64).div_ceil(1000).clamp(2, 96).min(len)
     } else {
         1
     };
     ensure!(!animated || n >= 2, "animation needs at least 2 ms");
+    let n = if let Some(seq) = tween {
+        seq.samples(n, len)?
+    } else {
+        n
+    };
     let mut parts = vec![];
     // An empty stroke has no drawable SVG. Leave the first frame blank.
     for i in u64::from(l.draw.is_some())..n {
@@ -278,7 +305,11 @@ pub(super) fn expand(
         } else {
             i as f64 / (n - 1) as f64
         };
-        let d = trace(&from, to, t, l.draw.is_some());
+        let d = if let Some(seq) = tween {
+            seq.frame(i, n)
+        } else {
+            trace(&from, to, t, l.draw.is_some())
+        };
         let asset = save(art, format!("<path d='{d}' {paint}/>"), l.reflection)?;
         if n == 1 && l.reflection.is_none() {
             l.kind = "image".into();

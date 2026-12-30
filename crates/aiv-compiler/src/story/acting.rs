@@ -94,17 +94,7 @@ pub(super) fn prepare(story: &mut Story) -> Result<()> {
             );
             if let Some(e) = &k.expression {
                 ensure!(
-                    matches!(
-                        e.as_str(),
-                        "neutral"
-                            | "happy"
-                            | "blink"
-                            | "surprised"
-                            | "sad"
-                            | "talk"
-                            | "angry"
-                            | "wink"
-                    ),
+                    rig::FACES.contains(&e.as_str()),
                     "unknown routine expression {e}"
                 );
             }

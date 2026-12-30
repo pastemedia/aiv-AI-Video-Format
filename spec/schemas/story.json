@@ -135,7 +135,8 @@
                   "curls",
                   "bun",
                   "puffs",
-                  "quiff"
+                  "quiff",
+                  "ponytail"
                 ]
               },
               "outfit": {
@@ -172,6 +173,15 @@
               "headwear": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "cape": {
+                "type": "string",
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+              },
+              "wind": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
               }
             }
           }
@@ -462,7 +472,10 @@
                     "blink",
                     "angry",
                     "sad",
-                    "talk"
+                    "talk",
+                    "laugh",
+                    "curious",
+                    "sleepy"
                   ]
                 }
               },
@@ -1001,6 +1014,39 @@
               "minimum": -360,
               "maximum": 360
             }
+          }
+        }
+      }
+    },
+    "tweens": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "shapes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "shapes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 9,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
           }
         }
       }
@@ -1640,6 +1686,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 16
+        },
+        "tween": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
         }
       },
       "oneOf": [
@@ -2238,7 +2288,6 @@
           },
           "then": {
             "required": [
-              "d",
               "size"
             ],
             "properties": {
@@ -2259,7 +2308,27 @@
                   ]
                 }
               ]
-            }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "d"
+                ],
+                "properties": {
+                  "tween": false
+                }
+              },
+              {
+                "required": [
+                  "tween"
+                ],
+                "properties": {
+                  "d": false,
+                  "draw": false,
+                  "morph": false
+                }
+              }
+            ]
           },
           "else": {
             "properties": {
@@ -2267,7 +2336,8 @@
               "draw": false,
               "morph": false,
               "stroke": false,
-              "reflection": false
+              "reflection": false,
+              "tween": false
             }
           }
         },
@@ -2990,7 +3060,10 @@
             "sad",
             "talk",
             "angry",
-            "wink"
+            "wink",
+            "laugh",
+            "curious",
+            "sleepy"
           ]
         },
         {

@@ -1,7 +1,7 @@
 //! A small original, front-facing SVG puppet. All angles are local joint angles.
 use super::*;
 
-const FACES: [&str; 8] = [
+pub(in crate::story) const FACES: [&str; 11] = [
     "neutral",
     "happy",
     "blink",
@@ -10,12 +10,18 @@ const FACES: [&str; 8] = [
     "talk",
     "angry",
     "wink",
+    "laugh",
+    "curious",
+    "sleepy",
 ];
 pub(super) fn face(name: &str, human: bool) -> Option<String> {
     let eyes = name.strip_prefix("eyes_");
     let lips = name.strip_prefix("lips_");
     let name = eyes.or(lips).unwrap_or(name);
     let mouth = match name {
+        "laugh" => "M64 52H96Q80 83 64 52Z",
+        "curious" => "M74 59Q84 52 90 59",
+        "sleepy" => "M73 57Q80 63 87 57",
         "neutral" => "M72 58 H88",
         "happy" | "wink" => "M65 54 Q80 72 95 54",
         "sad" | "angry" => "M68 64 Q80 49 92 64",
@@ -34,7 +40,12 @@ pub(super) fn face(name: &str, human: bool) -> Option<String> {
             s += "<g transform='translate(0 11)'>";
         }
         for x in [42, 118] {
-            if name == "blink" || (name == "wink" && x == 118) {
+            if name == "sleepy" {
+                s += &format!(
+                    "<path d='M{} 32q11 11 22 0' stroke='{closed}' stroke-width='6' stroke-linecap='round' fill='none'/>",
+                    x - 11
+                );
+            } else if matches!(name, "blink" | "laugh") || (name == "wink" && x == 118) {
                 s += &format!(
                     "<path d='M{} 36 q10 -10 20 0' stroke='{closed}' stroke-width='7' stroke-linecap='round' fill='none'/>",
                     x - 10
@@ -46,6 +57,11 @@ pub(super) fn face(name: &str, human: bool) -> Option<String> {
                     x - 3
                 );
             }
+        }
+        if name == "curious" {
+            s += &format!(
+                "<path d='M27 11Q41 -3 55 8M106 13L131 17' stroke='{ink}' stroke-width='5' fill='none' stroke-linecap='round'/>"
+            );
         }
         if name == "angry" || name == "sad" {
             let d = if name == "angry" {

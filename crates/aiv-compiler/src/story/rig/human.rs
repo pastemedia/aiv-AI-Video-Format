@@ -14,6 +14,7 @@ enum Hair {
     Bun,
     Puffs,
     Quiff,
+    Ponytail,
 }
 #[derive(Clone, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -35,6 +36,8 @@ pub(in crate::story) struct Style {
     palette: Option<illustration::Palette>,
     glasses: Option<String>,
     scarf: Option<String>,
+    cape: Option<String>,
+    wind: f64,
     badge: Option<String>,
     skin: String,
     hair: Hair,
@@ -53,6 +56,8 @@ impl Default for Style {
             palette: None,
             glasses: None,
             scarf: None,
+            cape: None,
+            wind: 0.65,
             badge: None,
             skin: "#DE986E".into(),
             hair: Hair::Crop,
@@ -93,12 +98,14 @@ impl Style {
         .into_iter()
         .chain(self.glasses.iter_mut())
         .chain(self.scarf.iter_mut())
+        .chain(self.cape.iter_mut())
         {
             palette.resolve(color);
         }
     }
     pub(in crate::story) fn validate(&self) -> Result<()> {
-        for c in self.glasses.iter().chain(&self.scarf) {
+        ensure!((0.0..=1.).contains(&self.wind), "wind must be 0 to 1");
+        for c in self.glasses.iter().chain(&self.scarf).chain(&self.cape) {
             color(c)?;
         }
         ensure!(
@@ -299,10 +306,11 @@ pub(super) fn dress(
     }
     // Keep the shoes in front of the shins and the torso over the hips.
     parts.sort_by_key(|p| match p.id.as_deref() {
-        Some("leftLeg" | "rightLeg") => 0,
-        Some("leftShin" | "rightShin") => 1,
-        Some("leftFoot" | "rightFoot") => 2,
-        _ => 3,
+        Some("cape" | "hem" | "pony" | "tuft") => 0,
+        Some("leftLeg" | "rightLeg") => 1,
+        Some("leftShin" | "rightShin") => 2,
+        Some("leftFoot" | "rightFoot") => 3,
+        _ => 4,
     });
 }
 
@@ -366,6 +374,79 @@ fn accessories(style: &Style, duration: u64, extra: &mut Vec<Layer>, artwork: &m
         size: Some(size),
         ..Default::default()
     };
+    // Linked sections trail their head or shoulder, with a delayed gust at the tip.
+    for hair in [false, true] {
+        let (ids, root, anchor, width, height, color) = if hair {
+            if !matches!(style.hair, Hair::Ponytail) {
+                continue;
+            }
+            (
+                ["pony", "tuft"],
+                "head",
+                [-51., -110.],
+                62.,
+                79.,
+                &style.hair_color,
+            )
+        } else {
+            let Some(color) = &style.cape else { continue };
+            (
+                ["cape", "hem"],
+                "body",
+                [-14., -44.],
+                144. * style.torso_width,
+                110.,
+                color,
+            )
+        };
+        for i in 0..2 {
+            let mut strip = item(
+                ids[i],
+                if i == 0 { root } else { ids[0] },
+                if i == 0 { anchor } else { [0., height * 0.70] },
+                [width, height],
+            );
+            strip.pivot = Some([0., -height * 0.4]);
+            let angle = |t: u64| {
+                let phase = std::f64::consts::TAU * t as f64 / if hair { 1150. } else { 1650. };
+                let wave = (phase - i as f64 * 0.85).sin();
+                if i == 1 {
+                    -8. + style.wind * 20. * wave
+                } else if hair {
+                    31. + style.wind * (22. + 13. * wave)
+                } else {
+                    10. + style.wind * (25. + 11. * wave)
+                }
+            };
+            strip.rotation = Some(angle(0));
+            if style.wind > 0. {
+                let steps = duration.div_ceil(125).clamp(1, 96);
+                for k in 1..=steps {
+                    let t = duration * k / steps;
+                    strip.keys.push(Key {
+                        at: seconds(t),
+                        rotation: Some(angle(t)),
+                        ..Default::default()
+                    });
+                }
+            }
+            let d = match (hair, i) {
+                (true, 0) => "M50 0Q-19 12 16 93Q57 108 79 88Q122 5 50 0Z",
+                (true, _) => "M24 0Q-17 68 76 100Q54 83 83 42Q97 -4 24 0Z",
+                (false, 0) => "M20 0H80L97 90Q50 107 3 90Z",
+                (false, _) => "M7 0H93L100 95Q74 76 55 96Q36 78 0 99Z",
+            };
+            paint(
+                &mut strip,
+                "100 100",
+                format!(
+                    "<g fill='{color}'><path d='{d}'/><path d='M32 15Q20 40 29 74L37 35Z' fill='white' opacity='.16'/></g>"
+                ),
+                artwork,
+            );
+            extra.push(strip);
+        }
+    }
     if let Some(color) = &style.glasses {
         let mut glasses = item("glasses", "face", [0., 4.], [160., 64.]);
         paint(

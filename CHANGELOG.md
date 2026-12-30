@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.24
+
+Adds reusable shape sequences with automatic interpolation between
+closed outlines, three expressions, animated ponytails and capes.
+Includes Gust in Studio and accepts files written by RC23.
+
 ## 1.0.0-rc.23
 
 Adds named SVG group import, automatic joint placement, shared rotation

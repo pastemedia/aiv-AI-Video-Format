@@ -14,7 +14,7 @@ pub(super) fn head(s: &Style) -> String {
         Hair::Puffs => {
             "<circle cx='26' cy='32' r='26'/><circle cx='134' cy='32' r='26'/><path d='M14 53Q24 44 40 49M120 49Q136 44 146 53' fill='none' stroke='#FFB53C' stroke-width='6'/>"
         }
-        Hair::Crop | Hair::Quiff => "",
+        Hair::Crop | Hair::Ponytail | Hair::Quiff => "",
     };
     let fringe = match s.hair {
         Hair::Puffs => {
@@ -26,7 +26,9 @@ pub(super) fn head(s: &Style) -> String {
         Hair::Bob => {
             "<path d='M16 85Q9 8 78 8Q145 7 144 86L125 66L118 36L109 59L66 56L60 40L55 56L30 61L29 83Z'/>"
         }
-        Hair::Bun => "<path d='M17 81Q5 18 68 12Q144 2 144 82Q114 65 102 38Q73 63 28 66L25 83Z'/>",
+        Hair::Bun | Hair::Ponytail => {
+            "<path d='M17 81Q5 18 68 12Q144 2 144 82Q114 65 102 38Q73 63 28 66L25 83Z'/>"
+        }
         Hair::Crop => {
             "<path d='M20 86L13 47L22 44L17 21L43 25Q74 -1 109 16L131 9L129 26Q155 47 136 86L123 49Q87 66 54 45L33 58L28 85Z'/>"
         }

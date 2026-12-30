@@ -766,6 +766,7 @@ $("story").onclick = async () => {
     reply.oninput();
   }
   button(row, "Media demo", () => loadStoryDemo("replay", [], ["ride"]));
+  button(row, "Tween demo", () => loadStoryDemo("gust", []));
   button(row, "Puppet demo", () => loadStoryDemo("lagoon", []));
   button(row, "Rig demo", () => loadStoryDemo("ramble", []));
   button(row, "Art demo", () => loadStoryDemo("beacon", []));

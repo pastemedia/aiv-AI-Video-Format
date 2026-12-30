@@ -2,7 +2,7 @@
 use super::*;
 pub(super) mod human;
 mod robot;
-pub(super) use robot::asset;
+pub(super) use robot::{FACES, asset};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -356,11 +356,12 @@ impl Writer<'_> {
         ensure!(
             l.kind == "vector"
                 || (l.d.is_none()
+                    && l.tween.is_none()
                     && l.morph.is_none()
                     && l.draw.is_none()
                     && l.reflection.is_none()
                     && l.stroke.is_none()),
-            "d, morph, draw, reflection and stroke need kind vector"
+            "d, tween, morph, draw, reflection and stroke need kind vector"
         );
         ensure!(
             l.kind == "texture" || l.material.is_none(),
@@ -397,6 +398,7 @@ impl Writer<'_> {
                     std::mem::take(&mut l.sequence)
                 } else {
                     visual::expand(
+                        &self.story.tweens,
                         &mut l,
                         scope.end - scope.start,
                         self.story.fps.unwrap_or(30),

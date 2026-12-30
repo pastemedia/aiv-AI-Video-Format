@@ -1,0 +1,27 @@
+{
+  "title":"Gust",
+  "fps":24,
+  "illustration":"storybook",
+  "characters":[{"id":"Aya","human":{"hair":"ponytail","hairColor":"#332041","skin":"#CF8052","outfit":"jacket","shirt":"#347B94","cape":"#EC435B","wind":0.95,"pants":"#322746","shoes":"#EA5653"}}],
+  "tweens":[{"id":"spark","shapes":["diamond","star","heart","M50 3Q60 40 97 50Q60 60 50 97Q40 60 3 50Q40 40 50 3Z","diamond"],"repeat":2}],
+  "routines":[{"id":"wonder","steps":[
+    {"at":0,"expression":"sleepy","pose":"stand"},
+    {"at":0.12,"expression":"curious","head":"right","pose":"present"},
+    {"at":0.26,"expression":"laugh","pose":"cheer","gesture":"peace"},
+    {"at":0.44,"expression":"blink","pose":"stand","head":"front"},
+    {"at":0.48,"expression":"happy","pose":"present","head":"right"},
+    {"at":0.63,"expression":"surprised","pose":"shrug"},
+    {"at":0.74,"expression":"laugh","pose":"cheer"},
+    {"at":0.9,"expression":"wink","pose":"stand","head":"front","gesture":"thumbs"}
+  ]}],
+  "art":[{"id":"hills","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><path fill='#A65779' d='M0 300L230 432L423 367L736 508L971 351L1280 466V720H0Z'/><path fill='#623E72' d='M0 500Q277 357 696 526Q999 590 1280 368V720H0Z'/><path fill='#37294F' d='M0 535Q460 630 1280 479V720H0Z'/><path fill='#211E40' d='M0 620Q850 548 1280 651V720H0Z'/><g fill='none' stroke='#FFEFB1' stroke-width='3' opacity='.54'><path d='M0 213Q180 245 344 182T708 161M158 239Q253 238 330 206M958 371Q1086 359 1280 220M1120 336Q1200 300 1280 240'/></g></svg>"}],
+  "scenes":[{"duration":6,"layers":[
+    {"kind":"rect","size":[1280,720],"color":"#412D6D","gradient":"#FFA676"},
+    {"kind":"circle","center":[428,352],"radius":276,"color":"#FFF1AF","gradient":"#FC8967"},
+    {"kind":"image","asset":"hills","size":[1280,720]},
+    {"kind":"character","character":"Aya","id":"aya","center":[445,334],"scale":1.36,"routine":"wonder","natural":true},
+    {"kind":"vector","tween":"spark","id":"wish","size":[235,235],"center":[864,230],"color":"#FFEE97","keys":[{"at":3,"center":[890,293]},{"at":6,"center":[864,230]}]},
+    {"kind":"vector","tween":"spark","id":"echo","size":[65,65],"center":[1061,151],"color":"#FFF9D8"},
+    {"kind":"particles","effect":"fireflies","amount":28,"seed":7}
+  ]}]
+}

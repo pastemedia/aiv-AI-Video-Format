@@ -37,6 +37,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[serde(deny_unknown_fields)]
 struct Story {
     #[serde(default)]
+    tweens: Vec<visual::Tween>,
+    #[serde(default)]
     motions: Vec<puppet::Clip>,
     #[serde(default)]
     rigs: Vec<puppet::Definition>,
@@ -132,6 +134,7 @@ struct Layer {
     sequence: Vec<Layer>,
     d: Option<String>,
     morph: Option<String>,
+    tween: Option<String>,
     draw: Option<f64>,
     stroke: Option<f64>,
     reflection: Option<f64>,

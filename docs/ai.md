@@ -107,6 +107,39 @@ Keep only one file per alias in the asset folder. For the example above,
 replace ride.aivmj with ride.mp4 in a separate folder when using your own
 footage. Use the folder path after `--assets`.
 
+## Tween shapes
+
+Give an AI model a sequence of silhouettes in drawing order. This
+[complete example](../examples/quick-tween.json) uses no assets.
+
+```json
+{
+  "title":"Wish",
+  "tweens":[{"id":"wish","shapes":["star","heart","star"]}],
+  "scenes":[{"duration":3,"layers":[{"kind":"vector","tween":"wish","size":[320,320],"color":"#FFB957"}]}]
+}
+```
+
+Use up to 32 named `tweens`. Each takes 2–9 shapes, including `circle`,
+`square`, `diamond`, `triangle`, `star`, `heart` or a single closed SVG
+path such as `M50 4Q95 50 50 96Q5 50 50 4Z`. Use a 100 by 100 coordinate
+system and avoid holes, arcs and self-intersections. The compiler samples
+64 points around each outline, aligns winding and start points, then eases
+between matching points. Fine corners can soften. Use the original
+`d` and `morph` pair for exact matching Bézier commands.
+
+Set `repeat` on the definition to 1–8. For multiple cycles repeat the first
+shape at the end. Each transition receives equal time within the layer.
+Allow at least one frame per transition plus one for the final shape.
+A layer uses up to 96 SVG samples and can have a stroke or reflection.
+Use `tween` in place of `d`, `morph` and `draw`.
+
+In [Gust](../examples/gust.json) two layers share one sequence while Aya
+reacts with `sleepy`, `curious` and `laugh`. Set `hair` to `ponytail` or
+add a `cape` color inside `human`. Each has two linked sections attached
+to the head or torso. Local `wind` controls the swing from 0 (still) to
+1 (strong), default 0.65. It is independent of scene physics.
+
 ## Animate one drawing
 
 Ask a model to draw an SVG with one named group per moving part. This
@@ -596,7 +629,7 @@ The compiler supplies the SVG parts and joints.
 
 Set `expression` for the opening pose. Each entry in `expressions` replaces
 it at a time in seconds from the layer start and holds until the next change.
-Choose happy, neutral, blink, wink, surprised, sad, angry or talk. Schedule
+Choose happy, neutral, blink, wink, curious, laugh, sleepy, surprised, sad, angry or talk. Schedule
 the next expression to reopen the eyes after a blink. Talk is an open mouth
 pose without automatic lip sync. Use `"kind":"face"` alone on a custom head
 or name an artwork entry with `"expression":"asset:smile"` (160 × 80).
@@ -1262,7 +1295,7 @@ dialogue or carry. The same definition can appear many times.
 
 | Field | Choices |
 |---|---|
-| hair | crop, bob, curls, bun, puffs, quiff |
+| hair | crop, bob, curls, bun, puffs, quiff, ponytail |
 | headScale | 0.8 to 1.25, default 1 |
 | torsoWidth | 0.85 to 1.2, default 1 |
 | headwear | Art ID for a 180 × 90 image |

@@ -1,0 +1,5 @@
+{
+  "title":"Wish",
+  "tweens":[{"id":"wish","shapes":["star","heart","star"]}],
+  "scenes":[{"duration":3,"layers":[{"kind":"vector","tween":"wish","size":[320,320],"color":"#FFB957"}]}]
+}

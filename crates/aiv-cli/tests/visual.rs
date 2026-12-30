@@ -99,3 +99,51 @@ fn invalid_visuals_rejected() {
             .is_err()
     );
 }
+
+#[test]
+fn tweens_align_reversed_outlines_and_repeat_without_gaps() {
+    let mut v = scene(json!([{"kind":"vector","size":[100,100],"tween":"flip"}]));
+    v["tweens"] = json!([{"id":"flip","shapes":["square","M92 92V8H8V92Z","square"],"repeat":2}]);
+    let p = compile(v.clone()).unwrap();
+    assert_eq!(p.assets.len(), 1);
+    for i in 0..10 {
+        assert_eq!(red(&p, i as f64 / 10., 10, 10), 255);
+    }
+    v["tweens"][0]["shapes"] = json!(["square", "circle", "square"]);
+    let p = compile(v).unwrap();
+    for (t, expected) in [(0., 255), (0.25, 0), (0.5, 255), (0.75, 0), (0.99, 255)] {
+        assert_eq!(red(&p, t, 12, 12), expected);
+        assert_eq!(red(&p, t, 50, 50), 255);
+    }
+}
+
+#[test]
+fn tween_validation_and_wind_limits() {
+    let mut v = scene(json!([{"kind":"vector","size":[100,100],"tween":"a"}]));
+    assert!(compile(v.clone()).is_err());
+    for shapes in [
+        json!(["star"]),
+        json!(["heart", "M0 0L30 50"]),
+        json!(["circle", "M0 0L1 1Z"]),
+        json!(["square", "M0 0H4V6ZM2 2L4 4Z"]),
+    ] {
+        v["tweens"] = json!([{"id":"a","shapes":shapes}]);
+        assert!(compile(v.clone()).is_err());
+    }
+    v["tweens"] = json!([{"id":"a","shapes":["diamond","triangle"],"repeat":2}]);
+    assert!(compile(v.clone()).is_err());
+    v["tweens"][0]["repeat"] = json!(1);
+    assert!(compile(v.clone()).is_ok());
+    v["scenes"][0]["layers"][0]["draw"] = json!(1);
+    assert!(compile(v).is_err());
+    let mut actor =
+        scene(json!([{"kind":"character","id":"hero","character":"Aya","expression":"curious"}]));
+    actor["characters"] =
+        json!([{"id":"Aya","human":{"hair":"ponytail","cape":"#AA0011","wind":0}}]);
+    let p = compile(actor.clone()).unwrap();
+    assert!(
+        p.source.contains("Object hero__tuft image") && !p.source.contains("Rotate hero__tuft")
+    );
+    actor["characters"][0]["human"]["wind"] = json!(1.1);
+    assert!(compile(actor).is_err());
+}

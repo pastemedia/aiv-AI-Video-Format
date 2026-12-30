@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a shape sequence
+
+Choose **AI story → Tween demo → Preview**. Change `heart` to `circle`
+in the shared sequence or set Aya’s `wind` to 0. Apply the storyboard
+and inspect the image spans under `wish` and the rotation keys on
+`aya__tuft`. Keep the JSON to edit the shared shape sequence.
+
 ## Preview a drawing as a puppet
 
 Choose **AI story → Puppet demo → Preview**. In Lagoon, change the
