@@ -229,3 +229,16 @@ bounce from 0.78 to 0.3 and preview again. Applying the storyboard
 recalculates impacts and splashes and replaces the timeline. Direct edits
 to the expanded keys affect only those keys. Undo restores the previous
 project in one step.
+
+## Direct the Encore cast
+
+Open **AI story → Cast demo**. Preview and apply the storyboard.
+Scrub through the first 2.6 seconds to inspect the walk. In the second
+shot, select a hand layer and compare its visible span with the next
+hand shape. The performers share the same finale routine.
+
+To restyle Mira, reload Cast demo in AI story, change her hair from
+bun to bob and change her jacket color using the shirt field. Preview
+again and apply. Keep the JSON to reuse the cast and routine. Studio
+stores the resulting SVG parts, parent relationships and animation
+tracks in the saved AIV.

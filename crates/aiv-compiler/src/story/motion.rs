@@ -7,6 +7,8 @@ type Point = [f64; 2];
 #[serde(deny_unknown_fields)]
 pub(super) struct Character {
     pub id: String,
+    pub human: Option<rig::human::Style>,
+    #[serde(default)]
     parts: BTreeMap<String, String>,
 }
 impl Character {
@@ -48,7 +50,7 @@ pub(super) struct Drive {
     pub arms: [Vec<Point>; 2],
     pub strides: usize,
 }
-fn path(l: &mut Layer, duration: u64) -> Result<()> {
+fn path(l: &mut Layer, duration: u64, human: bool) -> Result<()> {
     let Some(points) = l.walk_path.take() else {
         return Ok(());
     };
@@ -73,7 +75,8 @@ fn path(l: &mut Layer, duration: u64) -> Result<()> {
     }
     l.center = Some(points[0]);
     l.action = Some("walk".into());
-    l.drive.strides = ((total / (145. * l.scale.unwrap_or(1.))).round() as usize)
+    let stride = if human { 96. } else { 145. };
+    l.drive.strides = ((total / (stride * l.scale.unwrap_or(1.))).round() as usize)
         .clamp(1, 32.min((duration / 4) as usize));
     for (distance, p) in lengths.into_iter().zip(points.into_iter().skip(1)) {
         l.keys.push(Key {
@@ -234,9 +237,12 @@ pub(super) fn prepare(
     );
     for c in &story.characters {
         ensure!(
-            names.insert(name(Some(&c.id), "", 0)?) && !c.parts.is_empty(),
-            "duplicate or empty character definition"
+            names.insert(name(Some(&c.id), "", 0)?) && c.human.is_some() == c.parts.is_empty(),
+            "use a unique character id with either human or parts"
         );
+        if let Some(style) = &c.human {
+            style.validate()?;
+        }
         for (slot, alias) in &c.parts {
             ensure!(
                 matches!(
@@ -315,7 +321,11 @@ pub(super) fn prepare(
             let len =
                 ms(l.end.unwrap_or(scene.duration))?.saturating_sub(ms(l.start.unwrap_or(0.))?);
             ensure!(len >= 16, "character needs at least 16 ms");
-            path(l, len)?;
+            let human = story
+                .characters
+                .iter()
+                .any(|c| Some(&c.id) == l.character.as_ref() && c.human.is_some());
+            path(l, len, human)?;
         }
         direction::prepare(scene, size, titles, |alias| {
             resolve_voice(alias, voices)?;

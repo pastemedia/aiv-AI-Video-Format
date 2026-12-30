@@ -71,8 +71,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id",
-          "parts"
+          "id"
         ],
         "properties": {
           "id": {
@@ -105,8 +104,61 @@
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
             }
+          },
+          "human": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "skin": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "hairColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "shirt": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "pants": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "shoes": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "hair": {
+                "enum": [
+                  "crop",
+                  "bob",
+                  "curls",
+                  "bun"
+                ]
+              },
+              "outfit": {
+                "enum": [
+                  "tee",
+                  "jacket",
+                  "hoodie"
+                ]
+              }
+            }
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "human"
+            ]
+          },
+          {
+            "required": [
+              "parts"
+            ]
+          }
+        ]
       }
     },
     "presets": {
@@ -305,6 +357,104 @@
             "type": "number",
             "minimum": -1,
             "maximum": 1
+          }
+        }
+      }
+    },
+    "routines": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at"
+              ],
+              "properties": {
+                "at": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 1
+                },
+                "gesture": {
+                  "enum": [
+                    "relaxed",
+                    "open",
+                    "point",
+                    "peace",
+                    "thumbs",
+                    "fist"
+                  ]
+                },
+                "pose": {
+                  "enum": [
+                    "stand",
+                    "present",
+                    "cheer",
+                    "bow",
+                    "crouch",
+                    "sit"
+                  ]
+                },
+                "head": {
+                  "enum": [
+                    "front",
+                    "left",
+                    "right"
+                  ]
+                },
+                "expression": {
+                  "enum": [
+                    "neutral",
+                    "happy",
+                    "surprised",
+                    "wink",
+                    "blink",
+                    "angry",
+                    "sad",
+                    "talk"
+                  ]
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "gesture"
+                  ]
+                },
+                {
+                  "required": [
+                    "pose"
+                  ]
+                },
+                {
+                  "required": [
+                    "head"
+                  ]
+                },
+                {
+                  "required": [
+                    "expression"
+                  ]
+                }
+              ]
+            }
           }
         }
       }
@@ -857,6 +1007,30 @@
         },
         "natural": {
           "type": "boolean"
+        },
+        "gesture": {
+          "enum": [
+            "relaxed",
+            "open",
+            "point",
+            "peace",
+            "thumbs",
+            "fist"
+          ]
+        },
+        "leftGesture": {
+          "enum": [
+            "relaxed",
+            "open",
+            "point",
+            "peace",
+            "thumbs",
+            "fist"
+          ]
+        },
+        "routine": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
         }
       },
       "oneOf": [
@@ -1323,6 +1497,55 @@
                 ]
               }
             }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "routine"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "character"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "gesture"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "character"
+              }
+            },
+            "required": [
+              "character"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "leftGesture"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "character"
+              }
+            },
+            "required": [
+              "character"
+            ]
           }
         }
       ]

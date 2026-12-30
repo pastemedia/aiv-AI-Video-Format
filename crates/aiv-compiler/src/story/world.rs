@@ -228,6 +228,10 @@ pub(super) fn carry(scene: &mut Scene, previous: Option<&Scene>) -> Result<()> {
             l.expression = Some(last.name)
         }
         l.expressions.clear();
+        if let Some((_, g)) = l.hand_cues.pop() {
+            l.gesture = Some(g);
+        }
+        l.hand_cues.clear();
         l.drive = Default::default();
         l.action = None;
         l.fade = None;

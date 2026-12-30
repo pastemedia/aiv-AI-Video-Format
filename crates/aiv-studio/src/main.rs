@@ -155,6 +155,10 @@ impl Editor {
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
                 ),
+                "encore.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/encore.json").to_vec(),
+                ),
                 "tide.json" => (
                     "application/json",
                     include_bytes!("../../../examples/tide.json").to_vec(),

@@ -1,0 +1,1827 @@
+AIV 1.0
+Title: "Encore"
+Size: 1280x720
+FPS: 30
+Duration: 6600ms
+Scene scene1 from 0ms to 2600ms
+  Background: #101B30
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #161331
+    Gradient: #74416C
+  End
+  Object layer2 circle
+    Center: 640,450
+    Radius: 400px
+    Color: #ECA16A
+    Gradient: #E85E60
+  End
+  Object layer3 circle
+    Center: 640,450
+    Radius: 394px
+    Color: #452A59
+    Gradient: #FC8969
+  End
+  Object layer4 circle
+    Center: 640,450
+    Radius: 369px
+    Color: #FFBE82
+  End
+  Object layer5 circle
+    Center: 640,450
+    Radius: 367px
+    Color: #522C59
+    Gradient: #F48769
+  End
+  Object layer6 rect
+    Center: 640,654
+    Size: 1280,132
+    Color: #E09B7B
+    Gradient: #613252
+  End
+  Object layer7 rect
+    Center: 8,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_2 rect
+    Center: 47,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_3 rect
+    Center: 86,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_4 rect
+    Center: 125,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_5 rect
+    Center: 164,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8 rect
+    Center: 1116,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_2 rect
+    Center: 1155,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_3 rect
+    Center: 1194,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_4 rect
+    Center: 1233,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_5 rect
+    Center: 1272,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer9 circle
+    Center: 220,45
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_2 circle
+    Center: 220,96
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_3 circle
+    Center: 220,147
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_4 circle
+    Center: 220,198
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_5 circle
+    Center: 220,249
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_6 circle
+    Center: 220,300
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_7 circle
+    Center: 220,351
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_8 circle
+    Center: 220,402
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_9 circle
+    Center: 220,453
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_10 circle
+    Center: 220,504
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_11 circle
+    Center: 220,555
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10 circle
+    Center: 1060,45
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_2 circle
+    Center: 1060,96
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_3 circle
+    Center: 1060,147
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_4 circle
+    Center: 1060,198
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_5 circle
+    Center: 1060,249
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_6 circle
+    Center: 1060,300
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_7 circle
+    Center: 1060,351
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_8 circle
+    Center: 1060,402
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_9 circle
+    Center: 1060,453
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_10 circle
+    Center: 1060,504
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_11 circle
+    Center: 1060,555
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer11 text
+    Center: 640,133
+    Typography: {"tracking":10.0,"bold":true,"italic":false}
+    Text: "ENCORE"
+    FontSize: 50px
+    Color: #FFF0C9
+  End
+  Object layer12 rect
+    Center: 460,133
+    Size: 29,29
+    Form: star
+    Color: #FFDEA0
+  End
+  Object layer12_2 rect
+    Center: 820,133
+    Size: 29,29
+    Form: star
+    Color: #FFDEA0
+  End
+  Object layer13 rect
+    Center: 640,351
+    Size: 58,58
+    Form: star
+    Color: #FFE0A1
+  End
+  Scale layer13 from 1 to 1.14 from 0ms to 650ms ease smooth
+  Scale layer13 from 1.14 to 1 from 650ms to 1300ms ease smooth
+  Scale layer13 from 1 to 1.14 from 1300ms to 1950ms ease smooth
+  Scale layer13 from 1.14 to 1 from 1950ms to 2600ms ease smooth
+  Object layer14 rect
+    Center: 270,622
+    Size: 218,26
+    Form: ellipse
+    Color: #783451
+    Opacity: 0.6
+  End
+  Move layer14 from 270,622 to 424,622 from 0ms to 2600ms ease linear
+  Object layer15 rect
+    Center: 1010,622
+    Size: 218,26
+    Form: ellipse
+    Color: #783451
+    Opacity: 0.6
+  End
+  Move layer15 from 1010,622 to 856,622 from 0ms to 2600ms ease linear
+  Object mira group
+    Center: 270,426
+  End
+  Move mira from 270,426 to 424,426 from 0ms to 2600ms ease linear
+  Object mira__leftLeg image
+    Center: -33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+  End
+  Rotate mira__leftLeg from 0 to 27.53262733450912 from 0ms to 163ms ease linear
+  Rotate mira__leftLeg from 27.53262733450912 to 27.32634590004629 from 163ms to 325ms ease linear
+  Rotate mira__leftLeg from 27.32634590004629 to 16.860380505570095 from 325ms to 488ms ease linear
+  Rotate mira__leftLeg from 16.860380505570095 to -8.858804147371488 from 488ms to 650ms ease linear
+  Rotate mira__leftLeg from -8.858804147371488 to -4.416146264289567 from 650ms to 813ms ease linear
+  Rotate mira__leftLeg from -4.416146264289567 to 0 from 813ms to 975ms ease linear
+  Rotate mira__leftLeg from 0 to 4.416146264289567 from 975ms to 1138ms ease linear
+  Rotate mira__leftLeg from 4.416146264289567 to 8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate mira__leftLeg from 8.858804147371488 to 34.20368822013126 from 1300ms to 1463ms ease linear
+  Rotate mira__leftLeg from 34.20368822013126 to 27.32634590004629 from 1463ms to 1625ms ease linear
+  Rotate mira__leftLeg from 27.32634590004629 to 9.608048661045318 from 1625ms to 1788ms ease linear
+  Rotate mira__leftLeg from 9.608048661045318 to -17.938742465547797 from 1788ms to 1950ms ease linear
+  Rotate mira__leftLeg from -17.938742465547797 to -13.355953066692814 from 1950ms to 2113ms ease linear
+  Rotate mira__leftLeg from -13.355953066692814 to -8.858804147371488 from 2113ms to 2275ms ease linear
+  Rotate mira__leftLeg from -8.858804147371488 to -4.416146264289567 from 2275ms to 2438ms ease linear
+  Rotate mira__leftLeg from -4.416146264289567 to 0 from 2438ms to 2600ms ease linear
+  Object mira__rightLeg image
+    Center: 33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+  End
+  Rotate mira__rightLeg from 0 to 4.416146264289567 from 0ms to 163ms ease linear
+  Rotate mira__rightLeg from 4.416146264289567 to 8.858804147371488 from 163ms to 325ms ease linear
+  Rotate mira__rightLeg from 8.858804147371488 to 13.355953066692814 from 325ms to 488ms ease linear
+  Rotate mira__rightLeg from 13.355953066692814 to 17.938742465547797 from 488ms to 650ms ease linear
+  Rotate mira__rightLeg from 17.938742465547797 to -9.608048661045318 from 650ms to 813ms ease linear
+  Rotate mira__rightLeg from -9.608048661045318 to -27.32634590004629 from 813ms to 975ms ease linear
+  Rotate mira__rightLeg from -27.32634590004629 to -34.20368822013126 from 975ms to 1138ms ease linear
+  Rotate mira__rightLeg from -34.20368822013126 to -8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate mira__rightLeg from -8.858804147371488 to -4.416146264289567 from 1300ms to 1463ms ease linear
+  Rotate mira__rightLeg from -4.416146264289567 to -0 from 1463ms to 1625ms ease linear
+  Rotate mira__rightLeg from -0 to 4.416146264289567 from 1625ms to 1788ms ease linear
+  Rotate mira__rightLeg from 4.416146264289567 to 8.858804147371488 from 1788ms to 1950ms ease linear
+  Rotate mira__rightLeg from 8.858804147371488 to -16.860380505570095 from 1950ms to 2113ms ease linear
+  Rotate mira__rightLeg from -16.860380505570095 to -27.32634590004629 from 2113ms to 2275ms ease linear
+  Rotate mira__rightLeg from -27.32634590004629 to -27.53262733450912 from 2275ms to 2438ms ease linear
+  Rotate mira__rightLeg from -27.53262733450912 to -0 from 2438ms to 2600ms ease linear
+  Object mira__leftShin image
+    Center: 0,60
+    Parent: mira__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+  End
+  Rotate mira__leftShin from 0 to -52.20575134126483 from 0ms to 163ms ease linear
+  Rotate mira__leftShin from -52.20575134126483 to -62.203784195426245 from 163ms to 325ms ease linear
+  Rotate mira__leftShin from -62.203784195426245 to -51.82974369484356 from 325ms to 488ms ease linear
+  Rotate mira__leftShin from -51.82974369484356 to -0 from 488ms to 650ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 650ms to 813ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 813ms to 975ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 975ms to 1138ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 1138ms to 1300ms ease linear
+  Rotate mira__leftShin from -0 to -52.02411671422738 from 1300ms to 1463ms ease linear
+  Rotate mira__leftShin from -52.02411671422738 to -62.203784195426245 from 1463ms to 1625ms ease linear
+  Rotate mira__leftShin from -62.203784195426245 to -51.14344832746584 from 1625ms to 1788ms ease linear
+  Rotate mira__leftShin from -51.14344832746584 to -0 from 1788ms to 1950ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 1950ms to 2113ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 2113ms to 2275ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 2275ms to 2438ms ease linear
+  Rotate mira__leftShin from -0 to -0 from 2438ms to 2600ms ease linear
+  Object mira__rightShin image
+    Center: 0,60
+    Parent: mira__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+  End
+  Rotate mira__rightShin from 0 to 0 from 0ms to 163ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 163ms to 325ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 325ms to 488ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 488ms to 650ms ease linear
+  Rotate mira__rightShin from 0 to 51.14344832746584 from 650ms to 813ms ease linear
+  Rotate mira__rightShin from 51.14344832746584 to 62.203784195426245 from 813ms to 975ms ease linear
+  Rotate mira__rightShin from 62.203784195426245 to 52.02411671422738 from 975ms to 1138ms ease linear
+  Rotate mira__rightShin from 52.02411671422738 to 0 from 1138ms to 1300ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 1300ms to 1463ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 1463ms to 1625ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 1625ms to 1788ms ease linear
+  Rotate mira__rightShin from 0 to 0 from 1788ms to 1950ms ease linear
+  Rotate mira__rightShin from 0 to 51.82974369484356 from 1950ms to 2113ms ease linear
+  Rotate mira__rightShin from 51.82974369484356 to 62.203784195426245 from 2113ms to 2275ms ease linear
+  Rotate mira__rightShin from 62.203784195426245 to 52.20575134126483 from 2275ms to 2438ms ease linear
+  Rotate mira__rightShin from 52.20575134126483 to 0 from 2438ms to 2600ms ease linear
+  Object mira__leftFoot image
+    Center: -7,65
+    Parent: mira__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5df30b1a4853dd6da3d6ac4247d6281e
+    Rotation: -0
+  End
+  Rotate mira__leftFoot from -0 to 24.67312400675571 from 0ms to 163ms ease linear
+  Rotate mira__leftFoot from 24.67312400675571 to 34.87743829537995 from 163ms to 325ms ease linear
+  Rotate mira__leftFoot from 34.87743829537995 to 34.969363189273466 from 325ms to 488ms ease linear
+  Rotate mira__leftFoot from 34.969363189273466 to 8.858804147371488 from 488ms to 650ms ease linear
+  Rotate mira__leftFoot from 8.858804147371488 to 4.416146264289567 from 650ms to 813ms ease linear
+  Rotate mira__leftFoot from 4.416146264289567 to 0 from 813ms to 975ms ease linear
+  Rotate mira__leftFoot from 0 to -4.416146264289567 from 975ms to 1138ms ease linear
+  Rotate mira__leftFoot from -4.416146264289567 to -8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate mira__leftFoot from -8.858804147371488 to 17.82042849409612 from 1300ms to 1463ms ease linear
+  Rotate mira__leftFoot from 17.82042849409612 to 34.87743829537995 from 1463ms to 1625ms ease linear
+  Rotate mira__leftFoot from 34.87743829537995 to 41.535399666420524 from 1625ms to 1788ms ease linear
+  Rotate mira__leftFoot from 41.535399666420524 to 17.938742465547797 from 1788ms to 1950ms ease linear
+  Rotate mira__leftFoot from 17.938742465547797 to 13.355953066692814 from 1950ms to 2113ms ease linear
+  Rotate mira__leftFoot from 13.355953066692814 to 8.858804147371488 from 2113ms to 2275ms ease linear
+  Rotate mira__leftFoot from 8.858804147371488 to 4.416146264289567 from 2275ms to 2438ms ease linear
+  Rotate mira__leftFoot from 4.416146264289567 to 0 from 2438ms to 2600ms ease linear
+  Object mira__rightFoot image
+    Center: 7,65
+    Parent: mira__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_c6f1a8fccb3ca25121c880d6e42bf89b
+    Rotation: -0
+  End
+  Rotate mira__rightFoot from -0 to -4.416146264289567 from 0ms to 163ms ease linear
+  Rotate mira__rightFoot from -4.416146264289567 to -8.858804147371488 from 163ms to 325ms ease linear
+  Rotate mira__rightFoot from -8.858804147371488 to -13.355953066692814 from 325ms to 488ms ease linear
+  Rotate mira__rightFoot from -13.355953066692814 to -17.938742465547797 from 488ms to 650ms ease linear
+  Rotate mira__rightFoot from -17.938742465547797 to -41.535399666420524 from 650ms to 813ms ease linear
+  Rotate mira__rightFoot from -41.535399666420524 to -34.87743829537995 from 813ms to 975ms ease linear
+  Rotate mira__rightFoot from -34.87743829537995 to -17.82042849409612 from 975ms to 1138ms ease linear
+  Rotate mira__rightFoot from -17.82042849409612 to 8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate mira__rightFoot from 8.858804147371488 to 4.416146264289567 from 1300ms to 1463ms ease linear
+  Rotate mira__rightFoot from 4.416146264289567 to 0 from 1463ms to 1625ms ease linear
+  Rotate mira__rightFoot from 0 to -4.416146264289567 from 1625ms to 1788ms ease linear
+  Rotate mira__rightFoot from -4.416146264289567 to -8.858804147371488 from 1788ms to 1950ms ease linear
+  Rotate mira__rightFoot from -8.858804147371488 to -34.969363189273466 from 1950ms to 2113ms ease linear
+  Rotate mira__rightFoot from -34.969363189273466 to -34.87743829537995 from 2113ms to 2275ms ease linear
+  Rotate mira__rightFoot from -34.87743829537995 to -24.67312400675571 from 2275ms to 2438ms ease linear
+  Rotate mira__rightFoot from -24.67312400675571 to 0 from 2438ms to 2600ms ease linear
+  Object mira__torsoMotion group
+    Center: 0,0
+    Parent: mira
+  End
+  Move mira__torsoMotion from 0,0 to 2.4960594514866723,-4.769095921103302 from 0ms to 163ms ease smooth
+  Rotate mira__torsoMotion from 0 to -1.1232267531690026 from 0ms to 163ms ease smooth
+  Move mira__torsoMotion from 2.4960594514866723,-4.769095921103302 to 3.7385253763338997,-9.469354677498739 from 163ms to 325ms ease smooth
+  Rotate mira__torsoMotion from -1.1232267531690026 to -1.6823364193502548 from 163ms to 325ms ease smooth
+  Move mira__torsoMotion from 3.7385253763338997,-9.469354677498739 to 3.202046437826918,-6.038100306371464 from 325ms to 488ms ease smooth
+  Rotate mira__torsoMotion from -1.6823364193502548 to -1.4409208970221132 from 325ms to 488ms ease smooth
+  Move mira__torsoMotion from 3.202046437826918,-6.038100306371464 to 1.3913394512197308,-2.424427796451325 from 488ms to 650ms ease smooth
+  Rotate mira__torsoMotion from -1.4409208970221132 to -0.6261027530488789 from 488ms to 650ms ease smooth
+  Move mira__torsoMotion from 1.3913394512197308,-2.424427796451325 to -0.46003347444990705,-6.5937592903656626 from 650ms to 813ms ease smooth
+  Rotate mira__torsoMotion from -0.6261027530488789 to 0.20701506350245819 from 650ms to 813ms ease smooth
+  Move mira__torsoMotion from -0.46003347444990705,-6.5937592903656626 to -1.1173216498891625,-10.530938941337801 from 813ms to 975ms ease smooth
+  Rotate mira__torsoMotion from 0.20701506350245819 to 0.5027947424501231 from 813ms to 975ms ease smooth
+  Move mira__torsoMotion from -1.1173216498891625,-10.530938941337801 to -0.07227725879108027,-6.241589422163654 from 975ms to 1138ms ease smooth
+  Rotate mira__torsoMotion from 0.5027947424501231 to 0.03252476645598612 from 975ms to 1138ms ease smooth
+  Move mira__torsoMotion from -0.07227725879108027,-6.241589422163654 to 2.155518580212603,-1.7516086734810494 from 1138ms to 1300ms ease smooth
+  Rotate mira__torsoMotion from 0.03252476645598612 to -0.9699833610956714 from 1138ms to 1300ms ease smooth
+  Move mira__torsoMotion from 2.155518580212603,-1.7516086734810494 to 4.320313124202292,-5.104851934376894 from 1300ms to 1463ms ease smooth
+  Rotate mira__torsoMotion from -0.9699833610956714 to -1.9441409058910313 from 1300ms to 1463ms ease smooth
+  Move mira__torsoMotion from 4.320313124202292,-5.104851934376894 to 5.178195026203603,-8.359206522874892 from 1463ms to 1625ms ease smooth
+  Rotate mira__torsoMotion from -1.9441409058910313 to -2.330187761791622 from 1463ms to 1625ms ease smooth
+  Move mira__torsoMotion from 5.178195026203603,-8.359206522874892 to 4.215053535272367,-3.581410689168337 from 1625ms to 1788ms ease smooth
+  Rotate mira__torsoMotion from -2.330187761791622 to -1.8967740908725652 from 1625ms to 1788ms ease smooth
+  Move mira__torsoMotion from 4.215053535272367,-3.581410689168337 to 1.948075919751441,1.1589197250189993 from 1788ms to 1950ms ease smooth
+  Rotate mira__torsoMotion from -1.8967740908725652 to -0.8766341638881485 from 1788ms to 1950ms ease smooth
+  Move mira__torsoMotion from 1.948075919751441,1.1589197250189993 to -0.37583987614824954,-2.2044778169631574 from 1950ms to 2113ms ease smooth
+  Rotate mira__torsoMotion from -0.8766341638881485 to 0.1691279442667123 from 1950ms to 2113ms ease smooth
+  Move mira__torsoMotion from -0.37583987614824954,-2.2044778169631574 to -1.5081317244167913,-5.72858178431944 from 2113ms to 2275ms ease smooth
+  Rotate mira__torsoMotion from 0.1691279442667123 to 0.6786592759875562 from 2113ms to 2275ms ease smooth
+  Move mira__torsoMotion from -1.5081317244167913,-5.72858178431944 to -0.9266684459224563,-1.4559867776504274 from 2275ms to 2438ms ease smooth
+  Rotate mira__torsoMotion from 0.6786592759875562 to 0.41700080066510536 from 2275ms to 2438ms ease smooth
+  Move mira__torsoMotion from -0.9266684459224563,-1.4559867776504274 to 0.8625183460082358,2.58890885836709 from 2438ms to 2600ms ease smooth
+  Rotate mira__torsoMotion from 0.41700080066510536 to -0.38813325570370616 from 2438ms to 2600ms ease smooth
+  Object mira__leftArm image
+    Center: -62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: 24
+  End
+  Rotate mira__leftArm from 24 to 42 from 0ms to 325ms ease smooth
+  Rotate mira__leftArm from 42 to 24 from 325ms to 650ms ease smooth
+  Rotate mira__leftArm from 24 to 6 from 650ms to 975ms ease smooth
+  Rotate mira__leftArm from 6 to 24 from 975ms to 1300ms ease smooth
+  Rotate mira__leftArm from 24 to 42 from 1300ms to 1625ms ease smooth
+  Rotate mira__leftArm from 42 to 24 from 1625ms to 1950ms ease smooth
+  Rotate mira__leftArm from 24 to 6 from 1950ms to 2275ms ease smooth
+  Rotate mira__leftArm from 6 to 24 from 2275ms to 2600ms ease smooth
+  Object mira__leftForearm image
+    Center: 0,60
+    Parent: mira__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: -12
+  End
+  Object mira__leftHand image
+    Center: 0,76
+    Parent: mira__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ebce46b59945312629477a067dfcc24c
+  End
+  Object mira__rightArm image
+    Center: 62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: -24
+  End
+  Rotate mira__rightArm from -24 to -42 from 0ms to 325ms ease smooth
+  Rotate mira__rightArm from -42 to -24 from 325ms to 650ms ease smooth
+  Rotate mira__rightArm from -24 to -6 from 650ms to 975ms ease smooth
+  Rotate mira__rightArm from -6 to -24 from 975ms to 1300ms ease smooth
+  Rotate mira__rightArm from -24 to -42 from 1300ms to 1625ms ease smooth
+  Rotate mira__rightArm from -42 to -24 from 1625ms to 1950ms ease smooth
+  Rotate mira__rightArm from -24 to -6 from 1950ms to 2275ms ease smooth
+  Rotate mira__rightArm from -6 to -24 from 2275ms to 2600ms ease smooth
+  Object mira__rightForearm image
+    Center: 0,60
+    Parent: mira__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: 12
+  End
+  Object mira__rightHand image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_4102d38de509cfe7e50fcad21c574de0
+  End
+  Object mira__body image
+    Center: 0,0
+    Parent: mira__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_ef2e7ce8a5c7f0839a967904a4ad0ffd
+  End
+  Object mira__head image
+    Center: 0,-49
+    Parent: mira__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_ab59b89b84f63b15f12f9cb6c1980fd2
+    Rotation: -3
+  End
+  Rotate mira__head from -3 to 3 from 0ms to 1300ms ease smooth
+  Rotate mira__head from 3 to -3 from 1300ms to 2600ms ease smooth
+  Object mira__face group
+    Center: 0,-64
+    Parent: mira__head
+    Scale: 0.62
+  End
+  Object mira__face__eyes group
+    Center: 10.753256456208103,1.4743153720390838
+    Parent: mira__face
+  End
+  Move mira__face__eyes from 10.753256456208103,1.4743153720390838 to 10.75135880248689,1.4799092866693573 from 0ms to 50ms ease linear
+  Move mira__face__eyes from 10.75135880248689,1.4799092866693573 to 10.751365566228303,1.479889387771541 from 50ms to 100ms ease linear
+  Move mira__face__eyes from 10.751365566228303,1.479889387771541 to 10.753112281569297,1.4747411503875505 from 100ms to 150ms ease linear
+  Move mira__face__eyes from 10.753112281569297,1.4747411503875505 to 10.756417846612123,1.4649465630542127 from 150ms to 200ms ease linear
+  Move mira__face__eyes from 10.756417846612123,1.4649465630542127 to 10.761089846642014,1.4509851891424725 from 200ms to 250ms ease linear
+  Move mira__face__eyes from 10.761089846642014,1.4509851891424725 to 10.766929331116907,1.4333351449222624 from 250ms to 300ms ease linear
+  Move mira__face__eyes from 10.766929331116907,1.4333351449222624 to 10.773735058865938,1.4124739774880373 from 300ms to 350ms ease linear
+  Move mira__face__eyes from 10.773735058865938,1.4124739774880373 to 10.781307221773762,1.3888794308818102 from 350ms to 400ms ease linear
+  Move mira__face__eyes from 10.781307221773762,1.3888794308818102 to 10.78945065343947,1.363030093265209 from 400ms to 450ms ease linear
+  Move mira__face__eyes from 10.78945065343947,1.363030093265209 to 10.797977525942033,1.3354059218615388 from 450ms to 500ms ease linear
+  Move mira__face__eyes from 10.797977525942033,1.3354059218615388 to 10.806709534959099,1.3064886456420388 from 500ms to 550ms ease linear
+  Move mira__face__eyes from 10.806709534959099,1.3064886456420388 to 10.815479571097287,1.2767620483847992 from 550ms to 600ms ease linear
+  Move mira__face__eyes from 10.815479571097287,1.2767620483847992 to 10.824132873412605,1.246712136797832 from 600ms to 650ms ease linear
+  Move mira__face__eyes from 10.824132873412605,1.246712136797832 to 10.832527659732676,1.216827199868776 from 650ms to 700ms ease linear
+  Move mira__face__eyes from 10.832527659732676,1.216827199868776 to 10.840535227535534,1.1875977664756587 from 700ms to 750ms ease linear
+  Move mira__face__eyes from 10.840535227535534,1.1875977664756587 to 10.848039518787306,1.1595164685540469 from 750ms to 800ms ease linear
+  Move mira__face__eyes from 10.848039518787306,1.1595164685540469 to 10.854936142287206,1.1330778167512987 from 800ms to 850ms ease linear
+  Move mira__face__eyes from 10.854936142287206,1.1330778167512987 to 10.861130847709905,1.1087778944930606 from 850ms to 900ms ease linear
+  Move mira__face__eyes from 10.861130847709905,1.1087778944930606 to 10.86653744667584,1.0871139747267737 from 900ms to 950ms ease linear
+  Move mira__face__eyes from 10.86653744667584,1.0871139747267737 to 10.871075177831303,1.0685840612817232 from 950ms to 1000ms ease linear
+  Move mira__face__eyes from 10.871075177831303,1.0685840612817232 to 10.874665515107397,1.0536863537916004 from 1000ms to 1050ms ease linear
+  Move mira__face__eyes from 10.874665515107397,1.0536863537916004 to 10.877228421090322,1.0429186314695378 from 1050ms to 1100ms ease linear
+  Move mira__face__eyes from 10.877228421090322,1.0429186314695378 to 10.878678050834065,1.0367775467257547 from 1100ms to 1150ms ease linear
+  Move mira__face__eyes from 10.878678050834065,1.0367775467257547 to 10.878917915560368,1.0357578147092381 from 1150ms to 1200ms ease linear
+  Move mira__face__eyes from 10.878917915560368,1.0357578147092381 to 10.877835520621876,1.0403512793924503 from 1200ms to 1250ms ease linear
+  Move mira__face__eyes from 10.877835520621876,1.0403512793924503 to 10.875296497978024,1.0510458308817416 from 1250ms to 1300ms ease linear
+  Move mira__face__eyes from 10.875296497978024,1.0510458308817416 to 10.871177530870064,1.0681623035857186 from 1300ms to 1350ms ease linear
+  Move mira__face__eyes from 10.871177530870064,1.0681623035857186 to 10.865484173726848,1.091368955551305 from 1350ms to 1400ms ease linear
+  Move mira__face__eyes from 10.865484173726848,1.091368955551305 to 10.858244083052556,1.1201690995790246 from 1400ms to 1450ms ease linear
+  Move mira__face__eyes from 10.858244083052556,1.1201690995790246 to 10.849475171462606,1.1540640968169984 from 1450ms to 1500ms ease linear
+  Move mira__face__eyes from 10.849475171462606,1.1540640968169984 to 10.839191494654244,1.192554239695626 from 1500ms to 1550ms ease linear
+  Move mira__face__eyes from 10.839191494654244,1.192554239695626 to 10.827408574704924,1.235139615569693 from 1550ms to 1600ms ease linear
+  Move mira__face__eyes from 10.827408574704924,1.235139615569693 to 10.814148147693357,1.2813209614206047 from 1600ms to 1650ms ease linear
+  Move mira__face__eyes from 10.814148147693357,1.2813209614206047 to 10.799442327834134,1.3306005137227799 from 1650ms to 1700ms ease linear
+  Move mira__face__eyes from 10.799442327834134,1.3306005137227799 to 10.783337184416114,1.3824828520815635 from 1700ms to 1750ms ease linear
+  Move mira__face__eyes from 10.783337184416114,1.3824828520815635 to 10.76589573184818,1.436475730544609 from 1750ms to 1800ms ease linear
+  Move mira__face__eyes from 10.76589573184818,1.436475730544609 to 10.74720033702409,1.492090886596532 from 1800ms to 1850ms ease linear
+  Move mira__face__eyes from 10.74720033702409,1.492090886596532 to 10.72735455197969,1.5488448147723475 from 1850ms to 1900ms ease linear
+  Move mira__face__eyes from 10.72735455197969,1.5488448147723475 to 10.706484383371047,1.6062594895573636 from 1900ms to 1950ms ease linear
+  Move mira__face__eyes from 10.706484383371047,1.6062594895573636 to 10.684739013580817,1.663863020753477 from 1950ms to 2000ms ease linear
+  Move mira__face__eyes from 10.684739013580817,1.663863020753477 to 10.662290991186447,1.7211902237445063 from 2000ms to 2050ms ease linear
+  Move mira__face__eyes from 10.662290991186447,1.7211902237445063 to 10.639335911021071,1.7777830870353362 from 2050ms to 2100ms ease linear
+  Move mira__face__eyes from 10.639335911021071,1.7777830870353362 to 10.616091606054653,1.833191120010981 from 2100ms to 2150ms ease linear
+  Move mira__face__eyes from 10.616091606054653,1.833191120010981 to 10.59279687475478,1.8869715649950491 from 2150ms to 2200ms ease linear
+  Move mira__face__eyes from 10.59279687475478,1.8869715649950491 to 10.569709768400756,1.9386894593110753 from 2200ms to 2250ms ease linear
+  Move mira__face__eyes from 10.569709768400756,1.9386894593110753 to 10.54710546298099,1.9879175350911593 from 2250ms to 2300ms ease linear
+  Move mira__face__eyes from 10.54710546298099,1.9879175350911593 to 10.525273739775383,2.0342359469610702 from 2300ms to 2350ms ease linear
+  Move mira__face__eyes from 10.525273739775383,2.0342359469610702 to 10.504516097498923,2.0772318203887714 from 2350ms to 2400ms ease linear
+  Move mira__face__eyes from 10.504516097498923,2.0772318203887714 to 10.485142516959721,2.1164986163475565 from 2400ms to 2450ms ease linear
+  Move mira__face__eyes from 10.485142516959721,2.1164986163475565 to 10.467467896576053,2.151635310955335 from 2450ms to 2500ms ease linear
+  Move mira__face__eyes from 10.467467896576053,2.151635310955335 to 10.451808173823016,2.1822453918545346 from 2500ms to 2550ms ease linear
+  Move mira__face__eyes from 10.451808173823016,2.1822453918545346 to 10.438476143767284,2.2079356762475655 from 2550ms to 2600ms ease linear
+  Object mira__face__lips1 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_ca58d9909bdddae1ba6a00b4d4808c8d
+  End
+  Object mira__face__look1 image
+    Center: 0,20
+    Parent: mira__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_c9e33971b7006c46269c5e5771845954
+  End
+  Object remy group
+    Center: 1010,426
+  End
+  Move remy from 1010,426 to 856,426 from 0ms to 2600ms ease linear
+  Object remy__leftLeg image
+    Center: -33,49
+    Parent: remy
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+  End
+  Rotate remy__leftLeg from 0 to 26.918634834531982 from 0ms to 163ms ease linear
+  Rotate remy__leftLeg from 26.918634834531982 to 37.64215009537537 from 163ms to 325ms ease linear
+  Rotate remy__leftLeg from 37.64215009537537 to 37.19626012512163 from 325ms to 488ms ease linear
+  Rotate remy__leftLeg from 37.19626012512163 to 8.858804147371488 from 488ms to 650ms ease linear
+  Rotate remy__leftLeg from 8.858804147371488 to 4.416146264289567 from 650ms to 813ms ease linear
+  Rotate remy__leftLeg from 4.416146264289567 to 0 from 813ms to 975ms ease linear
+  Rotate remy__leftLeg from 0 to -4.416146264289567 from 975ms to 1138ms ease linear
+  Rotate remy__leftLeg from -4.416146264289567 to -8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate remy__leftLeg from -8.858804147371488 to 20.05694024925288 from 1300ms to 1463ms ease linear
+  Rotate remy__leftLeg from 20.05694024925288 to 37.64215009537537 from 1463ms to 1625ms ease linear
+  Rotate remy__leftLeg from 37.64215009537537 to 43.728474228012466 from 1625ms to 1788ms ease linear
+  Rotate remy__leftLeg from 43.728474228012466 to 17.938742465547797 from 1788ms to 1950ms ease linear
+  Rotate remy__leftLeg from 17.938742465547797 to 13.355953066692814 from 1950ms to 2113ms ease linear
+  Rotate remy__leftLeg from 13.355953066692814 to 8.858804147371488 from 2113ms to 2275ms ease linear
+  Rotate remy__leftLeg from 8.858804147371488 to 4.416146264289567 from 2275ms to 2438ms ease linear
+  Rotate remy__leftLeg from 4.416146264289567 to 0 from 2438ms to 2600ms ease linear
+  Object remy__rightLeg image
+    Center: 33,49
+    Parent: remy
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+  End
+  Rotate remy__rightLeg from 0 to -4.416146264289567 from 0ms to 163ms ease linear
+  Rotate remy__rightLeg from -4.416146264289567 to -8.858804147371488 from 163ms to 325ms ease linear
+  Rotate remy__rightLeg from -8.858804147371488 to -13.355953066692814 from 325ms to 488ms ease linear
+  Rotate remy__rightLeg from -13.355953066692814 to -17.938742465547797 from 488ms to 650ms ease linear
+  Rotate remy__rightLeg from -17.938742465547797 to -43.728474228012466 from 650ms to 813ms ease linear
+  Rotate remy__rightLeg from -43.728474228012466 to -37.64215009537537 from 813ms to 975ms ease linear
+  Rotate remy__rightLeg from -37.64215009537537 to -20.05694024925288 from 975ms to 1138ms ease linear
+  Rotate remy__rightLeg from -20.05694024925288 to 8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate remy__rightLeg from 8.858804147371488 to 4.416146264289567 from 1300ms to 1463ms ease linear
+  Rotate remy__rightLeg from 4.416146264289567 to -0 from 1463ms to 1625ms ease linear
+  Rotate remy__rightLeg from -0 to -4.416146264289567 from 1625ms to 1788ms ease linear
+  Rotate remy__rightLeg from -4.416146264289567 to -8.858804147371488 from 1788ms to 1950ms ease linear
+  Rotate remy__rightLeg from -8.858804147371488 to -37.19626012512163 from 1950ms to 2113ms ease linear
+  Rotate remy__rightLeg from -37.19626012512163 to -37.64215009537537 from 2113ms to 2275ms ease linear
+  Rotate remy__rightLeg from -37.64215009537537 to -26.918634834531982 from 2275ms to 2438ms ease linear
+  Rotate remy__rightLeg from -26.918634834531982 to -0 from 2438ms to 2600ms ease linear
+  Object remy__leftShin image
+    Center: 0,60
+    Parent: remy__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+  End
+  Rotate remy__leftShin from 0 to -52.20575134126483 from 0ms to 163ms ease linear
+  Rotate remy__leftShin from -52.20575134126483 to -62.203784195426245 from 163ms to 325ms ease linear
+  Rotate remy__leftShin from -62.203784195426245 to -51.82974369484356 from 325ms to 488ms ease linear
+  Rotate remy__leftShin from -51.82974369484356 to -0 from 488ms to 650ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 650ms to 813ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 813ms to 975ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 975ms to 1138ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 1138ms to 1300ms ease linear
+  Rotate remy__leftShin from -0 to -52.02411671422738 from 1300ms to 1463ms ease linear
+  Rotate remy__leftShin from -52.02411671422738 to -62.203784195426245 from 1463ms to 1625ms ease linear
+  Rotate remy__leftShin from -62.203784195426245 to -51.14344832746584 from 1625ms to 1788ms ease linear
+  Rotate remy__leftShin from -51.14344832746584 to -0 from 1788ms to 1950ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 1950ms to 2113ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 2113ms to 2275ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 2275ms to 2438ms ease linear
+  Rotate remy__leftShin from -0 to -0 from 2438ms to 2600ms ease linear
+  Object remy__rightShin image
+    Center: 0,60
+    Parent: remy__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+  End
+  Rotate remy__rightShin from 0 to 0 from 0ms to 163ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 163ms to 325ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 325ms to 488ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 488ms to 650ms ease linear
+  Rotate remy__rightShin from 0 to 51.14344832746584 from 650ms to 813ms ease linear
+  Rotate remy__rightShin from 51.14344832746584 to 62.203784195426245 from 813ms to 975ms ease linear
+  Rotate remy__rightShin from 62.203784195426245 to 52.02411671422738 from 975ms to 1138ms ease linear
+  Rotate remy__rightShin from 52.02411671422738 to 0 from 1138ms to 1300ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 1300ms to 1463ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 1463ms to 1625ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 1625ms to 1788ms ease linear
+  Rotate remy__rightShin from 0 to 0 from 1788ms to 1950ms ease linear
+  Rotate remy__rightShin from 0 to 51.82974369484356 from 1950ms to 2113ms ease linear
+  Rotate remy__rightShin from 51.82974369484356 to 62.203784195426245 from 2113ms to 2275ms ease linear
+  Rotate remy__rightShin from 62.203784195426245 to 52.20575134126483 from 2275ms to 2438ms ease linear
+  Rotate remy__rightShin from 52.20575134126483 to 0 from 2438ms to 2600ms ease linear
+  Object remy__leftFoot image
+    Center: -7,65
+    Parent: remy__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_c3eeba59d83d50d87679d3bfee743578
+    Rotation: -0
+  End
+  Rotate remy__leftFoot from -0 to 25.287116506732847 from 0ms to 163ms ease linear
+  Rotate remy__leftFoot from 25.287116506732847 to 24.561634100050874 from 163ms to 325ms ease linear
+  Rotate remy__leftFoot from 24.561634100050874 to 14.633483569721925 from 325ms to 488ms ease linear
+  Rotate remy__leftFoot from 14.633483569721925 to -8.858804147371488 from 488ms to 650ms ease linear
+  Rotate remy__leftFoot from -8.858804147371488 to -4.416146264289567 from 650ms to 813ms ease linear
+  Rotate remy__leftFoot from -4.416146264289567 to 0 from 813ms to 975ms ease linear
+  Rotate remy__leftFoot from 0 to 4.416146264289567 from 975ms to 1138ms ease linear
+  Rotate remy__leftFoot from 4.416146264289567 to 8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate remy__leftFoot from 8.858804147371488 to 31.967176464974504 from 1300ms to 1463ms ease linear
+  Rotate remy__leftFoot from 31.967176464974504 to 24.561634100050874 from 1463ms to 1625ms ease linear
+  Rotate remy__leftFoot from 24.561634100050874 to 7.414974099453374 from 1625ms to 1788ms ease linear
+  Rotate remy__leftFoot from 7.414974099453374 to -17.938742465547797 from 1788ms to 1950ms ease linear
+  Rotate remy__leftFoot from -17.938742465547797 to -13.355953066692814 from 1950ms to 2113ms ease linear
+  Rotate remy__leftFoot from -13.355953066692814 to -8.858804147371488 from 2113ms to 2275ms ease linear
+  Rotate remy__leftFoot from -8.858804147371488 to -4.416146264289567 from 2275ms to 2438ms ease linear
+  Rotate remy__leftFoot from -4.416146264289567 to 0 from 2438ms to 2600ms ease linear
+  Object remy__rightFoot image
+    Center: 7,65
+    Parent: remy__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_40adcfa8faaabeed571f8f77df0b4523
+    Rotation: -0
+  End
+  Rotate remy__rightFoot from -0 to 4.416146264289567 from 0ms to 163ms ease linear
+  Rotate remy__rightFoot from 4.416146264289567 to 8.858804147371488 from 163ms to 325ms ease linear
+  Rotate remy__rightFoot from 8.858804147371488 to 13.355953066692814 from 325ms to 488ms ease linear
+  Rotate remy__rightFoot from 13.355953066692814 to 17.938742465547797 from 488ms to 650ms ease linear
+  Rotate remy__rightFoot from 17.938742465547797 to -7.414974099453374 from 650ms to 813ms ease linear
+  Rotate remy__rightFoot from -7.414974099453374 to -24.561634100050874 from 813ms to 975ms ease linear
+  Rotate remy__rightFoot from -24.561634100050874 to -31.967176464974504 from 975ms to 1138ms ease linear
+  Rotate remy__rightFoot from -31.967176464974504 to -8.858804147371488 from 1138ms to 1300ms ease linear
+  Rotate remy__rightFoot from -8.858804147371488 to -4.416146264289567 from 1300ms to 1463ms ease linear
+  Rotate remy__rightFoot from -4.416146264289567 to 0 from 1463ms to 1625ms ease linear
+  Rotate remy__rightFoot from 0 to 4.416146264289567 from 1625ms to 1788ms ease linear
+  Rotate remy__rightFoot from 4.416146264289567 to 8.858804147371488 from 1788ms to 1950ms ease linear
+  Rotate remy__rightFoot from 8.858804147371488 to -14.633483569721925 from 1950ms to 2113ms ease linear
+  Rotate remy__rightFoot from -14.633483569721925 to -24.561634100050874 from 2113ms to 2275ms ease linear
+  Rotate remy__rightFoot from -24.561634100050874 to -25.287116506732847 from 2275ms to 2438ms ease linear
+  Rotate remy__rightFoot from -25.287116506732847 to 0 from 2438ms to 2600ms ease linear
+  Object remy__torsoMotion group
+    Center: 0,0
+    Parent: remy
+  End
+  Move remy__torsoMotion from 0,0 to 2.4960594514866723,-4.769095921103302 from 0ms to 163ms ease smooth
+  Rotate remy__torsoMotion from 0 to -1.1232267531690026 from 0ms to 163ms ease smooth
+  Move remy__torsoMotion from 2.4960594514866723,-4.769095921103302 to 3.7385253763338997,-9.469354677498739 from 163ms to 325ms ease smooth
+  Rotate remy__torsoMotion from -1.1232267531690026 to -1.6823364193502548 from 163ms to 325ms ease smooth
+  Move remy__torsoMotion from 3.7385253763338997,-9.469354677498739 to 3.202046437826918,-6.038100306371464 from 325ms to 488ms ease smooth
+  Rotate remy__torsoMotion from -1.6823364193502548 to -1.4409208970221132 from 325ms to 488ms ease smooth
+  Move remy__torsoMotion from 3.202046437826918,-6.038100306371464 to 1.3913394512197308,-2.424427796451325 from 488ms to 650ms ease smooth
+  Rotate remy__torsoMotion from -1.4409208970221132 to -0.6261027530488789 from 488ms to 650ms ease smooth
+  Move remy__torsoMotion from 1.3913394512197308,-2.424427796451325 to -0.46003347444990705,-6.5937592903656626 from 650ms to 813ms ease smooth
+  Rotate remy__torsoMotion from -0.6261027530488789 to 0.20701506350245819 from 650ms to 813ms ease smooth
+  Move remy__torsoMotion from -0.46003347444990705,-6.5937592903656626 to -1.1173216498891625,-10.530938941337801 from 813ms to 975ms ease smooth
+  Rotate remy__torsoMotion from 0.20701506350245819 to 0.5027947424501231 from 813ms to 975ms ease smooth
+  Move remy__torsoMotion from -1.1173216498891625,-10.530938941337801 to -0.07227725879108027,-6.241589422163654 from 975ms to 1138ms ease smooth
+  Rotate remy__torsoMotion from 0.5027947424501231 to 0.03252476645598612 from 975ms to 1138ms ease smooth
+  Move remy__torsoMotion from -0.07227725879108027,-6.241589422163654 to 2.155518580212603,-1.7516086734810494 from 1138ms to 1300ms ease smooth
+  Rotate remy__torsoMotion from 0.03252476645598612 to -0.9699833610956714 from 1138ms to 1300ms ease smooth
+  Move remy__torsoMotion from 2.155518580212603,-1.7516086734810494 to 4.320313124202292,-5.104851934376894 from 1300ms to 1463ms ease smooth
+  Rotate remy__torsoMotion from -0.9699833610956714 to -1.9441409058910313 from 1300ms to 1463ms ease smooth
+  Move remy__torsoMotion from 4.320313124202292,-5.104851934376894 to 5.178195026203603,-8.359206522874892 from 1463ms to 1625ms ease smooth
+  Rotate remy__torsoMotion from -1.9441409058910313 to -2.330187761791622 from 1463ms to 1625ms ease smooth
+  Move remy__torsoMotion from 5.178195026203603,-8.359206522874892 to 4.215053535272367,-3.581410689168337 from 1625ms to 1788ms ease smooth
+  Rotate remy__torsoMotion from -2.330187761791622 to -1.8967740908725652 from 1625ms to 1788ms ease smooth
+  Move remy__torsoMotion from 4.215053535272367,-3.581410689168337 to 1.948075919751441,1.1589197250189993 from 1788ms to 1950ms ease smooth
+  Rotate remy__torsoMotion from -1.8967740908725652 to -0.8766341638881485 from 1788ms to 1950ms ease smooth
+  Move remy__torsoMotion from 1.948075919751441,1.1589197250189993 to -0.37583987614824954,-2.2044778169631574 from 1950ms to 2113ms ease smooth
+  Rotate remy__torsoMotion from -0.8766341638881485 to 0.1691279442667123 from 1950ms to 2113ms ease smooth
+  Move remy__torsoMotion from -0.37583987614824954,-2.2044778169631574 to -1.5081317244167913,-5.72858178431944 from 2113ms to 2275ms ease smooth
+  Rotate remy__torsoMotion from 0.1691279442667123 to 0.6786592759875562 from 2113ms to 2275ms ease smooth
+  Move remy__torsoMotion from -1.5081317244167913,-5.72858178431944 to -0.9266684459224563,-1.4559867776504274 from 2275ms to 2438ms ease smooth
+  Rotate remy__torsoMotion from 0.6786592759875562 to 0.41700080066510536 from 2275ms to 2438ms ease smooth
+  Move remy__torsoMotion from -0.9266684459224563,-1.4559867776504274 to 0.8625183460082358,2.58890885836709 from 2438ms to 2600ms ease smooth
+  Rotate remy__torsoMotion from 0.41700080066510536 to -0.38813325570370616 from 2438ms to 2600ms ease smooth
+  Object remy__leftArm image
+    Center: -62,-26
+    Parent: remy__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: 24
+  End
+  Rotate remy__leftArm from 24 to 42 from 0ms to 325ms ease smooth
+  Rotate remy__leftArm from 42 to 24 from 325ms to 650ms ease smooth
+  Rotate remy__leftArm from 24 to 6 from 650ms to 975ms ease smooth
+  Rotate remy__leftArm from 6 to 24 from 975ms to 1300ms ease smooth
+  Rotate remy__leftArm from 24 to 42 from 1300ms to 1625ms ease smooth
+  Rotate remy__leftArm from 42 to 24 from 1625ms to 1950ms ease smooth
+  Rotate remy__leftArm from 24 to 6 from 1950ms to 2275ms ease smooth
+  Rotate remy__leftArm from 6 to 24 from 2275ms to 2600ms ease smooth
+  Object remy__leftForearm image
+    Center: 0,60
+    Parent: remy__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: -12
+  End
+  Object remy__leftHand image
+    Center: 0,76
+    Parent: remy__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_bec7eedb2bb2e837bf222360f0617e6b
+  End
+  Object remy__rightArm image
+    Center: 62,-26
+    Parent: remy__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: -24
+  End
+  Rotate remy__rightArm from -24 to -42 from 0ms to 325ms ease smooth
+  Rotate remy__rightArm from -42 to -24 from 325ms to 650ms ease smooth
+  Rotate remy__rightArm from -24 to -6 from 650ms to 975ms ease smooth
+  Rotate remy__rightArm from -6 to -24 from 975ms to 1300ms ease smooth
+  Rotate remy__rightArm from -24 to -42 from 1300ms to 1625ms ease smooth
+  Rotate remy__rightArm from -42 to -24 from 1625ms to 1950ms ease smooth
+  Rotate remy__rightArm from -24 to -6 from 1950ms to 2275ms ease smooth
+  Rotate remy__rightArm from -6 to -24 from 2275ms to 2600ms ease smooth
+  Object remy__rightForearm image
+    Center: 0,60
+    Parent: remy__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: 12
+  End
+  Object remy__rightHand image
+    Center: 0,76
+    Parent: remy__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ba718e4ae14ad18a7aba7522e5e601e8
+  End
+  Object remy__body image
+    Center: 0,0
+    Parent: remy__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_d1a96ef37b5733253703d5d13328d36b
+  End
+  Object remy__head image
+    Center: 0,-49
+    Parent: remy__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_388b1e9e1f86e29409527f5d6519d9a9
+    Rotation: -3
+  End
+  Rotate remy__head from -3 to 3 from 0ms to 1300ms ease smooth
+  Rotate remy__head from 3 to -3 from 1300ms to 2600ms ease smooth
+  Object remy__face group
+    Center: 0,-64
+    Parent: remy__head
+    Scale: 0.62
+  End
+  Object remy__face__eyes group
+    Center: -10.934633648307694,0.7619871904498092
+    Parent: remy__face
+  End
+  Move remy__face__eyes from -10.934633648307694,0.7619871904498092 to -10.932540538427872,0.7740540022479752 from 0ms to 50ms ease linear
+  Move remy__face__eyes from -10.932540538427872,0.7740540022479752 to -10.929337062363816,0.7921618995388179 from 50ms to 100ms ease linear
+  Move remy__face__eyes from -10.929337062363816,0.7921618995388179 to -10.925040223686855,0.8158112599256062 from 100ms to 150ms ease linear
+  Move remy__face__eyes from -10.925040223686855,0.8158112599256062 to -10.919655603814984,0.8445006995164142 from 150ms to 200ms ease linear
+  Move remy__face__eyes from -10.919655603814984,0.8445006995164142 to -10.913183266524948,0.8777277132466913 from 200ms to 250ms ease linear
+  Move remy__face__eyes from -10.913183266524948,0.8777277132466913 to -10.905623100586503,0.9149892950182067 from 250ms to 300ms ease linear
+  Move remy__face__eyes from -10.905623100586503,0.9149892950182067 to -10.89697959064047,0.9557825501213251 from 300ms to 350ms ease linear
+  Move remy__face__eyes from -10.89697959064047,0.9557825501213251 to -10.887266009656827,0.9996053060487717 from 350ms to 400ms ease linear
+  Move remy__face__eyes from -10.887266009656827,0.9996053060487717 to -10.876508029407686,1.045956722179123 from 400ms to 450ms ease linear
+  Move remy__face__eyes from -10.876508029407686,1.045956722179123 to -10.86474674840349,1.0943378939402082 from 450ms to 500ms ease linear
+  Move remy__face__eyes from -10.86474674840349,1.0943378939402082 to -10.852041139668772,1.144252442975451 from 500ms to 550ms ease linear
+  Move remy__face__eyes from -10.852041139668772,1.144252442975451 to -10.838469923550655,1.1952070815356348 from 550ms to 600ms ease linear
+  Move remy__face__eyes from -10.838469923550655,1.1952070815356348 to -10.824132873412605,1.246712136797832 from 600ms to 650ms ease linear
+  Move remy__face__eyes from -10.824132873412605,1.246712136797832 to -10.809151564506486,1.2982820190538433 from 650ms to 700ms ease linear
+  Move remy__face__eyes from -10.809151564506486,1.2982820190538433 to -10.79366957846736,1.3494356166837798 from 700ms to 750ms ease linear
+  Move remy__face__eyes from -10.79366957846736,1.3494356166837798 to -10.7778521776617,1.399696600498735 from 750ms to 800ms ease linear
+  Move remy__face__eyes from -10.7778521776617,1.399696600498735 to -10.761885464965758,1.4485936203551737 from 800ms to 850ms ease linear
+  Move remy__face__eyes from -10.761885464965758,1.4485936203551737 to -10.745975045384272,1.4956603778627866 from 850ms to 900ms ease linear
+  Move remy__face__eyes from -10.745975045384272,1.4956603778627866 to -10.730344206175511,1.5404355604741906 from 900ms to 950ms ease linear
+  Move remy__face__eyes from -10.730344206175511,1.5404355604741906 to -10.715231631770488,1.5824626242051423 from 950ms to 1000ms ease linear
+  Move remy__face__eyes from -10.715231631770488,1.5824626242051423 to -10.700888668716388,1.62128941463555 from 1000ms to 1050ms ease linear
+  Move remy__face__eyes from -10.700888668716388,1.62128941463555 to -10.687576154102958,1.6564676186357397 from 1050ms to 1100ms ease linear
+  Move remy__face__eyes from -10.687576154102958,1.6564676186357397 to -10.675560818422975,1.6875520424064618 from 1100ms to 1150ms ease linear
+  Move remy__face__eyes from -10.675560818422975,1.6875520424064618 to -10.66511127056308,1.7140997148803758 from 1150ms to 1200ms ease linear
+  Move remy__face__eyes from -10.66511127056308,1.7140997148803758 to -10.656493568618222,1.7356688192828649 from 1200ms to 1250ms ease linear
+  Move remy__face__eyes from -10.656493568618222,1.7356688192828649 to -10.649966375479746,1.75181745967903 from 1250ms to 1300ms ease linear
+  Move remy__face__eyes from -10.649966375479746,1.75181745967903 to -10.645711676609938,1.7622588857431176 from 1300ms to 1350ms ease linear
+  Move remy__face__eyes from -10.645711676609938,1.7622588857431176 to -10.643635916721875,1.7673290982899246 from 1350ms to 1400ms ease linear
+  Move remy__face__eyes from -10.643635916721875,1.7673290982899246 to -10.643559491850148,1.7675154758200835 from 1400ms to 1450ms ease linear
+  Move remy__face__eyes from -10.643559491850148,1.7675154758200835 to -10.645285513576766,1.7633010936880995 from 1450ms to 1500ms ease linear
+  Move remy__face__eyes from -10.645285513576766,1.7633010936880995 to -10.648604879919127,1.7551659087993012 from 1500ms to 1550ms ease linear
+  Move remy__face__eyes from -10.648604879919127,1.7551659087993012 to -10.653300790970544,1.7435878526719644 from 1550ms to 1600ms ease linear
+  Move remy__face__eyes from -10.653300790970544,1.7435878526719644 to -10.65915272625607,1.7290438162955206 from 1600ms to 1650ms ease linear
+  Move remy__face__eyes from -10.65915272625607,1.7290438162955206 to -10.665939896195868,1.7120105149666622 from 1650ms to 1700ms ease linear
+  Move remy__face__eyes from -10.665939896195868,1.7120105149666622 to -10.673444175920132,1.6929652253225265 from 1700ms to 1750ms ease linear
+  Move remy__face__eyes from -10.673444175920132,1.6929652253225265 to -10.681452526007764,1.6723863901609775 from 1750ms to 1800ms ease linear
+  Move remy__face__eyes from -10.681452526007764,1.6723863901609775 to -10.6897589015647,1.6507540893757864 from 1800ms to 1850ms ease linear
+  Move remy__face__eyes from -10.6897589015647,1.6507540893757864 to -10.69816564844512,1.6285503774601884 from 1850ms to 1900ms ease linear
+  Move remy__face__eyes from -10.69816564844512,1.6285503774601884 to -10.706484383371047,1.6062594895573636 from 1900ms to 1950ms ease linear
+  Move remy__face__eyes from -10.706484383371047,1.6062594895573636 to -10.714536353240238,1.5843679189636244 from 1950ms to 2000ms ease linear
+  Move remy__face__eyes from -10.714536353240238,1.5843679189636244 to -10.722152268045862,1.5633643693166461 from 2000ms to 2050ms ease linear
+  Move remy__face__eyes from -10.722152268045862,1.5633643693166461 to -10.7291716015833,1.5437395844200317 from 2050ms to 2100ms ease linear
+  Move remy__face__eyes from -10.7291716015833,1.5437395844200317 to -10.735441354514348,1.52598605775877 from 2100ms to 2150ms ease linear
+  Move remy__face__eyes from -10.735441354514348,1.52598605775877 to -10.740814275430473,1.5105976222409945 from 2150ms to 2200ms ease linear
+  Move remy__face__eyes from -10.740814275430473,1.5105976222409945 to -10.745146537348376,1.4980689185577425 from 2200ms to 2250ms ease linear
+  Move remy__face__eyes from -10.745146537348376,1.4980689185577425 to -10.748294869641656,1.4888947377901085 from 2250ms to 2300ms ease linear
+  Move remy__face__eyes from -10.748294869641656,1.4888947377901085 to -10.750113148835007,1.4835692305304666 from 2300ms to 2350ms ease linear
+  Move remy__face__eyes from -10.750113148835007,1.4835692305304666 to -10.750448456053807,1.48258497085602 from 2350ms to 2400ms ease linear
+  Move remy__face__eyes from -10.750448456053807,1.48258497085602 to -10.749136614340959,1.48643185905566 from 2400ms to 2450ms ease linear
+  Move remy__face__eyes from -10.749136614340959,1.48643185905566 to -10.745997225650354,1.4955958421489168 from 2450ms to 2500ms ease linear
+  Move remy__face__eyes from -10.745997225650354,1.4955958421489168 to -10.740828235241652,1.5105574260663561 from 2500ms to 2550ms ease linear
+  Move remy__face__eyes from -10.740828235241652,1.5105574260663561 to -10.733400060582078,1.5317899480412234 from 2550ms to 2600ms ease linear
+  Object remy__face__lips1 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_ca58d9909bdddae1ba6a00b4d4808c8d
+  End
+  Object remy__face__look1 image
+    Center: 0,20
+    Parent: remy__face__eyes
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_c9e33971b7006c46269c5e5771845954
+  End
+End
+Scene scene2 from 2600ms to 6600ms
+  Background: #101B30
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #161331
+    Gradient: #74416C
+  End
+  Object layer2 circle
+    Center: 640,450
+    Radius: 400px
+    Color: #ECA16A
+    Gradient: #E85E60
+  End
+  Object layer3 circle
+    Center: 640,450
+    Radius: 394px
+    Color: #452A59
+    Gradient: #FC8969
+  End
+  Object layer4 circle
+    Center: 640,450
+    Radius: 369px
+    Color: #FFBE82
+  End
+  Object layer5 circle
+    Center: 640,450
+    Radius: 367px
+    Color: #522C59
+    Gradient: #F48769
+  End
+  Object layer6 rect
+    Center: 640,654
+    Size: 1280,132
+    Color: #E09B7B
+    Gradient: #613252
+  End
+  Object layer7 rect
+    Center: 8,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_2 rect
+    Center: 47,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_3 rect
+    Center: 86,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_4 rect
+    Center: 125,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer7_5 rect
+    Center: 164,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8 rect
+    Center: 1116,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_2 rect
+    Center: 1155,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_3 rect
+    Center: 1194,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_4 rect
+    Center: 1233,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer8_5 rect
+    Center: 1272,278
+    Size: 36,640
+    Color: #AA4057
+    Gradient: #591D43
+  End
+  Object layer9 circle
+    Center: 220,45
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_2 circle
+    Center: 220,96
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_3 circle
+    Center: 220,147
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_4 circle
+    Center: 220,198
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_5 circle
+    Center: 220,249
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_6 circle
+    Center: 220,300
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_7 circle
+    Center: 220,351
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_8 circle
+    Center: 220,402
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_9 circle
+    Center: 220,453
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_10 circle
+    Center: 220,504
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer9_11 circle
+    Center: 220,555
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10 circle
+    Center: 1060,45
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_2 circle
+    Center: 1060,96
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_3 circle
+    Center: 1060,147
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_4 circle
+    Center: 1060,198
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_5 circle
+    Center: 1060,249
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_6 circle
+    Center: 1060,300
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_7 circle
+    Center: 1060,351
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_8 circle
+    Center: 1060,402
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_9 circle
+    Center: 1060,453
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_10 circle
+    Center: 1060,504
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer10_11 circle
+    Center: 1060,555
+    Radius: 6px
+    Color: #FFDE96
+  End
+  Object layer11 text
+    Center: 640,133
+    Typography: {"tracking":10.0,"bold":true,"italic":false}
+    Text: "ENCORE"
+    FontSize: 50px
+    Color: #FFF0C9
+  End
+  Object layer12 rect
+    Center: 460,133
+    Size: 29,29
+    Form: star
+    Color: #FFDEA0
+  End
+  Object layer12_2 rect
+    Center: 820,133
+    Size: 29,29
+    Form: star
+    Color: #FFDEA0
+  End
+  Object layer13 rect
+    Center: 640,351
+    Size: 58,58
+    Form: star
+    Color: #FFE0A1
+  End
+  Scale layer13 from 1 to 1.14 from 0ms to 1000ms ease smooth
+  Scale layer13 from 1.14 to 1 from 1000ms to 2000ms ease smooth
+  Scale layer13 from 1 to 1.14 from 2000ms to 3000ms ease smooth
+  Scale layer13 from 1.14 to 1 from 3000ms to 4000ms ease smooth
+  Object layer14 rect
+    Center: 424,622
+    Size: 218,26
+    Form: ellipse
+    Color: #783451
+    Opacity: 0.6
+  End
+  Object layer14_2 rect
+    Center: 856,622
+    Size: 218,26
+    Form: ellipse
+    Color: #783451
+    Opacity: 0.6
+  End
+  Object mira group
+    Center: 424,426
+  End
+  Object mira__leftLeg image
+    Center: -33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+    Rotation: -0
+  End
+  Move mira__leftLeg from -33,49 to -33,50.53895742560778 from 0ms to 760ms ease smooth
+  Rotate mira__leftLeg from -0 to 9 from 0ms to 760ms ease smooth
+  Move mira__leftLeg from -33,50.53895742560778 to -33,49 from 760ms to 1280ms ease smooth
+  Rotate mira__leftLeg from 9 to -0 from 760ms to 1280ms ease smooth
+  Move mira__leftLeg from -33,49 to -33,53.84228800771014 from 1280ms to 2080ms ease smooth
+  Rotate mira__leftLeg from -0 to 16 from 1280ms to 2080ms ease smooth
+  Move mira__leftLeg from -33,53.84228800771014 to -33,51.73154990827429 from 2080ms to 3200ms ease smooth
+  Rotate mira__leftLeg from 16 to 12 from 2080ms to 3200ms ease smooth
+  Object mira__rightLeg image
+    Center: 33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+  End
+  Move mira__rightLeg from 33,49 to 33,50.53895742560778 from 0ms to 760ms ease smooth
+  Rotate mira__rightLeg from 0 to -9 from 0ms to 760ms ease smooth
+  Move mira__rightLeg from 33,50.53895742560778 to 33,49 from 760ms to 1280ms ease smooth
+  Rotate mira__rightLeg from -9 to 0 from 760ms to 1280ms ease smooth
+  Move mira__rightLeg from 33,49 to 33,53.84228800771014 from 1280ms to 2080ms ease smooth
+  Rotate mira__rightLeg from 0 to -16 from 1280ms to 2080ms ease smooth
+  Move mira__rightLeg from 33,53.84228800771014 to 33,51.73154990827429 from 2080ms to 3200ms ease smooth
+  Rotate mira__rightLeg from -16 to -12 from 2080ms to 3200ms ease smooth
+  Object mira__leftShin image
+    Center: 0,60
+    Parent: mira__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+  End
+  Rotate mira__leftShin from 0 to -18 from 0ms to 760ms ease smooth
+  Rotate mira__leftShin from -18 to 0 from 760ms to 1280ms ease smooth
+  Rotate mira__leftShin from 0 to -32 from 1280ms to 2080ms ease smooth
+  Rotate mira__leftShin from -32 to -24 from 2080ms to 3200ms ease smooth
+  Object mira__rightShin image
+    Center: 0,60
+    Parent: mira__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_6e7c8044f5ee47c3e35c361c14461572
+    Rotation: -0
+  End
+  Rotate mira__rightShin from -0 to 18 from 0ms to 760ms ease smooth
+  Rotate mira__rightShin from 18 to -0 from 760ms to 1280ms ease smooth
+  Rotate mira__rightShin from -0 to 32 from 1280ms to 2080ms ease smooth
+  Rotate mira__rightShin from 32 to 24 from 2080ms to 3200ms ease smooth
+  Object mira__leftFoot image
+    Center: -7,65
+    Parent: mira__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5df30b1a4853dd6da3d6ac4247d6281e
+  End
+  Rotate mira__leftFoot from 0 to 9 from 0ms to 760ms ease smooth
+  Rotate mira__leftFoot from 9 to 0 from 760ms to 1280ms ease smooth
+  Rotate mira__leftFoot from 0 to 16 from 1280ms to 2080ms ease smooth
+  Rotate mira__leftFoot from 16 to 12 from 2080ms to 3200ms ease smooth
+  Object mira__rightFoot image
+    Center: 7,65
+    Parent: mira__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_c6f1a8fccb3ca25121c880d6e42bf89b
+  End
+  Rotate mira__rightFoot from 0 to -9 from 0ms to 760ms ease smooth
+  Rotate mira__rightFoot from -9 to 0 from 760ms to 1280ms ease smooth
+  Rotate mira__rightFoot from 0 to -16 from 1280ms to 2080ms ease smooth
+  Rotate mira__rightFoot from -16 to -12 from 2080ms to 3200ms ease smooth
+  Object mira__torsoMotion group
+    Center: 0,0
+    Parent: mira
+  End
+  Move mira__torsoMotion from 0,0 to 0.40077331779993086,-0.8213041668715945 from 0ms to 174ms ease smooth
+  Rotate mira__torsoMotion from 0 to -0.1803479930099689 from 0ms to 174ms ease smooth
+  Move mira__torsoMotion from 0.40077331779993086,-0.8213041668715945 to 0.788134441662786,-1.5585019891189316 from 174ms to 348ms ease smooth
+  Rotate mira__torsoMotion from -0.1803479930099689 to -0.3546604987482537 from 174ms to 348ms ease smooth
+  Move mira__torsoMotion from 0.788134441662786,-1.5585019891189316 to 1.1491200272585276,-2.1361001031440154 from 348ms to 522ms ease smooth
+  Rotate mira__torsoMotion from -0.3546604987482537 to -0.5171040122663374 from 348ms to 522ms ease smooth
+  Move mira__torsoMotion from 1.1491200272585276,-2.1361001031440154 to 1.4716494083664675,-2.494949087828531 from 522ms to 696ms ease smooth
+  Rotate mira__torsoMotion from -0.5171040122663374 to -0.6622422337649104 from 522ms to 696ms ease smooth
+  Move mira__torsoMotion from 1.4716494083664675,-2.494949087828531 to 1.7449288858611958,-2.5983007107984686 from 696ms to 870ms ease smooth
+  Rotate mira__torsoMotion from -0.6622422337649104 to -0.7852179986375382 from 696ms to 870ms ease smooth
+  Move mira__torsoMotion from 1.7449288858611958,-2.5983007107984686 to 1.9598129473335955,-2.435571162096919 from 870ms to 1043ms ease smooth
+  Rotate mira__torsoMotion from -0.7852179986375382 to -0.881915826300118 from 870ms to 1043ms ease smooth
+  Move mira__torsoMotion from 1.9598129473335955,-2.435571162096919 to 2.1091103288485447,-2.0234248981527045 from 1043ms to 1217ms ease smooth
+  Rotate mira__torsoMotion from -0.881915826300118 to -0.9490996479818451 from 1043ms to 1217ms ease smooth
+  Move mira__torsoMotion from 2.1091103288485447,-2.0234248981527045 to 2.1878246762421263,-1.404068104090796 from 1217ms to 1391ms ease smooth
+  Rotate mira__torsoMotion from -0.9490996479818451 to -0.9845211043089569 from 1217ms to 1391ms ease smooth
+  Move mira__torsoMotion from 2.1878246762421263,-1.404068104090796 to 2.193321752038981,-0.640926533813269 from 1391ms to 1565ms ease smooth
+  Rotate mira__torsoMotion from -0.9845211043089569 to -0.9869947884175414 from 1391ms to 1565ms ease smooth
+  Move mira__torsoMotion from 2.193321752038981,-0.640926533813269 to 2.125417592278935,0.18784965772407708 from 1565ms to 1739ms ease smooth
+  Rotate mira__torsoMotion from -0.9869947884175414 to -0.9564379165255207 from 1565ms to 1739ms ease smooth
+  Move mira__torsoMotion from 2.125417592278935,0.18784965772407708 to 1.986384663015456,0.9973889469207617 from 1739ms to 1913ms ease smooth
+  Rotate mira__torsoMotion from -0.9564379165255207 to -0.8938730983569553 from 1739ms to 1913ms ease smooth
+  Move mira__torsoMotion from 1.986384663015456,0.9973889469207617 to 1.7808758104538707,1.7047897813550947 from 1913ms to 2087ms ease smooth
+  Rotate mira__torsoMotion from -0.8938730983569553 to -0.8013941147042418 from 1913ms to 2087ms ease smooth
+  Move mira__torsoMotion from 1.7808758104538707,1.7047897813550947 to 1.5157685497977171,2.2376101830507014 from 2087ms to 2261ms ease smooth
+  Rotate mira__torsoMotion from -0.8013941147042418 to -0.6820958474089728 from 2087ms to 2261ms ease smooth
+  Move mira__torsoMotion from 1.5157685497977171,2.2376101830507014 to 1.1999349037993257,2.5412862302165284 from 2261ms to 2435ms ease smooth
+  Rotate mira__torsoMotion from -0.6820958474089728 to -0.5399707067096966 from 2261ms to 2435ms ease smooth
+  Move mira__torsoMotion from 1.1999349037993257,2.5412862302165284 to 0.8439444935483373,2.584719721592562 from 2435ms to 2609ms ease smooth
+  Rotate mira__torsoMotion from -0.5399707067096966 to -0.3797750220967518 from 2435ms to 2609ms ease smooth
+  Move mira__torsoMotion from 0.8439444935483373,2.584719721592562 to 0.4597108177982021,2.3634628139299085 from 2609ms to 2783ms ease smooth
+  Rotate mira__torsoMotion from -0.3797750220967518 to -0.20686986800919097 from 2609ms to 2783ms ease smooth
+  Move mira__torsoMotion from 0.4597108177982021,2.3634628139299085 to 0.06009255837086936,1.9001735071231225 from 2783ms to 2957ms ease smooth
+  Rotate mira__torsoMotion from -0.20686986800919097 to -0.027041651266891214 from 2783ms to 2957ms ease smooth
+  Move mira__torsoMotion from 0.06009255837086936,1.9001735071231225 to -0.34153674573246523,1.2422953326563395 from 2957ms to 3130ms ease smooth
+  Rotate mira__torsoMotion from -0.027041651266891214 to 0.15369153557960935 from 2957ms to 3130ms ease smooth
+  Move mira__torsoMotion from -0.34153674573246523,1.2422953326563395 to -0.7317362543205989,0.4571988588212597 from 3130ms to 3304ms ease smooth
+  Rotate mira__torsoMotion from 0.15369153557960935 to 0.3292813144442695 from 3130ms to 3304ms ease smooth
+  Move mira__torsoMotion from -0.7317362543205989,0.4571988588212597 to -1.0974476342887616,-0.37471744904474635 from 3304ms to 3478ms ease smooth
+  Rotate mira__torsoMotion from 0.3292813144442695 to 0.4938514354299427 from 3304ms to 3478ms ease smooth
+  Move mira__torsoMotion from -1.0974476342887616,-0.37471744904474635 to -1.4264320669948982,-1.168260501085053 from 3478ms to 3652ms ease smooth
+  Rotate mira__torsoMotion from 0.4938514354299427 to 0.6418944301477042 from 3478ms to 3652ms ease smooth
+  Move mira__torsoMotion from -1.4264320669948982,-1.168260501085053 to -1.7076798299406246,-1.8421668530104203 from 3652ms to 3826ms ease smooth
+  Rotate mira__torsoMotion from 0.6418944301477042 to 0.7684559234732811 from 3652ms to 3826ms ease smooth
+  Move mira__torsoMotion from -1.7076798299406246,-1.8421668530104203 to -1.931778745784135,-2.327424557523161 from 3826ms to 4000ms ease smooth
+  Rotate mira__torsoMotion from 0.7684559234732811 to 0.8693004356028609 from 3826ms to 4000ms ease smooth
+  Object mira__leftArm image
+    Center: -62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: 20
+  End
+  Move mira__leftArm from -62,-26 to -62,-9 from 0ms to 760ms ease smooth
+  Rotate mira__leftArm from 20 to 10 from 0ms to 760ms ease smooth
+  Move mira__leftArm from -62,-9 to -62,-26 from 760ms to 1280ms ease smooth
+  Rotate mira__leftArm from 10 to 20 from 760ms to 1280ms ease smooth
+  Move mira__leftArm from -62,-26 to -62,-34 from 1280ms to 2080ms ease smooth
+  Rotate mira__leftArm from 20 to 125 from 1280ms to 2080ms ease smooth
+  Move mira__leftArm from -62,-34 to -62,-26 from 2080ms to 3200ms ease smooth
+  Rotate mira__leftArm from 125 to 32 from 2080ms to 3200ms ease smooth
+  Object mira__leftForearm image
+    Center: 0,60
+    Parent: mira__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: -12
+  End
+  Move mira__leftForearm from 0,60 to 0,60 from 0ms to 760ms ease smooth
+  Rotate mira__leftForearm from -12 to -20 from 0ms to 760ms ease smooth
+  Move mira__leftForearm from 0,60 to 0,60 from 760ms to 1280ms ease smooth
+  Rotate mira__leftForearm from -20 to -12 from 760ms to 1280ms ease smooth
+  Move mira__leftForearm from 0,60 to 0,60 from 1280ms to 2080ms ease smooth
+  Rotate mira__leftForearm from -12 to 35 from 1280ms to 2080ms ease smooth
+  Move mira__leftForearm from 0,60 to 0,60 from 2080ms to 3200ms ease smooth
+  Rotate mira__leftForearm from 35 to 65 from 2080ms to 3200ms ease smooth
+  Object mira__leftHand image
+    Center: 0,76
+    Parent: mira__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_789c4a9ecf7d6bdf395dfa32c831cc5a
+  End
+  Object mira__rightArm image
+    Center: 62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: -20
+  End
+  Move mira__rightArm from 62,-26 to 62,-9 from 0ms to 760ms ease smooth
+  Rotate mira__rightArm from -20 to -10 from 0ms to 760ms ease smooth
+  Move mira__rightArm from 62,-9 to 62,-26 from 760ms to 1280ms ease smooth
+  Rotate mira__rightArm from -10 to -20 from 760ms to 1280ms ease smooth
+  Move mira__rightArm from 62,-26 to 62,-34 from 1280ms to 2080ms ease smooth
+  Rotate mira__rightArm from -20 to -125 from 1280ms to 2080ms ease smooth
+  Move mira__rightArm from 62,-34 to 62,-26 from 2080ms to 3200ms ease smooth
+  Rotate mira__rightArm from -125 to -32 from 2080ms to 3200ms ease smooth
+  Object mira__rightForearm image
+    Center: 0,60
+    Parent: mira__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_304d83fffc64ddfdc06d7da12b0bf5da
+    Rotation: 12
+  End
+  Move mira__rightForearm from 0,60 to 0,60 from 0ms to 760ms ease smooth
+  Rotate mira__rightForearm from 12 to 20 from 0ms to 760ms ease smooth
+  Move mira__rightForearm from 0,60 to 0,60 from 760ms to 1280ms ease smooth
+  Rotate mira__rightForearm from 20 to 12 from 760ms to 1280ms ease smooth
+  Move mira__rightForearm from 0,60 to 0,60 from 1280ms to 2080ms ease smooth
+  Rotate mira__rightForearm from 12 to -35 from 1280ms to 2080ms ease smooth
+  Move mira__rightForearm from 0,60 to 0,60 from 2080ms to 3200ms ease smooth
+  Rotate mira__rightForearm from -35 to -65 from 2080ms to 3200ms ease smooth
+  Object mira__rightHand image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_4102d38de509cfe7e50fcad21c574de0
+    Span: 0ms 760ms
+  End
+  Object mira__body image
+    Center: 0,0
+    Parent: mira__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_ef2e7ce8a5c7f0839a967904a4ad0ffd
+  End
+  Move mira__body from 0,0 to 0,17 from 0ms to 760ms ease smooth
+  Rotate mira__body from 0 to 14 from 0ms to 760ms ease smooth
+  Move mira__body from 0,17 to 0,0 from 760ms to 1280ms ease smooth
+  Rotate mira__body from 14 to 0 from 760ms to 1280ms ease smooth
+  Move mira__body from 0,0 to 0,-8 from 1280ms to 2080ms ease smooth
+  Rotate mira__body from 0 to 0 from 1280ms to 2080ms ease smooth
+  Move mira__body from 0,-8 to 0,0 from 2080ms to 3200ms ease smooth
+  Rotate mira__body from 0 to -6 from 2080ms to 3200ms ease smooth
+  Object mira__head image
+    Center: 0,-49
+    Parent: mira__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_ab59b89b84f63b15f12f9cb6c1980fd2
+  End
+  Move mira__head from 0,-49 to -6.3,-32 from 0ms to 760ms ease smooth
+  Rotate mira__head from 0 to 21 from 0ms to 760ms ease smooth
+  Move mira__head from -6.3,-32 to 0,-49 from 760ms to 1280ms ease smooth
+  Rotate mira__head from 21 to 0 from 760ms to 1280ms ease smooth
+  Move mira__head from 0,-49 to 0,-57 from 1280ms to 2080ms ease smooth
+  Rotate mira__head from 0 to -5 from 1280ms to 2080ms ease smooth
+  Move mira__head from 0,-57 to 2.7,-49 from 2080ms to 3200ms ease smooth
+  Rotate mira__head from -5 to -7 from 2080ms to 3200ms ease smooth
+  Object mira__face group
+    Center: 0,-64
+    Parent: mira__head
+    Scale: 0.62
+  End
+  Move mira__face from 0,-64 to 16,-64 from 0ms to 1280ms ease smooth
+  Move mira__face from 16,-64 to 0,-64 from 1280ms to 2080ms ease smooth
+  Object mira__face__look1 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+    Span: 0ms 760ms
+  End
+  Object mira__face__look2 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_3623b6a7fe08fb723161a9b1fa04396c
+    Span: 760ms 1280ms
+  End
+  Object mira__face__look3 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_1091f89ef081d32b074e059ea550897b
+    Span: 1280ms 2080ms
+  End
+  Object mira__face__look4 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+    Span: 2080ms 3200ms
+  End
+  Object mira__face__look5 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_e22d7c1507dd587dc08d4a3f3f812441
+    Span: 3200ms 3640ms
+  End
+  Object mira__face__look6 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+    Span: 3640ms 4000ms
+  End
+  Object mira__neck group
+    Center: 0,0
+    Parent: mira__torsoMotion
+  End
+  Move mira__neck from 0,0 to 6,0 from 0ms to 1280ms ease smooth
+  Rotate mira__neck from 0 to 2 from 0ms to 1280ms ease smooth
+  Move mira__neck from 6,0 to 0,0 from 1280ms to 2080ms ease smooth
+  Rotate mira__neck from 2 to 0 from 1280ms to 2080ms ease smooth
+  Object mira__rightHand2 image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_93520deaf5d1b0b2c096c465ad04a6b8
+    Span: 760ms 2080ms
+  End
+  Object mira__rightHand3 image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_8334291987136a7a1325ca89e060cd3c
+    Span: 2080ms 3200ms
+  End
+  Object mira__rightHand4 image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_7adb4c5282644f3d3e7f2a77ed6838e2
+    Span: 3200ms 4000ms
+  End
+  Object remy group
+    Center: 856,426
+  End
+  Object remy__leftLeg image
+    Center: -33,49
+    Parent: remy
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+    Rotation: -0
+  End
+  Move remy__leftLeg from -33,49 to -33,50.53895742560778 from 0ms to 760ms ease smooth
+  Rotate remy__leftLeg from -0 to 9 from 0ms to 760ms ease smooth
+  Move remy__leftLeg from -33,50.53895742560778 to -33,49 from 760ms to 1280ms ease smooth
+  Rotate remy__leftLeg from 9 to -0 from 760ms to 1280ms ease smooth
+  Move remy__leftLeg from -33,49 to -33,53.84228800771014 from 1280ms to 2080ms ease smooth
+  Rotate remy__leftLeg from -0 to 16 from 1280ms to 2080ms ease smooth
+  Move remy__leftLeg from -33,53.84228800771014 to -33,51.73154990827429 from 2080ms to 3200ms ease smooth
+  Rotate remy__leftLeg from 16 to 12 from 2080ms to 3200ms ease smooth
+  Object remy__rightLeg image
+    Center: 33,49
+    Parent: remy
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+  End
+  Move remy__rightLeg from 33,49 to 33,50.53895742560778 from 0ms to 760ms ease smooth
+  Rotate remy__rightLeg from 0 to -9 from 0ms to 760ms ease smooth
+  Move remy__rightLeg from 33,50.53895742560778 to 33,49 from 760ms to 1280ms ease smooth
+  Rotate remy__rightLeg from -9 to 0 from 760ms to 1280ms ease smooth
+  Move remy__rightLeg from 33,49 to 33,53.84228800771014 from 1280ms to 2080ms ease smooth
+  Rotate remy__rightLeg from 0 to -16 from 1280ms to 2080ms ease smooth
+  Move remy__rightLeg from 33,53.84228800771014 to 33,51.73154990827429 from 2080ms to 3200ms ease smooth
+  Rotate remy__rightLeg from -16 to -12 from 2080ms to 3200ms ease smooth
+  Object remy__leftShin image
+    Center: 0,60
+    Parent: remy__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+  End
+  Rotate remy__leftShin from 0 to -18 from 0ms to 760ms ease smooth
+  Rotate remy__leftShin from -18 to 0 from 760ms to 1280ms ease smooth
+  Rotate remy__leftShin from 0 to -32 from 1280ms to 2080ms ease smooth
+  Rotate remy__leftShin from -32 to -24 from 2080ms to 3200ms ease smooth
+  Object remy__rightShin image
+    Center: 0,60
+    Parent: remy__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_04285c1b4e2236bde0654c10cdc1f721
+    Rotation: -0
+  End
+  Rotate remy__rightShin from -0 to 18 from 0ms to 760ms ease smooth
+  Rotate remy__rightShin from 18 to -0 from 760ms to 1280ms ease smooth
+  Rotate remy__rightShin from -0 to 32 from 1280ms to 2080ms ease smooth
+  Rotate remy__rightShin from 32 to 24 from 2080ms to 3200ms ease smooth
+  Object remy__leftFoot image
+    Center: -7,65
+    Parent: remy__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_c3eeba59d83d50d87679d3bfee743578
+  End
+  Rotate remy__leftFoot from 0 to 9 from 0ms to 760ms ease smooth
+  Rotate remy__leftFoot from 9 to 0 from 760ms to 1280ms ease smooth
+  Rotate remy__leftFoot from 0 to 16 from 1280ms to 2080ms ease smooth
+  Rotate remy__leftFoot from 16 to 12 from 2080ms to 3200ms ease smooth
+  Object remy__rightFoot image
+    Center: 7,65
+    Parent: remy__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_40adcfa8faaabeed571f8f77df0b4523
+  End
+  Rotate remy__rightFoot from 0 to -9 from 0ms to 760ms ease smooth
+  Rotate remy__rightFoot from -9 to 0 from 760ms to 1280ms ease smooth
+  Rotate remy__rightFoot from 0 to -16 from 1280ms to 2080ms ease smooth
+  Rotate remy__rightFoot from -16 to -12 from 2080ms to 3200ms ease smooth
+  Object remy__torsoMotion group
+    Center: 0,0
+    Parent: remy
+  End
+  Move remy__torsoMotion from 0,0 to 0.40077331779993086,-0.8213041668715945 from 0ms to 174ms ease smooth
+  Rotate remy__torsoMotion from 0 to -0.1803479930099689 from 0ms to 174ms ease smooth
+  Move remy__torsoMotion from 0.40077331779993086,-0.8213041668715945 to 0.788134441662786,-1.5585019891189316 from 174ms to 348ms ease smooth
+  Rotate remy__torsoMotion from -0.1803479930099689 to -0.3546604987482537 from 174ms to 348ms ease smooth
+  Move remy__torsoMotion from 0.788134441662786,-1.5585019891189316 to 1.1491200272585276,-2.1361001031440154 from 348ms to 522ms ease smooth
+  Rotate remy__torsoMotion from -0.3546604987482537 to -0.5171040122663374 from 348ms to 522ms ease smooth
+  Move remy__torsoMotion from 1.1491200272585276,-2.1361001031440154 to 1.4716494083664675,-2.494949087828531 from 522ms to 696ms ease smooth
+  Rotate remy__torsoMotion from -0.5171040122663374 to -0.6622422337649104 from 522ms to 696ms ease smooth
+  Move remy__torsoMotion from 1.4716494083664675,-2.494949087828531 to 1.7449288858611958,-2.5983007107984686 from 696ms to 870ms ease smooth
+  Rotate remy__torsoMotion from -0.6622422337649104 to -0.7852179986375382 from 696ms to 870ms ease smooth
+  Move remy__torsoMotion from 1.7449288858611958,-2.5983007107984686 to 1.9598129473335955,-2.435571162096919 from 870ms to 1043ms ease smooth
+  Rotate remy__torsoMotion from -0.7852179986375382 to -0.881915826300118 from 870ms to 1043ms ease smooth
+  Move remy__torsoMotion from 1.9598129473335955,-2.435571162096919 to 2.1091103288485447,-2.0234248981527045 from 1043ms to 1217ms ease smooth
+  Rotate remy__torsoMotion from -0.881915826300118 to -0.9490996479818451 from 1043ms to 1217ms ease smooth
+  Move remy__torsoMotion from 2.1091103288485447,-2.0234248981527045 to 2.1878246762421263,-1.404068104090796 from 1217ms to 1391ms ease smooth
+  Rotate remy__torsoMotion from -0.9490996479818451 to -0.9845211043089569 from 1217ms to 1391ms ease smooth
+  Move remy__torsoMotion from 2.1878246762421263,-1.404068104090796 to 2.193321752038981,-0.640926533813269 from 1391ms to 1565ms ease smooth
+  Rotate remy__torsoMotion from -0.9845211043089569 to -0.9869947884175414 from 1391ms to 1565ms ease smooth
+  Move remy__torsoMotion from 2.193321752038981,-0.640926533813269 to 2.125417592278935,0.18784965772407708 from 1565ms to 1739ms ease smooth
+  Rotate remy__torsoMotion from -0.9869947884175414 to -0.9564379165255207 from 1565ms to 1739ms ease smooth
+  Move remy__torsoMotion from 2.125417592278935,0.18784965772407708 to 1.986384663015456,0.9973889469207617 from 1739ms to 1913ms ease smooth
+  Rotate remy__torsoMotion from -0.9564379165255207 to -0.8938730983569553 from 1739ms to 1913ms ease smooth
+  Move remy__torsoMotion from 1.986384663015456,0.9973889469207617 to 1.7808758104538707,1.7047897813550947 from 1913ms to 2087ms ease smooth
+  Rotate remy__torsoMotion from -0.8938730983569553 to -0.8013941147042418 from 1913ms to 2087ms ease smooth
+  Move remy__torsoMotion from 1.7808758104538707,1.7047897813550947 to 1.5157685497977171,2.2376101830507014 from 2087ms to 2261ms ease smooth
+  Rotate remy__torsoMotion from -0.8013941147042418 to -0.6820958474089728 from 2087ms to 2261ms ease smooth
+  Move remy__torsoMotion from 1.5157685497977171,2.2376101830507014 to 1.1999349037993257,2.5412862302165284 from 2261ms to 2435ms ease smooth
+  Rotate remy__torsoMotion from -0.6820958474089728 to -0.5399707067096966 from 2261ms to 2435ms ease smooth
+  Move remy__torsoMotion from 1.1999349037993257,2.5412862302165284 to 0.8439444935483373,2.584719721592562 from 2435ms to 2609ms ease smooth
+  Rotate remy__torsoMotion from -0.5399707067096966 to -0.3797750220967518 from 2435ms to 2609ms ease smooth
+  Move remy__torsoMotion from 0.8439444935483373,2.584719721592562 to 0.4597108177982021,2.3634628139299085 from 2609ms to 2783ms ease smooth
+  Rotate remy__torsoMotion from -0.3797750220967518 to -0.20686986800919097 from 2609ms to 2783ms ease smooth
+  Move remy__torsoMotion from 0.4597108177982021,2.3634628139299085 to 0.06009255837086936,1.9001735071231225 from 2783ms to 2957ms ease smooth
+  Rotate remy__torsoMotion from -0.20686986800919097 to -0.027041651266891214 from 2783ms to 2957ms ease smooth
+  Move remy__torsoMotion from 0.06009255837086936,1.9001735071231225 to -0.34153674573246523,1.2422953326563395 from 2957ms to 3130ms ease smooth
+  Rotate remy__torsoMotion from -0.027041651266891214 to 0.15369153557960935 from 2957ms to 3130ms ease smooth
+  Move remy__torsoMotion from -0.34153674573246523,1.2422953326563395 to -0.7317362543205989,0.4571988588212597 from 3130ms to 3304ms ease smooth
+  Rotate remy__torsoMotion from 0.15369153557960935 to 0.3292813144442695 from 3130ms to 3304ms ease smooth
+  Move remy__torsoMotion from -0.7317362543205989,0.4571988588212597 to -1.0974476342887616,-0.37471744904474635 from 3304ms to 3478ms ease smooth
+  Rotate remy__torsoMotion from 0.3292813144442695 to 0.4938514354299427 from 3304ms to 3478ms ease smooth
+  Move remy__torsoMotion from -1.0974476342887616,-0.37471744904474635 to -1.4264320669948982,-1.168260501085053 from 3478ms to 3652ms ease smooth
+  Rotate remy__torsoMotion from 0.4938514354299427 to 0.6418944301477042 from 3478ms to 3652ms ease smooth
+  Move remy__torsoMotion from -1.4264320669948982,-1.168260501085053 to -1.7076798299406246,-1.8421668530104203 from 3652ms to 3826ms ease smooth
+  Rotate remy__torsoMotion from 0.6418944301477042 to 0.7684559234732811 from 3652ms to 3826ms ease smooth
+  Move remy__torsoMotion from -1.7076798299406246,-1.8421668530104203 to -1.931778745784135,-2.327424557523161 from 3826ms to 4000ms ease smooth
+  Rotate remy__torsoMotion from 0.7684559234732811 to 0.8693004356028609 from 3826ms to 4000ms ease smooth
+  Object remy__leftArm image
+    Center: -62,-26
+    Parent: remy__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: 20
+  End
+  Move remy__leftArm from -62,-26 to -62,-9 from 0ms to 760ms ease smooth
+  Rotate remy__leftArm from 20 to 10 from 0ms to 760ms ease smooth
+  Move remy__leftArm from -62,-9 to -62,-26 from 760ms to 1280ms ease smooth
+  Rotate remy__leftArm from 10 to 20 from 760ms to 1280ms ease smooth
+  Move remy__leftArm from -62,-26 to -62,-34 from 1280ms to 2080ms ease smooth
+  Rotate remy__leftArm from 20 to 125 from 1280ms to 2080ms ease smooth
+  Move remy__leftArm from -62,-34 to -62,-26 from 2080ms to 3200ms ease smooth
+  Rotate remy__leftArm from 125 to 32 from 2080ms to 3200ms ease smooth
+  Object remy__leftForearm image
+    Center: 0,60
+    Parent: remy__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: -12
+  End
+  Move remy__leftForearm from 0,60 to 0,60 from 0ms to 760ms ease smooth
+  Rotate remy__leftForearm from -12 to -20 from 0ms to 760ms ease smooth
+  Move remy__leftForearm from 0,60 to 0,60 from 760ms to 1280ms ease smooth
+  Rotate remy__leftForearm from -20 to -12 from 760ms to 1280ms ease smooth
+  Move remy__leftForearm from 0,60 to 0,60 from 1280ms to 2080ms ease smooth
+  Rotate remy__leftForearm from -12 to 35 from 1280ms to 2080ms ease smooth
+  Move remy__leftForearm from 0,60 to 0,60 from 2080ms to 3200ms ease smooth
+  Rotate remy__leftForearm from 35 to 65 from 2080ms to 3200ms ease smooth
+  Object remy__leftHand image
+    Center: 0,76
+    Parent: remy__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_22a816368c426c5d2e10dea39156c8d9
+  End
+  Object remy__rightArm image
+    Center: 62,-26
+    Parent: remy__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: -20
+  End
+  Move remy__rightArm from 62,-26 to 62,-9 from 0ms to 760ms ease smooth
+  Rotate remy__rightArm from -20 to -10 from 0ms to 760ms ease smooth
+  Move remy__rightArm from 62,-9 to 62,-26 from 760ms to 1280ms ease smooth
+  Rotate remy__rightArm from -10 to -20 from 760ms to 1280ms ease smooth
+  Move remy__rightArm from 62,-26 to 62,-34 from 1280ms to 2080ms ease smooth
+  Rotate remy__rightArm from -20 to -125 from 1280ms to 2080ms ease smooth
+  Move remy__rightArm from 62,-34 to 62,-26 from 2080ms to 3200ms ease smooth
+  Rotate remy__rightArm from -125 to -32 from 2080ms to 3200ms ease smooth
+  Object remy__rightForearm image
+    Center: 0,60
+    Parent: remy__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_f76573e2663de2d6c852406c9a8be8f7
+    Rotation: 12
+  End
+  Move remy__rightForearm from 0,60 to 0,60 from 0ms to 760ms ease smooth
+  Rotate remy__rightForearm from 12 to 20 from 0ms to 760ms ease smooth
+  Move remy__rightForearm from 0,60 to 0,60 from 760ms to 1280ms ease smooth
+  Rotate remy__rightForearm from 20 to 12 from 760ms to 1280ms ease smooth
+  Move remy__rightForearm from 0,60 to 0,60 from 1280ms to 2080ms ease smooth
+  Rotate remy__rightForearm from 12 to -35 from 1280ms to 2080ms ease smooth
+  Move remy__rightForearm from 0,60 to 0,60 from 2080ms to 3200ms ease smooth
+  Rotate remy__rightForearm from -35 to -65 from 2080ms to 3200ms ease smooth
+  Object remy__rightHand image
+    Center: 0,76
+    Parent: remy__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ba718e4ae14ad18a7aba7522e5e601e8
+    Span: 0ms 760ms
+  End
+  Object remy__body image
+    Center: 0,0
+    Parent: remy__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_d1a96ef37b5733253703d5d13328d36b
+  End
+  Move remy__body from 0,0 to 0,17 from 0ms to 760ms ease smooth
+  Rotate remy__body from 0 to 14 from 0ms to 760ms ease smooth
+  Move remy__body from 0,17 to 0,0 from 760ms to 1280ms ease smooth
+  Rotate remy__body from 14 to 0 from 760ms to 1280ms ease smooth
+  Move remy__body from 0,0 to 0,-8 from 1280ms to 2080ms ease smooth
+  Rotate remy__body from 0 to 0 from 1280ms to 2080ms ease smooth
+  Move remy__body from 0,-8 to 0,0 from 2080ms to 3200ms ease smooth
+  Rotate remy__body from 0 to -6 from 2080ms to 3200ms ease smooth
+  Object remy__head image
+    Center: 0,-49
+    Parent: remy__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_388b1e9e1f86e29409527f5d6519d9a9
+  End
+  Move remy__head from 0,-49 to -6.3,-32 from 0ms to 760ms ease smooth
+  Rotate remy__head from 0 to 21 from 0ms to 760ms ease smooth
+  Move remy__head from -6.3,-32 to 0,-49 from 760ms to 1280ms ease smooth
+  Rotate remy__head from 21 to 0 from 760ms to 1280ms ease smooth
+  Move remy__head from 0,-49 to 0,-57 from 1280ms to 2080ms ease smooth
+  Rotate remy__head from 0 to -5 from 1280ms to 2080ms ease smooth
+  Move remy__head from 0,-57 to 2.7,-49 from 2080ms to 3200ms ease smooth
+  Rotate remy__head from -5 to -7 from 2080ms to 3200ms ease smooth
+  Object remy__face group
+    Center: 0,-64
+    Parent: remy__head
+    Scale: 0.62
+  End
+  Move remy__face from 0,-64 to 16,-64 from 0ms to 1280ms ease smooth
+  Move remy__face from 16,-64 to 0,-64 from 1280ms to 2080ms ease smooth
+  Object remy__face__look1 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+    Span: 0ms 760ms
+  End
+  Object remy__face__look2 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_3623b6a7fe08fb723161a9b1fa04396c
+    Span: 760ms 1280ms
+  End
+  Object remy__face__look3 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_1091f89ef081d32b074e059ea550897b
+    Span: 1280ms 2080ms
+  End
+  Object remy__face__look4 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+    Span: 2080ms 3200ms
+  End
+  Object remy__face__look5 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_e22d7c1507dd587dc08d4a3f3f812441
+    Span: 3200ms 3640ms
+  End
+  Object remy__face__look6 image
+    Center: 0,20
+    Parent: remy__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+    Span: 3640ms 4000ms
+  End
+  Object remy__neck group
+    Center: 0,0
+    Parent: remy__torsoMotion
+  End
+  Move remy__neck from 0,0 to 6,0 from 0ms to 1280ms ease smooth
+  Rotate remy__neck from 0 to 2 from 0ms to 1280ms ease smooth
+  Move remy__neck from 6,0 to 0,0 from 1280ms to 2080ms ease smooth
+  Rotate remy__neck from 2 to 0 from 1280ms to 2080ms ease smooth
+  Object remy__rightHand2 image
+    Center: 0,76
+    Parent: remy__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f0518580e875eacbbdf82ff9d4954b75
+    Span: 760ms 2080ms
+  End
+  Object remy__rightHand3 image
+    Center: 0,76
+    Parent: remy__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_78d9eda734da7bfa96b1eddf2687c656
+    Span: 2080ms 3200ms
+  End
+  Object remy__rightHand4 image
+    Center: 0,76
+    Parent: remy__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_1b4d466b0d630eb22cb9b4617c47456e
+    Span: 3200ms 4000ms
+  End
+End

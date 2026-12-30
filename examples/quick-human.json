@@ -1,0 +1,7 @@
+{
+  "title":"Hello from Mira",
+  "characters":[{"id":"Mira","human":{"hair":"bob","outfit":"hoodie","shirt":"#EA6856"}}],
+  "scenes":[{"duration":3,"layers":[
+    {"kind":"character","character":"Mira","gesture":"open","action":"wave","natural":true}
+  ]}]
+}

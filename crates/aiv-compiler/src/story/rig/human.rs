@@ -1,0 +1,285 @@
+//! Human artwork shares the character rig's shoulder, wrist and face anchors.
+use super::*;
+use acting::Gesture;
+mod art;
+
+pub(in crate::story) type Artwork = std::collections::BTreeMap<String, String>;
+#[derive(Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+enum Hair {
+    #[default]
+    Crop,
+    Bob,
+    Curls,
+    Bun,
+}
+#[derive(Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+enum Outfit {
+    #[default]
+    Tee,
+    Jacket,
+    Hoodie,
+}
+#[derive(Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub(in crate::story) struct Style {
+    skin: String,
+    hair: Hair,
+    hair_color: String,
+    outfit: Outfit,
+    shirt: String,
+    pants: String,
+    shoes: String,
+}
+impl Default for Style {
+    fn default() -> Self {
+        Self {
+            skin: "#DE986E".into(),
+            hair: Hair::Crop,
+            hair_color: "#352036".into(),
+            outfit: Outfit::Tee,
+            shirt: "#119A99".into(),
+            pants: "#263652".into(),
+            shoes: "#EC634C".into(),
+        }
+    }
+}
+impl Style {
+    pub(in crate::story) fn validate(&self) -> Result<()> {
+        for v in [
+            &self.skin,
+            &self.hair_color,
+            &self.shirt,
+            &self.pants,
+            &self.shoes,
+        ] {
+            color(v)?;
+        }
+        Ok(())
+    }
+}
+fn save(svg: String, artwork: &mut Artwork) -> String {
+    let id = format!("Cast_{}", &aiv_container::hash(svg.as_bytes())[..32]);
+    artwork.entry(id.clone()).or_insert(svg);
+    id
+}
+fn paint(l: &mut Layer, view: &str, body: String, artwork: &mut Artwork) {
+    l.asset = Some(save(
+        format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {view}'>{body}</svg>"),
+        artwork,
+    ));
+}
+pub(super) fn face(parts: &mut [Layer], artwork: &mut Artwork) {
+    for l in parts {
+        let Some(alias) = l.asset.as_deref() else {
+            if l.id.as_deref() == Some("rest") {
+                l.color = Some("#482334".into());
+                l.center = Some([0., 39.]);
+            }
+            continue;
+        };
+        let Some(slot) = alias.strip_prefix("AivBot_") else {
+            continue;
+        };
+        if let Some(svg) = robot::face(slot, true) {
+            l.size = Some([160., 120.]);
+            l.center = Some([0., 20.]);
+            l.asset = Some(save(svg, artwork));
+        } else if l.size != Some([160., 80.])
+            && let Some(svg) = robot::asset(alias)
+        {
+            l.center = Some([0., 39.]);
+            l.asset = Some(save(svg.replace("#86FFE2", "#311D30"), artwork));
+        }
+    }
+}
+
+pub(super) fn dress(
+    style: &Style,
+    actor: &Layer,
+    parts: &mut Vec<Layer>,
+    duration: u64,
+    artwork: &mut Artwork,
+) {
+    let mut extra = vec![];
+    for p in parts.iter_mut() {
+        let id = p.id.clone().unwrap();
+        let left = id.starts_with("left");
+        let side = if left { "left" } else { "right" };
+        let sign = if left { -1. } else { 1. };
+        match id.as_str() {
+            "face" => {
+                p.human_face = true;
+                p.scale = Some(0.62);
+            }
+            "head" => {
+                p.size = Some([156., 156.]);
+                p.pivot = Some([0., 64.]);
+                paint(p, "160 160", art::head(style), artwork);
+            }
+            "body" => paint(p, "130 126", art::body(style), artwork),
+            "leftArm" | "rightArm" => paint(p, "48 96", art::limb(&style.shirt, false), artwork),
+            "leftForearm" | "rightForearm" => {
+                let bare = matches!(style.outfit, Outfit::Tee);
+                paint(
+                    p,
+                    "48 96",
+                    art::limb(if bare { &style.skin } else { &style.shirt }, bare),
+                    artwork,
+                );
+            }
+            "leftHand" | "rightHand" => {
+                let initial = if left {
+                    actor.left_gesture
+                } else {
+                    actor.gesture
+                }
+                .unwrap_or_default();
+                p.size = Some([45., 52.]);
+                p.pivot = Some([0., -9.]);
+                paint(p, "52 60", art::hand(style, initial, left), artwork);
+                if !left && !actor.hand_cues.is_empty() {
+                    p.end = Some(seconds(actor.hand_cues[0].0));
+                    for (j, &(at, g)) in actor.hand_cues.iter().enumerate() {
+                        let mut hand = p.clone();
+                        hand.id = Some(format!("rightHand{}", j + 2));
+                        hand.start = Some(seconds(at));
+                        hand.end = actor.hand_cues.get(j + 1).map(|v| seconds(v.0));
+                        paint(&mut hand, "52 60", art::hand(style, g, false), artwork);
+                        extra.push(hand);
+                    }
+                }
+            }
+            "leftLeg" | "rightLeg" => {
+                paint(p, "48 96", art::limb(&style.pants, false), artwork);
+                let mut shin = Layer {
+                    kind: "image".into(),
+                    id: Some(format!("{side}Shin")),
+                    parent: Some(id),
+                    size: p.size,
+                    center: Some([0., 60.]),
+                    pivot: p.pivot,
+                    ..Default::default()
+                };
+                paint(&mut shin, "48 96", art::limb(&style.pants, false), artwork);
+                if actor.drive.strides > 0 || actor.action.as_deref() == Some("walk") {
+                    gait(actor, sign, duration, p, &mut shin);
+                } else {
+                    // Keep the ankle at floor height when the torso bows or rises.
+                    let bend = |angle: &mut f64, center: &mut [f64; 2]| {
+                        *angle = angle.clamp(-36., 36.);
+                        center[1] = 49. + 125. * (1. - angle.to_radians().cos());
+                        -2. * *angle
+                    };
+                    shin.rotation = Some(bend(
+                        p.rotation.get_or_insert(0.),
+                        p.center.as_mut().unwrap(),
+                    ));
+                    for k in &mut p.keys {
+                        let angle = bend(k.rotation.as_mut().unwrap(), k.center.as_mut().unwrap());
+                        shin.keys.push(Key {
+                            at: k.at,
+                            rotation: Some(angle),
+                            ..Default::default()
+                        });
+                    }
+                }
+                extra.push(shin);
+            }
+            "leftFoot" | "rightFoot" => {
+                p.parent = Some(format!("{side}Shin"));
+                p.center = Some([sign * 7., 65.]);
+                p.size = Some([62., 38.]);
+                paint(p, "72 44", art::shoe(style, left), artwork);
+            }
+            _ => (),
+        }
+    }
+    parts.extend(extra);
+    for side in ["left", "right"] {
+        let shin = parts
+            .iter()
+            .find(|p| p.id.as_deref() == Some(&format!("{side}Shin")))
+            .unwrap();
+        let thigh = parts
+            .iter()
+            .find(|p| p.id.as_deref() == Some(&format!("{side}Leg")))
+            .unwrap();
+        let keys = thigh
+            .keys
+            .iter()
+            .zip(&shin.keys)
+            .map(|(a, b)| Key {
+                at: a.at,
+                rotation: Some(-a.rotation.unwrap() - b.rotation.unwrap()),
+                ease: a.ease.clone(),
+                ..Default::default()
+            })
+            .collect();
+        let initial = -thigh.rotation.unwrap_or(0.) - shin.rotation.unwrap_or(0.);
+        let foot = parts
+            .iter_mut()
+            .find(|p| p.id.as_deref() == Some(&format!("{side}Foot")))
+            .unwrap();
+        foot.rotation = Some(initial);
+        foot.keys = keys;
+    }
+    // Keep the shoes in front of the shins and the torso over the hips.
+    parts.sort_by_key(|p| match p.id.as_deref() {
+        Some("leftLeg" | "rightLeg") => 0,
+        Some("leftShin" | "rightShin") => 1,
+        Some("leftFoot" | "rightFoot") => 2,
+        _ => 3,
+    });
+}
+
+// Two-link inverse kinematics, alternating stance and swing. Bend the knee
+// during the recovery half of each stride and keep the sole horizontal.
+fn gait(actor: &Layer, sign: f64, duration: u64, leg: &mut Layer, shin: &mut Layer) {
+    let cycles = if actor.drive.strides == 0 {
+        duration.div_ceil(960).clamp(1, 16) as usize
+    } else {
+        actor.drive.strides
+    };
+    let n = (cycles * 8).min(128).min(duration as usize);
+    leg.keys.clear();
+    leg.rotation = None;
+    let start = actor.center.unwrap_or_default();
+    let x_at = |u: f64| motion::sample(actor, duration as f64 * u.clamp(0., 1.), start)[0];
+    let period = 1. / cycles as f64;
+    for i in 1..=n {
+        let u = i as f64 / n as f64;
+        let phase = (u * cycles as f64 + if sign < 0. { 0.5 } else { 0. }).fract();
+        let mid = u + (0.25 - phase) * period;
+        let anchor = |t: f64| {
+            if t <= 0.25 * period {
+                x_at(0.)
+            } else if t >= 1. - 0.25 * period {
+                x_at(1.)
+            } else {
+                x_at(t)
+            }
+        };
+        let alpha = ((phase - 0.5) * 2.).max(0.);
+        let ground =
+            anchor(mid) + (anchor(mid + period) - anchor(mid)) * alpha * alpha * (3. - 2. * alpha);
+        let x = ((ground - x_at(u)) / actor.scale.unwrap_or(1.)).clamp(-48., 48.);
+        let lift = 18. * (std::f64::consts::PI * alpha).sin();
+        let y = (125f64.powi(2) - x * x).sqrt() - lift;
+        let d = x.hypot(y).min(125.);
+        let knee = ((d * d - 60. * 60. - 65. * 65.) / (2. * 60. * 65.))
+            .clamp(-1., 1.)
+            .acos()
+            * sign;
+        let hip = (-x).atan2(y) - (65. * knee.sin()).atan2(60. + 65. * knee.cos());
+        for (limb, angle) in [(&mut *leg, hip), (&mut *shin, knee)] {
+            limb.keys.push(Key {
+                at: seconds(duration) * u,
+                rotation: Some(angle.to_degrees()),
+                ease: Some("linear".into()),
+                ..Default::default()
+            });
+        }
+    }
+}

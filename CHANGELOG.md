@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.12
+
+Adds customizable human characters with generated SVG clothing, hairstyles,
+articulated knees, walking cycles and six hand shapes. Named routines
+coordinate expressions, poses, head turns and gestures across performers.
+Studio includes Encore. The reader retains support for RC11 projects.
+
 ## 1.0.0-rc.11
 
 Adds gravity, wall and body collisions, rebound, distance constraints,

@@ -11,7 +11,7 @@ const FACES: [&str; 8] = [
     "angry",
     "wink",
 ];
-fn face(name: &str) -> Option<String> {
+pub(super) fn face(name: &str, human: bool) -> Option<String> {
     let eyes = name.strip_prefix("eyes_");
     let lips = name.strip_prefix("lips_");
     let name = eyes.or(lips).unwrap_or(name);
@@ -24,18 +24,25 @@ fn face(name: &str) -> Option<String> {
         "blink" => "M70 56 Q80 63 90 56",
         _ => return None,
     };
-    let mut s = String::from("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 80'>");
+    let height = if human { 120 } else { 80 };
+    let ink = if human { "#311D30" } else { "#86FFE2" };
+    let closed = if human { ink } else { "#80FFE2" };
+    let blush = if human { "#EC796E" } else { "#FC9482" };
+    let mut s = format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 {height}'>");
     if lips.is_none() {
+        if human {
+            s += "<g transform='translate(0 11)'>";
+        }
         for x in [42, 118] {
             if name == "blink" || (name == "wink" && x == 118) {
                 s += &format!(
-                    "<path d='M{} 36 q10 -10 20 0' stroke='#80FFE2' stroke-width='7' stroke-linecap='round' fill='none'/>",
+                    "<path d='M{} 36 q10 -10 20 0' stroke='{closed}' stroke-width='7' stroke-linecap='round' fill='none'/>",
                     x - 10
                 );
             } else {
                 let r = if name == "surprised" { 15 } else { 11 };
                 s += &format!(
-                    "<ellipse cx='{x}' cy='33' rx='{r}' ry='16' fill='#86FFE2'/><circle cx='{}' cy='27' r='4' fill='white'/>",
+                    "<ellipse cx='{x}' cy='33' rx='{r}' ry='16' fill='{ink}'/><circle cx='{}' cy='27' r='4' fill='white'/>",
                     x - 3
                 );
             }
@@ -46,18 +53,26 @@ fn face(name: &str) -> Option<String> {
             } else {
                 "M27 16L56 6M104 6L133 16"
             };
-            s += &format!(
-                "<path d='{d}' stroke='#86FFE2' stroke-linecap='round' stroke-width='6'/>"
-            );
+            s += &format!("<path d='{d}' stroke='{ink}' stroke-linecap='round' stroke-width='6'/>");
+        }
+        if human {
+            s += "</g>";
         }
     }
     if eyes.is_some() {
         s += "</svg>";
         return Some(s);
     }
+    if human {
+        s += "<g transform='translate(0 32)'>";
+    }
     s += &format!(
-        "<path d='{mouth}' fill='none' stroke='#86FFE2' stroke-width='6' stroke-linecap='round'/><g fill='#FC9482'><ellipse cx='25' cy='55' rx='9' ry='4'/><ellipse cx='135' cy='55' rx='9' ry='4'/></g></svg>"
+        "<path d='{mouth}' fill='none' stroke='{ink}' stroke-width='6' stroke-linecap='round'/><g fill='{blush}'><ellipse cx='25' cy='55' rx='9' ry='4'/><ellipse cx='135' cy='55' rx='9' ry='4'/></g>"
     );
+    if human {
+        s += "</g>";
+    }
+    s += "</svg>";
     Some(s)
 }
 pub(in crate::story) fn asset(alias: &str) -> Option<String> {
@@ -114,7 +129,7 @@ pub(in crate::story) fn asset(alias: &str) -> Option<String> {
             "72 44",
             r#"<rect x='1' y='1' width='70' height='42' rx='19' fill='#223557'/><rect x='1' y='1' width='70' height='32' rx='16' fill='#FC7956'/><path d='M18 12H39' stroke='#FFBA84' stroke-width='6' stroke-linecap='round'/>"#,
         ),
-        other => return face(other),
+        other => return face(other, false),
     };
     Some(format!(
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {size}'>{body}</svg>"

@@ -18,6 +18,14 @@ your model. Paste its JSON response into Studio, preview and apply it.
 The model supplies a storyboard. Studio builds an editable timeline locally.
 **Try example** works offline without a model.
 
+Choose **Cast demo** for Encore. Two performers walk onstage, take a
+bow and cheer using a shared routine. Their artwork is generated locally.
+[Watch Encore](examples/output/encore.mp4) · [Open the project](examples/output/encore.aiv) ·
+[Read the storyboard](examples/encore.json) · [Try a waving character](examples/quick-human.json) ·
+[Cast guide](docs/ai.md#direct-a-human-cast)
+
+![Mira and Remy on stage](examples/output/encore.png)
+
 Choose **Physics demo** for Tide Pool. Follow a bouncing ball from
 a pier into the water while a pendulum swings and a flag ripples.
 [Watch Tide Pool](examples/output/tide.mp4) · [Open the project](examples/output/tide.aiv) ·
@@ -103,7 +111,7 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 11** is available for testing. The format is
+**Desktop 1.0 release candidate 12** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -243,5 +251,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC11 reads the 0.1 through 0.5 samples and RC1–RC10 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC12 reads the 0.1 through 0.5 samples and RC1–RC11 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

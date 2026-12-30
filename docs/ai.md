@@ -699,3 +699,95 @@ flag, pendulum, water and a character watching the ball.
 aiv story examples/tide.json --out tide.aiv
 aiv render tide.aiv --out tide.mp4
 ```
+
+## Direct a human cast
+
+A text model can generate a complete character without drawing individual
+body parts. Paste this [waving character](../examples/quick-human.json)
+into **AI story**.
+
+```json
+{
+  "title":"Hello from Mira",
+  "characters":[{"id":"Mira","human":{"hair":"bob","outfit":"hoodie","shirt":"#EA6856"}}],
+  "scenes":[{"duration":3,"layers":[
+    {"kind":"character","character":"Mira","gesture":"open","action":"wave","natural":true}
+  ]}]
+}
+```
+
+Use `"human":{}` for default styling. Each character definition uses either
+`human` or the existing `parts` map. Use the definition id in the layer's
+`character` field. Give each actor a separate layer id for tracking,
+dialogue or carry. The same definition can appear many times.
+
+| Field | Choices |
+|---|---|
+| hair | crop, bob, curls, bun |
+| outfit | tee, jacket, hoodie |
+| skin, hairColor, shirt, pants, shoes | Six-digit hex colors such as #ED8557 |
+| gesture | Right hand, relaxed, open, fist, point, peace or thumbs |
+| leftGesture | Left hand, same choices |
+
+Set colors, hair and outfit inside `human`. Set hand shapes on the actor
+layer. Hand shapes change the fingers. Use a pose, action or reach to
+position the arm. Allow about 200 pixels above and below the actor center
+at scale 1 and extra space for a wide gesture.
+
+### Walking and expression
+
+Give the actor a `walkPath` and `natural:true`. For example, use
+`"walkPath":[[280,420],[570,420],[740,400]]` in place of a center.
+The rig bends knees, raises alternating feet and rotates the shoes to
+keep the soles level. The walk is stylized and front-facing. Long
+strides and abrupt changes of direction can cause sliding. Keep shots
+short and use another scene for pose-based acting.
+
+Choose `"routine":"proud"`, `"shy"`, `"excited"` or `"worried"` for
+a ready-made performance. Routines can also drive robot characters when
+they contain no hand shapes. Voice clips, dialogue and gaze work with
+the human rig. Spoken lines control the mouth during speech.
+
+### Reusable choreography
+
+For a custom performance add a top-level `routines` array. This example
+takes a bow, then raises both arms and changes the right hand.
+
+```json
+{
+  "title":"Curtain call",
+  "characters":[{"id":"Mira","human":{"hair":"bun","outfit":"jacket"}}],
+  "routines":[{"id":"finale","steps":[
+    {"at":0,"pose":"stand","expression":"happy"},
+    {"at":0.3,"pose":"bow","head":"left","gesture":"fist"},
+    {"at":0.6,"pose":"cheer","head":"front","gesture":"peace"},
+    {"at":0.9,"expression":"wink"}
+  ]}],
+  "scenes":[{"duration":4,"layers":[
+    {"id":"lead","kind":"character","character":"Mira","routine":"finale"}
+  ]}]
+}
+```
+
+- Step times are fractions of the layer's visible duration. A step at
+  0.6 lands at 2.4 seconds in a four-second performance. Use increasing
+  values from zero up to, but excluding, one. Steps must remain distinct
+  after rounding to milliseconds.
+- Pose and head keys interpolate. Expressions and right-hand gestures
+  switch at the cue. Omitted fields retain their previous state.
+- Use up to 64 named routines with 1–64 steps each. Each step supplies
+  at least one of pose, head, expression or gesture. Built-in names are
+  reserved. Use a single scene character per layer. Omit `beats` and
+  `expressions` on that layer. Pose routines require idle arms and legs,
+  so omit `walkPath` and `action`.
+- To stage a duet, assign the same routine to separate layers. Stagger
+  their starts or vary durations for different timing. A carried character
+  keeps its costume and final pose, expression and gesture. The routine
+  ends at the cut.
+
+See [Encore](../examples/encore.json) for a complete two-person performance.
+
+```sh
+aiv story examples/encore.json --out encore.aiv
+aiv render encore.aiv --out encore.mp4
+```

@@ -47,7 +47,7 @@ pub(super) enum Head {
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Beat {
-    at: f64,
+    pub at: f64,
     pub pose: Option<Pose>,
     pub head: Option<Head>,
 }

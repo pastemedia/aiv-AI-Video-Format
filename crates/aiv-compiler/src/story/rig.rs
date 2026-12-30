@@ -1,5 +1,6 @@
 //! Lower actors, reusable local layers and a camera into ordinary parented tracks.
 use super::*;
+pub(super) mod human;
 mod robot;
 pub(super) use robot::asset;
 
@@ -12,7 +13,7 @@ pub(super) struct Component {
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Expression {
-    at: f64,
+    pub at: f64,
     pub name: String,
 }
 #[derive(Deserialize)]
@@ -55,6 +56,7 @@ pub(super) fn validate_components(components: &[Component]) -> Result<()> {
 }
 struct Writer<'a> {
     story: &'a Story,
+    artwork: &'a mut human::Artwork,
     canvas: [u32; 2],
     duration: u64,
     count: &'a mut usize,
@@ -293,6 +295,18 @@ impl Writer<'_> {
             l.kind == "particles" || (l.seed.is_none() && l.effect.is_none() && l.amount.is_none()),
             "effect, seed and amount require particles"
         );
+        ensure!(l.routine.is_none(), "routine requires a scene character");
+        if l.gesture.is_some() || l.left_gesture.is_some() || !l.hand_cues.is_empty() {
+            ensure!(
+                l.kind == "character"
+                    && self
+                        .story
+                        .characters
+                        .iter()
+                        .any(|c| Some(&c.id) == l.character.as_ref() && c.human.is_some()),
+                "gestures require a human character"
+            );
+        }
         ensure!(l.body.is_none(), "body requires a scene layer");
         ensure!(
             !l.natural || l.kind == "character",
@@ -334,11 +348,25 @@ impl Writer<'_> {
                             .iter()
                             .find(|c| &c.id == key)
                             .with_context(|| format!("unknown character {key}"))?;
-                        skin.apply(&mut parts);
+                        if let Some(style) = &skin.human {
+                            human::dress(
+                                style,
+                                &l,
+                                &mut parts,
+                                scope.end - scope.start,
+                                self.artwork,
+                            );
+                        } else {
+                            skin.apply(&mut parts);
+                        }
                     }
                     parts
                 } else {
-                    robot::faces(&l, scope.end - scope.start)?
+                    let mut face = robot::faces(&l, scope.end - scope.start)?;
+                    if l.human_face {
+                        human::face(&mut face, self.artwork);
+                    }
+                    face
                 };
                 l.kind = "group".into();
                 self.write(id, &l, copy)?;
@@ -356,8 +384,10 @@ pub(super) fn emit(
     duration: u64,
     count: &mut usize,
     body: &mut String,
+    artwork: &mut human::Artwork,
 ) -> Result<()> {
     let mut writer = Writer {
+        artwork,
         story,
         canvas,
         duration,

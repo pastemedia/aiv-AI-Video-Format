@@ -1,4 +1,5 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
+mod acting;
 mod direction;
 mod effects;
 mod motion;
@@ -44,6 +45,8 @@ struct Story {
     presets: Vec<effects::Preset>,
     #[serde(default)]
     characters: Vec<motion::Character>,
+    #[serde(default)]
+    routines: Vec<acting::Routine>,
     #[serde(default)]
     art: Vec<Artwork>,
 }
@@ -97,6 +100,14 @@ struct Layer {
     cloth: bool,
     #[serde(default)]
     natural: bool,
+    routine: Option<String>,
+    gesture: Option<acting::Gesture>,
+    #[serde(rename = "leftGesture")]
+    left_gesture: Option<acting::Gesture>,
+    #[serde(skip)]
+    hand_cues: Vec<(u64, acting::Gesture)>,
+    #[serde(skip)]
+    human_face: bool,
     #[serde(skip)]
     breeze: f64,
     id: Option<String>,
@@ -530,7 +541,9 @@ fn source(
     sound::timing(story)?;
     world::prepare(story, size)?;
     effects::prepare(story, size)?;
+    acting::prepare(story)?;
     motion::prepare(story, size, voices, load)?;
+    let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;
     let mut scenes = BTreeSet::new();
     let mut count = 0;
@@ -588,11 +601,26 @@ fn source(
                 "  Clip {alias} from {start}ms to {end}ms mix {{\"voice\":true}}"
             )?;
         }
-        rig::emit(story, s, size, duration, &mut count, &mut body)
-            .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;
+        rig::emit(
+            story,
+            s,
+            size,
+            duration,
+            &mut count,
+            &mut body,
+            &mut artwork,
+        )
+        .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;
         writeln!(body, "End")?;
         clock += duration;
     }
+    story
+        .art
+        .extend(artwork.into_iter().map(|(id, svg)| Artwork {
+            id,
+            svg: Some(svg),
+            png: None,
+        }));
     Ok(format!(
         "AIV 1.0\nTitle: {}\nSize: {}x{}\nFPS: {fps}\nDuration: {clock}ms\n{body}",
         quoted(&story.title)?,
