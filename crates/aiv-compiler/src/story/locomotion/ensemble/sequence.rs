@@ -265,6 +265,7 @@ mod tests {
  {"duration":3,"floor":520,"layers":[{"id":"ball","kind":"circle","radius":20}],"sequence":{"cast":["A","B"],"object":"ball","owner":"B","actions":["pass","part"]}},
  {"duration":3,"sequence":{"continue":true,"actions":["wait","pass"]}},
  {"duration":2,"sequence":{"continue":true,"actions":["react"]}}]}"#).unwrap();
+        story.scenes = story.input_scenes.take().unwrap();
         templates::expand(&mut story).unwrap();
         super::super::prepare(&mut story, [1280, 720]).unwrap();
         for scenes in story.scenes.windows(2) {
