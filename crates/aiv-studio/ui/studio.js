@@ -1545,7 +1545,10 @@ function trimHandles(c, n, audioIndex) {
     span = audio ? n : n.span || { start: 0, end: scene.end - scene.start };
   const { start, end, offset = 0 } = span,
     alias = audio ? n.asset : shape(n)?.asset;
-  const limit = Object.hasOwn(doc.durations, alias) ? doc.durations[alias] : 0,
+  const limit =
+      !n.mix?.loop && Object.hasOwn(doc.durations, alias)
+        ? doc.durations[alias]
+        : 0,
     minLength = Math.max(1, (n.fade_in || 0) + (n.fade_out || 0));
   for (const side of ["left", "right"]) {
     const left = side === "left",
@@ -1574,7 +1577,7 @@ function trimHandles(c, n, audioIndex) {
           const a = lines(),
             lo = left ? t : start,
             hi = left ? end : t,
-            skip = limit ? offset + lo - start : 0;
+            skip = limit ? offset + lo - start : n.mix?.loop ? offset : 0;
           if (audio) {
             const [first, last] = range(a);
             let j = 0;

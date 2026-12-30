@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.9
+
+Adds stereo balance, looping and voice-triggered ducking to PCM clips.
+Storyboards support built-in effects, WAV tracks, automatic transcript
+captions, reusable audio presets and a shared beat grid. Studio includes
+Star Radio and new per-track controls. Projects through RC8 remain readable.
+
 ## 1.0.0-rc.8
 
 Adds multiline animated typography, shared alpha masks, canvas clipping,

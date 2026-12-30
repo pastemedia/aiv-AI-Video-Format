@@ -183,6 +183,10 @@ impl Writer<'_> {
         ordered.sort_by_key(|(_, l)| l.depth);
         for (j, l) in ordered {
             ensure!(
+                l.beat.is_none(),
+                "beat requires a scene layer or component instance"
+            );
+            ensure!(
                 l.parallax.is_none() || (camera && !l.fixed && l.parent.is_none()),
                 "parallax needs a scene camera and an unparented world layer"
             );
@@ -278,7 +282,7 @@ impl Writer<'_> {
         if let Some((alias, len)) = &l.drive.clip {
             writeln!(
                 self.body,
-                "  Clip {alias} from {}ms to {}ms",
+                "  Clip {alias} from {}ms to {}ms mix {{\"voice\":true}}",
                 scope.start,
                 scope.start + len
             )?;

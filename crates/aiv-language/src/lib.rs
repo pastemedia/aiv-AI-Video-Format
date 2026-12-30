@@ -626,6 +626,20 @@ fn clip(words: &[&str], duration: u64) -> Result<Clip> {
         ensure!((0.0..=4.0).contains(&gain), "gain must be 0 to 4");
         rest = tail;
     }
+    let mix = if let Some(pos) = rest.iter().position(|k| kw(k, "mix")) {
+        let m: Mix =
+            serde_json::from_str(&rest[pos + 1..].join(" ")).context("invalid mix JSON")?;
+        ensure!(
+            (-1.0..=1.).contains(&m.pan)
+                && (0.0..=1.).contains(&m.duck)
+                && !(m.voice && m.duck > 0.),
+            "pan must be -1..1, duck 0..1, voice cannot duck itself"
+        );
+        rest = &rest[..pos];
+        Some(m)
+    } else {
+        None
+    };
     let (fade_in, fade_out) = match rest {
         [] => (0, 0),
         [key, a, b] if kw(key, "fade") => (ticks(a)?, ticks(b)?),
@@ -633,6 +647,7 @@ fn clip(words: &[&str], duration: u64) -> Result<Clip> {
     };
     ensure!(fade_in + fade_out <= end - start, "fades exceed clip");
     Ok(Clip {
+        mix,
         offset,
         asset: id(words[1])?,
         start,

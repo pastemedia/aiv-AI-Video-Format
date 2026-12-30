@@ -451,6 +451,28 @@
                     "offset": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "mix": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "pan": {
+                          "type": "number",
+                          "minimum": -1,
+                          "maximum": 1
+                        },
+                        "duck": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "voice": {
+                          "type": "boolean"
+                        },
+                        "loop": {
+                          "type": "boolean"
+                        }
+                      }
                     }
                   },
                   "required": [

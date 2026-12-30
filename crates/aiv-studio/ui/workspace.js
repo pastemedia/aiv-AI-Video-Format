@@ -243,6 +243,22 @@ function audioSheet(index) {
   r = row();
   const fadeIn = field(r, "Fade in (s)", fmt(clip.fade_in / 48000)),
     fadeOut = field(r, "Fade out (s)", fmt(clip.fade_out / 48000));
+  r = row();
+  const pan = field(r, "Pan", clip.mix?.pan ?? 0),
+    duck = field(r, "Duck", clip.mix?.duck ?? 0);
+  const role = choice("Voice trigger", [
+      ["off", "Off"],
+      ["on", "On"],
+    ]),
+    loop = choice("Loop source", [
+      ["off", "Off"],
+      ["on", "On"],
+    ]);
+  role.value = clip.mix?.voice ? "on" : "off";
+  loop.value = clip.mix?.loop ? "on" : "off";
+  message(
+    "Pan −1 left to 1 right. Duck 0–1 lowers this track during voice clips.",
+  );
   message(
     "Source length " +
       fmt(doc.durations[clip.asset] / 48000) +
@@ -278,6 +294,19 @@ function audioSheet(index) {
         time(fadeIn) +
         " " +
         time(fadeOut) +
+        (clip.mix ||
+        numberValue(pan) ||
+        numberValue(duck) ||
+        role.value === "on" ||
+        loop.value === "on"
+          ? " mix " +
+            JSON.stringify({
+              pan: numberValue(pan),
+              duck: numberValue(duck),
+              voice: role.value === "on",
+              loop: loop.value === "on",
+            })
+          : "") +
         a[i].slice(code(a[i]).trimEnd().length);
       return commit(b, {
         frame: atTick(scene.start + Math.round(numberValue(from) * 48000)),
@@ -547,7 +576,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach artwork or a 48 kHz PCM16 WAV voice. Copy the brief and file names into your model. Files stay local.",
+    "Attach artwork or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -614,7 +643,7 @@ $("story").onclick = async () => {
         [...attachments]
           .map(
             ([id, file]) =>
-              id + (/\.wav$/i.test(file.name) ? " (voice)" : " (asset)"),
+              id + (/\.wav$/i.test(file.name) ? " (WAV)" : " (asset)"),
           )
           .join(", ") +
         ". Use these names exactly as indicated."
@@ -713,6 +742,7 @@ $("story").onclick = async () => {
     reply.value = await story.text();
     reply.oninput();
   }
+  button(row, "Audio demo", () => loadStoryDemo("radio", ["gift", "thanks"]));
   button(row, "Title demo", () => loadStoryDemo("atlas", []));
   button(row, "Effects demo", () => loadStoryDemo("lanterns", []));
   button(row, "Voice demo", () => loadStoryDemo("stella", ["stella"]));

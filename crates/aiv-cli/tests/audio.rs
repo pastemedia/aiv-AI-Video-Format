@@ -174,3 +174,140 @@ fn trim_reads_from_offset() {
         [i16::from_le_bytes([CLICK[140], CLICK[141]]); 2]
     );
 }
+
+fn audio_story(cues: serde_json::Value) -> anyhow::Result<aiv_compiler::Project> {
+    let story =
+        serde_json::json!({"title":"Mix","scenes":[{"duration":1,"audio":cues,"layers":[]}]});
+    aiv_compiler::story::compile(&story.to_string(), |_| Ok(fixture(1)))
+}
+
+#[test]
+fn voice_envelope_pan_and_random_access() {
+    let p = audio_story(serde_json::json!([
+        {"asset":"bed","loop":true,"pan":-1,"duck":0.8},
+        {"asset":"narrator","at":0.2,"text":"Ready","pan":1}
+    ]))
+    .unwrap();
+    let mut data = vec![];
+    write_wav(&p.movie, &p.assets, &mut data).unwrap();
+    let waves = aiv_audio::sources(&p.movie, &p.assets).unwrap();
+    for (ms, expected) in [
+        (160, [20000, 0]),
+        (185, [12000, 0]),
+        (200, [4000, 20000]),
+        (250, [4000, 0]),
+        (340, [12000, 0]),
+        (430, [20000, 0]),
+    ] {
+        let mut frame = [0; 2];
+        aiv_audio::mix_into(&p.movie, &waves, ms * 48, &mut frame);
+        assert_eq!(frame, expected);
+        assert_eq!(sample(&data, ms as usize * 48), frame);
+    }
+}
+
+#[test]
+fn loop_wraps_at_source_offset() {
+    let mut wav = fixture(1);
+    wav[44 + 48 * 2..46 + 48 * 2].copy_from_slice(&321i16.to_le_bytes());
+    let p=aiv_compiler::story::compile(r#"{"title":"Repeat","scenes":[{"duration":1,"layers":[],"audio":[{"asset":"bed","loop":true,"offset":0.001}]}]}"#, |_|Ok(wav.clone())).unwrap();
+    let mut dst = vec![];
+    write_wav(&p.movie, &p.assets, &mut dst).unwrap();
+    for i in [0, 2352, 4704] {
+        assert_eq!(sample(&dst, i), [321, 321]);
+        assert_eq!(sample(&dst, i + 1), [20000, 20000]);
+    }
+}
+
+#[test]
+fn beat_grid_matches_visual_spans_and_reuses_effect() {
+    let p = aiv_compiler::story::compile(
+        include_str!("../../../examples/quick-audio.json"),
+        |_| panic!(),
+    )
+    .unwrap();
+    let scene = &p.movie.scenes[0];
+    assert_eq!(scene.audio.len(), 3);
+    assert_eq!(scene.nodes.len(), 3);
+    for (i, (clip, node)) in scene.audio.iter().zip(&scene.nodes).enumerate() {
+        assert_eq!(clip.start, (i as u64 + 1) * 24000);
+        assert_eq!(node.span.as_ref().unwrap().start, clip.start);
+        assert_eq!(clip.gain, 0.4);
+        assert_eq!(clip.mix.as_ref().unwrap().pan, -0.25);
+        assert_eq!(clip.asset, "aivFXpop");
+    }
+    assert_eq!(
+        p.assets.keys().filter(|id| id.starts_with("aivFX")).count(),
+        1
+    );
+}
+#[test]
+fn caption_phrases_and_suppression() {
+    for show in [true, false] {
+        let story = serde_json::json!({"title":"Speech","scenes":[{"duration":1,"captions":show,"layers":[],"audio":[{"asset":"speech","at":0.1,"text":"Here is a longer line of narration that needs a second caption."}]}]});
+        let p = aiv_compiler::story::compile(&story.to_string(), |_| Ok(fixture(1))).unwrap();
+        let s = &p.movie.scenes[0];
+        assert!(s.audio[0].mix.as_ref().unwrap().voice);
+        assert_eq!(s.nodes.len(), if show { 4 } else { 0 });
+        if show {
+            let a = s.nodes[1].span.as_ref().unwrap();
+            let b = s.nodes[3].span.as_ref().unwrap();
+            assert_eq!((a.start, a.end, b.start, b.end), (4800, 6000, 6000, 7200));
+        }
+    }
+}
+#[test]
+fn rejects_bad_audio_cues() {
+    use serde_json::json;
+    for q in [
+        json!({"sound":"boom"}),
+        json!({"asset":"../file"}),
+        json!({"sound":"pop","asset":"x"}),
+        json!({"sound":"wind","pan":1.1}),
+        json!({"sound":"click","duck":-0.1}),
+        json!({"sound":"pop","duck":0.2,"voice":true}),
+        json!({"asset":"x","loop":true,"offset":0.05}),
+        json!({"asset":"x","duration":1}),
+        json!({"sound":"click","count":33}),
+        json!({"sound":"wind","at":0,"beat":1}),
+        json!({"sound":"click","preset":"absent"}),
+        json!({"sound":"pop","beat":2}),
+        json!({"sound":"pop","every":0,"count":2}),
+        json!({"sound":"wind","fade":[1,1]}),
+        json!({"sound":"click","gain":5}),
+    ] {
+        assert!(audio_story(json!([q])).is_err(), "{q}");
+    }
+}
+#[test]
+fn portable_multitrack_round_trip() {
+    let p = aiv_compiler::story::compile(include_str!("../../../examples/radio.json"), |id| {
+        Ok(match id {
+            "gift" => include_bytes!("../../../examples/gift.wav").to_vec(),
+            "thanks" => include_bytes!("../../../examples/thanks.wav").to_vec(),
+            _ => panic!(),
+        })
+    })
+    .unwrap();
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("mix.aiv");
+    fs::write(&path, p.encode().unwrap()).unwrap();
+    let restored = aiv_compiler::open(&path).unwrap();
+    let mix = |p: &aiv_compiler::Project| {
+        let mut data = vec![];
+        write_wav(&p.movie, &p.assets, &mut data).unwrap();
+        data
+    };
+    assert!(mix(&p) == mix(&restored));
+}
+
+#[test]
+fn concurrent_narrators_use_separate_caption_rows() {
+    let p = audio_story(serde_json::json!([
+        {"asset":"a","text":"Hello"},
+        {"asset":"b","text":"Hi"}
+    ]))
+    .unwrap();
+    let nodes = &p.movie.scenes[0].nodes;
+    assert_ne!(nodes[1].center, nodes[3].center);
+}

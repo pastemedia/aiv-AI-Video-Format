@@ -52,6 +52,10 @@ jobs:
           target/release/aiv story examples/atlas.json --out titles.aiv --json
           target/release/aiv validate titles.aiv --strict --json
           target/release/aiv story examples/quick-title.json --out cards.aiv --json
+          target/release/aiv story examples/quick-audio.json --out pops.aiv --json
+          target/release/aiv story examples/radio.json --assets examples --out radio.aiv --json
+          target/release/aiv validate radio.aiv --strict --json
+          target/release/aiv render radio.aiv --out radio.wav
       - name: Desktop acceptance
         run: python3 tests/desktop_acceptance.py
       - name: Studio browser and independent file checks
@@ -92,7 +96,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.8'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.9'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -109,7 +113,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas}.{aiv,mp4} packages/
-          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* > SHA256SUMS)
+          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio}.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

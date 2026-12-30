@@ -262,9 +262,11 @@ pub(super) fn prepare(
             name(Some(alias), "", 0)?;
         }
     }
-    let mut bytes = 0;
+    let generated = sound::install(story, voices)?;
+    let mut bytes = voices.values().map(Vec::len).sum::<usize>();
     let mut resolve_voice = |alias: &str, voices: &mut Assets| -> Result<()> {
         name(Some(alias), "", 0)?;
+        ensure!(!generated.contains(alias), "reserved effect alias {alias}");
         ensure!(
             !story.art.iter().any(|a| a.id == alias) && rig::asset(alias).is_none(),
             "voice alias conflicts with artwork"
@@ -279,6 +281,15 @@ pub(super) fn prepare(
     };
     let mut actors = 0;
     for (si, scene) in story.scenes.iter_mut().enumerate() {
+        let titles = sound::prepare(
+            scene,
+            size,
+            &story.audio_presets,
+            story.bpm.unwrap_or(120.),
+            voices,
+            &mut resolve_voice,
+        )
+        .with_context(|| format!("scenes[{si}].audio"))?;
         for l in &mut scene.layers {
             if l.walk_path.is_none()
                 && l.reach.is_none()
@@ -300,7 +311,7 @@ pub(super) fn prepare(
             ensure!(len >= 16, "character needs at least 16 ms");
             path(l, len)?;
         }
-        direction::prepare(scene, size, |alias| {
+        direction::prepare(scene, size, titles, |alias| {
             resolve_voice(alias, voices)?;
             direction::envelope(&voices[alias])
         })

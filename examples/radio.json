@@ -1,0 +1,35 @@
+{
+  "title":"Star Radio","bpm":120,
+  "audioPresets":[
+    {"id":"air","gain":0.32,"duck":0.75,"fade":[0.22,0.4]},
+    {"id":"signal","gain":0.42,"pan":-0.6}
+  ],
+  "scenes":[{"duration":7,"background":"#101832",
+    "audio":[
+      {"sound":"wind","preset":"air","loop":true},
+      {"sound":"pop","preset":"signal","beat":0,"count":2},
+      {"asset":"gift","beat":2,"pan":-0.15,"text":"Pip, I saved this star for you."},
+      {"sound":"whoosh","preset":"signal","beat":6.75,"pan":0.35},
+      {"asset":"thanks","beat":8,"pan":0.15,"text":"For me? Wow. Thank you, Stella!"},
+      {"sound":"click","preset":"signal","pan":0.65,"beat":13.5}
+    ],
+    "layers":[
+      {"kind":"rect","size":[1280,720],"color":"#11152B","gradient":"#343360"},
+      {"kind":"circle","center":[920,329],"radius":245,"color":"#EC7365","gradient":"#FEBC76"},
+      {"kind":"circle","center":[920,329],"radius":211,"color":"#1D2240","beat":0.1},
+      {"kind":"circle","center":[920,329],"radius":183,"color":"#404169","beat":1},
+      {"kind":"circle","center":[920,329],"radius":181,"color":"#222546","beat":1},
+      {"kind":"circle","center":[920,329],"radius":148,"color":"#4D4875","beat":2},
+      {"kind":"circle","center":[920,329],"radius":146,"color":"#2B2950","beat":2},
+      {"kind":"star","size":[208,208],"center":[920,329],"color":"#FFF3BC","gradient":"#FFAD51","rotation":-14,"keys":[{"at":3.375,"rotation":0},{"at":4,"rotation":144},{"at":7,"rotation":162}]},
+      {"kind":"star","size":[28,28],"center":[798,221],"color":"#FC9780","beat":1},
+      {"kind":"star","size":[41,41],"center":[1050,422],"color":"#FD997C","beat":2},
+      {"kind":"star","size":[23,23],"center":[997,180],"color":"#FBE9B1","beat":8},
+      {"kind":"text","text":"S T A R   /   0 1","center":[315,145],"color":"#FF977A","font":24,"typography":{"tracking":4,"bold":true}},
+      {"kind":"text","text":"Star\nRadio","center":[315,335],"font":139,"color":"#FFF0CF","typography":{"align":"left","leading":1,"tracking":2,"bold":true,"reveal":"rise","seconds":0.6}},
+      {"kind":"pill","center":[315,530],"size":[365,2],"color":"#86819C"},
+      {"kind":"circle","center":[140,530],"radius":10,"color":"#FF856D","keys":[{"at":7,"center":[490,530]}]},
+      {"kind":"rect","center":[140,552],"size":[2,8],"color":"#A898AF","count":36,"step":[10,0]}
+    ]
+  }]
+}

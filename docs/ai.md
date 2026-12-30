@@ -472,3 +472,74 @@ For a working composition see [Field Atlas](../examples/atlas.json).
 - Add a scene `"grade":{"filter":"vintage","vignette":0.3,"grain":0.05}`.
   Choose noir, vintage, sunset or teal, or omit the filter. Exposure accepts
   −3 to 3 stops, contrast and saturation 0–3, vignette and grain 0–1.
+
+## Mix sound and time visuals
+
+For a first test, paste [Three pops](../examples/quick-audio.json) into
+**AI story**. This complete video needs no attachments.
+
+```json
+{
+  "title":"Three pops","bpm":120,
+  "audioPresets":[{"id":"soft","gain":0.4,"pan":-0.25}],
+  "scenes":[{"duration":2,
+    "audio":[{"sound":"pop","preset":"soft","beat":1,"count":3}],
+    "layers":[
+      {"kind":"circle","center":[430,360],"radius":80,"beat":1,"color":"#F28980"},
+      {"kind":"circle","center":[640,360],"radius":80,"beat":2,"color":"#FFC260"},
+      {"kind":"circle","center":[850,360],"radius":80,"beat":3,"color":"#45DACA"}
+    ]
+  }]
+}
+```
+
+Ask your model to use the same beat numbers for visual entrances and
+sound cues. Beat zero starts each scene. At 120 BPM, beats 1, 2 and 3
+occur at 0.5, 1 and 1.5 seconds. Set top-level `bpm` from 20 to 400
+(default 120). Fractional beats work. Use `beat` instead of `start` on
+a scene layer or component instance, and instead of `at` on a sound.
+The compiler rounds each event independently to the nearest millisecond.
+For repeated sounds set `count` and optionally `every` in beats (default 1).
+
+For narration, attach a 48 kHz mono or stereo PCM16 WAV. Tell the model
+the file alias, transcript and duration. Here is a scene audio array for
+a file named speech.wav.
+
+```json
+"audio": [
+  {"sound":"wind","loop":true,"gain":0.3,"duck":0.75,"fade":[0.2,0.3]},
+  {"asset":"speech","at":0.5,"text":"Welcome to the observatory."},
+  {"sound":"whoosh","beat":4,"pan":0.6,"gain":0.3}
+]
+```
+
+- Use one of `asset` (a local WAV alias without extension) or `sound`
+  (click, pop, whoosh or wind). AIV generates effects offline and embeds
+  each distinct sound once. To supply music, attach an authorized WAV.
+- Set `offset`, `duration` and `fade` in seconds. Fades are an in/out pair.
+  An omitted duration plays the remaining source up to the scene boundary.
+  With `loop:true`, the remaining source repeats until the duration or
+  scene ends. Explicit durations must fit. Allow 32 clips per scene,
+  including repeats, character voices and spoken dialogue.
+- `text` marks speech and produces editable caption layers. Longer transcripts
+  split at word boundaries into roughly 35-character lines with equal time
+  per line. Overlaps stack in up to nine rows. For precise timing, use
+  separate cues with offsets and durations. Supply the actual transcript.
+  AIV does not recognize speech. Use scene `captions:false` to hide captions.
+- Set `voice:true` for speech without captions. Character voices and voiced
+  dialogue already trigger ducking. A track with `duck:0.75` retains 25%
+  of its level throughout any active voice interval, including speech pauses.
+  Keep duck off voice tracks. Gain ranges from 0 to 4. Pan ranges from −1
+  (left) to 1 (right). Reduce gain if simultaneous sounds clip.
+- Define up to 64 named `audioPresets` with gain, pan, duck and fade.
+  Local attributes override preset values. The compiler expands presets
+  and beats into individual editable clips. Save JSON to reuse them.
+
+[Star Radio](../examples/radio.json) uses the bundled gift.wav and thanks.wav.
+From the repository root run
+
+```sh
+aiv story examples/radio.json --assets examples --out radio.aiv
+aiv render radio.aiv --out mix.wav
+aiv render radio.aiv --out radio.mp4
+```

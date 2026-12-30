@@ -51,6 +51,7 @@
           "hierarchy2d",
           "effects2d",
           "composite2d",
+          "mix_audio",
           "vector-styles",
           "timeline2"
         ]

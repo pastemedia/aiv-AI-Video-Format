@@ -28,7 +28,7 @@ dimension = number, "px" ;
 rate = integer, ["/", integer] ;
 id = letter, {letter | digit | "_" | "-"} ;
 color = "#", hex, hex, hex, hex, hex, hex ;
-clip = "Clip", id, "from", time, "to", time, ["offset", time], ["gain", number], ["fade", time, time], NL ;
+clip = "Clip", id, "from", time, "to", time, ["offset", time], ["gain", number], ["fade", time, time], ["mix", json_object], NL ;
 animate = ("Rotate" | "Scale" | "Opacity"), id, "from", number, "to", number,
           "from", time, "to", time, "ease", ("linear" | "smooth"), NL ;
 grade = "Grade:", json_object, NL ;

@@ -25,8 +25,9 @@ hello = sample.name == "hello.aiv"
 stella = sample.name == "stella.aiv"
 gift = sample.name == "gift.aiv"
 lanterns = sample.name == "lanterns.aiv"
+radio = sample.name == "radio.aiv"
 atlas = sample.name == "atlas.aiv"
-if video or story or flight or hello or stella or gift or lanterns or atlas:
+if video or story or flight or hello or stella or gift or lanterns or atlas or radio:
     source = sample.with_suffix(".txt")
 
 
@@ -68,6 +69,16 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
+if radio:
+    for name in ["quick-audio", "radio"]:
+        schema("story", json.loads((root / f"examples/{name}.json").read_bytes()))
+    assert "mix_audio" in manifest["required_features"]
+    scene = ir["movie"]["scenes"][0]
+    tracks = scene["audio"]
+    assert len(tracks) == 7 and tracks[0]["mix"]["duck"] == 0.75
+    assert tracks[0]["mix"]["loop"] and tracks[3]["mix"]["voice"]
+    assert tracks[2]["start"] == 24000 and tracks[3]["start"] == 48000
+    assert any(n["id"] == "subtitle2" for n in scene["nodes"])
 if atlas:
     for name in ["quick-title", "atlas"]:
         schema("story", json.loads((root / f"examples/{name}.json").read_bytes()))
@@ -121,7 +132,7 @@ if flight:
         descriptor = manifest["assets"][art["id"]]
         assert descriptor["mime"] == "image/svg+xml"
         assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
-if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift and not lanterns and not atlas:
+if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -151,6 +162,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story and not flight and not hello and not stella and not gift and not lanterns and not atlas:
+elif not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

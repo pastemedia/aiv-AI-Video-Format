@@ -1,0 +1,325 @@
+AIV 1.0
+Title: "Star Radio"
+Size: 1280x720
+FPS: 30
+Duration: 7000ms
+Scene scene1 from 0ms to 7000ms
+  Background: #101832
+  Clip aivFXwind from 0ms to 7000ms offset 0ms gain 0.32 fade 220ms 400ms mix {"pan":0.0,"duck":0.75,"voice":false,"loop":true}
+  Clip aivFXpop from 0ms to 150ms offset 0ms gain 0.42 fade 0ms 0ms mix {"pan":-0.6,"duck":0.0,"voice":false,"loop":false}
+  Clip aivFXpop from 500ms to 650ms offset 0ms gain 0.42 fade 0ms 0ms mix {"pan":-0.6,"duck":0.0,"voice":false,"loop":false}
+  Clip gift from 1000ms to 3385ms offset 0ms gain 1 fade 0ms 0ms mix {"pan":-0.15,"duck":0.0,"voice":true,"loop":false}
+  Clip aivFXwhoosh from 3375ms to 3975ms offset 0ms gain 0.42 fade 0ms 0ms mix {"pan":0.35,"duck":0.0,"voice":false,"loop":false}
+  Clip thanks from 4000ms to 6645ms offset 0ms gain 1 fade 0ms 0ms mix {"pan":0.15,"duck":0.0,"voice":true,"loop":false}
+  Clip aivFXclick from 6750ms to 6800ms offset 0ms gain 0.42 fade 0ms 0ms mix {"pan":0.65,"duck":0.0,"voice":false,"loop":false}
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #11152B
+    Gradient: #343360
+  End
+  Object layer2 circle
+    Center: 920,329
+    Radius: 245px
+    Color: #EC7365
+    Gradient: #FEBC76
+  End
+  Object layer3 circle
+    Center: 920,329
+    Radius: 211px
+    Color: #1D2240
+    Span: 50ms 7000ms
+  End
+  Object layer4 circle
+    Center: 920,329
+    Radius: 183px
+    Color: #404169
+    Span: 500ms 7000ms
+  End
+  Object layer5 circle
+    Center: 920,329
+    Radius: 181px
+    Color: #222546
+    Span: 500ms 7000ms
+  End
+  Object layer6 circle
+    Center: 920,329
+    Radius: 148px
+    Color: #4D4875
+    Span: 1000ms 7000ms
+  End
+  Object layer7 circle
+    Center: 920,329
+    Radius: 146px
+    Color: #2B2950
+    Span: 1000ms 7000ms
+  End
+  Object layer8 rect
+    Center: 920,329
+    Size: 208,208
+    Form: star
+    Color: #FFF3BC
+    Gradient: #FFAD51
+    Rotation: -14
+  End
+  Rotate layer8 from -14 to 0 from 0ms to 3375ms ease smooth
+  Rotate layer8 from 0 to 144 from 3375ms to 4000ms ease smooth
+  Rotate layer8 from 144 to 162 from 4000ms to 7000ms ease smooth
+  Object layer9 rect
+    Center: 798,221
+    Size: 28,28
+    Form: star
+    Color: #FC9780
+    Span: 500ms 7000ms
+  End
+  Object layer10 rect
+    Center: 1050,422
+    Size: 41,41
+    Form: star
+    Color: #FD997C
+    Span: 1000ms 7000ms
+  End
+  Object layer11 rect
+    Center: 997,180
+    Size: 23,23
+    Form: star
+    Color: #FBE9B1
+    Span: 4000ms 7000ms
+  End
+  Object layer12 text
+    Center: 315,145
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "S T A R   /   0 1"
+    FontSize: 24px
+    Color: #FF977A
+  End
+  Object layer13 text
+    Center: 315,335
+    Typography: {"tracking":2.0,"leading":1.0,"align":"left","bold":true,"italic":false,"reveal":"rise","seconds":0.6}
+    Text: "Star\nRadio"
+    FontSize: 139px
+    Color: #FFF0CF
+  End
+  Object layer14 rect
+    Center: 315,530
+    Size: 365,2
+    Form: pill
+    Color: #86819C
+  End
+  Object layer15 circle
+    Center: 140,530
+    Radius: 10px
+    Color: #FF856D
+  End
+  Move layer15 from 140,530 to 490,530 from 0ms to 7000ms ease smooth
+  Object layer16 rect
+    Center: 140,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_2 rect
+    Center: 150,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_3 rect
+    Center: 160,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_4 rect
+    Center: 170,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_5 rect
+    Center: 180,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_6 rect
+    Center: 190,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_7 rect
+    Center: 200,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_8 rect
+    Center: 210,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_9 rect
+    Center: 220,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_10 rect
+    Center: 230,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_11 rect
+    Center: 240,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_12 rect
+    Center: 250,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_13 rect
+    Center: 260,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_14 rect
+    Center: 270,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_15 rect
+    Center: 280,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_16 rect
+    Center: 290,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_17 rect
+    Center: 300,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_18 rect
+    Center: 310,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_19 rect
+    Center: 320,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_20 rect
+    Center: 330,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_21 rect
+    Center: 340,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_22 rect
+    Center: 350,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_23 rect
+    Center: 360,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_24 rect
+    Center: 370,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_25 rect
+    Center: 380,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_26 rect
+    Center: 390,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_27 rect
+    Center: 400,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_28 rect
+    Center: 410,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_29 rect
+    Center: 420,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_30 rect
+    Center: 430,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_31 rect
+    Center: 440,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_32 rect
+    Center: 450,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_33 rect
+    Center: 460,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_34 rect
+    Center: 470,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_35 rect
+    Center: 480,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object layer16_36 rect
+    Center: 490,552
+    Size: 2,8
+    Color: #A898AF
+  End
+  Object subtitlePlate1 rect
+    Center: 640,655.2
+    Size: 903.9974400000001,61.2
+    Form: pill
+    Color: #10182C
+    Span: 1000ms 3385ms
+    Opacity: 0.9
+  End
+  Object subtitle1 text
+    Center: 640,655.2
+    Text: "Pip, I saved this star for you."
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 1000ms 3385ms
+  End
+  Object subtitlePlate2 rect
+    Center: 640,655.2
+    Size: 903.9974400000001,61.2
+    Form: pill
+    Color: #10182C
+    Span: 4000ms 6645ms
+    Opacity: 0.9
+  End
+  Object subtitle2 text
+    Center: 640,655.2
+    Text: "For me? Wow. Thank you, Stella!"
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 4000ms 6645ms
+  End
+End

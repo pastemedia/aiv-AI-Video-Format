@@ -203,6 +203,53 @@
         ]
       },
       "maxItems": 64
+    },
+    "bpm": {
+      "type": "number",
+      "minimum": 20,
+      "maximum": 400
+    },
+    "audioPresets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+          },
+          "gain": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "duck": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "pan": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "fade": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "maxItems": 64
     }
   },
   "$defs": {
@@ -712,6 +759,11 @@
               "reveal"
             ]
           }
+        },
+        "beat": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 576000
         }
       },
       "oneOf": [
@@ -1352,6 +1404,116 @@
             }
           },
           "additionalProperties": false
+        },
+        "audio": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "asset": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+              },
+              "sound": {
+                "enum": [
+                  "click",
+                  "pop",
+                  "whoosh",
+                  "wind"
+                ]
+              },
+              "preset": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+              },
+              "voice": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "loop": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "beat": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 576000
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "offset": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "every": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 576000
+              },
+              "gain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "duck": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "pan": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "fade": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 86400
+                },
+                "maxItems": 2,
+                "minItems": 2
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "sound"
+                ]
+              },
+              {
+                "required": [
+                  "asset"
+                ]
+              }
+            ],
+            "not": {
+              "required": [
+                "at",
+                "beat"
+              ]
+            }
+          },
+          "maxItems": 32
         }
       },
       "dependentRequired": {

@@ -104,7 +104,10 @@ pub fn sources<'a>(
         }
         ensure!(
             clip.end > clip.start
-                && waves[&clip.asset].frames() >= clip.end - clip.start + clip.offset.unwrap_or(0),
+                && waves[&clip.asset].frames() > clip.offset.unwrap_or(0)
+                && (clip.mix.as_ref().is_some_and(|m| m.looping)
+                    || waves[&clip.asset].frames()
+                        >= clip.end - clip.start + clip.offset.unwrap_or(0)),
             "clip exceeds WAV duration: {}",
             clip.asset
         );
@@ -163,6 +166,8 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
             && tick >= s.start
         {
             let local = tick - s.start;
+            // A stateless envelope keeps playback, export and random seeks identical.
+            let mut envelope = None;
             for clip in &s.audio {
                 if !(clip.start..clip.end).contains(&local) {
                     continue;
@@ -177,8 +182,27 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
                     gain *= left as f64 / clip.fade_out as f64
                 }
                 let wave = &waves[&clip.asset];
+                let offset = clip.offset.unwrap_or(0);
+                let mut pos = i;
+                let mut pan = 0.;
+                if let Some(m) = &clip.mix {
+                    pan = m.pan;
+                    if m.looping {
+                        pos %= wave.frames() - offset;
+                    }
+                    if m.duck > 0. {
+                        let activity =
+                            *envelope.get_or_insert_with(|| voice_activity(&s.audio, local));
+                        gain *= 1. - m.duck * activity;
+                    }
+                }
                 for (c, v) in mix.iter_mut().enumerate() {
-                    *v += wave.sample((i + clip.offset.unwrap_or(0)) as usize, c) * gain;
+                    let balance = if c == 0 {
+                        1. - pan.max(0.)
+                    } else {
+                        1. + pan.min(0.)
+                    };
+                    *v += wave.sample((pos + offset) as usize, c) * gain * balance;
                 }
             }
         }
@@ -186,4 +210,19 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
             *out = v.round().clamp(-32768., 32767.) as i16;
         }
     }
+}
+
+// Ramp down over 30 ms before speech and recover over 180 ms after it.
+fn voice_activity(clips: &[aiv_ir::Clip], tick: u64) -> f64 {
+    clips
+        .iter()
+        .filter(|c| c.gain > 0. && c.mix.as_ref().is_some_and(|m| m.voice))
+        .map(|c| {
+            if tick < c.start {
+                1. - (c.start - tick) as f64 / 1440.
+            } else {
+                1. - tick.saturating_sub(c.end) as f64 / 8640.
+            }
+        })
+        .fold(0., f64::max)
 }

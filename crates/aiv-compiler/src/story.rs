@@ -3,6 +3,7 @@ mod direction;
 mod effects;
 mod motion;
 mod rig;
+mod sound;
 mod templates;
 use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
@@ -25,6 +26,9 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[serde(deny_unknown_fields)]
 struct Story {
     title: String,
+    bpm: Option<f64>,
+    #[serde(default, rename = "audioPresets")]
+    audio_presets: Vec<sound::Preset>,
     size: Option<[u32; 2]>,
     fps: Option<u32>,
     scenes: Vec<Scene>,
@@ -52,6 +56,10 @@ struct Scene {
     #[serde(default)]
     dialogue: Vec<direction::Line>,
     captions: Option<bool>,
+    #[serde(default)]
+    audio: Vec<sound::Cue>,
+    #[serde(skip)]
+    tracks: String,
     #[serde(default)]
     interactions: Vec<direction::Interaction>,
     #[serde(skip)]
@@ -113,6 +121,7 @@ struct Layer {
     blend: Option<String>,
     color: Option<String>,
     gradient: Option<String>,
+    beat: Option<f64>,
     start: Option<f64>,
     end: Option<f64>,
     rotation: Option<f64>,
@@ -495,6 +504,7 @@ fn source(
     let mut body = String::new();
     let mut clock = 0;
     templates::expand(story)?;
+    sound::timing(story)?;
     effects::prepare(story, size)?;
     motion::prepare(story, size, voices, load)?;
     rig::validate_components(&story.components)?;
@@ -547,8 +557,12 @@ fn source(
                 "transitionDuration requires transition"
             );
         }
+        body.push_str(&s.tracks);
         for (alias, start, end) in &s.clips {
-            writeln!(body, "  Clip {alias} from {start}ms to {end}ms")?;
+            writeln!(
+                body,
+                "  Clip {alias} from {start}ms to {end}ms mix {{\"voice\":true}}"
+            )?;
         }
         rig::emit(story, s, size, duration, &mut count, &mut body)
             .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;

@@ -1,0 +1,12 @@
+{
+  "title":"Three pops","bpm":120,
+  "audioPresets":[{"id":"soft","gain":0.4,"pan":-0.25}],
+  "scenes":[{"duration":2,
+    "audio":[{"sound":"pop","preset":"soft","beat":1,"count":3}],
+    "layers":[
+      {"kind":"circle","center":[430,360],"radius":80,"beat":1,"color":"#F28980"},
+      {"kind":"circle","center":[640,360],"radius":80,"beat":2,"color":"#FFC260"},
+      {"kind":"circle","center":[850,360],"radius":80,"beat":3,"color":"#45DACA"}
+    ]
+  }]
+}

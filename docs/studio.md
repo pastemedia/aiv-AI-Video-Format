@@ -66,7 +66,7 @@ inside a Rotate segment. This inserts the current value as a shared key.
 Drag its diamond in the Rotate lane to change the timing. Neighboring
 segments stay connected. Each smooth segment eases separately after a split.
 Drag either end of a layer or audio bar to trim to the project frame grid.
-Left trims on media advance the source offset. Trimming a graphic changes
+Left trims on non-looping media advance the source offset. Looping clips restart at their configured offset. Trimming a graphic changes
 its visibility while its animations keep their original scene timing.
 
 Add a scene directly after the first and select it. Choose dissolve, wipe,
@@ -188,3 +188,17 @@ Select the landscape to inspect its mask, clip and blend settings. A mask
 source contributes opacity to its targets. Remove the references before
 deleting the source. Save the storyboard JSON separately if you plan to
 generate more scenes from the same layout.
+
+## Mix the Star Radio demo
+
+Choose **AI story → Audio demo**, preview and apply. Click the first audio
+track name. **Loop source** repeats the wind. **Duck** is 0.75, so the
+wind drops to a quarter of its level during the two recordings. Try 0
+and compare playback. Use **Pan** to position the sound and **Apply audio**
+to update the source. Select a recording to inspect **Voice trigger**.
+
+Select a subtitle in the layer manager to edit its wording or trim its
+timeline bar. Captions are ordinary text and background layers after
+compilation. If you move a recording, move its captions too or adjust
+the cue in the storyboard and reapply. Export WAV for the stereo mix
+or MP4 for video with AAC audio.

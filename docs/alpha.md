@@ -38,8 +38,8 @@ MP4 export uses an external encoder. The player reads AIV directly.
 ## PCM extension in 0.2
 
 The optional pcm_audio feature adds scene-relative Clip instructions. Each
-clip uses an asset alias and a half-open interval. Source playback always
-starts at the first sample. Durations are rounded to ticks like Move.
+clip uses an asset alias and a half-open interval. Playback starts at the source offset,
+which defaults to the first sample. Durations are rounded to ticks like Move.
 Up to 32 clips per scene can overlap. The default linear gain is 1 and the
 allowed range is 0 to 4. Optional fade durations must fit together in the
 interval. A fade of N frames multiplies each frame by its zero-based distance
@@ -182,3 +182,25 @@ The storyboard compiler resolves templates before writing native source.
 
 See [the storyboard guide](ai.md#design-reusable-title-cards) for properties
 and [the expanded native source](../examples/output/atlas.txt) for syntax.
+
+## Audio mixing in desktop RC9
+
+The optional `mix_audio` feature extends `pcm_audio`. Append a JSON object
+after any offset, gain and fade arguments on the native clip line.
+
+```text
+Clip wind from 0s to 6s gain 0.4 fade 100ms 300ms mix {"loop":true,"duck":0.75}
+Clip talk from 1s to 3s mix {"voice":true,"pan":-0.2}
+```
+
+Missing flags default to false and missing numbers to zero. Loop the source
+from offset to its end. Apply fades to the full timeline interval. Positive
+pan attenuates left by the specified fraction. Negative pan attenuates right
+by its magnitude. Mono is duplicated before applying balance.
+
+Each nonzero-gain voice in the same scene triggers a linear envelope from
+zero 1440 samples before its start to one at its start, holding to the end
+and falling to zero over 8640 samples. The highest simultaneous envelope
+wins. Multiply each receiving clip by one minus its duck value times the
+envelope. A voice cannot duck itself. These functions depend only on the
+local sample index. Seeking requires no prior mixer state.

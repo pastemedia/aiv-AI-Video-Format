@@ -1,5 +1,8 @@
-Omega AIV Desktop 1.0 RC8 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, eleven compiled examples and guides.
+Omega AIV Desktop 1.0 RC9 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, twelve compiled examples and guides.
+Choose Audio demo for Star Radio. Mix PCM tracks, pan and loop clips,
+duck ambience during voices and time effects to visual beats. Captions
+use supplied transcript text. Studio does not transcribe recordings.
 Choose Title demo for Field Atlas. Reuse a scene with new text, animate
 the lettering, mask and clip artwork, blend layers and grade each shot.
 Choose Effects demo for Lantern Drift. The new storyboard tools include
@@ -10,7 +13,7 @@ mouth shapes and a tracking camera. Text-only lines animate silently.
 Choose Voice demo for a custom character with audio-driven lip sync, walking,
 eye tracking and two-link arm motion. Use a local 48 kHz PCM16 WAV for your own dialogue.
 Choose Character demo in AI story for a rigged SVG character, expressions,
-reusable scenery and two animated camera shots. Use RC8 to open these files.
+reusable scenery and two animated camera shots. Use RC9 to open these files.
 
 Use AI story in Studio to copy instructions into your preferred text model
 and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add images or WAV. Edit vector forms

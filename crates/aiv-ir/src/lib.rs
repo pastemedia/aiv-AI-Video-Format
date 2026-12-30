@@ -74,6 +74,17 @@ pub struct Clip {
     pub gain: f64,
     pub fade_in: u64,
     pub fade_out: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mix: Option<Mix>,
+}
+#[derive(Default, Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct Mix {
+    pub pan: f64,
+    pub duck: f64,
+    pub voice: bool,
+    #[serde(rename = "loop")]
+    pub looping: bool,
 }
 #[derive(Serialize, Debug)]
 pub struct Shadow {
