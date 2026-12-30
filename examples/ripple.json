@@ -1,0 +1,29 @@
+{
+  "title":"Ripple",
+  "fps":24,
+  "art":[
+    {"id":"rippleStarPin","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='19' fill='#302044'/><path fill='#FFDC77' d='M20 3L24 15L36 20L24 25L20 37L16 25L4 20L16 15Z'/></svg>"},
+    {"id":"rippleRidge","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 260'><path fill='#8D467B' d='M0 70L112 36L230 106L345 55L560 139L705 87L829 100L1012 24L1102 71L1280 12V260H0Z'/><path fill='#5B366D' d='M0 25Q234 106 304 171L560 107L741 156L910 101L1010 122L1280 60V260H0Z'/><path fill='#382C5A' d='M0 115Q260 181 380 190Q685 116 849 188Q1096 119 1280 99V260H0Z'/></svg>"}
+  ],
+  "characters":[
+    {"id":"Mira","human":{"hair":"bun","outfit":"jacket","shirt":"#FF704E","badge":"rippleStarPin","skin":"#B76D4A"}},
+    {"id":"Jay","human":{"hair":"curls","outfit":"hoodie","shirt":"#129FA2","glasses":"#232039","skin":"#FFD1A1","scarf":"#FFD569"}},
+    {"id":"Rue","human":{"hair":"bob","shirt":"#FFBF4C","skin":"#DF9265","badge":"rippleStarPin","pants":"#463052"}}
+  ],
+  "templates":[{"id":"dusk","layers":[
+    {"kind":"rect","size":[1280,720],"color":"#29204D","gradient":"#FF9074"},
+    {"kind":"circle","center":[640,405],"radius":324,"color":"#FC917A","opacity":0.23},
+    {"kind":"circle","center":[640,405],"radius":302,"color":"#FFDE92","gradient":"#FB6D64"},
+    {"kind":"image","asset":"rippleRidge","center":[640,378],"size":[1280,260]},
+    {"kind":"rect","center":[640,610],"size":[1280,220],"color":"#EE957C","gradient":"#903B6B"},
+    {"kind":"ellipse","center":[640,590],"size":[1120,136],"color":"#FBB288"},
+    {"kind":"ellipse","center":[640,590],"size":[1090,126],"color":"#DE746D"},
+    {"kind":"ellipse","center":[640,590],"size":[1060,118],"color":"#FFBF90"},
+    {"kind":"star","size":[17,17],"center":[160,134],"count":5,"step":[78,-16],"color":"#FFDF9B","preset":"pulse"},
+    {"kind":"star","size":[17,17],"center":[1120,134],"count":5,"step":[-78,-16],"color":"#FFDF9B","preset":"pulse"}
+  ]}],
+  "scenes":[
+    {"duration":3.6,"template":"dusk","choreography":{"cast":["Mira","Jay","Rue"],"moves":["sway","stretch"],"stagger":0.22,"camera":"sweep"}},
+    {"duration":4.4,"template":"dusk","transition":"dissolve","transitionDuration":0.25,"choreography":{"cast":["Mira","Jay","Rue"],"moves":["shrug","celebrate","bow"],"camera":"push"}}
+  ]
+}

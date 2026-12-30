@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.19
+
+Adds coordinated scene choreography with automatic casting, staggered
+starts, five moves and two camera presets. Adds four poses, face-mounted
+glasses, articulated scarves and custom badges. Includes Ripple in Studio
+and accepts projects compiled by RC18.
+
 ## 1.0.0-rc.18
 
 - Read RC17 files and report the compiler, required features and timeline

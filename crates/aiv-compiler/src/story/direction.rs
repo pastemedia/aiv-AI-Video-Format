@@ -50,6 +50,12 @@ enum Hand {
 #[serde(rename_all = "lowercase")]
 pub(super) enum Pose {
     Stand,
+    #[serde(rename = "leanLeft")]
+    LeanLeft,
+    #[serde(rename = "leanRight")]
+    LeanRight,
+    Shrug,
+    Stretch,
     Cheer,
     Crouch,
     Bow,
@@ -462,8 +468,20 @@ fn interactions(s: &mut Scene, middle: Point, duration: u64) -> Result<()> {
 }
 
 // [upper arm, forearm, leg, torso tilt, head tilt, vertical shift]
-fn joints(p: Pose) -> [f64; 6] {
+fn joints(p: Pose, side: usize) -> [f64; 6] {
     match p {
+        Pose::LeanLeft | Pose::LeanRight => {
+            let left = matches!(p, Pose::LeanLeft);
+            let tilt = if left { -1. } else { 1. };
+            let (upper, lower) = if (side == 0) == left {
+                (-96., -28.)
+            } else {
+                (-34., 94.)
+            };
+            [upper, lower, -17., tilt * 11., tilt * 16., 5.]
+        }
+        Pose::Shrug => [-51., -88., -6., 0., -12., 1.],
+        Pose::Stretch => [-156., -14., -5., 0., 4., 0.],
         Pose::Stand => [-20., 12., 0., 0., 0., 0.],
         Pose::Cheer => [-125., -35., -16., 0., -5., -8.],
         Pose::Crouch => [-57., 45., -55., 0., 7., 26.],
@@ -491,7 +509,7 @@ pub(super) fn direct(l: &Layer, parts: &mut Vec<Layer>, duration: u64) -> Result
             "beats need increasing times and pose or head"
         );
         if let Some(p) = b.pose {
-            poses.push((at, joints(p)));
+            poses.push((at, p));
         }
         if let Some(h) = b.head {
             heads.push((at, yaw(h)));
@@ -591,12 +609,12 @@ pub(super) fn direct(l: &Layer, parts: &mut Vec<Layer>, duration: u64) -> Result
                 _ => return None,
             })
         };
-        if let Some((angle, p)) = value(joints(l.pose.unwrap_or(Pose::Stand))) {
+        if let Some((angle, p)) = value(joints(l.pose.unwrap_or(Pose::Stand), side)) {
             part.rotation = Some(angle);
             part.center = Some(p);
             part.keys.clear();
             for &(t, pose) in &poses {
-                let (a, center) = value(pose).unwrap();
+                let (a, center) = value(joints(pose, side)).unwrap();
                 part.keys.push(Key {
                     center: Some(center),
                     ..rotation(t, a)

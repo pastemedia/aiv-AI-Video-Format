@@ -154,6 +154,22 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Direct a group in a single scene
+
+Open **AI story → Dance demo** for [Ripple](examples/ripple.json).
+The compiler stages the cast, fits expressions and joint movement into
+the scene, and animates the camera. Use this short project to start.
+
+```json
+{"title":"Finale","scenes":[{"duration":4,"choreography":{
+  "cast":["Mira","Jay"],"moves":["sway","celebrate","bow"],"stagger":0.18
+}}]}
+```
+
+[Watch the MP4](examples/output/ripple.mp4) · [Download AIV](examples/output/ripple.aiv) · [Choreography guide](docs/ai.md#choreography)
+
+![Ripple, three performers at sunset](examples/output/ripple.png)
+
 ## Long projects and recovery
 
 [Two hours of focus](examples/focus.json) uses two reusable templates across
@@ -168,7 +184,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 18** is available for testing. The format is
+**Desktop 1.0 release candidate 19** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -308,5 +324,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC18 reads the 0.1 through 0.5 samples and RC1–RC17 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC19 reads the 0.1 through 0.5 samples and RC1–RC18 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

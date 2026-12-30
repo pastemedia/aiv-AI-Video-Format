@@ -33,10 +33,11 @@ pub(super) fn expand(story: &mut Story) -> Result<()> {
     for (i, s) in story.scenes.iter_mut().enumerate() {
         ensure!(
             s.template.is_some()
+                || s.choreography.is_some()
                 || s.input_layers.is_some()
                 || s.environment.is_some()
                 || !s.carry.is_empty(),
-            "scenes[{i}] requires layers or template, environment or carry"
+            "scenes[{i}] requires layers or template, environment, choreography or carry"
         );
         s.layers = s.input_layers.take().unwrap_or_default();
         let Some(id) = &s.template else {

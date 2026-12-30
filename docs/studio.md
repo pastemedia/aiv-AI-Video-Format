@@ -230,6 +230,15 @@ recalculates impacts and splashes and replaces the timeline. Direct edits
 to the expanded keys affect only those keys. Undo restores the previous
 project in one step.
 
+## Stage a group
+
+Open **AI story → Dance demo**. Preview Ripple, then change the first
+scene's `stagger` to 0 to synchronize all three performers. Reorder the
+names in `cast` to switch places. Choose **Apply storyboard** to inspect
+the joint tracks, scarf and glasses in the generated source. Undo restores
+your previous project. Keep a copy of the storyboard JSON to revise the
+high-level moves later.
+
 ## Direct the Encore cast
 
 Open **AI story → Cast demo**. Preview and apply the storyboard.

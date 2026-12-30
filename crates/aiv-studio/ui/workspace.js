@@ -772,6 +772,7 @@ $("story").onclick = async () => {
   button(row, "Script demo", () =>
     loadStoryDemo("reunion", ["gift", "thanks"]),
   );
+  button(row, "Dance demo", () => loadStoryDemo("ripple", []));
   button(row, "Cast demo", () => loadStoryDemo("encore", []));
   button(row, "Physics demo", () => loadStoryDemo("tide", []));
   button(row, "World demo", () => loadStoryDemo("snowline", []));

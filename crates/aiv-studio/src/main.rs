@@ -183,6 +183,10 @@ impl Editor {
                     "application/json",
                     include_bytes!("../../../examples/reunion.json").to_vec(),
                 ),
+                "ripple.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/ripple.json").to_vec(),
+                ),
                 "encore.json" => (
                     "application/json",
                     include_bytes!("../../../examples/encore.json").to_vec(),

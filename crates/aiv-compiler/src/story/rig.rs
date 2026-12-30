@@ -42,6 +42,20 @@ struct CameraKey {
 }
 
 impl Camera {
+    pub(super) fn sweep([w, h]: [f64; 2], duration: f64) -> Self {
+        Self {
+            center: Some([0.46 * w, h / 2.]),
+            zoom: Some(1.1),
+            keys: vec![CameraKey {
+                at: duration,
+                center: Some([0.54 * w, h / 2.]),
+                zoom: None,
+                rotation: None,
+                ease: None,
+            }],
+            ..Default::default()
+        }
+    }
     pub(super) fn shot(center: [f64; 2], zoom: f64, push: Option<f64>) -> Self {
         let mut camera = Self {
             center: Some(center),

@@ -142,6 +142,18 @@
                   "jacket",
                   "hoodie"
                 ]
+              },
+              "glasses": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "scarf": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "badge": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
               }
             }
           }
@@ -408,7 +420,11 @@
                     "cheer",
                     "bow",
                     "crouch",
-                    "sit"
+                    "sit",
+                    "leanLeft",
+                    "leanRight",
+                    "stretch",
+                    "shrug"
                   ]
                 },
                 "head": {
@@ -998,7 +1014,11 @@
             "cheer",
             "bow",
             "crouch",
-            "sit"
+            "sit",
+            "leanLeft",
+            "leanRight",
+            "stretch",
+            "shrug"
           ]
         },
         "head": {
@@ -1034,7 +1054,11 @@
                   "cheer",
                   "bow",
                   "crouch",
-                  "sit"
+                  "sit",
+                  "leanLeft",
+                  "leanRight",
+                  "stretch",
+                  "shrug"
                 ]
               }
             },
@@ -2467,6 +2491,51 @@
             "dust",
             "clear"
           ]
+        },
+        "choreography": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cast",
+            "moves"
+          ],
+          "properties": {
+            "cast": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              }
+            },
+            "moves": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "enum": [
+                  "sway",
+                  "stretch",
+                  "shrug",
+                  "celebrate",
+                  "bow"
+                ]
+              }
+            },
+            "stagger": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "camera": {
+              "enum": [
+                "push",
+                "sweep"
+              ]
+            }
+          }
         }
       },
       "dependentRequired": {
@@ -2497,8 +2566,26 @@
           "required": [
             "carry"
           ]
+        },
+        {
+          "required": [
+            "choreography"
+          ]
         }
-      ]
+      ],
+      "not": {
+        "required": [
+          "camera",
+          "choreography"
+        ],
+        "properties": {
+          "choreography": {
+            "required": [
+              "camera"
+            ]
+          }
+        }
+      }
     },
     "artwork": {
       "type": "object",

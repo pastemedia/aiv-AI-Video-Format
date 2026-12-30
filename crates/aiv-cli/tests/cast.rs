@@ -138,3 +138,89 @@ fn rejects_bad_styles_and_cues() {
     v["characters"][0]["parts"] = json!({"head":"actor"});
     assert!(build(v).is_err());
 }
+
+fn dance() -> Value {
+    serde_json::from_str(include_str!("../../../examples/quick-dance.json")).unwrap()
+}
+#[test]
+fn canon_staggers_the_same_pose_and_resolves_camera() {
+    let mut v = dance();
+    v["scenes"][0]["duration"] = json!(2.5);
+    v["scenes"][0]["choreography"] =
+        json!({"cast":["Mira","Jay"],"moves":["sway"],"stagger":0.5,"camera":"sweep"});
+    let p = build(v).unwrap();
+    let s = &p.movie.scenes[0];
+    let arm = |who: &str, t: f64| {
+        pose(s, &format!("{who}__leftArm"), t).angle - pose(s, &format!("{who}__rightArm"), t).angle
+    };
+    assert!((arm("Mira", 0.5) - arm("Jay", 0.5)).abs() > 40.);
+    assert!((arm("Mira", 0.5) - arm("Jay", 1.)).abs() < 0.01);
+    assert!(pose(s, "Mira", 0.).joint[0] > pose(s, "Mira", 2.4).joint[0]);
+    assert_eq!(
+        s.nodes
+            .iter()
+            .filter(|n| n.id.ends_with("__leftShin"))
+            .count(),
+        2
+    );
+}
+#[test]
+fn dance_accessories_survive_offline_round_trip() {
+    let v = serde_json::from_str(include_str!("../../../examples/ripple.json")).unwrap();
+    let p = build(v).unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let file = temp.path().join("test.aiv");
+    std::fs::write(&file, p.encode().unwrap()).unwrap();
+    let copy = aiv_compiler::open(&file).unwrap();
+    assert_eq!(copy.source, p.source);
+    assert_eq!(copy.assets, p.assets);
+    for s in &copy.movie.scenes {
+        let node = |id: &str| s.nodes.iter().find(|n| n.id == id).unwrap();
+        assert_eq!(node("Jay__glasses").parent.as_deref(), Some("Jay__face"));
+        assert_eq!(node("Jay__fringe").parent.as_deref(), Some("Jay__scarf"));
+        assert!(!node("Jay__fringe").tracks.is_empty());
+        assert_eq!(node("Mira__badge").parent.as_deref(), Some("Mira__body"));
+    }
+    for t in [0., 3.7, 7.99] {
+        let draw = |p: &Project| {
+            aiv_render_cpu::render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap()
+        };
+        assert_eq!(draw(&p).data(), draw(&copy).data());
+    }
+}
+#[test]
+fn rejects_invalid_choreography_and_accessories() {
+    for (field, bad) in [
+        ("cast", json!([])),
+        ("cast", json!(["A", "A"])),
+        ("cast", json!(["A", "B", "C", "D", "E", "F", "G"])),
+        ("moves", json!([])),
+        ("moves", json!(["fly"])),
+        ("moves", json!(vec!["bow"; 17])),
+        ("stagger", json!(3.5)),
+        ("stagger", json!(-1)),
+        ("camera", json!("spin")),
+    ] {
+        let mut v = dance();
+        v["scenes"][0]["choreography"][field] = bad;
+        assert!(build(v).is_err(), "{field}");
+    }
+    let mut v = dance();
+    v["scenes"][0]["camera"] = json!({"zoom":1.2});
+    assert!(build(v).is_err());
+    for field in ["badge", "glasses", "scarf"] {
+        let mut v = dance();
+        v["characters"] = json!([{"id":"Mira","human":{(field):"missing"}}]);
+        assert!(build(v).is_err());
+    }
+}
+#[test]
+fn new_poses_also_work_on_explicit_character_layers() {
+    for pose in ["leanLeft", "leanRight", "stretch", "shrug"] {
+        let mut v = example();
+        let actor = &mut v["scenes"][0]["layers"][0];
+        actor.as_object_mut().unwrap().remove("action");
+        actor["pose"] = json!(pose);
+        build(v).unwrap();
+    }
+}

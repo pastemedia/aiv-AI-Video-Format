@@ -4,6 +4,46 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Choreography
+
+Ask a model for one scene with `duration` and `choreography`. This entire
+project needs no media files or explicit keyframes.
+
+```json
+{"title":"Take a bow","scenes":[{"duration":4,"background":"#FFD78F","choreography":{"cast":["Mira","Jay"],"moves":["sway","celebrate","bow"],"stagger":0.18,"camera":"push"}}]}
+```
+
+- List one to six distinct character IDs in `cast`, left to right.
+  The compiler makes a human for each undeclared name and keeps that
+  appearance across scenes. A top-level character definition takes priority.
+  Cast IDs become layer IDs, so keep them distinct from your other layers.
+- Supply one to sixteen `moves` in order. Repeat a name to repeat its motion.
+  Try `sway` for alternating reaches, `stretch` for a crouch and overhead
+  reach, `shrug` for a puzzled glance, `celebrate` for a cheer, or `bow`
+  for a presentation and nod. Each move returns to standing.
+- Omit `stagger` to move in sync. Otherwise each successive performer
+  starts that many seconds later. Budget at least 0.4 seconds per move plus
+  the stagger times the number of followers. Three performers with two
+  moves and a 0.2-second stagger need at least 1.2 seconds. All performers
+  get the same amount of motion time divided equally between moves.
+- Inside choreography, `camera` can be `push` for a gentle zoom or `sweep`
+  for a left-to-right pan. Omit it to supply your own scene camera.
+  Templates and scene layers can provide scenery behind the dancers.
+
+For individual performances, use `leanLeft`, `leanRight`, `stretch` and
+`shrug` anywhere a pose is accepted, including beats and routine steps.
+Use a human definition to add glasses and a scarf in six-digit hex colors.
+
+```json
+{"id":"Jay","human":{"hair":"curls","glasses":"#232039","scarf":"#FFD569"}}
+```
+
+The glasses follow the face. The scarf has two linked sections with a delayed
+swing. Set `human.badge` to an artwork ID for a 28×28 chest emblem.
+See [Ripple](../examples/ripple.json) for an inline SVG badge, sunset
+scenery and two camera moves. All graphics and motion compile into the
+same offline AIV format.
+
 ## Media libraries
 
 Attach a file named ride.mp4 using **AI story → Add media**. Tell the

@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cli = str(Path(tmp) / binary)
     for exe in (binary, studio):
         subprocess.run([str(Path(tmp) / exe), "--version"], cwd=tmp, check=True)
-    for project in ("sunrise", "replay", "focus"):
+    for project in ("sunrise", "replay", "focus", "ripple"):
         subprocess.run([cli, "validate", f"examples/output/{project}.aiv",
                         "--strict", "--json"], cwd=tmp, check=True)
     focus = "examples/output/focus.aiv"

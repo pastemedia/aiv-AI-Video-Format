@@ -1,5 +1,6 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
 mod acting;
+mod choreography;
 mod direction;
 mod directions;
 pub use directions::Plan;
@@ -70,6 +71,7 @@ struct Story {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    choreography: Option<choreography::Plan>,
     look: Option<String>,
     atmosphere: Option<visual::Air>,
     gravity: Option<f64>,
@@ -606,6 +608,7 @@ fn source(
     let mut body = String::new();
     let mut clock = 0;
     templates::expand(story)?;
+    choreography::prepare(story, size)?;
     sound::timing(story)?;
     world::prepare(story, size)?;
     visual::prepare(story, size)?;

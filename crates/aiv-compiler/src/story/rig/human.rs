@@ -24,6 +24,9 @@ pub(in crate::story) enum Outfit {
 #[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub(in crate::story) struct Style {
+    glasses: Option<String>,
+    scarf: Option<String>,
+    badge: Option<String>,
     skin: String,
     hair: Hair,
     hair_color: String,
@@ -35,6 +38,9 @@ pub(in crate::story) struct Style {
 impl Default for Style {
     fn default() -> Self {
         Self {
+            glasses: None,
+            scarf: None,
+            badge: None,
             skin: "#DE986E".into(),
             hair: Hair::Crop,
             hair_color: "#352036".into(),
@@ -64,6 +70,12 @@ impl Style {
         }
     }
     pub(in crate::story) fn validate(&self) -> Result<()> {
+        for c in self.glasses.iter().chain(&self.scarf) {
+            color(c)?;
+        }
+        if let Some(id) = &self.badge {
+            name(Some(id), "", 0)?;
+        }
         for v in [
             &self.skin,
             &self.hair_color,
@@ -213,6 +225,7 @@ pub(super) fn dress(
             _ => (),
         }
     }
+    accessories(style, duration, &mut extra, artwork);
     parts.extend(extra);
     for side in ["left", "right"] {
         let shin = parts
@@ -298,5 +311,82 @@ fn gait(actor: &Layer, sign: f64, duration: u64, leg: &mut Layer, shin: &mut Lay
                 ..Default::default()
             });
         }
+    }
+}
+
+// Attach artwork to the local joint so accessories follow turns and poses.
+fn accessories(style: &Style, duration: u64, extra: &mut Vec<Layer>, artwork: &mut Artwork) {
+    let item = |id: &str, parent: &str, center, size| Layer {
+        id: Some(id.into()),
+        kind: "image".into(),
+        parent: Some(parent.into()),
+        center: Some(center),
+        size: Some(size),
+        ..Default::default()
+    };
+    if let Some(color) = &style.glasses {
+        let mut glasses = item("glasses", "face", [0., 4.], [160., 64.]);
+        paint(
+            &mut glasses,
+            "160 64",
+            format!(
+                "<g stroke='{color}' stroke-width='5' fill='none'><circle cx='42' cy='32' r='29'/><circle cx='118' cy='32' r='29'/><path d='M71 29Q80 23 89 29M0 25L13 28M147 28L160 25'/></g>"
+            ),
+            artwork,
+        );
+        extra.push(glasses);
+    }
+    if let Some(alias) = &style.badge {
+        let mut badge = item("badge", "body", [28., -4.], [28., 28.]);
+        badge.asset = Some(alias.clone());
+        extra.push(badge);
+    }
+    if let Some(color) = &style.scarf {
+        // Two linked ribbons swing with a phase delay at the free end.
+        let steps = duration.div_ceil(180).clamp(1, 96);
+        for (i, (id, parent, anchor)) in [
+            ("scarf", "body", [-27., -43.]),
+            ("fringe", "scarf", [0., 43.]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut strip = item(id, parent, anchor, [26., 54.]);
+            strip.pivot = Some([0., -21.]);
+            let angle = |t: u64| {
+                let phase = std::f64::consts::TAU * t as f64 / 1300.;
+                if i == 0 {
+                    19. + 9. * phase.sin()
+                } else {
+                    -8. + 16. * (phase - 0.95).sin()
+                }
+            };
+            strip.rotation = Some(angle(0));
+            for k in 1..=steps {
+                let t = duration * k / steps;
+                strip.keys.push(Key {
+                    at: seconds(t),
+                    rotation: Some(angle(t)),
+                    ..Default::default()
+                });
+            }
+            paint(
+                &mut strip,
+                "26 54",
+                format!(
+                    "<path fill='{color}' d='M1 0H25V54L1 51Z'/><path fill='#FFFFFF' opacity='.36' d='M1 39L25 42V47L1 44Z'/>"
+                ),
+                artwork,
+            );
+            extra.push(strip);
+        }
+        let mut collar = item("collar", "body", [0., -45.], [112., 42.]);
+        paint(
+            &mut collar,
+            "112 42",
+            format!("<path fill='{color}' d='M2 3Q56 23 110 3L106 29Q50 50 6 29Z'/>"),
+            artwork,
+        );
+        extra.push(collar);
     }
 }
