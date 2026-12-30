@@ -1,0 +1,38 @@
+AIV 1.0
+Title: "Sound check"
+Size: 1280x720
+FPS: 30
+Duration: 3s
+Scene test from 0s to 3s
+  Background: #101E32
+  Object heading text
+    Text: "Audio sync check"
+    Center: 640, 138
+    FontSize: 58px
+    Color: #F0F5FC
+  End
+  Object line rect
+    Center: 640,360
+    Size: 960,4
+    Color: #567692
+  End
+  Object marker rect
+    Center: 640,360
+    Size: 6,190
+    Color: #39D6B3
+  End
+  Object dot circle
+    Center: 160,360
+    Radius: 32px
+    Color: #FFB950
+    Layer: 1
+  End
+  Move dot from 160,360 to 1120,360 from 0s to 3s ease linear
+  Object caption text
+    Text: "Listen for the click at the center line"
+    Center: 640,566
+    FontSize: 32px
+    Color: #BDCEDF
+  End
+  Clip click from 1500ms to 1550ms gain 0.7 fade 0ms 10ms
+End

@@ -1,4 +1,4 @@
-"""Independent structural check of the small, trusted sunrise fixture."""
+"""Independent structural check of the small, trusted sunrise and sync fixtures."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,9 +10,11 @@ import zstandard
 
 root = Path(__file__).resolve().parents[1]
 schemas = root / "spec/schemas"
-source = root / "examples/sunrise/video.txt"
+
 sample = Path(sys.argv[1]) if len(sys.argv)>1 else root / "examples/output/sunrise.aiv"
 data = sample.read_bytes()
+sync = sample.name == "sync.aiv"
+source = root / "examples" / ("sync" if sync else "sunrise") / "video.txt"
 
 
 def schema(name, value):
@@ -53,11 +55,19 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
-schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
+if not sync:
+    schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
 for asset in manifest["assets"].values():
     blob = b"".join(chunks[c] for c in asset["chunks"])
     assert sha256(blob).hexdigest() == asset["sha256"] and len(blob) == int(asset["bytes"])
-assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
-print("Sunrise verified:", len(entries), "chunks,", len(data), "bytes")
+if sync:
+    assert timeline == [{"id":"test", "start":"0", "end":"144000"}]
+    assert manifest["required_features"][-1] == "pcm_audio"
+    click = manifest["assets"]["click"]
+    assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
+    assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
+else:
+    assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
+print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

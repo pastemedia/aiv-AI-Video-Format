@@ -1,0 +1,9 @@
+[package]
+name = "aiv-audio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+aiv-ir = { path = "../aiv-ir" }

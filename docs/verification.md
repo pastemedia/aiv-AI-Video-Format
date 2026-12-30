@@ -24,3 +24,14 @@ invalid language, PNG aliases, font coverage and the CLI. To independently
 inspect the trusted sample, install Python packages jsonschema and zstandard,
 then run `python tests/check_sample.py`. This fixture checker is intentionally
 limited to small trusted files. Do not use it to validate untrusted media.
+
+## Audio milestone
+
+The 0.2 sync fixture uses a short synthetic noise impulse at frame 45.
+The 3-second WAV has 144,000 stereo frames and starts the click at frame
+72,000. FFprobe reported 90 video frames and both streams at 3.000 seconds.
+The first decoded AAC sample above magnitude 1000 occurred three samples
+early in the local FFmpeg test. Lossy audio can exhibit pre-echo and padding.
+Run `python tests/check_sample.py examples/output/sync.aiv` to verify the
+packaged data independently. The ten-minute test checks offline sample
+placement, not real-time playback drift.

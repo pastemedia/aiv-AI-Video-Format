@@ -17,3 +17,4 @@ aiv-assets = { path = "../aiv-assets" }
 aiv-render-cpu = { path = "../aiv-render-cpu" }
 serde_json.workspace = true
 tempfile.workspace = true
+aiv-audio = { path = "../aiv-audio" }

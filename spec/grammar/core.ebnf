@@ -2,7 +2,7 @@ document = "AIV", version, NL, header+, scene+, EOF ;
 header = "Title:", string, NL | "Size:", integer, "x", integer, NL
        | "FPS:", rate, NL | "Duration:", time, NL ;
 scene = "Scene", id, "from", time, "to", time, NL,
-        (background | object | move | note)*, "End", NL ;
+        (background | object | move | clip | note)*, "End", NL ;
 background = "Background:", color, NL ;
 object = "Object", id, ("circle" | "rect" | "text" | "image"), NL,
          property+, "End", NL ;
@@ -18,3 +18,4 @@ dimension = number, "px" ;
 rate = integer, ["/", integer] ;
 id = letter, {letter | digit | "_" | "-"} ;
 color = "#", hex, hex, hex, hex, hex, hex ;
+clip = "Clip", id, "from", time, "to", time, ["gain", number], ["fade", time, time], NL ;

@@ -17,13 +17,31 @@ pub fn bounded(path: &Path, max: usize) -> Result<Vec<u8>> {
     ensure!(data.len() <= max, "file budget exceeded");
     Ok(data)
 }
+fn load_assets(
+    movie: &Movie,
+    mut read: impl FnMut(&str, &str) -> Result<Vec<u8>>,
+) -> Result<Assets> {
+    let mut assets = resolve(movie, |n| read(n, "png"))?;
+    let mut total: usize = assets.values().map(Vec::len).sum();
+    for clip in movie.scenes.iter().flat_map(|s| &s.audio) {
+        if !assets.contains_key(&clip.asset) {
+            let wav =
+                read(&clip.asset, "wav").with_context(|| format!("missing WAV {}", clip.asset))?;
+            total += wav.len();
+            ensure!(total <= 128 * MIB, "asset budget exceeded");
+            assets.insert(clip.asset.clone(), wav);
+        }
+    }
+    aiv_audio::sources(movie, &assets)?;
+    Ok(assets)
+}
 pub fn compile(folder: &Path) -> Result<Project> {
     let source = String::from_utf8(bounded(&folder.join("video.txt"), 16 * MIB)?)?;
     let movie = aiv_language::parse(&source)?;
-    let assets = resolve(&movie, |name| {
+    let assets = load_assets(&movie, |name, ext| {
         let p = folder
             .join("assets")
-            .join(format!("{name}.png"))
+            .join(format!("{name}.{ext}"))
             .canonicalize()?;
         ensure!(p.starts_with(folder.canonicalize()?), "external asset");
         bounded(&p, 64 * MIB)
@@ -35,28 +53,46 @@ pub fn compile(folder: &Path) -> Result<Project> {
     })
 }
 impl Project {
-    fn parts(&self) -> Result<Vec<(&'static str, Vec<u8>)>> {
+    fn parts(&self, version: &str) -> Result<Vec<(&'static str, Vec<u8>)>> {
         let m = &self.movie;
+        let waves = aiv_audio::sources(m, &self.assets)?;
         let mut seen = BTreeMap::new();
         let mut assets = BTreeMap::new();
         let mut blobs = vec![];
         for (name, data) in &self.assets {
             let digest = hash(data);
             let font = name.starts_with('@');
-            let id = seen.entry((font, digest.clone())).or_insert_with(|| {
+            let mime = if font {
+                "font/ttf"
+            } else if waves.contains_key(name) {
+                "audio/wav"
+            } else {
+                "image/png"
+            };
+            let id = seen.entry((mime, digest.clone())).or_insert_with(|| {
                 blobs.push(("ASST", data.clone()));
                 (4 + blobs.len()).to_string()
             });
-            let mut descriptor = json!({"mime":if font{"font/ttf"}else{"image/png"},"chunks":[id],"sha256":digest,"bytes":data.len().to_string()});
-            if !font {
+            let mut descriptor =
+                json!({"mime":mime,"chunks":[id],"sha256":digest,"bytes":data.len().to_string()});
+            if let Some(w) = waves.get(name) {
+                descriptor["channels"] = json!(w.channels);
+                descriptor["sample_rate"] = json!(48000);
+                descriptor["duration_ticks"] = json!(w.frames().to_string());
+            } else if !font {
                 descriptor["size"] = json!(image_size(data)?)
             } else {
                 descriptor["license"] = json!("OFL-1.1")
             }
             assets.insert(name, descriptor);
         }
-        let build = json!({"compiler":env!("CARGO_PKG_VERSION"),"source_sha256":hash(self.source.as_bytes()),"assets_sha256":hash(&to_vec(&assets)?)});
-        let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":["omega-2d-alpha1"],"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
+        let build = json!({"compiler":version,"source_sha256":hash(self.source.as_bytes()),"assets_sha256":hash(&to_vec(&assets)?)});
+        let features = if waves.is_empty() {
+            vec!["omega-2d-alpha1"]
+        } else {
+            vec!["omega-2d-alpha1", "pcm_audio"]
+        };
+        let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
         let map: Vec<_> = m
             .scenes
             .iter()
@@ -75,7 +111,7 @@ impl Project {
         Ok(parts)
     }
     pub fn encode(&self) -> Result<Vec<u8>> {
-        pack(&self.parts()?)
+        pack(&self.parts(env!("CARGO_PKG_VERSION"))?)
     }
 }
 /// Alpha accepts the canonical output of this compiler. Rebuild semantic data
@@ -84,12 +120,13 @@ pub fn open(path: &Path) -> Result<Project> {
     let mut doc = Document::open(path)?;
     let manifest: Value = serde_json::from_slice(&doc.kind("MANF")?)?;
     ensure!(
-        manifest["required_features"] == json!(["omega-2d-alpha1"]),
+        manifest["required_features"] == json!(["omega-2d-alpha1"])
+            || manifest["required_features"] == json!(["omega-2d-alpha1", "pcm_audio"]),
         "unsupported feature set"
     );
     let source = String::from_utf8(doc.kind("SRCE")?)?;
     let movie = aiv_language::parse(&source)?;
-    let assets = resolve(&movie, |n| {
+    let assets = load_assets(&movie, |n, _| {
         doc.read(
             manifest["assets"][n]["chunks"][0]
                 .as_str()
@@ -101,7 +138,15 @@ pub fn open(path: &Path) -> Result<Project> {
         movie,
         assets,
     };
-    let parts = project.parts()?;
+    let version = manifest["build"]["compiler"]
+        .as_str()
+        .context("missing compiler version")?;
+    ensure!(
+        version == env!("CARGO_PKG_VERSION")
+            || (version == "0.1.0-alpha" && !aiv_audio::has_audio(&project.movie)),
+        "unsupported compiler version"
+    );
+    let parts = project.parts(version)?;
     for (i, (kind, bytes)) in parts.iter().enumerate() {
         let id = (i + 1).to_string();
         ensure!(

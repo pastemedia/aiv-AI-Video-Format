@@ -11,3 +11,4 @@ aiv-ir = { path = "../aiv-ir" }
 aiv-container = { path = "../aiv-container" }
 serde_json.workspace = true
 serde.workspace = true
+aiv-audio = { path = "../aiv-audio" }

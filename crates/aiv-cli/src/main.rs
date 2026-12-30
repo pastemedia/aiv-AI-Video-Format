@@ -97,23 +97,37 @@ fn video(p: &Project, size: [u32; 2], out: &Path) -> Result<()> {
     let temp = tempfile::Builder::new()
         .suffix(".mp4")
         .tempfile_in(out.parent().context("output directory")?)?;
-    let mut proc = Command::new("ffmpeg")
+    let mut ffmpeg = Command::new("ffmpeg");
+    ffmpeg.args([
+        "-v",
+        "error",
+        "-nostdin",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgba",
+        "-s",
+        &format!("{w}x{h}"),
+        "-r",
+        &format!("{a}/{b}"),
+        "-i",
+        "pipe:0",
+    ]);
+    let mut soundtrack = None;
+    if aiv_audio::has_audio(&p.movie) {
+        let mut audio = tempfile::Builder::new().suffix(".wav").tempfile()?;
+        aiv_audio::write_wav(&p.movie, &p.assets, &mut audio)?;
+        audio.flush()?;
+        ffmpeg.args(["-f", "wav", "-i"]).arg(audio.path()).args([
+            "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k",
+        ]);
+        soundtrack = Some(audio);
+    } else {
+        ffmpeg.arg("-an");
+    }
+    let mut proc = ffmpeg
         .args([
-            "-v",
-            "error",
-            "-nostdin",
-            "-y",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgba",
-            "-s",
-            &format!("{w}x{h}"),
-            "-r",
-            &format!("{a}/{b}"),
-            "-i",
-            "pipe:0",
-            "-an",
             "-c:v",
             "libx264",
             "-preset",
@@ -137,6 +151,7 @@ fn video(p: &Project, size: [u32; 2], out: &Path) -> Result<()> {
         Ok(())
     })();
     let status = proc.wait()?;
+    drop(soundtrack);
     result?;
     ensure!(status.success(), "ffmpeg failed");
     temp.as_file().sync_all()?;
@@ -160,14 +175,25 @@ fn run(action: Action) -> Result<()> {
         } => {
             aiv_language::id(&alias)?;
             let bytes = bounded(&file, 64 * MIB)?;
-            aiv_assets::image_size(&bytes)?;
+            let ext = if bytes.starts_with(b"RIFF") {
+                aiv_audio::parse(&bytes)?;
+                "wav"
+            } else {
+                aiv_assets::image_size(&bytes)?;
+                "png"
+            };
             let dir = project.join("assets");
             fs::create_dir_all(&dir)?;
             ensure!(
                 dir.canonicalize()?.starts_with(project.canonicalize()?),
                 "external directory"
             );
-            save(&dir.join(format!("{alias}.png")), &bytes, false)?;
+            let other = if ext == "wav" { "png" } else { "wav" };
+            ensure!(
+                !dir.join(format!("{alias}.{other}")).exists(),
+                "asset alias already in use"
+            );
+            save(&dir.join(format!("{alias}.{ext}")), &bytes, false)?;
         }
         Action::Compile {
             project,
@@ -258,8 +284,15 @@ fn run(action: Action) -> Result<()> {
                         false,
                     )?
                 }
+                Some("wav") if at.is_none() => {
+                    let mut wav =
+                        tempfile::NamedTempFile::new_in(out.parent().context("output directory")?)?;
+                    aiv_audio::write_wav(&p.movie, &p.assets, &mut wav)?;
+                    wav.as_file().sync_all()?;
+                    wav.persist_noclobber(out)?;
+                }
                 Some("mp4") if at.is_none() => video(&p, size, &out).context("render MP4")?,
-                _ => bail!("expected .png or .mp4 (omit --at for MP4)"),
+                _ => bail!("expected .png, .wav or .mp4 (use --at only for PNG)"),
             }
         }
         Action::Play { file } => {

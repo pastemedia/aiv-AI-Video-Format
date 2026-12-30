@@ -241,6 +241,7 @@ pub fn parse(src: &str) -> Result<Movie> {
                 background: 0,
                 nodes: vec![],
                 notes: vec![],
+                audio: vec![],
             };
             let mut bg = false;
             let mut moves = vec![];
@@ -252,7 +253,10 @@ pub fn parse(src: &str) -> Result<Movie> {
                     break;
                 }
                 let words: Vec<_> = s.split_whitespace().collect();
-                if kw(words[0], "object") {
+                if kw(words[0], "clip") {
+                    ensure!(sc.audio.len() < 32, "audio clip budget exceeded");
+                    sc.audio.push(clip(&words, end - start)?);
+                } else if kw(words[0], "object") {
                     ensure!(
                         words.len() == 3
                             && sc.nodes.len() < 10000
@@ -314,4 +318,37 @@ pub fn parse(src: &str) -> Result<Movie> {
         })
     })();
     result.with_context(|| format!("AIV-E001 line {line} column 1"))
+}
+
+fn clip(words: &[&str], duration: u64) -> Result<Clip> {
+    ensure!(
+        words.len() >= 6 && kw(words[2], "from") && kw(words[4], "to"),
+        "expected Clip asset from start to end"
+    );
+    let start = ticks(words[3])?;
+    let end = ticks(words[5])?;
+    ensure!(start < end && end <= duration, "clip outside scene");
+    let mut rest = &words[6..];
+    let mut gain = 1.;
+    if let [key, value, tail @ ..] = rest
+        && kw(key, "gain")
+    {
+        gain = number(value)?;
+        ensure!((0.0..=4.0).contains(&gain), "gain must be 0 to 4");
+        rest = tail;
+    }
+    let (fade_in, fade_out) = match rest {
+        [] => (0, 0),
+        [key, a, b] if kw(key, "fade") => (ticks(a)?, ticks(b)?),
+        _ => bail!("expected optional gain and fade durations"),
+    };
+    ensure!(fade_in + fade_out <= end - start, "fades exceed clip");
+    Ok(Clip {
+        asset: id(words[1])?,
+        start,
+        end,
+        gain,
+        fade_in,
+        fade_out,
+    })
 }

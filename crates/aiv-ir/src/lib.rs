@@ -16,6 +16,17 @@ pub struct Scene {
     pub background: u32,
     pub nodes: Vec<Node>,
     pub notes: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub audio: Vec<Clip>,
+}
+#[derive(Serialize, Debug)]
+pub struct Clip {
+    pub asset: String,
+    pub start: u64,
+    pub end: u64,
+    pub gain: f64,
+    pub fade_in: u64,
+    pub fade_out: u64,
 }
 #[derive(Serialize, Debug)]
 pub struct Node {

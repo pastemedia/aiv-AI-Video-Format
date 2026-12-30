@@ -191,6 +191,47 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "audio": {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "fade_in": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "fade_out": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "asset": {
+                      "type": "string"
+                    },
+                    "gain": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end",
+                    "fade_in",
+                    "fade_out",
+                    "asset",
+                    "gain"
+                  ]
+                }
               }
             }
           }

@@ -25,6 +25,8 @@ jobs:
           target/release/aiv validate examples/output/sunrise.aiv --strict
           target/release/aiv edit sunrise.aiv --patch examples/sunrise/red.json --out red.aiv
           target/release/aiv validate red.aiv --strict
+          target/release/aiv validate examples/output/sync.aiv --strict
+          target/release/aiv render examples/output/sync.aiv --out mix.wav
       - uses: actions/upload-artifact@v6
         with:
           name: omega-aiv-${{ matrix.os }}
@@ -45,7 +47,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0-alpha'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.2.0-alpha'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -62,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/sunrise.{aiv,mp4} packages/
-          (cd packages && sha256sum Omega-AIV-* sunrise.* > SHA256SUMS)
+          cp examples/output/{sunrise,sync}.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

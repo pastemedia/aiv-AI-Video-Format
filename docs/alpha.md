@@ -1,6 +1,6 @@
 # Alpha developer reference
 
-The CLI joins seven Cargo crates. aiv-language parses UTF-8 into aiv-ir types.
+The CLI joins eight Cargo crates. aiv-language parses UTF-8 into aiv-ir types.
 aiv-assets resolves PNG aliases and selects fonts. aiv-compiler builds the
 manifest, time map and scene representation. aiv-container serializes the
 chunks. aiv-render-cpu evaluates arbitrary frame times and rasterizes glyph
@@ -34,5 +34,26 @@ token by scene and object ID. Changing the source invalidates older patches.
 
 FFmpeg receives raw RGBA frames over stdin with an exact rational rate.
 Preview uses a temporary file and can take as long as export. This build
-does not include audio, general video import, arbitrary SVG, hardware
+does not include live device mixing, general video import, arbitrary SVG, hardware
 acceleration, an incremental cache or a native playback scheduler.
+
+## PCM extension in 0.2
+
+The optional pcm_audio feature adds scene-relative Clip instructions. Each
+clip uses an asset alias and a half-open interval. Source playback always
+starts at the first sample. Durations are rounded to ticks like Move.
+Up to 32 clips per scene can overlap. The default linear gain is 1 and the
+allowed range is 0 to 4. Optional fade durations must fit together in the
+interval. A fade of N frames multiplies each frame by its zero-based distance
+from the corresponding edge divided by N, capped at 1. Sum in floating point,
+round and saturate once to signed 16-bit stereo. Mono maps to both channels.
+Silent gaps produce zero samples. Audio-free projects omit the feature and
+the audio array. The WAV renderer requires one or more clips.
+
+The decoder accepts RIFF/WAVE format 1, 16-bit little-endian PCM at 48 kHz
+with one or two channels. The entire imported file is preserved in ASST.
+A WAV shares the asset alias namespace with images. Audio descriptors include
+channels, sample_rate and duration_ticks. Each PCM frame is exactly one tick.
+WAV output uses a 32-bit RIFF size and a 4096-frame write buffer. MP4 export
+with audio uses a temporary uncompressed stereo WAV and the FFmpeg AAC
+encoder, so reserve about 11 MiB of temporary storage per minute.

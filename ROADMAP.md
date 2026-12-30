@@ -2,7 +2,7 @@
 
 - M0–M5 · Alpha foundation, native container, language, renderer, packaging
   and offline demo. Complete two-machine Windows acceptance and parser fuzzing.
-- M6 · PCM audio, restricted SVG, affine transforms, richer diagnostics,
+- M6 · PCM mixing and export shipped in 0.2. Remaining work includes device playback, restricted SVG, affine transforms, richer diagnostics,
   incremental builds, bounded decoding and complete Core2D conformance.
 - M7 · Native Windows player, audio clock, accessible transport, installer,
   low-memory mode and independent playback benchmarks.

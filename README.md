@@ -53,6 +53,27 @@ then opens FFplay. Space pauses and the arrow keys seek. No external encoder is
 needed for compilation, validation or PNG frames. MP4 output requires even
 dimensions. Use trusted sample files only in this experimental build.
 
+## Sound check
+
+[Watch the sync demo](examples/output/sync.mp4) · [Open the audio project](examples/output/sync.aiv) · [Read the source](examples/sync/video.txt)
+
+The click should coincide with the dot crossing the center line at 1.5 seconds.
+Try these commands from the repository or an extracted release.
+
+```sh
+aiv compile examples/sync --out check.aiv
+aiv render check.aiv --out mix.wav
+aiv render check.aiv --out check.mp4
+aiv extract check.aiv --asset click --out original.wav
+```
+
+To use your own recording, import a 48 kHz PCM16 mono or stereo WAV with
+`aiv import voice.wav --as voice --project morning`. Inside a scene, use
+`Clip voice from 1s to 3s gain 0.8 fade 20ms 100ms` to mix the first two
+seconds of the recording. The scene and recording must be long enough.
+Audio-only WAV export runs offline without FFmpeg. Video with audio uses
+FFmpeg with libx264 and AAC.
+
 ## Add an image
 
 Run `aiv import logo.png --as logo --project morning` and insert these lines
@@ -73,6 +94,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Only files matching this compiler's canonical metadata, font set and IR are
-supported. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Version 0.2 also reads the original silent 0.1 files. The 0.1 reader cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

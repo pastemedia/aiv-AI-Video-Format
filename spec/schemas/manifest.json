@@ -34,8 +34,14 @@
       "type": "string"
     },
     "required_features": {
-      "const": [
-        "omega-2d-alpha1"
+      "enum": [
+        [
+          "omega-2d-alpha1"
+        ],
+        [
+          "omega-2d-alpha1",
+          "pcm_audio"
+        ]
       ]
     },
     "timebase": {
@@ -109,7 +115,8 @@
           "mime": {
             "enum": [
               "font/ttf",
-              "image/png"
+              "image/png",
+              "audio/wav"
             ]
           },
           "chunks": {
@@ -126,6 +133,35 @@
           "bytes": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "if": {
+          "properties": {
+            "mime": {
+              "const": "audio/wav"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "duration_ticks",
+            "channels",
+            "sample_rate"
+          ],
+          "properties": {
+            "duration_ticks": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "channels": {
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "sample_rate": {
+              "const": 48000
+            }
           }
         }
       }
