@@ -1,6 +1,13 @@
 //! A small, offline direction language. Only closed sets of keywords are repaired.
 use super::*;
+mod cast;
 mod narrative;
+pub(super) fn is_cast(lines: &str) -> bool {
+    lines
+        .split_whitespace()
+        .next()
+        .is_some_and(|w| w.eq_ignore_ascii_case("cast"))
+}
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -289,11 +296,12 @@ pub(super) fn plan(
     recipes: BTreeMap<String, String>,
     size: [u32; 2],
 ) -> Result<Plan> {
+    let script = is_cast(lines);
     let prose = lines
         .split_whitespace()
         .next()
         .is_some_and(|w| w.eq_ignore_ascii_case("in"));
-    if prose {
+    if prose || script {
         ensure!(recipes.is_empty(), "recipes require Scene directions");
     }
     ensure!(recipes.len() <= 32, "maximum 32 recipes");
@@ -326,7 +334,7 @@ pub(super) fn plan(
     }
     let mut reader = Reader::default();
     let mut shots: Vec<Shot> = vec![];
-    if !prose {
+    if !prose && !script {
         for (i, line) in lines.lines().enumerate() {
             let line = line.trim();
             if line.is_empty() {
@@ -370,7 +378,9 @@ pub(super) fn plan(
         serde_json::from_value(obj.remove("characters").unwrap_or(json!([])))?;
     let mut envs: Vec<Value> = vec![];
     let mut notes = vec![];
-    let scenes: Vec<_> = if prose {
+    let scenes: Vec<_> = if script {
+        cast::expand(lines, size, &mut reader, &mut envs, &mut notes)?
+    } else if prose {
         narrative::expand(
             lines,
             size.map(f64::from),

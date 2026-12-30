@@ -4027,14 +4027,53 @@
               "minItems": 1,
               "maxItems": 8,
               "items": {
-                "enum": [
-                  "meet",
-                  "talk",
-                  "pass",
-                  "react",
-                  "handshake",
-                  "part",
-                  "wait"
+                "oneOf": [
+                  {
+                    "enum": [
+                      "meet",
+                      "talk",
+                      "pass",
+                      "react",
+                      "handshake",
+                      "part",
+                      "wait"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "speaker",
+                      "text"
+                    ],
+                    "properties": {
+                      "speaker": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "emotion": {
+                        "enum": [
+                          "neutral",
+                          "happy",
+                          "blink",
+                          "surprised",
+                          "sad",
+                          "talk",
+                          "angry",
+                          "wink",
+                          "laugh",
+                          "curious",
+                          "sleepy"
+                        ]
+                      }
+                    }
+                  }
                 ]
               }
             },
@@ -4177,6 +4216,31 @@
               "choreography": false,
               "ensemble": false,
               "carry": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "sequence"
+            ],
+            "properties": {
+              "sequence": {
+                "properties": {
+                  "actions": {
+                    "contains": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "dialogue": {
+                "maxItems": 0
+              }
             }
           }
         }

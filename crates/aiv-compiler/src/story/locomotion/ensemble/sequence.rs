@@ -9,7 +9,29 @@ pub(in crate::story) struct Plan {
     resume: bool,
     object: Option<String>,
     owner: Option<String>,
-    actions: Vec<Beat>,
+    actions: Vec<CueLine>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum CueLine {
+    Action(Beat),
+    Speech {
+        speaker: String,
+        text: String,
+        emotion: Option<String>,
+    },
+}
+impl CueLine {
+    fn weight(&self) -> u64 {
+        match self {
+            Self::Action(_) => 1600,
+            Self::Speech { text, .. } => speech_ms(text),
+        }
+    }
+}
+pub(in crate::story) fn speech_ms(text: &str) -> u64 {
+    (text.chars().count() as u64 * 70 + 500).clamp(1500, 9000)
 }
 #[derive(Deserialize, Copy, Clone, PartialEq)]
 #[serde(rename_all = "lowercase")]
@@ -100,7 +122,7 @@ impl Plan {
                 cast,
                 object,
                 owner,
-                close: self.actions[0] != Meet,
+                close: !matches!(self.actions[0], CueLine::Action(Meet)),
                 floor: s.floor.unwrap_or(h * 0.83),
             }
         };
@@ -122,7 +144,72 @@ impl Plan {
             ..Default::default()
         });
         let mut object = memory.object.clone();
-        for (j, beat) in self.actions.into_iter().enumerate() {
+        let weighted = self
+            .actions
+            .iter()
+            .any(|a| matches!(a, CueLine::Speech { .. }));
+        ensure!(
+            !weighted || s.dialogue.is_empty(),
+            "sequence speech replaces scene dialogue"
+        );
+        let total = self.actions.iter().map(CueLine::weight).sum::<u64>();
+        let mut cursor = 0;
+        for (j, cue) in self.actions.into_iter().enumerate() {
+            let start = duration * cursor / total;
+            cursor += cue.weight();
+            let end = duration * cursor / total;
+            let time = |k: u64| {
+                if weighted {
+                    start + (end - start) * k / TICKS
+                } else {
+                    duration * (j as u64 * TICKS + k) / (n * TICKS)
+                }
+            };
+            let (beat, speaking) = match cue {
+                CueLine::Action(b) => (b, None),
+                CueLine::Speech {
+                    speaker,
+                    text,
+                    emotion,
+                } => {
+                    let index = memory
+                        .cast
+                        .iter()
+                        .position(|name| name == &speaker)
+                        .context("sequence speaker must belong to cast")?;
+                    ensure!(
+                        (1..=120).contains(&text.chars().count()) && !text.trim().is_empty(),
+                        "use 1–120 characters of dialogue"
+                    );
+                    let mood = emotion.unwrap_or_else(|| "neutral".into());
+                    ensure!(
+                        rig::FACES.contains(&mood.as_str()),
+                        "unknown sequence emotion {mood}"
+                    );
+                    let actor = &mut actors[index];
+                    if start == 0 {
+                        actor.expression = Some(mood)
+                    } else {
+                        actor.expressions.push(rig::Expression {
+                            at: start as f64 / 1000.,
+                            name: mood,
+                        });
+                    }
+                    actor.expressions.push(rig::Expression {
+                        at: time(15) as f64 / 1000.,
+                        name: "happy".into(),
+                    });
+                    s.dialogue.push(direction::Line {
+                        speaker,
+                        text,
+                        voice: None,
+                        phonemes: None,
+                        at: Some(start as f64 / 1000.),
+                        duration: Some((time(15) - start) as f64 / 1000.),
+                    });
+                    (Talk, Some(index))
+                }
+            };
             ensure!(beat != Pass || object.is_some(), "pass requires an object");
             ensure!(
                 beat != Handshake || object.is_none(),
@@ -134,7 +221,7 @@ impl Plan {
                 _ => memory.close,
             };
             let moving = close != memory.close;
-            let time = |k: u64| duration * (j as u64 * TICKS + k) / (n * TICKS);
+
             use rig::coverage::Shot;
             match beat {
                 Pass | Handshake => {
@@ -206,7 +293,9 @@ impl Plan {
                             reach(&mut p, dir, [108., 22. + 10. * (4. * PI * u).sin()], grip);
                         }
                         Talk | React => {
-                            let phase = if beat == Talk {
+                            let phase = if let Some(index) = speaking {
+                                if index == i { t } else { 0. }
+                            } else if beat == Talk {
                                 (2. * t - i as f64).clamp(0., 1.)
                             } else {
                                 (2. * t - if holder { 0. } else { 0.75 }).clamp(0., 1.)

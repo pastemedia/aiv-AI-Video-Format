@@ -1,0 +1,86 @@
+{
+  "characters": [],
+  "environments": [
+    {
+      "id": "setting_harbor_sunset",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_mountains_night",
+      "landscape": "mountains",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 9.09,
+      "environment": "setting_harbor_sunset",
+      "layers": [
+        {
+          "color": "#FFF28D",
+          "gradient": "#FFA120",
+          "id": "parcel",
+          "kind": "star",
+          "size": [
+            79.68,
+            79.68
+          ]
+        }
+      ],
+      "sequence": {
+        "actions": [
+          "meet",
+          {
+            "emotion": "curious",
+            "speaker": "Nia",
+            "text": "Remember our first voyage?"
+          },
+          {
+            "emotion": "sad",
+            "speaker": "Bo",
+            "text": "I lost my lucky star."
+          },
+          "pass",
+          "react"
+        ],
+        "cast": [
+          "Nia",
+          "Bo"
+        ],
+        "object": "parcel",
+        "owner": "Nia"
+      }
+    },
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 5.96,
+      "environment": "setting_mountains_night",
+      "sequence": {
+        "actions": [
+          {
+            "emotion": "surprised",
+            "speaker": "Bo",
+            "text": "You kept it all this time?"
+          },
+          {
+            "emotion": "happy",
+            "speaker": "Nia",
+            "text": "It always points home."
+          },
+          "part"
+        ],
+        "continue": true
+      }
+    }
+  ],
+  "title": "Keepsake"
+}

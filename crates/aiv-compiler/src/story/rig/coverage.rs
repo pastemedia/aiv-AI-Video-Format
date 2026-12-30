@@ -90,6 +90,7 @@ pub(in crate::story) fn prepare(
     };
     let duration = ms(scene.duration)?;
     let mut cues = std::mem::take(&mut scene.cuts);
+    let staged = cues.len();
     let mut actors = vec![];
     for (i, l) in scene
         .layers
@@ -138,7 +139,12 @@ pub(in crate::story) fn prepare(
         }
         // In a two-person exchange a substantial pause belongs to the listener.
         let next = lines.get(j + 1).map_or(duration, |line| line.0);
-        if next >= end + hold {
+        // A scripted entrance or departure needs the full frame. Do not
+        // cut to a listener just before the actors start moving.
+        let moving = cues[..staged]
+            .iter()
+            .any(|&(t, shot)| shot == Wide && (end..end + hold).contains(&t));
+        if next >= end + hold && !moving {
             if actors.len() == 2 {
                 let listener = if actors[0] == i { actors[1] } else { actors[0] };
                 cues.push((end, Face(listener, true)));

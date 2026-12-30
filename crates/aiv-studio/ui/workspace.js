@@ -576,7 +576,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach images, silent video layers or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech. Try Use directions with “In the forest, Mira walks right and Jay waits. Then Jay waves.”",
+    "Attach images, silent video layers or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech or a script starting with “Cast Nia and Bo”. Try Use directions with “In the forest, Mira walks right and Jay waits. Then Jay waves.”",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -603,7 +603,8 @@ $("story").onclick = async () => {
     const screenplay = brief.value.trim();
     if (!screenplay)
       return message("Enter dialogue in Video brief first.", true);
-    reply.value = JSON.stringify({ title: "Screenplay", screenplay }, null, 2);
+    const script = /^cast\s/i.test(screenplay) ? { directions: screenplay } : { screenplay };
+    reply.value = JSON.stringify({ title: "Screenplay", ...script }, null, 2);
     reply.oninput();
   });
   button(tools, "Add media", () => upload.click(), "Image");
@@ -766,6 +767,7 @@ $("story").onclick = async () => {
     reply.oninput();
   }
   button(row, "Media demo", () => loadStoryDemo("replay", [], ["ride"]));
+  button(row, "Cast script demo", () => loadStoryDemo("keepsake", []));
   button(row, "Auto camera demo", () => loadStoryDemo("glow", []));
   button(row, "Sequence demo", () => loadStoryDemo("relay", []));
   button(row, "Ensemble demo", () => loadStoryDemo("together", []));

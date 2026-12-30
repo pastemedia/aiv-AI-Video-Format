@@ -40,7 +40,7 @@ enum Action {
         /// Print a complete example storyboard.
         #[arg(long,conflicts_with_all=["file","out","json"])]
         example: bool,
-        /// Write .aiv, editable .txt or expanded .json for directions.
+        /// Write .aiv, editable .txt or expanded .json for directions and Cast scripts.
         #[arg(long)]
         out: Option<PathBuf>,
         /// Return a JSON validation result instead of printing source.
@@ -208,7 +208,7 @@ fn run(action: Action) -> Result<()> {
                     Some("json") => save(
                         &dest,
                         plan.as_ref()
-                            .context(".json output requires directions")?
+                            .context(".json output requires directions or a Cast script")?
                             .storyboard
                             .as_bytes(),
                         false,

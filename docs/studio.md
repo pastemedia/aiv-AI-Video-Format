@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Compile a Cast script
+
+Choose **AI story → Cast script demo → Preview**. Use **Expand scenes**
+to inspect the generated sequence and **Restore directions** to return
+to the compact version. To start from plain text, paste the contents of
+[keepsake.cast](../examples/keepsake.cast) into **Video brief**, choose
+**Use script**, then preview. Keep the script for later revisions.
+
 ## Automatic camera shots
 
 Choose **AI story → Auto camera demo → Preview**. Scrub to two seconds

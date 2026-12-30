@@ -541,6 +541,14 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
     } else {
         text
     };
+    // Plain Cast scripts and JSON directions share the same parser and plan.
+    let wrapped;
+    let text = if directions::is_cast(text) {
+        wrapped = serde_json::json!({"title":"Screenplay","directions":text}).to_string();
+        &wrapped
+    } else {
+        text
+    };
     let mut story: Story = serde_json::from_str(text).context("storyboard JSON")?;
     if let Some(lines) = story.directions.take() {
         ensure!(

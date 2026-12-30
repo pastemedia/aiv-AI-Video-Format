@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.37
+
+Adds plain-text Cast scripts, timed dialogue in action sequences and
+editable scene expansion. Keeps the full cast in view when actors part.
+Includes Keepsake in Studio and accepts RC36 projects.
+
 ## 1.0.0-rc.36
 
 Adds automatic camera shots for dialogue, expression changes and handoffs

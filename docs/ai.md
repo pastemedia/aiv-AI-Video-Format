@@ -4,6 +4,64 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Write a Cast script
+
+In Studio, paste the following lines into **Video brief**, then choose
+**Use script → Preview**. A model can generate this plain text directly.
+Action phrases use a small English vocabulary. Automatic captions use the
+default Latin font. Unsupported characters produce a missing glyph error.
+
+```text
+Cast Nia and Bo
+Scene harbor at sunset
+They meet.
+Nia (curious): Remember our first voyage?
+Bo (sad): I lost my lucky star.
+Nia gives Bo a star.
+They react.
+
+Scene mountains at night
+Bo (surprised): You kept it all this time?
+Nia (happy): It always points home.
+They part.
+```
+
+Use **Expand scenes** to edit the generated actions, duration, environment
+and camera. The CLI accepts the same text from a file or standard input.
+
+```sh
+aiv story examples/keepsake.cast --out film.aiv
+aiv story examples/keepsake.cast --out expanded.json
+aiv story expanded.json --out rebuilt.aiv
+```
+
+Plain scripts default to the title Screenplay and 30 fps. To specify the
+title, frame rate, canvas or custom human characters, put the script in
+`directions` as in [Keepsake](../examples/keepsake.json).
+
+- Begin with `Cast Nia and Bo`. Use two distinct, case-sensitive AIV IDs.
+- A location starts with `Scene forest at sunset`. Use forest, harbor,
+  mountains or city and day, sunset or night. The default is forest by day.
+- For dialogue, write `Nia: Hello!` or `Nia (happy): Hello!`. Use up to
+  120 characters per line. Emotions are neutral, happy, sad, angry,
+  surprised, curious, laugh, sleepy, wink, blink and talk.
+- Use `They meet.`, `They wait.`, `They react.`, `They part.` or
+  `They shake hands.` on separate lines.
+- A handoff such as `Nia gives Bo a ball.` places the ball with Nia from
+  the opening shot. To return it, use `Bo gives Nia the ball.`
+  Keep one ball, star or box throughout. Handshakes need free hands.
+- Each action gets 1.6 seconds. Dialogue uses 0.5 seconds plus 70 ms
+  per character, clamped to 1.5–9 seconds. The picture, captions,
+  mouth movement and gaze use the same clock. Speech audio is not synthesized.
+- Up to 100 beats are accepted, subject to normal project limits.
+  A new location or eight beats starts a new scene. The pair and object
+  continue across cuts. Use one instruction per line, at most 512 bytes.
+
+The expanded `sequence.actions` array accepts a dialogue object such as
+`{"speaker":"Nia","text":"Hi!","emotion":"happy"}` alongside action
+names. These entries replace separate scene dialogue. If you edit the
+scene duration, the compiler rescales all beat lengths proportionally.
+
 ## Automatic camera shots
 
 Add `"camera":{"auto":"balanced"}` to a character scene. The camera
@@ -69,7 +127,7 @@ returns it to Ana in the next shot.
 
 The compiler creates the two character layers. It uses matching human
 definitions if supplied. Use one to eight actions per scene. Each gets
-an equal share of the duration and needs at least 0.75 seconds.
+an equal share of the duration when all actions are strings and needs at least 0.75 seconds.
 
 | Action | Result |
 | --- | --- |

@@ -810,3 +810,73 @@ fn auto_camera_rejects_conflicts() {
     }
     assert!(compile(json!({"title":"Empty","scenes":[{"duration":3,"camera":{"auto":"calm"},"layers":[{"kind":"circle","radius":20,"color":"#FFFFFF"}]}]})).is_err());
 }
+
+#[test]
+fn cast_scripts_expand_recompile_and_reopen() {
+    let script = include_str!("../../../examples/keepsake.cast");
+    let (raw, plan) = story::compile_with_plan(script, |_| panic!("external file")).unwrap();
+    let plan = plan.unwrap();
+    assert_eq!(plan.shots.len(), 2);
+    let expanded: Value = serde_json::from_str(&plan.storyboard).unwrap();
+    assert_eq!(
+        expanded["scenes"][0]["sequence"]["actions"][1]["emotion"],
+        "curious"
+    );
+    assert_eq!(expanded["scenes"][1]["sequence"]["continue"], true);
+    assert_eq!(
+        raw.encode().unwrap(),
+        compile(expanded).unwrap().encode().unwrap()
+    );
+    let v: Value = serde_json::from_str(include_str!("../../../examples/keepsake.json")).unwrap();
+    let p = compile(v).unwrap();
+    assert_eq!(p.source.matches("Object parcel rect").count(), 2);
+    assert!(
+        p.source
+            .lines()
+            .filter(|line| line.contains("Scale cameraView"))
+            .next_back()
+            .unwrap()
+            .contains(" to 1 from ")
+    );
+    assert!(p.source.contains("Object cameraPan group"));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cast.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    for t in [10., 2., 6., 0., 9.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+
+#[test]
+fn cast_scripts_split_preserve_text_and_validate_ownership() {
+    let script = format!(
+        "Cast Sam and Lin\n{}Lin (happy): Wait: café!\nLin gives Sam a ball.\nSam gives Lin the ball.",
+        "They wait.\n".repeat(8)
+    );
+    let (_, plan) = story::compile_with_plan(&script, |_| panic!("external file")).unwrap();
+    let expanded: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(expanded["scenes"][0]["sequence"]["owner"], "Lin");
+    assert_eq!(
+        expanded["scenes"][1]["sequence"]["actions"][0]["text"],
+        "Wait: café!"
+    );
+    assert_eq!(expanded["scenes"][1]["sequence"]["continue"], true);
+    for bad in [
+        "They fly.",
+        "Sam (excited): Hi",
+        "Lin: ",
+        "Tom: Hi",
+        "Sam gives Sam a ball.",
+        "Sam gives Lin a ball.\nSam gives Lin the ball.",
+        "Lin gives Sam a star.\nSam gives Lin a box.",
+        "They shake hands.\nSam gives Lin a star.",
+        "Scene city at night",
+        "Scene forest for 3s\nThey meet.",
+    ] {
+        let input = format!("Cast Sam and Lin\n{bad}");
+        assert!(story::expand(&input).is_err(), "{bad}");
+    }
+    assert!(story::expand("Cast Lin and Lin\nThey wait.").is_err());
+}

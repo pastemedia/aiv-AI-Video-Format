@@ -154,6 +154,16 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Write a two-person screenplay
+
+Choose **AI story → Cast script demo** in Studio, or run
+`aiv story examples/keepsake.cast --out film.aiv` to compile plain text.
+
+[Watch Keepsake](examples/output/keepsake.mp4) · [AIV](examples/output/keepsake.aiv) ·
+[Script](examples/keepsake.cast) · [Guide](docs/ai.md#write-a-cast-script)
+
+![Nia and Bo at the harbor](examples/output/keepsake.png)
+
 ## Automatic camera shots
 
 Choose **AI story → Auto camera demo** in Studio. In Glow, a single
@@ -384,7 +394,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 36** is available for testing. The format is
+**Desktop 1.0 release candidate 37** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -524,5 +534,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC36 reads the 0.1 through 0.5 samples and RC1–RC35 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC37 reads the 0.1 through 0.5 samples and RC1–RC36 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.
