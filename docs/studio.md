@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Carry an object
+
+Choose **AI story → Object demo → Preview**. Scrub to the pickup at two
+seconds, the doorway at six seconds and the delivery at ten seconds.
+Replace every `gift` with `book` and preview again to change the object.
+See [object directions](ai.md#carry-objects-between-rooms).
+
 ## Connect rooms
 
 Choose **AI story → Continuity demo → Preview**. Scrub to three seconds

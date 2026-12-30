@@ -1,9 +1,11 @@
 //! Resolve adjacent shots to ordinary carry lists, linked walks and static
 //! doors. No playback state is needed when seeking straight into a room.
 use super::*;
+mod objects;
 
 #[derive(Default)]
 pub(super) struct Link {
+    commands: Vec<objects::Command>,
     pub keep: bool,
     pub exits: BTreeMap<String, String>,
     pub entries: BTreeMap<String, String>,
@@ -11,6 +13,7 @@ pub(super) struct Link {
 
 #[derive(Default)]
 pub(super) struct Room {
+    objects: BTreeMap<String, objects::Location>,
     props: BTreeMap<String, Value>,
     visitors: BTreeMap<String, (String, String)>,
     exits: BTreeMap<String, String>,
@@ -18,7 +21,7 @@ pub(super) struct Room {
 }
 
 impl Room {
-    pub(super) fn connect(&mut self, scene: &mut Value, link: Link) -> Result<()> {
+    pub(super) fn connect(&mut self, scene: &mut Value, link: Link, size: [f64; 2]) -> Result<()> {
         if link.keep || !link.entries.is_empty() {
             let obj = scene.as_object_mut().unwrap();
             obj.remove("transition");
@@ -26,6 +29,7 @@ impl Room {
         }
         let mut previous = std::mem::take(self);
         if scene.get("customFurniture").is_none() {
+            ensure!(link.commands.is_empty(), "objects require named furniture");
             return Ok(());
         }
         if link.keep {
@@ -106,6 +110,7 @@ impl Room {
             }
             scene["carry"] = json!(carry);
         }
+        self.stage_objects(scene, &link, previous.objects, size)?;
         self.exits = link.exits;
         Ok(())
     }

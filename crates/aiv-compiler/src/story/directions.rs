@@ -109,6 +109,13 @@ impl Reader {
         ensure!(self.count <= 512, "maximum 512 expanded instructions");
         let words: Vec<_> = line.split_whitespace().collect();
         let (first, rest) = words.split_first().context("empty instruction")?;
+        if !["title", "subtitle"]
+            .iter()
+            .any(|cmd| first.eq_ignore_ascii_case(cmd))
+            && shot.link.object(first, rest)?
+        {
+            return Ok(());
+        }
         if first.eq_ignore_ascii_case("place") && rest.len() == 4 {
             return shot.place_item(rest);
         }
@@ -504,7 +511,7 @@ pub(super) fn plan(
             let link = std::mem::take(&mut shot.link);
             let mut scene = shot.emit(i + 1, size.map(f64::from), &mut cast, &mut envs);
             state
-                .connect(&mut scene, link)
+                .connect(&mut scene, link, size.map(f64::from))
                 .with_context(|| format!("scene {} continuity", i + 1))?;
             output.push(scene);
         }

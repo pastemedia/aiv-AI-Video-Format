@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.45
+
+Adds illustrated books, cups and gifts, table pickups and placements, and
+visitor inventory across linked rooms. Includes Special Delivery and reads RC44 files.
+
 ## 1.0.0-rc.44
 
 Adds Continue, retained visitor poses, walks from previous destinations

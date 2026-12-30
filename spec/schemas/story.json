@@ -1863,6 +1863,7 @@
             "table",
             "chair",
             "lamp",
+            "book", "gift", "cup",
             "planter",
             "door"
           ]
@@ -2080,6 +2081,8 @@
         },
         "resumeFrom": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "exitDoor": { "type": "boolean" },
+        "heldBy": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
+        "exchange": { "enum": ["put", "take"] },
         "openDoor": { "type": "boolean" },
         "goTo": {
           "type": "string",

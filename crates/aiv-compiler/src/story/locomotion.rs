@@ -1,6 +1,7 @@
 //! Compile a center-to-center route into ordinary position and joint tracks.
 // Work in the unscaled rig's coordinates. A straight leg spans 60 + 65 px.
 pub(super) mod ensemble;
+pub(super) mod inventory;
 pub(super) mod navigation;
 use super::*;
 use rig::human::views::{Facing, Turn};

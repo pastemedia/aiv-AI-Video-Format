@@ -99,6 +99,50 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Carry objects between rooms
+
+Choose **AI story → Object demo** or open [Special Delivery](../examples/parcel.json).
+Mira collects a gift at the library counter, takes it through a door and
+leaves it on a table in the lounge.
+
+```text
+Scene library at sunset for 2s
+Place table counter at 29%
+Place door hall at 84%
+Place gift on counter
+Mira walks to counter
+Continue for 1s
+Mira takes gift from counter
+Continue for 3s
+Mira exits via hall
+Scene lounge at night for 3s
+Place door hall at 16%
+Place table desk at 70%
+Mira enters via hall to desk
+Continue for 1s
+Mira puts gift on desk
+Continue for 1s
+Zoom in
+```
+
+Put these lines in the JSON `directions` string, separated by `\n`.
+
+- Choose `book`, `cup` or `gift`. Each name identifies a single object.
+  Start on a named table with `Place cup on desk` or in a visitor's hand
+  with `Kai carries book`. Give the visitor a named destination in the scene.
+- After walking to a table, use a separate `Continue` shot for the transfer.
+  Write `Kai takes cup from desk` or `Kai puts book on desk`. Keep the
+  visitor still for this shot. Each visitor and table can hold one object.
+- Continue retains the object in its current location. A held object follows
+  its visitor through a matching exit and entry. A fresh Scene clears table
+  contents and any inventory without a linked visitor. To transfer an object
+  between visitors, have one put it down and leave the table before the
+  other arrives to collect it.
+- **Expand scenes** exposes an editable prop. `heldBy` names the routed
+  visitor layer. For a stationary pickup or placement, `exchange` is
+  `take` or `put` and `center` is the object's resting point. The compiler
+  generates the arm animation and the object's path for offline playback.
+
 ## Connected rooms
 
 Choose **AI story → Continuity demo** or open [Through the Hall](../examples/crossing.json).

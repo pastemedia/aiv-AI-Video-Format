@@ -16,6 +16,9 @@ pub(super) enum Kind {
     Chair,
     Door,
     Lamp,
+    Book,
+    Gift,
+    Cup,
     Planter,
 }
 use Kind::*;
@@ -154,6 +157,7 @@ impl Kind {
             Bus => [320., 140.],
             Tree | Pine => [160., 260.],
             Lamp => [64., 240.],
+            Book | Gift | Cup => [80., 64.],
             Planter => [96., 90.],
             Bench | Table => [180., 100.],
             Door => [200., 400.],
@@ -222,6 +226,9 @@ impl Kind {
  }
  Lamp=>write!(s,"<path fill='{body}' d='M16 240V226H23V214H28V73H16L7 26H0L28 8V0H36V8L64 26H57L48 73H36V214H41V226H48V240Z'/><path fill='{glass}' d='M14 30H50L44 64H20Z'/><path fill='{paper}' d='M25 34H29V59H25Z'/>").unwrap(),
  Planter=>write!(s,"<path fill='{leaf}' d='M48 57Q5 49 0 16Q27 18 40 38Q30 17 48 0Q66 17 56 38Q69 18 96 16Q91 49 48 57Z'/><path fill='{body}' d='M11 47H85L75 90H21Z'/><path fill='{ink}' opacity='.3' d='M11 56H84L75 90H58L66 62H13Z'/>").unwrap(),
+ Book=>write!(s,"<rect x='4' y='1' width='72' height='62' rx='6' fill='{ink}'/><rect x='5' y='1' width='70' height='50' rx='5' fill='#167E89'/><path d='M14 2H20V51H14Z' fill='#095362'/><path d='M27 12H65V16H27ZM34 21H58V24H34Z' fill='#FFDA77'/><path d='M13 52H73V60H13Q6 56 13 52Z' fill='{paper}'/><path d='M52 53H60V64L56 61L52 64Z' fill='#F45D4D'/>").unwrap(),
+ Gift=>write!(s,"<rect x='7' y='20' width='66' height='44' rx='3' fill='#C72D50'/><rect x='3' y='14' width='74' height='15' rx='3' fill='#F65761'/><path fill='#FFD561' d='M34 14H46V64H34Z'/><path d='M40 15Q15 16 22 5Q30 -2 40 15Q51 -2 58 5Q65 16 40 15Z' fill='none' stroke='#FFD561' stroke-width='5'/>").unwrap(),
+ Cup=>write!(s,"<path d='M55 16Q86 12 68 37L54 42' fill='none' stroke='#F5A426' stroke-width='8'/><path d='M6 9H61L57 52Q56 64 42 64H23Q11 64 10 52Z' fill='#FFBE43'/><ellipse cx='33.5' cy='9' rx='27.5' ry='7' fill='#FFF0CF'/><ellipse cx='34' cy='10' rx='23' ry='4' fill='#643528'/><path d='M9 34H59' stroke='{paper}' stroke-width='7'/>").unwrap(),
  Door=>{
  let inset = phase as i32 * 5;
  let x = 186 - phase as i32 * 23;

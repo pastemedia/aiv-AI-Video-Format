@@ -1320,3 +1320,62 @@ fn linked_rooms_reject_invalid_routes() {
         );
     }
 }
+
+#[test]
+fn objects_follow_visitors_and_stay_on_tables() {
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/parcel.json"), |_| panic!())
+            .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board.clone()).unwrap().encode().unwrap()
+    );
+    let items: Vec<_> = board["scenes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| {
+            s["layers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|l| l["id"] == "object_gift")
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(items[0]["center"], items[1]["center"]);
+    assert_eq!(items[1]["exchange"], "take");
+    assert_eq!(items[2]["heldBy"], "visitor0");
+    assert_eq!(items[3]["heldBy"], "visitor1");
+    assert_eq!(items[4]["exchange"], "put");
+    assert_eq!(items[4]["center"], items[5]["center"]);
+    assert!(items[5].get("heldBy").is_none());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("delivery.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    for at in [10.5, 3., 2.4, 7., 6.99, 9., 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    compile(serde_json::from_str(include_str!("../../../examples/quick-object.json")).unwrap())
+        .unwrap();
+}
+
+#[test]
+fn objects_reject_wrong_owner_and_occupied_destinations() {
+    for cue in [
+        "Ari carries book",
+        "Mira carries gift\nMira carries book",
+        "Place cup on desk\nPlace book on desk",
+        "Mira carries box",
+        "Place gift on chair",
+        "Mira carries book\nContinue\nMira puts gift on desk",
+        "Mira takes gift from desk",
+        "Place cup on desk\nContinue\nMira takes book from desk",
+        "Mira carries book\nPlace gift on desk\nContinue\nMira puts book on desk",
+    ] {
+        assert!(compile(json!({"title":"Invalid","directions":format!("Scene cafe\nPlace chair chair at 20%\nPlace table desk at 70%\nMira walks to desk\n{cue}")})).is_err(),"{cue}");
+    }
+}

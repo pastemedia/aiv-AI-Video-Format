@@ -156,6 +156,9 @@ struct Layer {
     exit_door: bool,
     #[serde(default, rename = "openDoor")]
     open_door: bool,
+    #[serde(rename = "heldBy")]
+    held_by: Option<String>,
+    exchange: Option<locomotion::inventory::Exchange>,
     #[serde(skip)]
     initial_seat: Option<(f64, f64)>,
     surface: Option<locomotion::navigation::Surface>,
@@ -754,6 +757,7 @@ fn source(
     effects::prepare(story, size)?;
     acting::prepare(story)?;
     motion::prepare(story, size, voices, load)?;
+    locomotion::inventory::prepare(story)?;
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;

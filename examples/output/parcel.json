@@ -1,0 +1,384 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_library_sunset",
+      "landscape": "library",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_lounge_night",
+      "landscape": "lounge",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "customFurniture": true,
+      "duration": 2.0,
+      "environment": "setting_library_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            371.2,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_counter",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_counter",
+          "id": "visitor0",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            1075.2,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            371.2,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "carry": [
+        "visitor0"
+      ],
+      "customFurniture": true,
+      "duration": 1.0,
+      "environment": "setting_library_sunset",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            371.2,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_counter",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            1075.2,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            371.2,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "exchange": "take",
+          "heldBy": "visitor0",
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_library_sunset",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            371.2,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_counter",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            1075.2,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            794.2526315789474,
+            417.6
+          ],
+          "character": "Mira",
+          "exitDoor": true,
+          "goTo": "item_hall",
+          "id": "visitor0",
+          "kind": "character",
+          "resumeFrom": "visitor0",
+          "scale": 0.9473684210526316
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_lounge_night",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            204.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            204.8,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_desk",
+          "id": "visitor1",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor1",
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "carry": [
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 1.0,
+      "environment": "setting_lounge_night",
+      "id": "scene5",
+      "layers": [
+        {
+          "center": [
+            204.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "exchange": "put",
+          "heldBy": "visitor1",
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 1.0,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "carry": [
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 1.0,
+      "environment": "setting_lounge_night",
+      "id": "scene6",
+      "layers": [
+        {
+          "center": [
+            204.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    }
+  ],
+  "title": "Special Delivery"
+}
