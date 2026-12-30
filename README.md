@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Coordinate a cast
+
+Choose **AI story → Ensemble demo** in Studio. Together shows two
+people greeting each other, talking, passing a ball and hugging before
+a third joins them on a walk.
+
+[Watch Together](examples/output/together.mp4) · [AIV](examples/output/together.aiv) ·
+[Storyboard](examples/together.json) · [Guide](docs/ai.md#coordinate-a-cast)
+
+![Mira and Jay shaking hands](examples/output/together.png)
+
 ## Walk to a destination
 
 Choose **AI story → Destination demo** in Studio. In Arrival,
@@ -352,7 +363,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 33** is available for testing. The format is
+**Desktop 1.0 release candidate 34** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -492,5 +503,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC33 reads the 0.1 through 0.5 samples and RC1–RC32 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC34 reads the 0.1 through 0.5 samples and RC1–RC33 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

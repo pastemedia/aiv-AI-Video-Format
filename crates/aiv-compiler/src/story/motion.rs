@@ -39,6 +39,8 @@ impl Character {
 pub(super) enum Target {
     Point(Point),
     Layer(String),
+    #[serde(skip)]
+    Eyes(String),
 }
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -148,7 +150,7 @@ fn tracking(l: &Layer, scene: &Scene, default: Point, start: u64, len: u64) -> R
                 pair(*p)?;
                 None
             }
-            Target::Layer(id) => {
+            Target::Layer(id) | Target::Eyes(id) => {
                 let other = scene
                     .layers
                     .iter()
@@ -167,9 +169,13 @@ fn tracking(l: &Layer, scene: &Scene, default: Point, start: u64, len: u64) -> R
             let p = sample(l, t, default);
             let q = match target {
                 Target::Point(p) => *p,
-                Target::Layer(_) => {
+                Target::Layer(_) | Target::Eyes(_) => {
                     let (other, offset) = dest.unwrap();
-                    sample(other, t + start as f64 - offset as f64, default)
+                    let mut point = sample(other, t + start as f64 - offset as f64, default);
+                    if matches!(target, Target::Eyes(_)) {
+                        point[1] -= 120. * other.scale.unwrap_or(1.);
+                    }
+                    point
                 }
             };
             result.push([(q[0] - p[0]) / scale, (q[1] - p[1]) / scale]);

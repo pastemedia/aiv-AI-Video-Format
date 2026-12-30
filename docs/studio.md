@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Coordinate a cast
+
+Choose **AI story → Ensemble demo → Preview**. Scrub to six seconds
+to see the ball change hands. In the last scene change the walk direction
+to `left` and preview again. Apply the storyboard to inspect the joint
+and object tracks. Keep the JSON for changing the cast later.
+
 ## Walk to a prop
 
 Choose **AI story → Destination demo → Preview**. Move the bench

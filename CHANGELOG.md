@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.34
+
+Adds scene ensembles with mutual gaze, conversation gestures, handshakes,
+hugs, object transfers and spaced group walks. Includes Together in Studio
+and accepts RC33 projects.
+
 ## 1.0.0-rc.33
 
 Adds goTo for named static destinations, floor and stair detection,

@@ -673,3 +673,41 @@ fn descend_to_a_prop_and_reject_blocked_route() {
         .push(json!({"kind":"rect","surface":"obstacle","center":[310,490],"size":[60,200]}));
     assert!(compile(v).is_err());
 }
+
+#[test]
+fn ensemble_reopens_and_seeks_across_contacts() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/together.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    assert!(p.source.contains("Move ball from"));
+    assert!(p.source.contains("Rotate Mira__leftForearm"));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("ensemble.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    let frame = |p: &Project, t: f64| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+    for t in [6., 1.5, 4., 8.5, 11., 5.1, 6.9, 6.] {
+        assert_eq!(frame(&p, t).data(), frame(&q, t).data());
+    }
+    assert_ne!(frame(&p, 5.1).data(), frame(&p, 6.9).data());
+}
+
+#[test]
+fn reject_ambiguous_ensemble_cues() {
+    let mut v: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-pair.json")).unwrap();
+    assert!(compile(v.clone()).is_ok());
+    for cue in [
+        json!({"action":"hug","cast":["a","a"]}),
+        json!({"action":"walk","cast":["a"]}),
+        json!({"action":"talk","cast":["a","b","c"]}),
+        json!({"action":"pass","cast":["a","b"],"object":"missing"}),
+        json!({"action":"pass","cast":["a","b"]}),
+        json!({"action":"hug","cast":["a","b"],"direction":"left"}),
+        json!({"action":"walk","cast":["a","b"],"object":"ball"}),
+    ] {
+        v["scenes"][0]["ensemble"] = cue;
+        assert!(compile(v.clone()).is_err());
+    }
+}

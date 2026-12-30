@@ -4,6 +4,54 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Coordinate a cast
+
+Give the scene one `ensemble` and at least one second. The compiler
+creates the human layers and uses their names as layer IDs. Reuse
+the same names across shots to keep the same costumes and faces.
+You can supply your own human definitions in `characters`.
+
+```json
+{
+  "title":"Nice to meet you",
+  "scenes":[{"duration":3,"background":"#FFE6B4",
+    "ensemble":{"cast":["Mira","Jay"],"action":"handshake"}
+  }]
+}
+```
+
+The first actor stands on the left. Pairs face each other and track
+one another’s eye position. Choose one action per shot.
+
+| Action | What happens |
+| --- | --- |
+| `talk` | The pair take turns gesturing, one per half. Add scene dialogue with matching speaker IDs for words and lip movement. |
+| `handshake` | They approach, join hands, shake twice and release. |
+| `hug` | They approach, extend both arms and hold a brief embrace. |
+| `pass` | The first actor gives the second a named object. The hands meet at midscene. |
+| `walk` | Two to six actors walk together. Set `direction` to `left` or `right` (default). |
+
+For example, this scene passes a ball without explicit hand positions.
+
+```json
+{
+  "duration":2,
+  "ensemble":{"cast":["Mira","Jay"],"action":"pass","object":"ball"},
+  "layers":[{"kind":"circle","id":"ball","radius":26,"color":"#E75341"}]
+}
+```
+
+Use a single static shape, image or prop for the object. Its center
+and movement are generated. Keep it small enough to hold. The cast
+fits the canvas above the scene `floor` (default 83% of canvas height).
+Avoid duplicate IDs, layout and choreography in the same shot.
+Group walks preserve left-to-right order and spacing through a shared
+stride. This prevents collisions within the formation. Scenery and
+other layers are outside this calculation. Each scene stages its cast
+anew. Use explicit layers for custom blocking or continuity between poses.
+
+See [Together](../examples/together.json) for all five actions.
+
 ## Walk to a destination
 
 Give a prop or rectangle an ID. Put it before the human so the actor

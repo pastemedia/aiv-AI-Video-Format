@@ -167,6 +167,10 @@ impl Editor {
                     "application/octet-stream",
                     include_bytes!("../../../examples/ride.aivmj").to_vec(),
                 ),
+                "together.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/together.json").to_vec(),
+                ),
                 "arrival.json" => (
                     "application/json",
                     include_bytes!("../../../examples/arrival.json").to_vec(),

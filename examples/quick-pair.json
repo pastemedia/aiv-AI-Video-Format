@@ -1,0 +1,6 @@
+{
+  "title":"Nice to meet you",
+  "scenes":[{"duration":3,"background":"#FFE6B4",
+    "ensemble":{"cast":["Mira","Jay"],"action":"handshake"}
+  }]
+}

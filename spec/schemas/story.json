@@ -3901,6 +3901,83 @@
               }
             }
           }
+        },
+        "ensemble": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cast",
+            "action"
+          ],
+          "properties": {
+            "cast": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              }
+            },
+            "action": {
+              "enum": [
+                "talk",
+                "handshake",
+                "hug",
+                "pass",
+                "walk"
+              ]
+            },
+            "object": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "direction": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "action": {
+                    "const": "pass"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "object"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "object": false
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "action": {
+                    "const": "walk"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "direction": false,
+                  "cast": {
+                    "maxItems": 2
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "dependentRequired": {
@@ -3936,6 +4013,11 @@
           "required": [
             "choreography"
           ]
+        },
+        {
+          "required": [
+            "ensemble"
+          ]
         }
       ],
       "not": {
@@ -3958,6 +4040,22 @@
               "camera",
               "lens"
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ensemble"
+            ]
+          },
+          "then": {
+            "properties": {
+              "duration": {
+                "minimum": 1
+              },
+              "layout": false,
+              "choreography": false
+            }
           }
         }
       ]

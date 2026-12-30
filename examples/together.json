@@ -1,0 +1,24 @@
+{
+  "title":"Together",
+  "fps":24,
+  "templates":[{"id":"square","background":"#B6E3DE","layers":[
+    {"kind":"rect","center":[640,300],"size":[1280,600],"color":"#7EBDCF","gradient":"#FFEFBB"},
+    {"kind":"circle","center":[963,151],"radius":96,"color":"#FFF4BE"},
+    {"kind":"prop","prop":"house","center":[312,393],"scale":2,"color":"#E6AC82"},
+    {"kind":"prop","prop":"house","center":[984,427],"scale":1.6,"color":"#EAB75B"},
+    {"kind":"prop","prop":"tree","center":[88,357],"scale":1.85},
+    {"kind":"prop","prop":"tree","center":[1176,374],"scale":1.72},
+    {"kind":"rect","center":[640,621],"size":[1280,198],"color":"#548475"},
+    {"kind":"rect","center":[640,638],"size":[1280,164],"color":"#FFDC9C","gradient":"#DC9660"},
+    {"kind":"rect","center":[640,642],"size":[1280,4],"color":"#D09662"}
+  ]}],
+  "scenes":[
+    {"duration":2.5,"template":"square","ensemble":{"cast":["Mira","Jay"],"action":"handshake"}},
+    {"duration":2.5,"template":"square","ensemble":{"cast":["Mira","Jay"],"action":"talk"},
+     "dialogue":[{"speaker":"Mira","text":"I found your ball!","duration":1.25},{"speaker":"Jay","text":"You did?","duration":1.25}]},
+    {"duration":2,"template":"square","ensemble":{"cast":["Mira","Jay"],"action":"pass","object":"ball"},
+     "layers":[{"id":"ball","kind":"circle","radius":33,"color":"#FF9B42","gradient":"#CA3450"}]},
+    {"duration":2.5,"template":"square","ensemble":{"cast":["Mira","Jay"],"action":"hug"}},
+    {"duration":3,"template":"square","ensemble":{"cast":["Mira","Jay","Sol"],"action":"walk","direction":"right"}}
+  ]
+}

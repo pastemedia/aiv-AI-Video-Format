@@ -93,6 +93,7 @@ struct Story {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    ensemble: Option<locomotion::ensemble::Plan>,
     lens: Option<lens::Lens>,
     choreography: Option<choreography::Plan>,
     look: Option<String>,
@@ -677,6 +678,7 @@ fn source(
     let mut body = String::new();
     let mut clock = 0;
     templates::expand(story)?;
+    locomotion::ensemble::prepare(story, size)?;
     choreography::prepare(story, size)?;
     sound::timing(story)?;
     illustration::prepare(story)?;
