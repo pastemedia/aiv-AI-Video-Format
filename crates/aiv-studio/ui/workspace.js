@@ -742,6 +742,7 @@ $("story").onclick = async () => {
     reply.value = await story.text();
     reply.oninput();
   }
+  button(row, "World demo", () => loadStoryDemo("snowline", []));
   button(row, "Audio demo", () => loadStoryDemo("radio", ["gift", "thanks"]));
   button(row, "Title demo", () => loadStoryDemo("atlas", []));
   button(row, "Effects demo", () => loadStoryDemo("lanterns", []));

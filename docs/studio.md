@@ -202,3 +202,16 @@ timeline bar. Captions are ordinary text and background layers after
 compilation. If you move a recording, move its captions too or adjust
 the cue in the storyboard and reapply. Export WAV for the stereo mix
 or MP4 for video with AAC audio.
+
+## Direct a scene in Snowline
+
+Open **AI story → World demo**. Preview, then apply the storyboard.
+Scrub across 3.5 seconds to check how the two walkers arrive in the
+second shot. Select a weather layer to inspect its motion or select a
+crowd group to move a spectator. The camera groups contain the generated
+pan and zoom tracks.
+
+To change the whole setting, reload the World demo in AI story and
+change the landscape from mountains to forest. Try rain and a negative
+wind value. Preview again before applying. Save the JSON to retain
+the reusable controls. The AIV file holds the expanded editable result.

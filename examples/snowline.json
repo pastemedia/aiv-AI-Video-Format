@@ -1,0 +1,29 @@
+{
+  "title":"Snowline",
+  "art":[{"id":"novaCoat","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 126'><rect x='1' width='128' height='126' rx='42' fill='#3A8C83'/><rect x='1' width='128' height='114' rx='42' fill='#66DBBA'/><circle cx='65' cy='65' r='36' fill='#163753'/><path d='M65 36 L72 56 L94 64 L72 71 L65 93 L58 71 L36 64 L58 56Z' fill='#FFDB75'/></svg>"}],
+  "characters":[{"id":"Stella","parts":{"body":"novaCoat"}}],
+  "environments":[{"id":"pass","landscape":"mountains","time":"sunset",
+    "seed":17,"weather":"snow","wind":0.2,"crowd":10}],
+  "scenes":[
+    {"duration":3.5,"environment":"pass",
+     "audio":[{"sound":"wind","loop":true,"gain":0.18,"fade":[0.3,0.3]}],
+     "camera":{"frame":["pip","stella"],"padding":0.17},
+     "layers":[
+       {"kind":"ellipse","id":"leftShade","size":[205,28],"center":[245,570],"color":"#150E2F","opacity":0.5,"depth":-1,"keys":[{"at":3.5,"center":[445,570],"ease":"linear"}]},
+       {"kind":"ellipse","id":"rightShade","size":[205,28],"center":[1035,570],"color":"#150E2F","opacity":0.5,"depth":-1,"keys":[{"at":3.5,"center":[835,570],"ease":"linear"}]},
+       {"kind":"character","id":"pip","walkPath":[[245,430],[445,430]],"expression":"happy","lookAt":"stella"},
+       {"kind":"character","id":"stella","character":"Stella","walkPath":[[1035,430],[835,430]],"expression":"happy","lookAt":"pip"},
+       {"kind":"text","text":"SNOWLINE","font":48,"color":"#FFF1CE","center":[640,80],"fixed":true,
+        "typography":{"tracking":11,"bold":true,"reveal":"rise","seconds":0.7},"fade":[0,0.45]}
+     ]},
+    {"duration":3.5,"environment":"pass","carry":["leftShade","rightShade","pip","stella"],
+     "audio":[{"sound":"wind","loop":true,"gain":0.18,"fade":[0.3,0.3]},{"sound":"pop","at":0.2,"gain":0.5}],
+     "camera":{"center":[640,410],"zoom":1.2,"keys":[{"at":3.5,"center":[640,366],"zoom":1.03}]},
+     "layers":[
+       {"kind":"star","size":[135,135],"center":[640,347],"color":"#FFF6AE","gradient":"#FF983C",
+        "start":0.2,"preset":"pop","keys":[{"at":3.3,"rotation":144}]},
+       {"kind":"text","text":"Together at last","font":46,"color":"#FFF1CE","center":[640,90],"fixed":true,
+        "typography":{"tracking":2,"bold":true,"reveal":"rise","seconds":0.8}}
+     ]}
+  ]
+}

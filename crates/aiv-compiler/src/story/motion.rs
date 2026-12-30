@@ -280,7 +280,10 @@ pub(super) fn prepare(
         Ok(())
     };
     let mut actors = 0;
-    for (si, scene) in story.scenes.iter_mut().enumerate() {
+    for si in 0..story.scenes.len() {
+        let (previous, current) = story.scenes.split_at_mut(si);
+        let scene = &mut current[0];
+        world::carry(scene, previous.last()).with_context(|| format!("scenes[{si}].carry"))?;
         let titles = sound::prepare(
             scene,
             size,

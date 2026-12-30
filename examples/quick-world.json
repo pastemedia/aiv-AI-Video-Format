@@ -1,0 +1,12 @@
+{
+  "title":"Homecoming",
+  "environments":[{"id":"home","landscape":"city","time":"night","seed":7}],
+  "scenes":[
+    {"duration":3,"environment":"home","layout":"auto","layers":[
+      {"id":"pip","kind":"character","action":"wave"},
+      {"id":"star","kind":"star","size":[150,150],"color":"#FFD864"}
+    ]},
+    {"duration":2,"environment":"home","carry":["pip","star"],
+     "camera":{"frame":["pip","star"]},"weather":"snow","crowd":6}
+  ]
+}

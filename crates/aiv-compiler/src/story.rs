@@ -5,6 +5,7 @@ mod motion;
 mod rig;
 mod sound;
 mod templates;
+mod world;
 use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -26,6 +27,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[serde(deny_unknown_fields)]
 struct Story {
     title: String,
+    #[serde(default)]
+    environments: Vec<world::Environment>,
     bpm: Option<f64>,
     #[serde(default, rename = "audioPresets")]
     audio_presets: Vec<sound::Preset>,
@@ -46,6 +49,13 @@ struct Story {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    environment: Option<String>,
+    weather: Option<world::Weather>,
+    wind: Option<f64>,
+    crowd: Option<u32>,
+    layout: Option<world::Layout>,
+    #[serde(default)]
+    carry: Vec<String>,
     id: Option<String>,
     duration: f64,
     background: Option<String>,
@@ -505,6 +515,7 @@ fn source(
     let mut clock = 0;
     templates::expand(story)?;
     sound::timing(story)?;
+    world::prepare(story, size)?;
     effects::prepare(story, size)?;
     motion::prepare(story, size, voices, load)?;
     rig::validate_components(&story.components)?;

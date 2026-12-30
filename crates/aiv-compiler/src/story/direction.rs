@@ -48,8 +48,8 @@ pub(super) enum Head {
 #[serde(deny_unknown_fields)]
 pub(super) struct Beat {
     at: f64,
-    pose: Option<Pose>,
-    head: Option<Head>,
+    pub pose: Option<Pose>,
+    pub head: Option<Head>,
 }
 #[derive(Clone)]
 pub(super) struct Mouth {
@@ -276,6 +276,7 @@ pub(super) fn prepare(
         cursor = end;
     }
     interactions(s, middle, duration)?;
+    rig::compose(s, size)?;
     if let Some(c) = &s.camera {
         if let Some(target) = &c.follow {
             let offset = c.offset.unwrap_or([0., 0.]);

@@ -250,6 +250,64 @@
         ]
       },
       "maxItems": 64
+    },
+    "environments": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "landscape"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+          },
+          "landscape": {
+            "enum": [
+              "forest",
+              "city",
+              "mountains"
+            ]
+          },
+          "time": {
+            "enum": [
+              "day",
+              "sunset",
+              "night"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "component": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+          },
+          "weather": {
+            "enum": [
+              "clear",
+              "rain",
+              "snow"
+            ]
+          },
+          "crowd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "wind": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -1242,11 +1300,29 @@
             },
             "offset": {
               "$ref": "#/$defs/point"
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "padding": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.4
             }
           },
           "dependentRequired": {
             "offset": [
               "follow"
+            ],
+            "padding": [
+              "frame"
             ]
           },
           "not": {
@@ -1254,7 +1330,52 @@
               "follow",
               "center"
             ]
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "frame"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "zoom"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "center"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "keys"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "follow"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "offset"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "rotation"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         },
         "dialogue": {
           "type": "array",
@@ -1514,6 +1635,44 @@
             }
           },
           "maxItems": 32
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+        },
+        "layout": {
+          "enum": [
+            "row",
+            "grid",
+            "auto"
+          ]
+        },
+        "carry": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 4096
+        },
+        "weather": {
+          "enum": [
+            "clear",
+            "rain",
+            "snow"
+          ]
+        },
+        "crowd": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "wind": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
         }
       },
       "dependentRequired": {
@@ -1533,6 +1692,16 @@
         {
           "required": [
             "template"
+          ]
+        },
+        {
+          "required": [
+            "environment"
+          ]
+        },
+        {
+          "required": [
+            "carry"
           ]
         }
       ]

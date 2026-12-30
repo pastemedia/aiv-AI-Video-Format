@@ -13,11 +13,13 @@ pub(super) struct Component {
 #[serde(deny_unknown_fields)]
 pub(super) struct Expression {
     at: f64,
-    name: String,
+    pub name: String,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Camera {
+    pub frame: Option<Vec<String>>,
+    pub padding: Option<f64>,
     pub follow: Option<String>,
     pub offset: Option<[f64; 2]>,
     #[serde(skip)]
@@ -364,4 +366,92 @@ pub(super) fn emit(
         },
         s.camera.is_some(),
     )
+}
+
+// Fit the moving subjects' collective bounds, changing both pan and zoom.
+// Authoring only: the renderer receives the usual cameraView and cameraPan groups.
+pub(super) fn compose(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
+    let Some(camera) = scene.camera.as_mut() else {
+        return Ok(());
+    };
+    let Some(ids) = &camera.frame else {
+        ensure!(camera.padding.is_none(), "camera padding requires frame");
+        return Ok(());
+    };
+    let pad = camera.padding.unwrap_or(0.12);
+    ensure!(
+        (1..=16).contains(&ids.len()) && (0.0..=0.4).contains(&pad),
+        "frame needs 1–16 subjects and padding 0–0.4"
+    );
+    ensure!(
+        camera.follow.is_none()
+            && camera.center.is_none()
+            && camera.zoom.is_none()
+            && camera.rotation.is_none()
+            && camera.keys.is_empty()
+            && camera.offset.is_none(),
+        "frame replaces other camera controls"
+    );
+    let [w, h] = size.map(f64::from);
+    let mut targets = vec![];
+    let mut seen = BTreeSet::new();
+    for id in ids {
+        let l = scene
+            .layers
+            .iter()
+            .find(|l| l.id.as_ref() == Some(id))
+            .with_context(|| format!("unknown camera subject {id}"))?;
+        ensure!(
+            seen.insert(id)
+                && l.parent.is_none()
+                && !l.fixed
+                && l.count.unwrap_or(1) == 1
+                && l.parallax.unwrap_or(1.) == 1.
+                && !matches!(l.kind.as_str(), "group" | "particles"),
+            "frame needs distinct world-space subjects"
+        );
+        let mut extent = world::extent(l);
+        let scale = l
+            .keys
+            .iter()
+            .filter_map(|k| k.scale)
+            .fold(l.scale.unwrap_or(1.), f64::max);
+        if l.rotation.unwrap_or(0.) != 0. || l.keys.iter().any(|k| k.rotation.is_some()) {
+            extent = [extent[0].hypot(extent[1]); 2];
+        }
+        targets.push((
+            l,
+            extent.map(|v| v * scale * 0.5),
+            ms(l.start.unwrap_or(0.))?,
+        ));
+    }
+    let duration = ms(scene.duration)?;
+    let n = duration.div_ceil(80).clamp(1, 128);
+    for step in 0..=n {
+        let t = (step * duration + n / 2) / n;
+        let mut lo = [f64::INFINITY; 2];
+        let mut hi = [f64::NEG_INFINITY; 2];
+        for &(l, r, start) in &targets {
+            let p = motion::sample(l, t.saturating_sub(start) as f64, [w / 2., h / 2.]);
+            for j in 0..2 {
+                lo[j] = lo[j].min(p[j] - r[j]);
+                hi[j] = hi[j].max(p[j] + r[j]);
+            }
+        }
+        let zoom = ((1. - 2. * pad) * (w / (hi[0] - lo[0])).min(h / (hi[1] - lo[1]))).min(3.);
+        let center = Some(std::array::from_fn(|j| (lo[j] + hi[j]) / 2.));
+        if step == 0 {
+            camera.center = center;
+            camera.zoom = Some(zoom);
+        } else {
+            camera.keys.push(CameraKey {
+                at: seconds(t),
+                center,
+                zoom: Some(zoom),
+                rotation: None,
+                ease: Some("linear".into()),
+            });
+        }
+    }
+    Ok(())
 }

@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.0-rc.10
+
+Adds reusable seeded environments, automatic layout, animated crowds,
+continuous wind-driven rain and snow, multi-subject camera framing and
+cross-scene subject continuity. The storyboard compiler expands each
+control into existing editable layers and tracks. Studio includes Snowline.
+The reader retains support for RC9 files.
+
 ## 1.0.0-rc.9
 
 Adds stereo balance, looping and voice-triggered ducking to PCM clips.

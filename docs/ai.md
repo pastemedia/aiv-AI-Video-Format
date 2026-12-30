@@ -543,3 +543,72 @@ aiv story examples/radio.json --assets examples --out radio.aiv
 aiv render radio.aiv --out mix.wav
 aiv render radio.aiv --out radio.mp4
 ```
+
+## Reuse a location across shots
+
+Give the model a short direction like “Place Pip beside a star in a night
+city. Cut to the same characters as the snow starts. Keep both in frame.”
+This complete [example](../examples/quick-world.json) uses no attachments.
+
+```json
+{
+  "title":"Homecoming",
+  "environments":[{"id":"home","landscape":"city","time":"night","seed":7}],
+  "scenes":[
+    {"duration":3,"environment":"home","layout":"auto","layers":[
+      {"id":"pip","kind":"character","action":"wave"},
+      {"id":"star","kind":"star","size":[150,150],"color":"#FFD864"}
+    ]},
+    {"duration":2,"environment":"home","carry":["pip","star"],
+     "camera":{"frame":["pip","star"]},"weather":"snow","crowd":6}
+  ]
+}
+```
+
+**Location.** Define up to 64 named environments. Pick `city`, `forest`
+or `mountains` for landscape and `day`, `sunset` or `night` for time.
+Use a seed from 0 to 4294967295, default 0. Reuse the environment id
+to keep the same skyline, mountains or trees. To add a landmark, set
+`component` on the environment to an existing component id. Its origin
+is the center of the canvas. The generated sky covers the scene background.
+Reserve ids beginning with scenery, crowd and weather for generated layers.
+
+**Weather and people.** Set `weather`, `wind` and `crowd` in the environment
+or override them in a scene. Use `clear`, `rain` or `snow`. Wind runs from
+−1 (left) to 1 (right), default 0.16. Set crowd to 0–32 stylized spectators.
+A shared movie clock keeps their motion and precipitation in phase across
+cuts. Rain and snow are screen-space effects. The crowd moves with the camera.
+Use short shots under 45 seconds with these effects to stay within the
+128-key track limit. Generated layers count toward the 4096-layer project
+budget. Each spectator uses eight layers and precipitation uses 48.
+
+**Placement.** Set scene `layout` to `auto`, `row` or `grid`. Omit centers
+on subjects you want placed. Auto chooses columns for the canvas aspect
+ratio and makes room for smaller manually positioned objects when possible.
+For a predictable arrangement use row for one line or grid for roughly
+square groups. Layout centers incomplete rows and scales down large subjects.
+Fixed layers, parented children and motion paths retain their coordinates.
+Layout uses estimated bounds for text and components. It does not check
+for collisions later in the animation.
+
+**Camera.** Give 1–16 named subjects to `camera.frame`. The camera samples
+their positions, centers the combined bounds and adjusts zoom up to 3×.
+The default padding is 0.12 on each side. Choose 0–0.4. Use single root
+subjects at normal camera depth and omit other camera controls. Leave
+extra padding for wide gestures, fast motion or oversized components.
+
+**Continuity.** Put previous scene ids in `carry`. Each single, unmasked
+root subject keeps its artwork, final position, rotation, scale, keyed
+opacity, pose, head direction and expression. Refer to the carried ids
+in dialogue or camera instructions. Omit duplicate declarations. Motion,
+audio, fades and actions are local to a shot. Component instances reuse
+their definitions and replay internal animation. Groups and particles
+cannot be carried. Keep the storyboard JSON for future edits.
+
+See [Snowline](../examples/snowline.json) for a two-character walk,
+a tracking camera and a second shot with an independently directed camera.
+
+```sh
+aiv story examples/snowline.json --out snowline.aiv
+aiv render snowline.aiv --out snowline.mp4
+```

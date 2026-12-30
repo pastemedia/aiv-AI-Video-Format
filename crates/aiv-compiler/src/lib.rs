@@ -148,6 +148,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.9"
                         | "1.0.0-rc.8"
                         | "1.0.0-rc.7"
                         | "1.0.0-rc.6"
@@ -177,6 +178,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.9"
                         | "1.0.0-rc.8"
                         | "1.0.0-rc.7"
                         | "1.0.0-rc.6"
@@ -196,6 +198,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.9"
                         | "1.0.0-rc.8"
                         | "1.0.0-rc.7"
                         | "1.0.0-rc.6"
@@ -220,6 +223,7 @@ impl Project {
             matches!(
                 version,
                 env!("CARGO_PKG_VERSION")
+                    | "1.0.0-rc.9"
                     | "1.0.0-rc.8"
                     | "1.0.0-rc.7"
                     | "1.0.0-rc.6"
@@ -243,7 +247,7 @@ impl Project {
             ensure!(
                 matches!(
                     version,
-                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.8" | "1.0.0-rc.7"
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.9" | "1.0.0-rc.8" | "1.0.0-rc.7"
                 ),
                 "legacy version cannot use effects2d"
             );
@@ -259,7 +263,10 @@ impl Project {
                 })
         }) {
             ensure!(
-                matches!(version, env!("CARGO_PKG_VERSION") | "1.0.0-rc.8"),
+                matches!(
+                    version,
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.9" | "1.0.0-rc.8"
+                ),
                 "legacy version cannot use composite2d"
             );
             features.push("composite2d");
@@ -270,7 +277,7 @@ impl Project {
             .any(|a| a.mix.is_some())
         {
             ensure!(
-                version == env!("CARGO_PKG_VERSION"),
+                matches!(version, env!("CARGO_PKG_VERSION") | "1.0.0-rc.9"),
                 "legacy version cannot use mix_audio"
             );
             features.push("mix_audio");
@@ -344,6 +351,7 @@ pub fn open(path: &Path) -> Result<Project> {
         matches!(
             version,
             env!("CARGO_PKG_VERSION")
+                | "1.0.0-rc.9"
                 | "1.0.0-rc.8"
                 | "1.0.0-rc.7"
                 | "1.0.0-rc.6"
