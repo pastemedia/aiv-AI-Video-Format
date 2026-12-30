@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.17
+
+Adds named video and image sequences to storyboards with trimming,
+speed, reverse, looping, background fill and corner placements. Studio
+and the CLI share the offline video importer. Prepared videos use the
+existing 30 fps JPEG format. The reader accepts RC16 files.
+
 ## 1.0.0-rc.16
 
 Adds offline scene directions with automatic staging, timing and reusable

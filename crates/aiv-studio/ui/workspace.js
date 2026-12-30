@@ -576,7 +576,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach artwork or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech. For directions, start with Scene forest at sunset and add Mira waves on a new line.",
+    "Attach images, silent video layers or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech. For directions, start with Scene forest at sunset and add Mira waves on a new line.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -589,7 +589,7 @@ $("story").onclick = async () => {
   upload.type = "file";
   upload.id = "storyImages";
   upload.multiple = true;
-  upload.accept = ".png,.jpg,.jpeg,.svg,.wav";
+  upload.accept = ".png,.jpg,.jpeg,.svg,.wav,.aivmj,.mp4,.mov,.mkv,.webm";
   const tools = el("div", left, undefined, "row");
   const list = el("div", left, undefined, "storyFiles");
   button(tools, "Use directions", () => {
@@ -606,7 +606,7 @@ $("story").onclick = async () => {
     reply.value = JSON.stringify({ title: "Screenplay", screenplay }, null, 2);
     reply.oninput();
   });
-  button(tools, "Add images or WAV", () => upload.click(), "Image");
+  button(tools, "Add media", () => upload.click(), "Image");
   function refreshFiles() {
     list.replaceChildren();
     for (const [id, file] of attachments) {
@@ -657,7 +657,12 @@ $("story").onclick = async () => {
         [...attachments]
           .map(
             ([id, file]) =>
-              id + (/\.wav$/i.test(file.name) ? " (WAV)" : " (asset)"),
+              id +
+              (/\.wav$/i.test(file.name)
+                ? " (WAV)"
+                : /\.(mp4|webm|mov|mkv|aivmj)$/i.test(file.name)
+                  ? " (video)"
+                  : " (asset)"),
           )
           .join(", ") +
         ". Use these names exactly as indicated."
@@ -720,24 +725,28 @@ $("story").onclick = async () => {
     reply.value = await response.text();
     reply.oninput();
   });
-  async function loadStoryDemo(name, voices) {
-    const [story, ...audio] = await Promise.all(
-      [name + ".json", ...voices.map((id) => id + ".wav")].map((path) =>
+  async function loadStoryDemo(name, voices, videos = []) {
+    const assets = [
+      ...voices.map((id) => [id, ".wav", "audio/wav"]),
+      ...videos.map((id) => [id, ".aivmj", "application/octet-stream"]),
+    ];
+    const [story, ...files] = await Promise.all(
+      [name + ".json", ...assets.map(([id, ext]) => id + ext)].map((path) =>
         fetch(path),
       ),
     );
-    if (!story.ok || audio.some((r) => !r.ok))
+    if (!story.ok || files.some((r) => !r.ok))
       return message("Example unavailable", true);
     const pending = new Map(attachments);
     for (const [id, f] of pending) if (f.demo) pending.delete(id);
-    for (const [i, id] of voices.entries()) {
+    for (const [i, [id, ext, type]] of assets.entries()) {
       if (pending.has(id))
         return message(
           "Remove the " + id + " attachment before loading this demo.",
           true,
         );
-      const file = new File([await audio[i].blob()], id + ".wav", {
-        type: "audio/wav",
+      const file = new File([await files[i].blob()], id + ext, {
+        type,
       });
       file.demo = true;
       pending.set(id, file);
@@ -756,6 +765,7 @@ $("story").onclick = async () => {
     reply.value = await story.text();
     reply.oninput();
   }
+  button(row, "Media demo", () => loadStoryDemo("replay", [], ["ride"]));
   button(row, "Directions demo", () => loadStoryDemo("journey", []));
   button(row, "Vector demo", () => loadStoryDemo("tarn", []));
   button(row, "Action demo", () => loadStoryDemo("delivery", []));

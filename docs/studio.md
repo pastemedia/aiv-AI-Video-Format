@@ -151,7 +151,7 @@ Save the JSON separately before applying it.
 
 Open **AI story → Voice demo** to load Stella and the sample WAV together.
 Choose **Preview**, then **Apply storyboard** and play the scene with audio.
-For your own clip, attach a 48 kHz PCM16 WAV with **Add images or WAV**.
+For your own clip, attach a 48 kHz PCM16 WAV with **Add media**.
 Use its displayed alias in voice. See the [character guide](ai.md#walk-watch-reach-and-speak)
 for path, eye, hand and artwork controls. Save the WAV beside your JSON
 for revisions. The saved AIV embeds the audio and generated tracks.
@@ -291,3 +291,16 @@ timeline in one undoable edit.
 To start your own video, enter `Scene mountains at sunset` in **Video brief**.
 On separate lines add `Mira walks right` and `Weather snow`. Choose
 **Use directions** and edit the project title. See [supported instructions](ai.md#short-scene-directions).
+
+## Composite video and still sequences
+
+Choose **AI story → Media demo → Preview → Apply storyboard**. Scrub
+to 1.45 seconds to compare the main view with the reverse inset.
+The arrow indicator is an independent looping SVG sequence.
+
+For your own project choose **Add media** and attach a short video.
+Copy prompt includes the local alias. Ask for a named video definition
+and a media layer. Review [timing and placement options](ai.md#media-libraries).
+Video attachments are silent in this workflow. Add separate WAV audio
+if required. Save the JSON and original files to revise trims and speed.
+Save the AIV to share a self-contained, seekable copy.

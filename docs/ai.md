@@ -4,6 +4,69 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Media libraries
+
+Attach a file named ride.mp4 using **AI story → Add media**. Tell the
+model to use the local alias `ride`. The following project needs at least
+three seconds of footage.
+
+```json
+{
+  "title":"Two views",
+  "media":[
+    {"id":"road","video":"ride","loop":true},
+    {"id":"back","video":"ride","trim":[1,3],"speed":0.5,"reverse":true}
+  ],
+  "scenes":[{"duration":4,"layers":[
+    {"kind":"media","asset":"road","placement":"background"},
+    {"kind":"media","asset":"back","placement":"top-right"}
+  ]}]
+}
+```
+
+- Define up to 32 media ids. Each definition takes one local `video`
+  alias or an ordered list of 1–256 still aliases in `frames`. Reference
+  the definition id with `asset`. Each layer starts at the beginning of
+  the prepared clip. Reuse it across scenes or define another edit of
+  the same local file. Use scene layers or scene templates.
+- Sequence frames can be inline artwork or local PNG, JPEG or SVG files.
+  Set `fps` from 1 to 60, default 12. Use equal aspect ratios and set
+  layer `size` for non-square sequences. [Signal](../examples/quick-media.json)
+  is a self-contained example.
+- `trim` is a start and exclusive end in seconds rounded to source frame
+  boundaries. Omit it for the full source. Set `reverse` to read the
+  selected range backward. `speed` is a multiplier from 0.125 to 8, rounded
+  to three decimal places. Playback holds the final frame unless `loop`
+  is true. To stop the layer earlier, set layer `end`. Each layer can
+  last up to 30 seconds. Sequence spans count toward the 4096-layer limit.
+- `placement` accepts background, top-left, top-right, bottom-left or
+  bottom-right. Background fills and crops to the canvas. Corner insets
+  accept optional size. These placements stay fixed under camera motion.
+  Omit placement to use ordinary center, size, transform keys or parenting.
+  Video dimensions default to a proportional fit. Sequence defaults assume
+  square frames. Use ordinary shapes or static images for mask sources.
+- Attach MP4, MOV, WebM or MKV clips with standard MP4/MOV or Matroska
+  headers. FFmpeg and ffprobe convert them locally during authoring.
+  Use clips up to 30 seconds with source dimensions up to 4096 per side.
+  AIV stores visual frames at 30 fps, up to 1280 × 720. Each converted
+  or retimed clip must fit 64 MiB. Larger loops or slower clips can reach
+  this limit. Studio accepts 32 MiB total attachments. Playback uses the
+  embedded frames without FFmpeg or access to the original file.
+- Storyboard video ignores source audio. Add an independent WAV track
+  with the scene audio mixer. Changes to video timing leave WAVs unchanged.
+
+To rebuild [There and Back](../examples/replay.json) use the included
+[ride.aivmj](../examples/ride.aivmj), a silent 640 × 360 excerpt from
+*Special Delivery*. This portable input needs no transcoding.
+
+```sh
+aiv story examples/replay.json --assets examples --out replay.aiv --json
+```
+
+Keep only one file per alias in the asset folder. For the example above,
+replace ride.aivmj with ride.mp4 in a separate folder when using your own
+footage. Use the folder path after `--assets`.
+
 ## Short scene directions
 
 Give the model the [short prompt](directions-prompt.txt) and your brief.
@@ -491,7 +554,7 @@ uses the same recording. Omit `voice` to run it without any files.
   unparented with constant scale and zero rotation. The compiler samples up
   to 128 intervals per shot. Short shots track rapid changes more closely.
 - **Speak** uses the filename stem of a local 48 kHz PCM16 mono or stereo WAV.
-  Choose **Add images or WAV or WAV** before copying the prompt. Files stay local.
+  Choose **Add media** before copying the prompt. Files stay local.
   The clip begins when the character appears and stops at the earlier of the
   layer end or recording end, rounded down to milliseconds. Use 16 ms to 12 s
   per clip. The compiler measures speech volume about every 80 ms to animate
@@ -580,7 +643,7 @@ its ID. This complete storyboard places one kite on screen.
 }
 ```
 
-For a generated still, choose **Add images or WAV** and select PNG, JPEG or SVG
+For a generated still, choose **Add media** and select PNG, JPEG or SVG
 files. Studio shows short names derived from the filenames. Copy prompt
 includes these names. Describe each image in the brief if the model has
 never seen it. The model can use the same image layer syntax with no art

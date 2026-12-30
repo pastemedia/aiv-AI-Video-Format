@@ -71,6 +71,10 @@ jobs:
           target/release/aiv validate vector.aiv --strict --json
           target/release/aiv story examples/quick-directions.json --out directions.aiv --json
           target/release/aiv validate directions.aiv --strict --json
+          target/release/aiv story examples/quick-media.json --out sequence.aiv --json
+          target/release/aiv validate sequence.aiv --strict --json
+          target/release/aiv story examples/replay.json --assets examples --out replay.aiv --json
+          target/release/aiv validate replay.aiv --strict --json
           target/release/aiv story examples/journey.json --out plan.json --json
           target/release/aiv story plan.json --out journey.aiv --json
           target/release/aiv validate journey.aiv --strict --json
@@ -122,7 +126,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.16'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.17'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -139,7 +143,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey}.{aiv,mp4} packages/
-          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* > SHA256SUMS)
+          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey,replay}.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* replay.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

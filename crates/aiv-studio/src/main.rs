@@ -1,10 +1,10 @@
 //! Local, single-document editor. No request can name a file on the host.
 mod export;
 mod recovery;
-mod video;
 use aiv_assets::Assets;
 use aiv_compiler::{Project, compile_source};
 use aiv_container::MIB;
+use aiv_export::import as video;
 use anyhow::{Context, Result, bail, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::json;
@@ -81,12 +81,12 @@ impl Editor {
         ensure!(upload.files.len() <= 32, "attach up to 32 files");
         let (project, plan) = aiv_compiler::story::compile_with_plan(&upload.story, |alias| {
             if let Some(encoded) = upload.files.get(alias) {
-                return Ok(STANDARD.decode(encoded)?);
+                return video::story_asset(STANDARD.decode(encoded)?);
             }
             self.pool
                 .get(alias)
                 .cloned()
-                .context("attach a PNG, JPEG, SVG or WAV with this name")
+                .context("attach an image, video or WAV with this name")
         })?;
         let mut bytes = self.pool.values().map(Vec::len).sum::<usize>();
         for (alias, data) in &project.assets {
@@ -158,6 +158,14 @@ impl Editor {
                 "prompt.txt" => (
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
+                ),
+                "replay.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/replay.json").to_vec(),
+                ),
+                "ride.aivmj" => (
+                    "application/octet-stream",
+                    include_bytes!("../../../examples/ride.aivmj").to_vec(),
                 ),
                 "journey.json" => (
                     "application/json",

@@ -82,3 +82,22 @@ pub fn frame(data: &[u8], tick: u64) -> Result<Pixmap> {
     }
     Ok(pix)
 }
+
+/// Select independent JPEGs without decoding or recompressing their pixels.
+pub fn select(data: &[u8], indices: &[usize]) -> Result<Vec<u8>> {
+    let count = (inspect(data)?.1 / 1600) as usize;
+    ensure!(
+        (1..=900).contains(&indices.len()),
+        "use 1–900 output frames"
+    );
+    let mut total = 16 + 4 * indices.len();
+    let mut frames = Vec::with_capacity(indices.len());
+    for &i in indices {
+        ensure!(i < count, "frame selection outside footage");
+        let bytes = jpeg(data, i)?;
+        total += bytes.len();
+        ensure!(total <= LIMIT, "retimed footage exceeds 64 MiB");
+        frames.push(bytes.to_vec());
+    }
+    encode(frames)
+}

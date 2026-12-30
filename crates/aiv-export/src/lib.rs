@@ -1,4 +1,5 @@
 //! Shared offline encoder. Publish only after the renderer and FFmpeg succeed.
+pub mod import;
 use aiv_compiler::Project;
 use aiv_render_cpu::render;
 use anyhow::{Context, Result, ensure};

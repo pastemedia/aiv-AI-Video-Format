@@ -4,6 +4,7 @@ mod direction;
 mod directions;
 pub use directions::Plan;
 mod effects;
+mod media;
 mod motion;
 mod physics;
 mod rig;
@@ -32,6 +33,10 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default)]
+    media: Vec<media::Clip>,
+    #[serde(skip)]
+    videos: Assets,
     directions: Option<String>,
     recipes: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
@@ -109,6 +114,9 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    placement: Option<media::Placement>,
+    #[serde(skip)]
+    sequence: Vec<Layer>,
     d: Option<String>,
     morph: Option<String>,
     draw: Option<f64>,
@@ -492,7 +500,7 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
 
 pub fn expand(input: &str) -> Result<String> {
     source(&mut parse(input)?.0, &mut Assets::new(), &mut |_| {
-        bail!("voice requires compile with local WAV assets")
+        bail!("voice or video requires compile with local assets")
     })
 }
 
@@ -545,6 +553,9 @@ pub fn compile_with_plan(
         if ext == "wav" {
             return voices.remove(alias).context("missing voice");
         }
+        if let Some(video) = story.videos.remove(alias) {
+            return Ok(video);
+        }
         if let Some(svg) = rig::asset(alias) {
             return Ok(svg.into_bytes());
         }
@@ -556,6 +567,10 @@ pub fn compile_with_plan(
         ensure!(still.len() <= 64 * 1024 * 1024, "image exceeds 64 MiB");
         Ok(still)
     })?;
+    // Trimming and short spans can legitimately omit some sequence frames.
+    for frame in story.media.iter().flat_map(media::Clip::frames) {
+        inline.remove(frame);
+    }
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
     Ok((
         super::Project {
@@ -597,6 +612,7 @@ fn source(
     effects::prepare(story, size)?;
     acting::prepare(story)?;
     motion::prepare(story, size, voices, load)?;
+    media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;
     let mut scenes = BTreeSet::new();

@@ -1,0 +1,24 @@
+{
+  "title":"There and Back",
+  "size":[960,540],
+  "media":[
+    {"id":"street","video":"ride","loop":true},
+    {"id":"replay","video":"ride","trim":[0.6,2.6],"speed":0.75,"reverse":true,"loop":true},
+    {"id":"ticker","frames":["one","two","three"],"fps":4,"loop":true}
+  ],
+  "art":[
+    {"id":"one","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 20'><path d='M0 0L16 10L0 20Z' fill='#62E3CE'/></svg>"},
+    {"id":"two","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 20'><path d='M0 0L16 10L0 20Z M28 0L44 10L28 20Z' fill='#62E3CE'/></svg>"},
+    {"id":"three","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 20'><path d='M0 0L16 10L0 20Z M28 0L44 10L28 20Z M56 0L72 10L56 20Z' fill='#62E3CE'/></svg>"}
+  ],
+  "scenes":[{"duration":6.4,"layers":[
+    {"kind":"media","id":"streetView","asset":"street","placement":"background"},
+    {"kind":"rect","center":[787,117],"size":[305,193],"color":"#141629","depth":72,"shadow":true},
+    {"kind":"media","id":"inset","asset":"replay","placement":"top-right"},
+    {"kind":"text","text":"REVERSE    /    0.75x","center":[787,203],"font":12,"color":"#FFF3CC","typography":{"tracking":2,"bold":true},"depth":82},
+    {"kind":"rect","size":[960,88],"center":[480,496],"color":"#111526"},
+    {"kind":"text","text":"THERE AND BACK","center":[210,497],"font":34,"color":"#FFF3CC","typography":{"bold":true,"tracking":3}},
+    {"kind":"media","id":"arrows","asset":"ticker","size":[84,19],"center":[443,497]},
+    {"kind":"text","text":"CITY ROUTE    /    07","center":[813,497],"font":15,"color":"#62E3CE","typography":{"tracking":2,"bold":true}}
+  ]}]
+}

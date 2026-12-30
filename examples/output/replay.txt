@@ -1,0 +1,235 @@
+AIV 1.0
+Title: "There and Back"
+Size: 960x540
+FPS: 30
+Duration: 6400ms
+Scene scene1 from 0ms to 6400ms
+  Background: #101B30
+  Object streetView image
+    Center: 480,270
+    Size: 960,540
+    Asset: Video_28f163a0cdbb21bff40500436fc26a56
+  End
+  Object layer5 rect
+    Center: 480,496
+    Size: 960,88
+    Color: #111526
+  End
+  Object layer6 text
+    Center: 210,497
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "THERE AND BACK"
+    FontSize: 34px
+    Color: #FFF3CC
+  End
+  Object arrows group
+    Center: 443,497
+  End
+  Object arrows__frame0 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 0ms 250ms
+  End
+  Object arrows__frame1 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 250ms 500ms
+  End
+  Object arrows__frame2 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 500ms 750ms
+  End
+  Object arrows__frame3 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 750ms 1000ms
+  End
+  Object arrows__frame4 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 1000ms 1250ms
+  End
+  Object arrows__frame5 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 1250ms 1500ms
+  End
+  Object arrows__frame6 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 1500ms 1750ms
+  End
+  Object arrows__frame7 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 1750ms 2000ms
+  End
+  Object arrows__frame8 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 2000ms 2250ms
+  End
+  Object arrows__frame9 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 2250ms 2500ms
+  End
+  Object arrows__frame10 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 2500ms 2750ms
+  End
+  Object arrows__frame11 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 2750ms 3000ms
+  End
+  Object arrows__frame12 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 3000ms 3250ms
+  End
+  Object arrows__frame13 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 3250ms 3500ms
+  End
+  Object arrows__frame14 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 3500ms 3750ms
+  End
+  Object arrows__frame15 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 3750ms 4000ms
+  End
+  Object arrows__frame16 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 4000ms 4250ms
+  End
+  Object arrows__frame17 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 4250ms 4500ms
+  End
+  Object arrows__frame18 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 4500ms 4750ms
+  End
+  Object arrows__frame19 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 4750ms 5000ms
+  End
+  Object arrows__frame20 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 5000ms 5250ms
+  End
+  Object arrows__frame21 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 5250ms 5500ms
+  End
+  Object arrows__frame22 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 5500ms 5750ms
+  End
+  Object arrows__frame23 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: three
+    Span: 5750ms 6000ms
+  End
+  Object arrows__frame24 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: one
+    Span: 6000ms 6250ms
+  End
+  Object arrows__frame25 image
+    Center: 0,0
+    Parent: arrows
+    Size: 84,19
+    Asset: two
+    Span: 6250ms 6400ms
+  End
+  Object layer8 text
+    Center: 813,497
+    Typography: {"tracking":2.0,"bold":true,"italic":false}
+    Text: "CITY ROUTE    /    07"
+    FontSize: 15px
+    Color: #62E3CE
+  End
+  Object layer2 rect
+    Center: 787,117
+    Shadow: 6,9 10 #000000 0.45
+    Size: 305,193
+    Color: #141629
+  End
+  Object inset image
+    Center: 786.9,108.00000000000001
+    Size: 297.6,167.40000000000003
+    Asset: Video_bebcede50ac4d8de393e946400846524
+  End
+  Object layer4 text
+    Center: 787,203
+    Typography: {"tracking":2.0,"bold":true,"italic":false}
+    Text: "REVERSE    /    0.75x"
+    FontSize: 12px
+    Color: #FFF3CC
+  End
+End

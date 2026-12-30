@@ -136,6 +136,7 @@ fn arrange(layers: &mut [Layer], [w, h]: [f64; 2], layout: Layout) {
             l.parent.is_none()
                 && !l.fixed
                 && l.center.is_none()
+                && l.placement.is_none()
                 && l.path.is_none()
                 && l.walk_path.is_none()
                 && !matches!(l.kind.as_str(), "particles" | "light" | "group")

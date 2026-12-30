@@ -1,0 +1,9 @@
+{
+  "title":"Signal",
+  "art":[
+    {"id":"amber","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#FFAF38'/></svg>"},
+    {"id":"green","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#32E4B3'/></svg>"}
+  ],
+  "media":[{"id":"signal","frames":["amber","green"],"fps":2,"loop":true}],
+  "scenes":[{"duration":3,"layers":[{"kind":"media","asset":"signal","size":[160,160]}]}]
+}

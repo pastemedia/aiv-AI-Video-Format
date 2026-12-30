@@ -28,6 +28,12 @@ Mira waves
 Zoom in
 ```
 
+Choose **Media demo** for *There and Back*. A truck travels forward across
+the background and backward in a picture-in-picture replay. One local
+clip supplies both views. A separate SVG sequence animates the arrows.
+[Watch the MP4](examples/output/replay.mp4) · [Open the AIV](examples/output/replay.aiv) ·
+[Read the JSON](examples/replay.json) · [Use your own clip](docs/ai.md#media-libraries)
+
 Choose **Directions demo** for *The long way home*. Preview it and use
 **Expand scenes** to edit individual layers and timings.
 [Watch the MP4](examples/output/journey.mp4) · [Open the AIV](examples/output/journey.aiv) ·
@@ -134,7 +140,7 @@ expressions. Add camera keys, fixed captions and reusable sets.
 ![Pip waves in a garden](examples/output/hello.png)
 
 Models can draw original SVGs directly inside the JSON. For AI-generated
-PNG, JPEG and SVG files, select **Add images or WAV** before copying the prompt.
+PNG, JPEG and SVG files, select **Add media** before copying the prompt.
 Studio includes the names in the prompt and keeps the actual files local.
 
 [Paper flight JSON](examples/flight.json) · [AIV](examples/output/flight.aiv) ·
@@ -150,7 +156,7 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 16** is available for testing. The format is
+**Desktop 1.0 release candidate 17** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -290,5 +296,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC16 reads the 0.1 through 0.5 samples and RC1–RC15 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC17 reads the 0.1 through 0.5 samples and RC1–RC16 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

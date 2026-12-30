@@ -345,14 +345,27 @@ impl Writer<'_> {
             l.kind == "texture" || l.material.is_none(),
             "material needs kind texture"
         );
+        ensure!(
+            l.placement.is_none(),
+            "placement requires a scene media layer"
+        );
         match l.kind.as_str() {
-            "texture" | "vector" => {
-                let parts = visual::expand(
-                    &mut l,
-                    scope.end - scope.start,
-                    self.story.fps.unwrap_or(30),
-                    self.artwork,
-                )?;
+            "texture" | "vector" | "media" => {
+                let parts = if l.kind == "media" {
+                    ensure!(
+                        !l.sequence.is_empty(),
+                        "media requires a scene layer or scene template"
+                    );
+                    l.kind = "group".into();
+                    std::mem::take(&mut l.sequence)
+                } else {
+                    visual::expand(
+                        &mut l,
+                        scope.end - scope.start,
+                        self.story.fps.unwrap_or(30),
+                        self.artwork,
+                    )?
+                };
                 self.write(id, &l, copy)?;
                 for mut part in parts {
                     let child = format!("{id}__{}", part.id.as_deref().unwrap());

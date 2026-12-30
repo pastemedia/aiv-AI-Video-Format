@@ -26,7 +26,17 @@ fn run(mut cmd: Command, name: &str) -> Result<()> {
         std::thread::sleep(Duration::from_millis(30));
     }
 }
+/// Storyboard video is visual only. Avoid decoding an unused audio track.
+pub fn story_asset(bytes: Vec<u8>) -> Result<Vec<u8>> {
+    if bytes.get(4..8) == Some(b"ftyp") || bytes.starts_with(&[26, 69, 223, 163]) {
+        return Ok(transcode(&bytes, false)?.0);
+    }
+    Ok(bytes)
+}
 pub fn convert(bytes: &[u8]) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
+    transcode(bytes, true)
+}
+fn transcode(bytes: &[u8], with_audio: bool) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
     let dir = tempfile::tempdir()?;
     let path = dir.path();
     let input = path.join("input");
@@ -65,7 +75,7 @@ pub fn convert(bytes: &[u8]) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
             "Use a clip up to 30 seconds"
         );
     }
-    let sound = streams.iter().any(|s| s["codec_type"] == "audio");
+    let sound = with_audio && streams.iter().any(|s| s["codec_type"] == "audio");
     let mut cmd = Command::new("ffmpeg");
     cmd.args(opts).arg("-i").arg(&input)
        .args(["-map", "0:v:0", "-frames:v", "901"])
