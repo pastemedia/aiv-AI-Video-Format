@@ -21,7 +21,13 @@ pub(super) struct Room {
 }
 
 impl Room {
-    pub(super) fn connect(&mut self, scene: &mut Value, link: Link, size: [f64; 2]) -> Result<()> {
+    pub(super) fn connect(
+        &mut self,
+        scene: &mut Value,
+        link: Link,
+        size: [f64; 2],
+        objects: &BTreeMap<String, String>,
+    ) -> Result<()> {
         if link.keep || !link.entries.is_empty() {
             let obj = scene.as_object_mut().unwrap();
             obj.remove("transition");
@@ -110,7 +116,7 @@ impl Room {
             }
             scene["carry"] = json!(carry);
         }
-        self.stage_objects(scene, &link, previous.objects, size)?;
+        self.stage_objects(scene, &link, previous.objects, size, objects)?;
         self.exits = link.exits;
         Ok(())
     }

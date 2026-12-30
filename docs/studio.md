@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Pass an object
+
+Choose **AI story → Handoff demo → Preview**. Scrub to four seconds to
+inspect both hands on the spare key. The original stays on the display
+table. Edit the SVG fill in `art` to recolor both copies. See
+[named objects and handoffs](ai.md#named-objects-and-handoffs).
+
 ## Carry an object
 
 Choose **AI story → Object demo → Preview**. Scrub to the pickup at two

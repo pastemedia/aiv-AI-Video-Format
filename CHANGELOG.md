@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.46
+
+Adds named copies of stock and inline artwork, direct handoffs and
+inventory turns. Includes The Spare Key and reads RC45 files.
+
 ## 1.0.0-rc.45
 
 Adds illustrated books, cups and gifts, table pickups and placements, and

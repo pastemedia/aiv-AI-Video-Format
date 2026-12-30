@@ -1,0 +1,532 @@
+{
+  "art": [
+    {
+      "id": "brass",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><path d='M23 30L63 7L76 28L67 34L61 24L55 28L59 35L50 40L46 33L29 43Z' fill='#FFCB45' stroke='#6D4023' stroke-width='3'/><circle cx='21' cy='42' r='18' fill='#FFCB45' stroke='#6D4023' stroke-width='3'/><circle cx='21' cy='42' r='10' fill='#126A79' stroke='#FFF4AC' stroke-width='3'/><path d='M16 41L21 34L26 41L21 49Z' fill='#66FFE8'/><path d='M33 28L60 12' stroke='#FFF4AC' stroke-width='3'/></svg>"
+    }
+  ],
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Kai"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_library_sunset",
+      "landscape": "library",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_lounge_night",
+      "landscape": "lounge",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_library_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            153.6,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_display",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            524.8,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_west",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            410.2526315789474,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_west",
+          "id": "visitor1",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            755.1999999999999,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            876.1473684210525,
+            417.6
+          ],
+          "character": "Kai",
+          "goTo": "item_east",
+          "id": "visitor2",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            1139.2,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "asset": "brass",
+          "center": [
+            153.6,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_original",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "brass",
+          "depth": 10,
+          "heldBy": "visitor1",
+          "id": "object_spare",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "carry": [
+        "visitor2",
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 2.0,
+      "environment": "setting_library_sunset",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            153.6,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_display",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            524.8,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_west",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            755.1999999999999,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            1139.2,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "asset": "brass",
+          "center": [
+            153.6,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_original",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "brass",
+          "depth": 10,
+          "heldBy": "visitor1",
+          "id": "object_spare",
+          "kind": "image",
+          "passTo": "visitor2",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "carry": [
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_library_sunset",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            153.6,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_display",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            524.8,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_west",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            755.1999999999999,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            1139.2,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            996.6845360824744,
+            472.239175257732
+          ],
+          "character": "Kai",
+          "exitDoor": true,
+          "goTo": "item_hall",
+          "id": "visitor2",
+          "kind": "character",
+          "resumeFrom": "visitor2",
+          "scale": 0.6597938144329898
+        },
+        {
+          "asset": "brass",
+          "center": [
+            153.6,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_original",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "brass",
+          "depth": 10,
+          "heldBy": "visitor2",
+          "id": "object_spare",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_lounge_night",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            204.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            908.8,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            204.8,
+            417.6
+          ],
+          "character": "Kai",
+          "goTo": "item_desk",
+          "id": "visitor1",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "asset": "brass",
+          "depth": 10,
+          "heldBy": "visitor1",
+          "id": "object_spare",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "carry": [
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 1.0,
+      "environment": "setting_lounge_night",
+      "id": "scene5",
+      "layers": [
+        {
+          "center": [
+            204.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            908.8,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "asset": "brass",
+          "center": [
+            908.8,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "exchange": "put",
+          "heldBy": "visitor1",
+          "id": "object_spare",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 1.0,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "carry": [
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 1.0,
+      "environment": "setting_lounge_night",
+      "id": "scene6",
+      "layers": [
+        {
+          "center": [
+            204.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            908.8,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "asset": "brass",
+          "center": [
+            908.8,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_spare",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    }
+  ],
+  "title": "The Spare Key"
+}

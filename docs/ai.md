@@ -99,6 +99,39 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Named objects and handoffs
+
+Choose **AI story → Handoff demo** or open [The Spare Key](../examples/keyring.json).
+Two brass keys share one inline SVG. The original stays on display as
+Mira passes the spare to Kai. Kai carries it into the lounge.
+
+```json
+{
+  "title": "Two tokens",
+  "art": [
+    {"id":"token","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='30' fill='#FFBA32'/><circle cx='40' cy='32' r='19' fill='#127F84'/></svg>"}
+  ],
+  "objects": {"first":"token","second":"token"},
+  "directions": "Scene cafe\nPlace table desk at 12%\nPlace chair west at 41%\nPlace chair east at 59%\nPlace first on desk\nMira walks to west\nKai walks to east\nMira carries second\nContinue for 2s\nMira passes second to Kai\nContinue for 1s"
+}
+```
+
+- Use an inline art ID directly for a single item. To create distinct copies,
+  map up to 64 names to artwork IDs or stock names in `objects`. For example,
+  `"objects":{"novel":"book","atlas":"book"}` creates two independent books.
+  Introduce each copy with `Place` or `carries`.
+- Names are case-sensitive and start with a letter. Use up to 57 ASCII
+  letters, digits, underscores or hyphens. The stock names `book`, `cup`
+  and `gift` are reserved. Use an 80 by 64 viewBox for small SVGs. Inline
+  PNG artwork also works. The usual artwork validation rules apply.
+- Use a separate `Continue` shot for a pass. The giver must own the item
+  and the recipient must have an empty hand. Both stay in place and face
+  each other. Chairs at 41% and 59% work on the default 16:9 canvas.
+  If visitors are too far apart, move their chairs closer.
+- **Expand scenes** shows `heldBy` and `passTo` on one image layer. The two
+  visitors reach for the same item. The recipient keeps it across subsequent
+  shots and linked entrances. Other copies stay where they were placed.
+
 ## Carry objects between rooms
 
 Choose **AI story → Object demo** or open [Special Delivery](../examples/parcel.json).

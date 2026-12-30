@@ -1379,3 +1379,77 @@ fn objects_reject_wrong_owner_and_occupied_destinations() {
         assert!(compile(json!({"title":"Invalid","directions":format!("Scene cafe\nPlace chair chair at 20%\nPlace table desk at 70%\nMira walks to desk\n{cue}")})).is_err(),"{cue}");
     }
 }
+
+#[test]
+fn named_svg_copies_follow_the_recipient() {
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/keyring.json"), |_| {
+            panic!("external artwork")
+        })
+        .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert!(board.get("objects").is_none());
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board.clone()).unwrap().encode().unwrap()
+    );
+    let items: Vec<_> = board["scenes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| {
+            s["layers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|l| l["id"] == "object_spare")
+                .unwrap()
+        })
+        .collect();
+    assert!(items.iter().all(|l| l["asset"] == "brass"));
+    assert_eq!(items[1]["heldBy"], "visitor1");
+    assert_eq!(items[1]["passTo"], "visitor2");
+    assert_eq!(items[2]["heldBy"], "visitor2");
+    assert_eq!(items[3]["heldBy"], "visitor1");
+    assert_eq!(items[4]["exchange"], "put");
+    assert_eq!(items[4]["center"], items[5]["center"]);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("handoff.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    for at in [12.5, 4., 3.2, 7., 5., 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    compile(serde_json::from_str(include_str!("../../../examples/quick-pass.json")).unwrap())
+        .unwrap();
+}
+
+#[test]
+fn passes_require_free_hands_and_reachable_neighbors() {
+    let scene = "Scene cafe\nPlace chair west at 41%\nPlace chair east at 59%\nMira walks to west\nKai walks to east\nMira carries gem";
+    let pass = "Continue for 2s\nMira passes gem to Kai";
+    let art = json!([{"id":"gem","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='30' fill='#FFCC00'/></svg>"}]);
+    let story = |script: String| json!({"title":"Pass","art":art,"directions":script});
+    compile(story(format!(
+        "{scene}\n{pass}\nContinue\nKai passes gem to Mira"
+    )))
+    .unwrap();
+    for bad in [
+        "Mira passes gem to Kai",
+        "Continue\nMira passes gem to Mira",
+        "Continue\nKai passes gem to Mira",
+        "Kai carries cup\nContinue\nMira passes gem to Kai",
+        "Continue\nMira passes gem to Jo",
+        "Continue\nMira passes gem to Kai\nKai passes gem to Mira",
+    ] {
+        assert!(compile(story(format!("{scene}\n{bad}"))).is_err(), "{bad}");
+    }
+    assert!(compile(story(format!("{scene}\n{pass}").replace("41%", "25%"))).is_err());
+    let mut unknown = story(scene.into());
+    unknown["objects"] = json!({"gem":"absent"});
+    assert!(compile(unknown).is_err());
+    let mut unsafe_art = story(scene.into());
+    unsafe_art["art"][0]["svg"] = json!("<svg xmlns='http://www.w3.org/2000/svg'><script/></svg>");
+    assert!(compile(unsafe_art).is_err());
+}

@@ -1,4 +1,4 @@
-//! One tracked copy of each stock object. Ownership follows a visitor only
+//! Each object has its own name, independent of its artwork. Ownership follows a visitor only
 //! through linked entrances, while table contents belong to the current room.
 use super::*;
 
@@ -11,6 +11,11 @@ use Location::*;
 
 pub(super) enum Command {
     Add(String, Location),
+    Pass {
+        item: String,
+        from: String,
+        to: String,
+    },
     Exchange {
         item: String,
         who: String,
@@ -27,11 +32,11 @@ impl Link {
     ) -> Result<bool> {
         let kind = |s: &str| -> Result<String> {
             let id = s.to_ascii_lowercase();
-            ensure!(
-                matches!(id.as_str(), "book" | "gift" | "cup"),
-                "choose book, gift or cup"
-            );
-            Ok(id)
+            if matches!(id.as_str(), "book" | "gift" | "cup") {
+                return Ok(id);
+            }
+            ensure!(s.len() <= 57, "object name exceeds 57 bytes");
+            name(Some(s), "", 0)
         };
         let command = match words {
             [item, on, table]
@@ -41,6 +46,15 @@ impl Link {
             }
             [verb, item] if verb.eq_ignore_ascii_case("carries") => {
                 Command::Add(kind(item)?, Hand(first.into()))
+            }
+            [verb, item, to, who]
+                if verb.eq_ignore_ascii_case("passes") && to.eq_ignore_ascii_case("to") =>
+            {
+                Command::Pass {
+                    item: kind(item)?,
+                    from: first.into(),
+                    to: who.to_string(),
+                }
             }
             [verb, item, prep, table]
                 if verb.eq_ignore_ascii_case("takes") || verb.eq_ignore_ascii_case("puts") =>
@@ -71,6 +85,7 @@ impl Room {
         link: &Link,
         previous: BTreeMap<String, Location>,
         [w, h]: [f64; 2],
+        catalog: &BTreeMap<String, String>,
     ) -> Result<()> {
         self.objects = previous
             .into_iter()
@@ -79,6 +94,7 @@ impl Room {
             })
             .collect();
         let layers = scene["layers"].as_array_mut().unwrap();
+        let mut passes = BTreeMap::new();
         let mut exchanges = BTreeMap::new();
         let mut touched = std::collections::BTreeSet::new();
         let mut busy = Vec::new();
@@ -87,6 +103,26 @@ impl Room {
                 Command::Add(item, loc) => {
                     ensure!(!self.objects.contains_key(item), "{item} already exists");
                     (item, loc.clone())
+                }
+                Command::Pass { item, from, to } => {
+                    let source = Hand(from.clone());
+                    ensure!(
+                        from != to && self.objects.get(item) == Some(&source),
+                        "{from} must hold {item} to pass it to another visitor"
+                    );
+                    for visitor in [from, to] {
+                        let (id, _) = self
+                            .visitors
+                            .get(visitor)
+                            .with_context(|| format!("unknown visitor {visitor}"))?;
+                        ensure!(
+                            link.keep && !layers.iter().any(|l| l["id"] == *id),
+                            "use Continue with stationary visitors for a pass"
+                        );
+                    }
+                    busy.push(source);
+                    passes.insert(item.clone(), (from, to));
+                    (item, Hand(to.clone()))
                 }
                 Command::Exchange {
                     item,
@@ -127,8 +163,24 @@ impl Room {
         }
         let unit = (w / 1280.).min(h / 720.);
         for (kind, loc) in &self.objects {
-            let mut item = json!({"kind":"prop","id":format!("object_{kind}"),"prop":kind,"size":[80.*unit,64.*unit],"depth":10});
-            let (holder, table) = if let Some((who, table, take)) = exchanges.get(kind) {
+            let source = catalog.get(kind).unwrap_or(kind);
+            let mut item =
+                json!({"id":format!("object_{kind}"),"size":[80.*unit,64.*unit],"depth":10});
+            if matches!(source.as_str(), "book" | "gift" | "cup") {
+                item["kind"] = json!("prop");
+                item["prop"] = json!(source);
+            } else {
+                ensure!(
+                    catalog.contains_key(kind),
+                    "unknown object {kind}, use book, gift, cup or declare artwork"
+                );
+                item["kind"] = json!("image");
+                item["asset"] = json!(source);
+            }
+            let (holder, table) = if let Some((from, to)) = passes.get(kind) {
+                item["passTo"] = json!(self.visitors[*to].0);
+                (Some(*from), None)
+            } else if let Some((who, table, take)) = exchanges.get(kind) {
                 item["exchange"] = json!(if *take { "take" } else { "put" });
                 (Some(*who), Some(*table))
             } else {

@@ -64,6 +64,7 @@ struct Story {
     #[serde(skip)]
     generated: Assets,
     directions: Option<String>,
+    objects: Option<std::collections::BTreeMap<String, String>>,
     recipes: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
     looks: Vec<visual::Look>,
@@ -158,6 +159,8 @@ struct Layer {
     open_door: bool,
     #[serde(rename = "heldBy")]
     held_by: Option<String>,
+    #[serde(rename = "passTo")]
+    pass_to: Option<String>,
     exchange: Option<locomotion::inventory::Exchange>,
     #[serde(skip)]
     initial_seat: Option<(f64, f64)>,
@@ -581,6 +584,7 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
         Ok((expanded, Some(plan)))
     } else {
         ensure!(story.voices.is_none(), "voices requires Cast directions");
+        ensure!(story.objects.is_none(), "objects require Scene directions");
         ensure!(story.recipes.is_none(), "recipes require directions");
         Ok((story, None))
     }

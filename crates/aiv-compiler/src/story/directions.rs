@@ -489,6 +489,36 @@ pub(super) fn plan(
     let obj = output.as_object_mut().unwrap();
     obj.remove("directions");
     obj.remove("recipes");
+    let mut objects: BTreeMap<String, String> =
+        serde_json::from_value(obj.remove("objects").unwrap_or(json!({})))?;
+    ensure!(
+        objects.len() <= 64 && (objects.is_empty() || !(script || prose)),
+        "use up to 64 objects in Scene directions"
+    );
+    let stock = ["book", "cup", "gift"];
+    let art: BTreeSet<_> = obj
+        .get("art")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|a| a["id"].as_str())
+        .collect();
+    for (id, source) in &objects {
+        name(Some(id), "", 0)?;
+        ensure!(
+            id.len() <= 57 && !stock.contains(&id.to_ascii_lowercase().as_str()),
+            "reserved or oversized object name {id}"
+        );
+        ensure!(
+            stock.contains(&source.as_str()) || art.contains(source.as_str()),
+            "unknown object artwork {source}"
+        );
+    }
+    for id in art {
+        if !stock.contains(&id.to_ascii_lowercase().as_str()) && id.len() <= 57 {
+            objects.entry(id.into()).or_insert_with(|| id.into());
+        }
+    }
     let mut cast: Vec<Value> =
         serde_json::from_value(obj.remove("characters").unwrap_or(json!([])))?;
     let mut envs: Vec<Value> = vec![];
@@ -511,7 +541,7 @@ pub(super) fn plan(
             let link = std::mem::take(&mut shot.link);
             let mut scene = shot.emit(i + 1, size.map(f64::from), &mut cast, &mut envs);
             state
-                .connect(&mut scene, link, size.map(f64::from))
+                .connect(&mut scene, link, size.map(f64::from), &objects)
                 .with_context(|| format!("scene {} continuity", i + 1))?;
             output.push(scene);
         }

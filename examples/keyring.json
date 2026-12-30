@@ -1,0 +1,9 @@
+{
+  "title": "The Spare Key",
+  "fps": 24,
+  "art": [
+    {"id":"brass","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><path d='M23 30L63 7L76 28L67 34L61 24L55 28L59 35L50 40L46 33L29 43Z' fill='#FFCB45' stroke='#6D4023' stroke-width='3'/><circle cx='21' cy='42' r='18' fill='#FFCB45' stroke='#6D4023' stroke-width='3'/><circle cx='21' cy='42' r='10' fill='#126A79' stroke='#FFF4AC' stroke-width='3'/><path d='M16 41L21 34L26 41L21 49Z' fill='#66FFE8'/><path d='M33 28L60 12' stroke='#FFF4AC' stroke-width='3'/></svg>"}
+  ],
+  "objects":{"spare":"brass","original":"brass"},
+  "directions":"Scene library at sunset for 3s\nPlace table display at 12%\nPlace chair west at 41%\nPlace chair east at 59%\nPlace door hall at 89%\nPlace original on display\nMira walks to west\nKai walks to east\nMira carries spare\nContinue for 2s\nMira passes spare to Kai\nContinue for 3s\nKai exits via hall\nScene lounge at night for 3s\nPlace door hall at 16%\nPlace table desk at 71%\nKai enters via hall to desk\nContinue for 1s\nKai puts spare on desk\nContinue for 1s\nZoom in"
+}

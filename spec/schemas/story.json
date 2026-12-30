@@ -623,6 +623,12 @@
       "type": "string",
       "minLength": 1
     },
+    "objects": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"pattern":"^[A-Za-z][A-Za-z0-9_-]{0,56}$"},
+      "additionalProperties": {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"}
+    },
     "recipes": {
       "type": "object",
       "maxProperties": 32,
@@ -2081,6 +2087,7 @@
         },
         "resumeFrom": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "exitDoor": { "type": "boolean" },
+        "passTo": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "heldBy": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "exchange": { "enum": ["put", "take"] },
         "openDoor": { "type": "boolean" },
@@ -4954,6 +4961,7 @@
     }
   ],
   "dependentRequired": {
+    "objects": ["directions"],
     "recipes": [
       "directions"
     ]
