@@ -10,7 +10,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: rustup show
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
@@ -25,7 +25,7 @@ jobs:
           target/release/aiv validate examples/output/sunrise.aiv --strict
           target/release/aiv edit sunrise.aiv --patch examples/sunrise/red.json --out red.aiv
           target/release/aiv validate red.aiv --strict
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: omega-aiv-${{ matrix.os }}
           path: |
@@ -35,3 +35,34 @@ jobs:
             frame.png
             crates/aiv-assets/fonts/NOTICE
             THIRD-PARTY-NOTICES*
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 tests/package.py
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v6
+        with:
+          name: package-${{ matrix.os }}
+          path: target/Omega-AIV-*
+          if-no-files-found: error
+  prerelease:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0-alpha'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Publish tested native packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp examples/output/sunrise.{aiv,mp4} packages/
+          (cd packages && sha256sum Omega-AIV-* sunrise.* > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*
