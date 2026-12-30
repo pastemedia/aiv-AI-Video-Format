@@ -1,0 +1,24 @@
+{
+  "title":"Stella catches a star",
+  "art":[
+    {"id":"suit","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 126'><rect x='1' width='128' height='126' rx='42' fill='#59469C'/><rect x='1' width='128' height='114' rx='42' fill='#BC9AFF'/><circle cx='65' cy='65' r='36' fill='#302F69'/><path d='M65 36 L72 56 L94 64 L72 71 L65 93 L58 71 L36 64 L58 56Z' fill='#FFDB75'/></svg>"}
+  ],
+  "characters":[{"id":"Stella","parts":{"body":"suit"}}],
+  "scenes":[{"duration":4.5,"layers":[
+    {"kind":"rect","size":[1280,720],"color":"#191747","gradient":"#925D98"},
+    {"kind":"circle","center":[1092,114],"radius":74,"color":"#FFECA8","gradient":"#FFA780"},
+    {"kind":"star","size":[9,9],"center":[48,54],"step":[119,11],"count":9,"color":"#FFDFB0"},
+    {"kind":"star","size":[7,7],"center":[25,353],"step":[135,-20],"count":10,"color":"#FFDFB0"},
+    {"kind":"ellipse","size":[1600,600],"center":[-10,740],"color":"#523F87"},
+    {"kind":"ellipse","size":[1450,550],"center":[1290,710],"color":"#493372"},
+    {"kind":"ellipse","size":[2250,640],"center":[640,852],"color":"#332F63","gradient":"#16192F"},
+    {"kind":"text","text":"STELLA","center":[237,126],"font":82,"color":"#FFF1CC"},
+    {"kind":"text","text":"catches a star","center":[238,194],"font":36,"color":"#E6D9FF"},
+    {"kind":"character","id":"hero","character":"Stella","voice":"stella",
+     "walkPath":[[356,454],[554,434],[805,451]],
+     "lookAt":"spark","reach":{"right":"spark"},
+     "expressions":[{"at":1.1,"name":"surprised"},{"at":2.3,"name":"blink"},{"at":2.43,"name":"happy"},{"at":4,"name":"wink"}]},
+    {"kind":"star","id":"spark","size":[68,68],"color":"#FFFFAD","gradient":"#FFAB39","center":[561,221],
+     "keys":[{"at":1.45,"center":[855,153],"rotation":131},{"at":2.7,"center":[1025,346],"rotation":265},{"at":3.65,"center":[879,380],"rotation":360},{"at":4.5,"center":[962,391],"rotation":376}]}
+  ]}]
+}

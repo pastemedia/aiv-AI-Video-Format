@@ -146,3 +146,12 @@ Use a Group layer as a shared joint. Reparent children before deleting
 their parent. The camera expands into cameraPan and cameraView groups.
 Edit the storyboard for world-space camera values and reusable definitions.
 Save the JSON separately before applying it.
+
+## Direct a speaking character
+
+Open **AI story → Voice demo** to load Stella and the sample WAV together.
+Choose **Preview**, then **Apply storyboard** and play the scene with audio.
+For your own clip, attach a 48 kHz PCM16 WAV with **Add images or WAV**.
+Use its displayed alias in voice. See the [character guide](ai.md#walk-watch-reach-and-speak)
+for path, eye, hand and artwork controls. Save the WAV beside your JSON
+for revisions. The saved AIV embeds the audio and generated tracks.

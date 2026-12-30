@@ -18,6 +18,15 @@ your model. Paste its JSON response into Studio, preview and apply it.
 The model supplies a storyboard. Studio builds an editable timeline locally.
 **Try example** works offline without a model.
 
+Choose **Voice demo** to see Stella walk, follow a moving star with her eyes
+and catch it while speaking. Give a model the [prompt](docs/model-prompt.txt)
+and the names of your local artwork and voice files.
+
+[Watch Stella](examples/output/stella.mp4) · [Editable AIV](examples/output/stella.aiv) ·
+[JSON](examples/stella.json) · [WAV](examples/stella.wav) · [Character guide](docs/ai.md#walk-watch-reach-and-speak)
+
+![Stella catches a star](examples/output/stella.png)
+
 Choose **Character demo** to preview a waving SVG robot. A [single character
 layer](examples/quick-character.json) gives you animated joints and facial
 expressions. Add camera keys, fixed captions and reusable sets.
@@ -28,7 +37,7 @@ expressions. Add camera keys, fixed captions and reusable sets.
 ![Pip waves in a garden](examples/output/hello.png)
 
 Models can draw original SVGs directly inside the JSON. For AI-generated
-PNG, JPEG and SVG files, select **Add images** before copying the prompt.
+PNG, JPEG and SVG files, select **Add images or WAV** before copying the prompt.
 Studio includes the names in the prompt and keeps the actual files local.
 
 [Paper flight JSON](examples/flight.json) · [AIV](examples/output/flight.aiv) ·
@@ -44,7 +53,7 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 4** is available for testing. The format is
+**Desktop 1.0 release candidate 5** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -184,5 +193,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC4 reads the 0.1 through 0.5 samples and RC1–RC3 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC5 reads the 0.1 through 0.5 samples and RC1–RC4 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

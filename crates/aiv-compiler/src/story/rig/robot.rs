@@ -12,6 +12,9 @@ const FACES: [&str; 8] = [
     "wink",
 ];
 fn face(name: &str) -> Option<String> {
+    let eyes = name.strip_prefix("eyes_");
+    let lips = name.strip_prefix("lips_");
+    let name = eyes.or(lips).unwrap_or(name);
     let mouth = match name {
         "neutral" => "M72 58 H88",
         "happy" | "wink" => "M65 54 Q80 72 95 54",
@@ -22,27 +25,35 @@ fn face(name: &str) -> Option<String> {
         _ => return None,
     };
     let mut s = String::from("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 80'>");
-    for x in [42, 118] {
-        if name == "blink" || (name == "wink" && x == 118) {
+    if lips.is_none() {
+        for x in [42, 118] {
+            if name == "blink" || (name == "wink" && x == 118) {
+                s += &format!(
+                    "<path d='M{} 36 q10 -10 20 0' stroke='#80FFE2' stroke-width='7' stroke-linecap='round' fill='none'/>",
+                    x - 10
+                );
+            } else {
+                let r = if name == "surprised" { 15 } else { 11 };
+                s += &format!(
+                    "<ellipse cx='{x}' cy='33' rx='{r}' ry='16' fill='#86FFE2'/><circle cx='{}' cy='27' r='4' fill='white'/>",
+                    x - 3
+                );
+            }
+        }
+        if name == "angry" || name == "sad" {
+            let d = if name == "angry" {
+                "M27 8L56 17M104 17L133 8"
+            } else {
+                "M27 16L56 6M104 6L133 16"
+            };
             s += &format!(
-                "<path d='M{} 36 q10 -10 20 0' stroke='#80FFE2' stroke-width='7' stroke-linecap='round' fill='none'/>",
-                x - 10
-            );
-        } else {
-            let r = if name == "surprised" { 15 } else { 11 };
-            s += &format!(
-                "<ellipse cx='{x}' cy='33' rx='{r}' ry='16' fill='#86FFE2'/><circle cx='{}' cy='27' r='4' fill='white'/>",
-                x - 3
+                "<path d='{d}' stroke='#86FFE2' stroke-linecap='round' stroke-width='6'/>"
             );
         }
     }
-    if name == "angry" || name == "sad" {
-        let d = if name == "angry" {
-            "M27 8L56 17M104 17L133 8"
-        } else {
-            "M27 16L56 6M104 6L133 16"
-        };
-        s += &format!("<path d='{d}' stroke='#86FFE2' stroke-linecap='round' stroke-width='6'/>");
+    if eyes.is_some() {
+        s += "</svg>";
+        return Some(s);
     }
     s += &format!(
         "<path d='{mouth}' fill='none' stroke='#86FFE2' stroke-width='6' stroke-linecap='round'/><g fill='#FC9482'><ellipse cx='25' cy='55' rx='9' ry='4'/><ellipse cx='135' cy='55' rx='9' ry='4'/></g></svg>"
@@ -51,6 +62,10 @@ fn face(name: &str) -> Option<String> {
 }
 pub(in crate::story) fn asset(alias: &str) -> Option<String> {
     let (size, body) = match alias.strip_prefix("AivBot_")? {
+        "speech" => (
+            "32 22",
+            r#"<ellipse cx='16' cy='11' rx='15' ry='10' fill='#86FFE2'/><ellipse cx='16' cy='9' rx='11' ry='6' fill='#152841'/>"#,
+        ),
         "head" => (
             "220 184",
             r#"<path d='M110 50V12' stroke='#223557' stroke-width='9'/><circle cx='110' cy='13' r='12' fill='#FF7351'/><rect x='2' y='82' width='216' height='64' rx='22' fill='#EC613E'/><rect x='14' y='34' width='192' height='148' rx='58' fill='#A0C0CF'/><rect x='14' y='30' width='192' height='144' rx='58' fill='#FFFAE7'/><rect x='27' y='53' width='166' height='103' rx='43' fill='#152841'/><path d='M47 76 Q63 57 105 63' stroke='#304C65' fill='none' stroke-width='7' stroke-linecap='round'/>"#,
@@ -103,6 +118,39 @@ pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
     let mut previous = l.expression.as_deref().unwrap_or("happy");
     let mut start = 0;
     let mut result = vec![];
+    let speaking = !l.drive.mouth.is_empty();
+    let tracking = !l.drive.gaze.is_empty();
+    if tracking || speaking {
+        let mut eyes = group();
+        eyes.id = Some("eyes".into());
+        for (i, &p) in l.drive.gaze.iter().enumerate() {
+            if i == 0 {
+                eyes.center = Some(p);
+            } else {
+                eyes.keys.push(Key {
+                    at: seconds(duration) * i as f64 / (l.drive.gaze.len() - 1) as f64,
+                    center: Some(p),
+                    ease: Some("linear".into()),
+                    ..Default::default()
+                });
+            }
+        }
+        result.push(eyes);
+    }
+    if speaking {
+        result.push(Layer {
+            id: Some("rest".into()),
+            kind: "pill".into(),
+            size: Some([23., 4.]),
+            center: Some([0., 19.]),
+            color: Some("#86FFE2".into()),
+            ..Default::default()
+        });
+        let mut mouth = part("mouth", None, "speech", [0., 19.], [32., 22.], 0.);
+        mouth.scale = Some(0.22);
+        mouth.keys = l.drive.mouth.clone();
+        result.push(mouth);
+    }
     for i in 0..=l.expressions.len() {
         let next = l.expressions.get(i);
         let end = match next {
@@ -123,12 +171,26 @@ pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             0.,
         );
         if let Some(alias) = previous.strip_prefix("asset:") {
+            ensure!(
+                !tracking && !speaking,
+                "use built-in expressions with lookAt or voice"
+            );
             image.asset = Some(aiv_language::id(alias)?);
         } else {
             ensure!(FACES.contains(&previous), "unknown expression {previous}");
         }
         image.start = Some(seconds(start));
         image.end = Some(seconds(end));
+        if tracking || speaking {
+            if !speaking {
+                let mut lips = image.clone();
+                lips.id = Some(format!("lips{}", i + 1));
+                lips.asset = Some(format!("AivBot_lips_{previous}"));
+                result.push(lips);
+            }
+            image.asset = Some(format!("AivBot_eyes_{previous}"));
+            image.parent = Some("eyes".into());
+        }
         result.push(image);
         start = end;
         if let Some(e) = next {
@@ -157,14 +219,29 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
     );
     ensure!(duration >= 16, "character needs at least 16 ms");
     let mut parts = vec![];
-    for (side, sign) in [("left", -1.), ("right", 1.)] {
+    let strides = l.drive.strides;
+    for (index, (side, sign)) in [("left", -1.), ("right", 1.)].into_iter().enumerate() {
         let arm = format!("{side}Arm");
         let fore = format!("{side}Forearm");
         let mut upper = part(&arm, None, "link", [sign * 62., -26.], [48., 96.], -30.);
         let mut lower = part(&fore, Some(&arm), "link", [0., 60.], [48., 96.], -30.);
         upper.rotation = Some(-sign * 20.);
         lower.rotation = Some(sign * 12.);
-        if action == "wave" && sign > 0. {
+        let arm_keys = &l.drive.arms[index];
+        if !arm_keys.is_empty() {
+            for (j, limb) in [&mut upper, &mut lower].into_iter().enumerate() {
+                let angles = arm_keys.iter().map(|a| a[j]).collect::<Vec<_>>();
+                turn(limb, duration, &angles);
+                for k in &mut limb.keys {
+                    k.ease = Some("linear".into());
+                }
+            }
+        } else if strides > 0 {
+            let angles = (0..=strides * 4)
+                .map(|i| -sign * (24. + [0., 18., 0., -18.][i % 4]))
+                .collect::<Vec<_>>();
+            turn(&mut upper, duration, &angles);
+        } else if action == "wave" && sign > 0. {
             turn(
                 &mut upper,
                 duration,
@@ -210,7 +287,22 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             [72., 44.],
             0.,
         );
-        if action == "walk" {
+        if strides > 0 {
+            let angles = (0..=strides * 4)
+                .map(|i| sign * [0., 24., 0., -24.][i % 4])
+                .collect::<Vec<_>>();
+            turn(&mut thigh, duration, &angles);
+            turn(
+                &mut shoe,
+                duration,
+                &angles.iter().map(|a| -a).collect::<Vec<_>>(),
+            );
+            for (i, k) in thigh.keys.iter_mut().enumerate() {
+                let lift = if (i + 1) % 4 == index * 2 { 12. } else { 0. };
+                k.center = Some([sign * 33., 49. - lift]);
+            }
+            thigh.keys.last_mut().unwrap().center = thigh.center;
+        } else if action == "walk" {
             let a = sign * 22.;
             turn(&mut thigh, duration, &[a, -a, a, -a, a]);
             turn(&mut shoe, duration, &[-a, a, -a, a, -a]);
@@ -232,6 +324,32 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             key.center = Some([0., y]);
         }
     }
+    let mut face_drive = motion::Drive {
+        mouth: l.drive.mouth.clone(),
+        ..Default::default()
+    };
+    // Convert the target to head space so a nod or tilt doesn't steer the gaze.
+    for (i, [x, y]) in l.drive.gaze.iter().copied().enumerate() {
+        let t = seconds(duration) * i as f64 / (l.drive.gaze.len() - 1) as f64;
+        let mut angle = head.rotation.unwrap_or_default();
+        let mut top = -49.;
+        let mut last = 0.;
+        for k in &head.keys {
+            let u = ((t - last) / (k.at - last)).clamp(0., 1.);
+            let f = u * u * (3. - 2. * u);
+            angle += (k.rotation.unwrap() - angle) * f;
+            top += (k.center.unwrap_or([0., top])[1] - top) * f;
+            if t <= k.at {
+                break;
+            }
+            last = k.at;
+        }
+        let (s, c) = angle.to_radians().sin_cos();
+        let dx = x * c + (y - top) * s;
+        let dy = (y - top) * c - x * s + 71.;
+        let d = dx.hypot(dy).max(65.);
+        face_drive.gaze.push([11. * dx / d, 7. * dy / d]);
+    }
     parts.extend([
         part("body", None, "body", [0., 0.], [130., 126.], 0.),
         head,
@@ -240,6 +358,7 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             kind: "face".into(),
             parent: Some("head".into()),
             center: Some([0., -64.]),
+            drive: face_drive,
             expression: l.expression.clone(),
             expressions: l.expressions.clone(),
             ..Default::default()

@@ -63,6 +63,51 @@
         "$ref": "#/$defs/component"
       },
       "maxItems": 128
+    },
+    "characters": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "parts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "parts": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": [
+                "head",
+                "body",
+                "link",
+                "hand",
+                "shoe",
+                "leftArm",
+                "rightArm",
+                "leftForearm",
+                "rightForearm",
+                "leftHand",
+                "rightHand",
+                "leftLeg",
+                "rightLeg",
+                "leftFoot",
+                "rightFoot"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -292,6 +337,62 @@
             "nod",
             "walk"
           ]
+        },
+        "character": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "voice": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "lookAt": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/point"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            }
+          ]
+        },
+        "reach": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "left": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ]
+            },
+            "right": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ]
+            }
+          }
+        },
+        "walkPath": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
         }
       },
       "oneOf": [
@@ -309,7 +410,12 @@
             "component": false,
             "action": false,
             "expression": false,
-            "expressions": false
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           },
           "required": [
             "radius"
@@ -328,7 +434,12 @@
             "component": false,
             "action": false,
             "expression": false,
-            "expressions": false
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           },
           "required": [
             "text"
@@ -354,7 +465,12 @@
             "component": false,
             "action": false,
             "expression": false,
-            "expressions": false
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           },
           "required": [
             "size"
@@ -377,7 +493,12 @@
             "component": false,
             "action": false,
             "expression": false,
-            "expressions": false
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           }
         },
         {
@@ -396,7 +517,12 @@
             "component": false,
             "action": false,
             "expression": false,
-            "expressions": false
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           }
         },
         {
@@ -414,7 +540,12 @@
             "pivot": false,
             "action": false,
             "expression": false,
-            "expressions": false
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           },
           "required": [
             "component"
@@ -450,7 +581,12 @@
             "font": false,
             "pivot": false,
             "component": false,
-            "action": false
+            "action": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false
           }
         }
       ],
@@ -471,6 +607,22 @@
                     ]
                   }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "walkPath"
+            ]
+          },
+          "then": {
+            "properties": {
+              "center": false,
+              "keys": false,
+              "action": {
+                "const": "walk"
               }
             }
           }

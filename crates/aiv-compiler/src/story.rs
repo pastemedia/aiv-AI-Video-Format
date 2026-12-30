@@ -1,4 +1,5 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
+mod motion;
 mod rig;
 use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
@@ -27,6 +28,8 @@ struct Story {
     #[serde(default)]
     components: Vec<rig::Component>,
     #[serde(default)]
+    characters: Vec<motion::Character>,
+    #[serde(default)]
     art: Vec<Artwork>,
 }
 #[derive(Deserialize)]
@@ -51,6 +54,15 @@ struct Layer {
     component: Option<String>,
     expression: Option<String>,
     action: Option<String>,
+    character: Option<String>,
+    voice: Option<String>,
+    #[serde(rename = "walkPath")]
+    walk_path: Option<Vec<[f64; 2]>>,
+    #[serde(rename = "lookAt")]
+    look_at: Option<motion::Target>,
+    reach: Option<motion::Reach>,
+    #[serde(skip)]
+    drive: motion::Drive,
     #[serde(default)]
     expressions: Vec<rig::Expression>,
     asset: Option<String>,
@@ -332,16 +344,19 @@ fn parse(input: &str) -> Result<Story> {
 }
 
 pub fn expand(input: &str) -> Result<String> {
-    source(&parse(input)?)
+    source(&mut parse(input)?, &mut Assets::new(), &mut |_| {
+        bail!("voice requires compile with local WAV assets")
+    })
 }
 
-/// Resolve only the still images explicitly referenced by this storyboard.
+/// Resolve only the images and voice clips explicitly referenced by this storyboard.
 pub fn compile(
     input: &str,
     mut load: impl FnMut(&str) -> Result<Vec<u8>>,
 ) -> Result<super::Project> {
-    let story = parse(input)?;
-    let source = source(&story)?;
+    let mut story = parse(input)?;
+    let mut voices = Assets::new();
+    let source = source(&mut story, &mut voices, &mut load)?;
     let movie = aiv_language::parse(&source)?;
     let mut inline = Assets::new();
     for (i, art) in story.art.into_iter().enumerate() {
@@ -371,7 +386,10 @@ pub fn compile(
         };
         inline.insert(alias, bytes);
     }
-    let assets = super::load_assets(&movie, |alias, _| {
+    let assets = super::load_assets(&movie, |alias, ext| {
+        if ext == "wav" {
+            return voices.remove(alias).context("missing voice");
+        }
         if let Some(svg) = rig::asset(alias) {
             return Ok(svg.into_bytes());
         }
@@ -391,7 +409,11 @@ pub fn compile(
     })
 }
 
-fn source(story: &Story) -> Result<String> {
+fn source(
+    story: &mut Story,
+    voices: &mut Assets,
+    load: &mut impl FnMut(&str) -> Result<Vec<u8>>,
+) -> Result<String> {
     let size = story.size.unwrap_or([1280, 720]);
     let fps = story.fps.unwrap_or(30);
     ensure!(
@@ -405,6 +427,7 @@ fn source(story: &Story) -> Result<String> {
     );
     let mut body = String::new();
     let mut clock = 0;
+    motion::prepare(story, size, voices, load)?;
     rig::validate_components(&story.components)?;
     let mut scenes = BTreeSet::new();
     let mut count = 0;

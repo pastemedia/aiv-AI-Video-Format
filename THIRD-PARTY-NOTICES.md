@@ -128,3 +128,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - zstd 0.13.6 — BSD-3-Clause
 - zstd-safe 7.4.2 — BSD-3-Clause
 - zstd-sys 2.2.1+zstd.1.6.0 — BSD-3-Clause AND BSD-2-Clause
+
+The Stella example uses original dialogue synthesized offline with FFmpeg's
+Flite filter and the CMU US SLT voice. The sample includes rendered speech.
+No voice model or speech synthesizer is distributed with Studio.

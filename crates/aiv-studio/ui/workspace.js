@@ -547,7 +547,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Add optional PNG, JPEG or SVG files. Copy the brief and image names into your model. The files stay local.",
+    "Attach artwork or a 48 kHz PCM16 WAV voice. Copy the brief and file names into your model. Files stay local.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -560,10 +560,10 @@ $("story").onclick = async () => {
   upload.type = "file";
   upload.id = "storyImages";
   upload.multiple = true;
-  upload.accept = ".png,.jpg,.jpeg,.svg";
+  upload.accept = ".png,.jpg,.jpeg,.svg,.wav";
   const tools = el("div", left, undefined, "row");
   const list = el("div", left, undefined, "storyFiles");
-  button(tools, "Add images", () => upload.click(), "Image");
+  button(tools, "Add images or WAV", () => upload.click(), "Image");
   function refreshFiles() {
     list.replaceChildren();
     for (const [id, file] of attachments) {
@@ -586,9 +586,9 @@ $("story").onclick = async () => {
       if (pending.has(id)) {
         upload.value = "";
         return message(
-          "Duplicate image name " +
+          "Duplicate file name " +
             id +
-            ". Remove the old image or rename the file.",
+            ". Remove the old attachment or rename the file.",
           true,
         );
       }
@@ -600,7 +600,7 @@ $("story").onclick = async () => {
       Array.from(pending.values()).reduce((n, f) => n + f.size, 0) >
         32 * 1024 * 1024
     )
-      return message("Attach up to 32 images totalling 32 MiB.", true);
+      return message("Attach up to 32 files totalling 32 MiB.", true);
     for (const [id, file] of pending) attachments.set(id, file);
     refreshFiles();
     reply.oninput();
@@ -610,9 +610,14 @@ $("story").onclick = async () => {
     "\n" +
     brief.value +
     (attachments.size
-      ? "\nAvailable local image aliases: " +
-        [...attachments.keys()].join(", ") +
-        ". Use these names exactly as asset values."
+      ? "\nAvailable local aliases: " +
+        [...attachments]
+          .map(
+            ([id, file]) =>
+              id + (/\.wav$/i.test(file.name) ? " (voice)" : " (asset)"),
+          )
+          .join(", ") +
+        ". Use these names exactly as indicated."
       : "");
   const prompt = button(
     tools,
@@ -670,6 +675,26 @@ $("story").onclick = async () => {
     const response = await fetch("hello.json");
     if (!response.ok) return message("Example unavailable", true);
     reply.value = await response.text();
+    reply.oninput();
+  });
+  button(row, "Voice demo", async () => {
+    const [story, audio] = await Promise.all([
+      fetch("stella.json"),
+      fetch("stella.wav"),
+    ]);
+    if (!story.ok || !audio.ok) return message("Example unavailable", true);
+    if (attachments.has("stella") && !attachments.get("stella").demo)
+      return message(
+        "Remove the stella attachment before loading this demo.",
+        true,
+      );
+    const file = new File([await audio.blob()], "stella.wav", {
+      type: "audio/wav",
+    });
+    file.demo = true;
+    attachments.set("stella", file);
+    refreshFiles();
+    reply.value = await story.text();
     reply.oninput();
   });
   const saveReply = button(row, "Save reply", () => {

@@ -101,3 +101,97 @@ fn rejects_invalid_rigs() {
     v["scenes"][0]["camera"] = json!({"zoom":0});
     assert!(build(v).is_err());
 }
+
+const STELLA: &str = include_str!("../../../examples/stella.json");
+const SPEECH: &[u8] = include_bytes!("../../../examples/stella.wav");
+
+#[test]
+fn reach_and_gaze_track_moving_layer() {
+    let p=build(scene(json!([
+        {"kind":"character","id":"a","center":[100,150],"reach":{"right":"spark","left":[-400,124]},"lookAt":"spark"},
+        {"kind":"circle","id":"spark","radius":5,"center":[220,124],"keys":[{"at":2,"center":[100,72]},{"at":4,"center":[50,124]}]}
+    ]))).unwrap();
+    let s = &p.movie.scenes[0];
+    for t in [0., 1., 2., 3., 4.] {
+        let p = pose(s, "a__rightHand", t).joint;
+        let q = pose(s, "spark", t).joint;
+        assert!((p[0] - q[0]).hypot(p[1] - q[1]) < 0.01);
+        let left = pose(s, "a__leftHand", t).joint;
+        assert!((left[0] + 98.).abs() < 0.01);
+    }
+    let dx = |t| pose(s, "a__face__eyes", t).joint[0] - pose(s, "a__face", t).joint[0];
+    assert!(dx(0.) > 5. && dx(4.) < -5.);
+}
+
+#[test]
+fn paths_use_distance_and_part_definitions_can_be_reused() {
+    let mut v = scene(json!([
+        {"kind":"character","id":"a","character":"nova","walkPath":[[0,100],[100,100],[100,400]]},
+        {"kind":"character","id":"b","character":"nova","action":"nod"}
+    ]));
+    v["characters"] = json!([{"id":"nova","parts":{"body":"suit"}}]);
+    v["art"] = serde_json::from_str::<Value>(STELLA).unwrap()["art"].clone();
+    let p = build(v).unwrap();
+    let s = &p.movie.scenes[0];
+    assert_eq!(pose(s, "a", 1.).joint, [100., 100.]);
+    assert_eq!(pose(s, "a", 2.).joint, [100., 200.]);
+    assert_ne!(
+        pose(s, "a__leftLeg", 0.).angle,
+        pose(s, "a__leftLeg", 0.25).angle
+    );
+    assert_eq!(p.source.matches("Asset: suit").count(), 2);
+}
+
+#[test]
+fn voice_tracks_silence_and_preserves_clip_offset() {
+    let mut audio = SPEECH.to_vec();
+    // Keep the PCM header. Replace the data with a known quiet-loud-quiet signal.
+    let data = audio.windows(4).position(|w| w == b"data").unwrap() + 8;
+    audio[data..].fill(0);
+    audio[data + 9600..data + 28800].fill(40);
+    let v = scene(json!([{"kind":"character","id":"a","voice":"line","start":1,"end":1.4}]));
+    let p = story::compile(&v.to_string(), |_| Ok(audio.clone())).unwrap();
+    let s = &p.movie.scenes[0];
+    assert_eq!((s.audio[0].start, s.audio[0].end), (48000, 67200));
+    let mouth = |t| pose(s, "a__face__mouth", t).scale;
+    assert!(mouth(1.04) < 0.3 && mouth(1.2) > 1. && mouth(1.36) < 0.3);
+}
+#[test]
+fn speaking_actor_round_trips_offline() {
+    let p = story::compile(STELLA, |name| {
+        assert_eq!(name, "stella");
+        Ok(SPEECH.to_vec())
+    })
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("movie.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    assert_eq!(q.assets["stella"], SPEECH);
+    assert_eq!(q.source, p.source);
+    let s = &q.movie.scenes[0];
+    let hand = pose(s, "hero__rightHand", 3.8).joint;
+    let star = pose(s, "spark", 3.8).joint;
+    assert!((hand[0] - star[0]).hypot(hand[1] - star[1]) < 0.01);
+}
+#[test]
+fn rejects_bad_acting_cues() {
+    for l in [
+        json!({"kind":"character","voice":"../outside"}),
+        json!({"kind":"character","character":"missing"}),
+        json!({"kind":"character","reach":{}}),
+        json!({"kind":"character","lookAt":"unknown"}),
+        json!({"kind":"character","walkPath":[[1,1],[1,1]]}),
+        json!({"kind":"character","walkPath":[[1,1],[2,2]],"center":[3,3]}),
+        json!({"kind":"character","lookAt":[1,1],"rotation":30}),
+        json!({"kind":"circle","radius":5,"voice":"line"}),
+    ] {
+        assert!(
+            story::compile(&scene(json!([l])).to_string(), |_| panic!(
+                "unexpected read"
+            ))
+            .is_err()
+        );
+    }
+    assert!(story::compile(STELLA, |_| Ok(vec![0; 60])).is_err());
+}

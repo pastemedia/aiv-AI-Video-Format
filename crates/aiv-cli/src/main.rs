@@ -28,7 +28,7 @@ enum Action {
         /// Local JSON file, or - for stdin.
         #[arg(required_unless_present_any=["prompt","schema","example"])]
         file: Option<PathBuf>,
-        /// Resolve named stills only inside this user-selected folder.
+        /// Resolve named stills and WAV voices only inside this user-selected folder.
         #[arg(long,conflicts_with_all=["prompt","schema","example"])]
         assets: Option<PathBuf>,
         /// Print copyable instructions for a text model.
@@ -150,15 +150,15 @@ fn run(action: Action) -> Result<()> {
             let p = story::compile(std::str::from_utf8(&data)?, |name| {
                 let dir = assets
                     .as_ref()
-                    .context("attach images using --assets DIRECTORY")?
+                    .context("attach files using --assets DIRECTORY")?
                     .canonicalize()?;
-                let mut found = ["png", "jpg", "jpeg", "svg"]
+                let mut found = ["png", "jpg", "jpeg", "svg", "wav"]
                     .into_iter()
                     .map(|ext| dir.join(format!("{name}.{ext}")))
                     .filter(|p| p.is_file());
                 let path = found
                     .next()
-                    .context("expected alias.png, .jpg, .jpeg or .svg")?
+                    .context("expected alias.png, .jpg, .jpeg, .svg or .wav")?
                     .canonicalize()?;
                 ensure!(found.next().is_none(), "ambiguous image alias");
                 ensure!(path.starts_with(&dir), "image outside selected directory");

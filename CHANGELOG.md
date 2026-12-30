@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.5
+
+AI story now supports local voice clips, volume-driven mouth animation,
+arm inverse kinematics, gaze targets, walking paths and reusable character
+art. Try the Studio voice demo. All cues compile to existing AIV tracks.
+
 ## 1.0.0-rc.4
 
 Adds parented layers, joint pivots, reusable components and camera motion.

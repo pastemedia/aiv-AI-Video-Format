@@ -1,0 +1,749 @@
+AIV 1.0
+Title: "Stella catches a star"
+Size: 1280x720
+FPS: 30
+Duration: 4500ms
+Scene scene1 from 0ms to 4500ms
+  Background: #101B30
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #191747
+    Gradient: #925D98
+  End
+  Object layer2 circle
+    Center: 1092,114
+    Radius: 74px
+    Color: #FFECA8
+    Gradient: #FFA780
+  End
+  Object layer3 rect
+    Center: 48,54
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_2 rect
+    Center: 167,65
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_3 rect
+    Center: 286,76
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_4 rect
+    Center: 405,87
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_5 rect
+    Center: 524,98
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_6 rect
+    Center: 643,109
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_7 rect
+    Center: 762,120
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_8 rect
+    Center: 881,131
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer3_9 rect
+    Center: 1000,142
+    Size: 9,9
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4 rect
+    Center: 25,353
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_2 rect
+    Center: 160,333
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_3 rect
+    Center: 295,313
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_4 rect
+    Center: 430,293
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_5 rect
+    Center: 565,273
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_6 rect
+    Center: 700,253
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_7 rect
+    Center: 835,233
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_8 rect
+    Center: 970,213
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_9 rect
+    Center: 1105,193
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer4_10 rect
+    Center: 1240,173
+    Size: 7,7
+    Form: star
+    Color: #FFDFB0
+  End
+  Object layer5 rect
+    Center: -10,740
+    Size: 1600,600
+    Form: ellipse
+    Color: #523F87
+  End
+  Object layer6 rect
+    Center: 1290,710
+    Size: 1450,550
+    Form: ellipse
+    Color: #493372
+  End
+  Object layer7 rect
+    Center: 640,852
+    Size: 2250,640
+    Form: ellipse
+    Color: #332F63
+    Gradient: #16192F
+  End
+  Object layer8 text
+    Center: 237,126
+    Text: "STELLA"
+    FontSize: 82px
+    Color: #FFF1CC
+  End
+  Object layer9 text
+    Center: 238,194
+    Text: "catches a star"
+    FontSize: 36px
+    Color: #E6D9FF
+  End
+  Clip stella from 0ms to 4115ms
+  Object hero group
+    Center: 356,454
+  End
+  Move hero from 356,454 to 554,434 from 0ms to 1988ms ease linear
+  Move hero from 554,434 to 805,451 from 1988ms to 4500ms ease linear
+  Object hero__leftArm image
+    Center: -62,-26
+    Parent: hero
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 24
+  End
+  Rotate hero__leftArm from 24 to 42 from 0ms to 375ms ease smooth
+  Rotate hero__leftArm from 42 to 24 from 375ms to 750ms ease smooth
+  Rotate hero__leftArm from 24 to 6 from 750ms to 1125ms ease smooth
+  Rotate hero__leftArm from 6 to 24 from 1125ms to 1500ms ease smooth
+  Rotate hero__leftArm from 24 to 42 from 1500ms to 1875ms ease smooth
+  Rotate hero__leftArm from 42 to 24 from 1875ms to 2250ms ease smooth
+  Rotate hero__leftArm from 24 to 6 from 2250ms to 2625ms ease smooth
+  Rotate hero__leftArm from 6 to 24 from 2625ms to 3000ms ease smooth
+  Rotate hero__leftArm from 24 to 42 from 3000ms to 3375ms ease smooth
+  Rotate hero__leftArm from 42 to 24 from 3375ms to 3750ms ease smooth
+  Rotate hero__leftArm from 24 to 6 from 3750ms to 4125ms ease smooth
+  Rotate hero__leftArm from 6 to 24 from 4125ms to 4500ms ease smooth
+  Object hero__leftForearm image
+    Center: 0,60
+    Parent: hero__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -12
+  End
+  Object hero__leftHand image
+    Center: 0,76
+    Parent: hero__leftForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object hero__leftLeg image
+    Center: -33,49
+    Parent: hero
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -0
+  End
+  Move hero__leftLeg from -33,49 to -33,49 from 0ms to 375ms ease smooth
+  Rotate hero__leftLeg from -0 to -24 from 0ms to 375ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 375ms to 750ms ease smooth
+  Rotate hero__leftLeg from -24 to -0 from 375ms to 750ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 750ms to 1125ms ease smooth
+  Rotate hero__leftLeg from -0 to 24 from 750ms to 1125ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,37 from 1125ms to 1500ms ease smooth
+  Rotate hero__leftLeg from 24 to -0 from 1125ms to 1500ms ease smooth
+  Move hero__leftLeg from -33,37 to -33,49 from 1500ms to 1875ms ease smooth
+  Rotate hero__leftLeg from -0 to -24 from 1500ms to 1875ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 1875ms to 2250ms ease smooth
+  Rotate hero__leftLeg from -24 to -0 from 1875ms to 2250ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 2250ms to 2625ms ease smooth
+  Rotate hero__leftLeg from -0 to 24 from 2250ms to 2625ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,37 from 2625ms to 3000ms ease smooth
+  Rotate hero__leftLeg from 24 to -0 from 2625ms to 3000ms ease smooth
+  Move hero__leftLeg from -33,37 to -33,49 from 3000ms to 3375ms ease smooth
+  Rotate hero__leftLeg from -0 to -24 from 3000ms to 3375ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 3375ms to 3750ms ease smooth
+  Rotate hero__leftLeg from -24 to -0 from 3375ms to 3750ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 3750ms to 4125ms ease smooth
+  Rotate hero__leftLeg from -0 to 24 from 3750ms to 4125ms ease smooth
+  Move hero__leftLeg from -33,49 to -33,49 from 4125ms to 4500ms ease smooth
+  Rotate hero__leftLeg from 24 to -0 from 4125ms to 4500ms ease smooth
+  Object hero__leftFoot image
+    Center: -6,69
+    Parent: hero__leftLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Rotate hero__leftFoot from 0 to 24 from 0ms to 375ms ease smooth
+  Rotate hero__leftFoot from 24 to 0 from 375ms to 750ms ease smooth
+  Rotate hero__leftFoot from 0 to -24 from 750ms to 1125ms ease smooth
+  Rotate hero__leftFoot from -24 to 0 from 1125ms to 1500ms ease smooth
+  Rotate hero__leftFoot from 0 to 24 from 1500ms to 1875ms ease smooth
+  Rotate hero__leftFoot from 24 to 0 from 1875ms to 2250ms ease smooth
+  Rotate hero__leftFoot from 0 to -24 from 2250ms to 2625ms ease smooth
+  Rotate hero__leftFoot from -24 to 0 from 2625ms to 3000ms ease smooth
+  Rotate hero__leftFoot from 0 to 24 from 3000ms to 3375ms ease smooth
+  Rotate hero__leftFoot from 24 to 0 from 3375ms to 3750ms ease smooth
+  Rotate hero__leftFoot from 0 to -24 from 3750ms to 4125ms ease smooth
+  Rotate hero__leftFoot from -24 to 0 from 4125ms to 4500ms ease smooth
+  Object hero__rightArm image
+    Center: 62,-26
+    Parent: hero
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -145.36245909843188
+  End
+  Rotate hero__rightArm from -145.36245909843188 to -146.0760833163885 from 0ms to 50ms ease linear
+  Rotate hero__rightArm from -146.0760833163885 to -146.48358663156282 from 50ms to 100ms ease linear
+  Rotate hero__rightArm from -146.48358663156282 to -146.59776032736107 from 100ms to 150ms ease linear
+  Rotate hero__rightArm from -146.59776032736107 to -146.44150526259517 from 150ms to 200ms ease linear
+  Rotate hero__rightArm from -146.44150526259517 to -146.04530134523372 from 200ms to 250ms ease linear
+  Rotate hero__rightArm from -146.04530134523372 to -145.44457050652616 from 250ms to 300ms ease linear
+  Rotate hero__rightArm from -145.44457050652616 to -144.6771709273362 from 300ms to 350ms ease linear
+  Rotate hero__rightArm from -144.6771709273362 to -143.78119293167055 from 350ms to 400ms ease linear
+  Rotate hero__rightArm from -143.78119293167055 to -142.79316632711502 from 400ms to 450ms ease linear
+  Rotate hero__rightArm from -142.79316632711502 to -141.74673338209215 from 450ms to 500ms ease linear
+  Rotate hero__rightArm from -141.74673338209215 to -140.67179106451172 from 500ms to 550ms ease linear
+  Rotate hero__rightArm from -140.67179106451172 to -139.59406365815818 from 550ms to 600ms ease linear
+  Rotate hero__rightArm from -139.59406365815818 to -138.53503645389722 from 600ms to 650ms ease linear
+  Rotate hero__rightArm from -138.53503645389722 to -137.5121652780417 from 650ms to 700ms ease linear
+  Rotate hero__rightArm from -137.5121652780417 to -136.53927462864146 from 700ms to 750ms ease linear
+  Rotate hero__rightArm from -136.53927462864146 to -135.62706603790897 from 750ms to 800ms ease linear
+  Rotate hero__rightArm from -135.62706603790897 to -134.78367363772367 from 800ms to 850ms ease linear
+  Rotate hero__rightArm from -134.78367363772367 to -134.01522161710955 from 850ms to 900ms ease linear
+  Rotate hero__rightArm from -134.01522161710955 to -133.32635522510895 from 900ms to 950ms ease linear
+  Rotate hero__rightArm from -133.32635522510895 to -132.72073142193972 from 950ms to 1000ms ease linear
+  Rotate hero__rightArm from -132.72073142193972 to -132.20146662082308 from 1000ms to 1050ms ease linear
+  Rotate hero__rightArm from -132.20146662082308 to -131.77154742111694 from 1050ms to 1100ms ease linear
+  Rotate hero__rightArm from -131.77154742111694 to -131.43421651401331 from 1100ms to 1150ms ease linear
+  Rotate hero__rightArm from -131.43421651401331 to -131.19335097298512 from 1150ms to 1200ms ease linear
+  Rotate hero__rightArm from -131.19335097298512 to -131.05385494883714 from 1200ms to 1250ms ease linear
+  Rotate hero__rightArm from -131.05385494883714 to -131.02209448975174 from 1250ms to 1300ms ease linear
+  Rotate hero__rightArm from -131.02209448975174 to -131.1064101006688 from 1300ms to 1350ms ease linear
+  Rotate hero__rightArm from -131.1064101006688 to -131.31775442770072 from 1350ms to 1400ms ease linear
+  Rotate hero__rightArm from -131.31775442770072 to -131.67052049814822 from 1400ms to 1450ms ease linear
+  Rotate hero__rightArm from -131.67052049814822 to -131.92675149545155 from 1450ms to 1500ms ease linear
+  Rotate hero__rightArm from -131.92675149545155 to -131.84910641018894 from 1500ms to 1550ms ease linear
+  Rotate hero__rightArm from -131.84910641018894 to -131.45665092414936 from 1550ms to 1600ms ease linear
+  Rotate hero__rightArm from -131.45665092414936 to -130.7693014942429 from 1600ms to 1650ms ease linear
+  Rotate hero__rightArm from -130.7693014942429 to -129.80817356779062 from 1650ms to 1700ms ease linear
+  Rotate hero__rightArm from -129.80817356779062 to -128.59604682725816 from 1700ms to 1750ms ease linear
+  Rotate hero__rightArm from -128.59604682725816 to -127.15783477626596 from 1750ms to 1800ms ease linear
+  Rotate hero__rightArm from -127.15783477626596 to -125.52095343630317 from 1800ms to 1850ms ease linear
+  Rotate hero__rightArm from -125.52095343630317 to -123.71549671883247 from 1850ms to 1900ms ease linear
+  Rotate hero__rightArm from -123.71549671883247 to -121.77414930340564 from 1900ms to 1950ms ease linear
+  Rotate hero__rightArm from -121.77414930340564 to -119.76047160211895 from 1950ms to 2000ms ease linear
+  Rotate hero__rightArm from -119.76047160211895 to -117.77626046678279 from 2000ms to 2050ms ease linear
+  Rotate hero__rightArm from -117.77626046678279 to -115.7691949825159 from 2050ms to 2100ms ease linear
+  Rotate hero__rightArm from -115.7691949825159 to -113.77510034254041 from 2100ms to 2150ms ease linear
+  Rotate hero__rightArm from -113.77510034254041 to -111.82850637996756 from 2150ms to 2200ms ease linear
+  Rotate hero__rightArm from -111.82850637996756 to -109.96198767441956 from 2200ms to 2250ms ease linear
+  Rotate hero__rightArm from -109.96198767441956 to -108.20575691633019 from 2250ms to 2300ms ease linear
+  Rotate hero__rightArm from -108.20575691633019 to -106.58756725973878 from 2300ms to 2350ms ease linear
+  Rotate hero__rightArm from -106.58756725973878 to -105.13294269663093 from 2350ms to 2400ms ease linear
+  Rotate hero__rightArm from -105.13294269663093 to -103.86572717186488 from 2400ms to 2450ms ease linear
+  Rotate hero__rightArm from -103.86572717186488 to -102.80892906715383 from 2450ms to 2500ms ease linear
+  Rotate hero__rightArm from -102.80892906715383 to -101.98583931764625 from 2500ms to 2550ms ease linear
+  Rotate hero__rightArm from -101.98583931764625 to -101.42141685812369 from 2550ms to 2600ms ease linear
+  Rotate hero__rightArm from -101.42141685812369 to -101.14396036487864 from 2600ms to 2650ms ease linear
+  Rotate hero__rightArm from -101.14396036487864 to -101.18711502284549 from 2650ms to 2700ms ease linear
+  Rotate hero__rightArm from -101.18711502284549 to -101.40062880724332 from 2700ms to 2750ms ease linear
+  Rotate hero__rightArm from -101.40062880724332 to -101.6118504562594 from 2750ms to 2800ms ease linear
+  Rotate hero__rightArm from -101.6118504562594 to -101.82606687366233 from 2800ms to 2850ms ease linear
+  Rotate hero__rightArm from -101.82606687366233 to -102.04858093665096 from 2850ms to 2900ms ease linear
+  Rotate hero__rightArm from -102.04858093665096 to -102.28499310216046 from 2900ms to 2950ms ease linear
+  Rotate hero__rightArm from -102.28499310216046 to -102.54147262540633 from 2950ms to 3000ms ease linear
+  Rotate hero__rightArm from -102.54147262540633 to -102.8250337912453 from 3000ms to 3050ms ease linear
+  Rotate hero__rightArm from -102.8250337912453 to -103.14382305404949 from 3050ms to 3100ms ease linear
+  Rotate hero__rightArm from -103.14382305404949 to -103.5074092370092 from 3100ms to 3150ms ease linear
+  Rotate hero__rightArm from -103.5074092370092 to -103.92704517358565 from 3150ms to 3200ms ease linear
+  Rotate hero__rightArm from -103.92704517358565 to -104.41582658441075 from 3200ms to 3250ms ease linear
+  Rotate hero__rightArm from -104.41582658441075 to -104.98859983614733 from 3250ms to 3300ms ease linear
+  Rotate hero__rightArm from -104.98859983614733 to -105.66134946280278 from 3300ms to 3350ms ease linear
+  Rotate hero__rightArm from -105.66134946280278 to -106.44962154601085 from 3350ms to 3400ms ease linear
+  Rotate hero__rightArm from -106.44962154601085 to -107.36534142156644 from 3400ms to 3450ms ease linear
+  Rotate hero__rightArm from -107.36534142156644 to -86.44617884869515 from 3450ms to 3500ms ease linear
+  Rotate hero__rightArm from -86.44617884869515 to -75.90599618589015 from 3500ms to 3550ms ease linear
+  Rotate hero__rightArm from -75.90599618589015 to -69.80816566184896 from 3550ms to 3600ms ease linear
+  Rotate hero__rightArm from -69.80816566184896 to -66.31551152178298 from 3600ms to 3650ms ease linear
+  Rotate hero__rightArm from -66.31551152178298 to -64.37155434627542 from 3650ms to 3700ms ease linear
+  Rotate hero__rightArm from -64.37155434627542 to -63.139847061220685 from 3700ms to 3750ms ease linear
+  Rotate hero__rightArm from -63.139847061220685 to -62.41248204782761 from 3750ms to 3800ms ease linear
+  Rotate hero__rightArm from -62.41248204782761 to -62.06720905524008 from 3800ms to 3850ms ease linear
+  Rotate hero__rightArm from -62.06720905524008 to -62.03167732491498 from 3850ms to 3900ms ease linear
+  Rotate hero__rightArm from -62.03167732491498 to -62.25860767370085 from 3900ms to 3950ms ease linear
+  Rotate hero__rightArm from -62.25860767370085 to -62.70733927594534 from 3950ms to 4000ms ease linear
+  Rotate hero__rightArm from -62.70733927594534 to -63.3304210960735 from 4000ms to 4050ms ease linear
+  Rotate hero__rightArm from -63.3304210960735 to -64.0644693939289 from 4050ms to 4100ms ease linear
+  Rotate hero__rightArm from -64.0644693939289 to -64.82468885798531 from 4100ms to 4150ms ease linear
+  Rotate hero__rightArm from -64.82468885798531 to -65.50305507926808 from 4150ms to 4200ms ease linear
+  Rotate hero__rightArm from -65.50305507926808 to -65.97124410576097 from 4200ms to 4250ms ease linear
+  Rotate hero__rightArm from -65.97124410576097 to -66.09036232941439 from 4250ms to 4300ms ease linear
+  Rotate hero__rightArm from -66.09036232941439 to -65.72903062896394 from 4300ms to 4350ms ease linear
+  Rotate hero__rightArm from -65.72903062896394 to -64.78816525403896 from 4350ms to 4400ms ease linear
+  Rotate hero__rightArm from -64.78816525403896 to -63.22621491406287 from 4400ms to 4450ms ease linear
+  Rotate hero__rightArm from -63.22621491406287 to -61.07789959536904 from 4450ms to 4500ms ease linear
+  Object hero__rightForearm image
+    Center: 0,60
+    Parent: hero__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -0
+  End
+  Rotate hero__rightForearm from -0 to -0 from 0ms to 50ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 50ms to 100ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 100ms to 150ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 150ms to 200ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 200ms to 250ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 250ms to 300ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 300ms to 350ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 350ms to 400ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 400ms to 450ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 450ms to 500ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 500ms to 550ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 550ms to 600ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 600ms to 650ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 650ms to 700ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 700ms to 750ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 750ms to 800ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 800ms to 850ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 850ms to 900ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 900ms to 950ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 950ms to 1000ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1000ms to 1050ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1050ms to 1100ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1100ms to 1150ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1150ms to 1200ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1200ms to 1250ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1250ms to 1300ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1300ms to 1350ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1350ms to 1400ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1400ms to 1450ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1450ms to 1500ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1500ms to 1550ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1550ms to 1600ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1600ms to 1650ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1650ms to 1700ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1700ms to 1750ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1750ms to 1800ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1800ms to 1850ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1850ms to 1900ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1900ms to 1950ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 1950ms to 2000ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2000ms to 2050ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2050ms to 2100ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2100ms to 2150ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2150ms to 2200ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2200ms to 2250ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2250ms to 2300ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2300ms to 2350ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2350ms to 2400ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2400ms to 2450ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2450ms to 2500ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2500ms to 2550ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2550ms to 2600ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2600ms to 2650ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2650ms to 2700ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2700ms to 2750ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2750ms to 2800ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2800ms to 2850ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2850ms to 2900ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2900ms to 2950ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 2950ms to 3000ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3000ms to 3050ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3050ms to 3100ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3100ms to 3150ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3150ms to 3200ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3200ms to 3250ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3250ms to 3300ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3300ms to 3350ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3350ms to 3400ms ease linear
+  Rotate hero__rightForearm from -0 to -0 from 3400ms to 3450ms ease linear
+  Rotate hero__rightForearm from -0 to -39.1404376002016 from 3450ms to 3500ms ease linear
+  Rotate hero__rightForearm from -39.1404376002016 to -59.62145788028521 from 3500ms to 3550ms ease linear
+  Rotate hero__rightForearm from -59.62145788028521 to -72.19540948639461 from 3550ms to 3600ms ease linear
+  Rotate hero__rightForearm from -72.19540948639461 to -80.14937512737437 from 3600ms to 3650ms ease linear
+  Rotate hero__rightForearm from -80.14937512737437 to -85.04605934221307 from 3650ms to 3700ms ease linear
+  Rotate hero__rightForearm from -85.04605934221307 to -88.0804946234852 from 3700ms to 3750ms ease linear
+  Rotate hero__rightForearm from -88.0804946234852 to -89.64879641223165 from 3750ms to 3800ms ease linear
+  Rotate hero__rightForearm from -89.64879641223165 to -90.03384669633928 from 3800ms to 3850ms ease linear
+  Rotate hero__rightForearm from -90.03384669633928 to -89.45798833594735 from 3850ms to 3900ms ease linear
+  Rotate hero__rightForearm from -89.45798833594735 to -88.11339480970021 from 3900ms to 3950ms ease linear
+  Rotate hero__rightForearm from -88.11339480970021 to -86.18223608114666 from 3950ms to 4000ms ease linear
+  Rotate hero__rightForearm from -86.18223608114666 to -83.8514446135654 from 4000ms to 4050ms ease linear
+  Rotate hero__rightForearm from -83.8514446135654 to -81.32420461893331 from 4050ms to 4100ms ease linear
+  Rotate hero__rightForearm from -81.32420461893331 to -78.82874463290905 from 4100ms to 4150ms ease linear
+  Rotate hero__rightForearm from -78.82874463290905 to -76.6233818628869 from 4150ms to 4200ms ease linear
+  Rotate hero__rightForearm from -76.6233818628869 to -74.99482445151271 from 4200ms to 4250ms ease linear
+  Rotate hero__rightForearm from -74.99482445151271 to -74.24535966671631 from 4250ms to 4300ms ease linear
+  Rotate hero__rightForearm from -74.24535966671631 to -74.6659963716172 from 4300ms to 4350ms ease linear
+  Rotate hero__rightForearm from -74.6659963716172 to -76.49909440002816 from 4350ms to 4400ms ease linear
+  Rotate hero__rightForearm from -76.49909440002816 to -79.90323320648163 from 4400ms to 4450ms ease linear
+  Rotate hero__rightForearm from -79.90323320648163 to -84.93605202378126 from 4450ms to 4500ms ease linear
+  Object hero__rightHand image
+    Center: 0,76
+    Parent: hero__rightForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object hero__rightLeg image
+    Center: 33,49
+    Parent: hero
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Move hero__rightLeg from 33,49 to 33,49 from 0ms to 375ms ease smooth
+  Rotate hero__rightLeg from 0 to 24 from 0ms to 375ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,37 from 375ms to 750ms ease smooth
+  Rotate hero__rightLeg from 24 to 0 from 375ms to 750ms ease smooth
+  Move hero__rightLeg from 33,37 to 33,49 from 750ms to 1125ms ease smooth
+  Rotate hero__rightLeg from 0 to -24 from 750ms to 1125ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,49 from 1125ms to 1500ms ease smooth
+  Rotate hero__rightLeg from -24 to 0 from 1125ms to 1500ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,49 from 1500ms to 1875ms ease smooth
+  Rotate hero__rightLeg from 0 to 24 from 1500ms to 1875ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,37 from 1875ms to 2250ms ease smooth
+  Rotate hero__rightLeg from 24 to 0 from 1875ms to 2250ms ease smooth
+  Move hero__rightLeg from 33,37 to 33,49 from 2250ms to 2625ms ease smooth
+  Rotate hero__rightLeg from 0 to -24 from 2250ms to 2625ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,49 from 2625ms to 3000ms ease smooth
+  Rotate hero__rightLeg from -24 to 0 from 2625ms to 3000ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,49 from 3000ms to 3375ms ease smooth
+  Rotate hero__rightLeg from 0 to 24 from 3000ms to 3375ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,37 from 3375ms to 3750ms ease smooth
+  Rotate hero__rightLeg from 24 to 0 from 3375ms to 3750ms ease smooth
+  Move hero__rightLeg from 33,37 to 33,49 from 3750ms to 4125ms ease smooth
+  Rotate hero__rightLeg from 0 to -24 from 3750ms to 4125ms ease smooth
+  Move hero__rightLeg from 33,49 to 33,49 from 4125ms to 4500ms ease smooth
+  Rotate hero__rightLeg from -24 to 0 from 4125ms to 4500ms ease smooth
+  Object hero__rightFoot image
+    Center: 6,69
+    Parent: hero__rightLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+    Rotation: -0
+  End
+  Rotate hero__rightFoot from -0 to -24 from 0ms to 375ms ease smooth
+  Rotate hero__rightFoot from -24 to -0 from 375ms to 750ms ease smooth
+  Rotate hero__rightFoot from -0 to 24 from 750ms to 1125ms ease smooth
+  Rotate hero__rightFoot from 24 to -0 from 1125ms to 1500ms ease smooth
+  Rotate hero__rightFoot from -0 to -24 from 1500ms to 1875ms ease smooth
+  Rotate hero__rightFoot from -24 to -0 from 1875ms to 2250ms ease smooth
+  Rotate hero__rightFoot from -0 to 24 from 2250ms to 2625ms ease smooth
+  Rotate hero__rightFoot from 24 to -0 from 2625ms to 3000ms ease smooth
+  Rotate hero__rightFoot from -0 to -24 from 3000ms to 3375ms ease smooth
+  Rotate hero__rightFoot from -24 to -0 from 3375ms to 3750ms ease smooth
+  Rotate hero__rightFoot from -0 to 24 from 3750ms to 4125ms ease smooth
+  Rotate hero__rightFoot from 24 to -0 from 4125ms to 4500ms ease smooth
+  Object hero__body image
+    Center: 0,0
+    Parent: hero
+    Pivot: 0,0
+    Size: 130,126
+    Asset: suit
+  End
+  Object hero__head image
+    Center: 0,-49
+    Parent: hero
+    Pivot: 0,77
+    Size: 220,184
+    Asset: AivBot_head
+    Rotation: -3
+  End
+  Rotate hero__head from -3 to 3 from 0ms to 2250ms ease smooth
+  Rotate hero__head from 3 to -3 from 2250ms to 4500ms ease smooth
+  Object hero__face group
+    Center: 0,-64
+    Parent: hero__head
+  End
+  Object hero__face__eyes group
+    Center: 9.932399523227467,-3.008286827253898
+    Parent: hero__face
+  End
+  Move hero__face__eyes from 9.932399523227467,-3.008286827253898 to 9.89794847439005,-3.0539233456281174 from 0ms to 50ms ease linear
+  Move hero__face__eyes from 9.89794847439005,-3.0539233456281174 to 9.872016038639122,-3.087727864659746 from 50ms to 100ms ease linear
+  Move hero__face__eyes from 9.872016038639122,-3.087727864659746 to 9.854924377145249,-3.109759112826455 from 100ms to 150ms ease linear
+  Move hero__face__eyes from 9.854924377145249,-3.109759112826455 to 9.846367026585833,-3.120716916084169 from 150ms to 200ms ease linear
+  Move hero__face__eyes from 9.846367026585833,-3.120716916084169 to 9.845512039475105,-3.1218091032681388 from 200ms to 250ms ease linear
+  Move hero__face__eyes from 9.845512039475105,-3.1218091032681388 to 9.851158134625807,-3.1145877603176655 from 250ms to 300ms ease linear
+  Move hero__face__eyes from 9.851158134625807,-3.1145877603176655 to 9.861906117737478,-3.100783130249563 from 300ms to 350ms ease linear
+  Move hero__face__eyes from 9.861906117737478,-3.100783130249563 to 9.876313981525014,-3.0821569735719767 from 350ms to 400ms ease linear
+  Move hero__face__eyes from 9.876313981525014,-3.0821569735719767 to 9.893016388688105,-3.060388229469702 from 400ms to 450ms ease linear
+  Move hero__face__eyes from 9.893016388688105,-3.060388229469702 to 9.910802050765495,-3.0369952157737887 from 450ms to 500ms ease linear
+  Move hero__face__eyes from 9.910802050765495,-3.0369952157737887 to 9.928652155060268,-3.013292113626165 from 500ms to 550ms ease linear
+  Move hero__face__eyes from 9.928652155060268,-3.013292113626165 to 9.945748253936376,-2.9903736627633006 from 550ms to 600ms ease linear
+  Move hero__face__eyes from 9.945748253936376,-2.9903736627633006 to 9.96145950010032,-2.9691205626270585 from 600ms to 650ms ease linear
+  Move hero__face__eyes from 9.96145950010032,-2.9691205626270585 to 9.975318133772943,-2.950218339547109 from 650ms to 700ms ease linear
+  Move hero__face__eyes from 9.975318133772943,-2.950218339547109 to 9.986990030008409,-2.934183650228025 from 700ms to 750ms ease linear
+  Move hero__face__eyes from 9.986990030008409,-2.934183650228025 to 9.996244838178038,-2.921393542182173 from 750ms to 800ms ease linear
+  Move hero__face__eyes from 9.996244838178038,-2.921393542182173 to 10.00292829662105,-2.9121146914854834 from 800ms to 850ms ease linear
+  Move hero__face__eyes from 10.00292829662105,-2.9121146914854834 to 10.006937858790334,-2.906530890380592 from 850ms to 900ms ease linear
+  Move hero__face__eyes from 10.006937858790334,-2.906530890380592 to 10.008201804074355,-2.904768003705099 from 900ms to 950ms ease linear
+  Move hero__face__eyes from 10.008201804074355,-2.904768003705099 to 10.00666142290202,-2.906916276975589 from 950ms to 1000ms ease linear
+  Move hero__face__eyes from 10.00666142290202,-2.906916276975589 to 10.00225553901145,-2.9130503204175 from 1000ms to 1050ms ease linear
+  Move hero__face__eyes from 10.00225553901145,-2.9130503204175 to 9.994906451491888,-2.92324738235285 from 1050ms to 1100ms ease linear
+  Move hero__face__eyes from 9.994906451491888,-2.92324738235285 to 9.984506255666698,-2.9376047288481546 from 1100ms to 1150ms ease linear
+  Move hero__face__eyes from 9.984506255666698,-2.9376047288481546 to 9.970902361883988,-2.9562571243239337 from 1150ms to 1200ms ease linear
+  Move hero__face__eyes from 9.970902361883988,-2.9562571243239337 to 9.953880807530016,-2.9793956159602657 from 1200ms to 1250ms ease linear
+  Move hero__face__eyes from 9.953880807530016,-2.9793956159602657 to 9.933145573408307,-3.0072891225458154 from 1250ms to 1300ms ease linear
+  Move hero__face__eyes from 9.933145573408307,-3.0072891225458154 to 9.908291463122083,-3.0403107901829935 from 1300ms to 1350ms ease linear
+  Move hero__face__eyes from 9.908291463122083,-3.0403107901829935 to 9.878767009271028,-3.0789718103095427 from 1350ms to 1400ms ease linear
+  Move hero__face__eyes from 9.878767009271028,-3.0789718103095427 to 9.843822031422643,-3.1239665701090553 from 1400ms to 1450ms ease linear
+  Move hero__face__eyes from 9.843822031422643,-3.1239665701090553 to 9.820415394761218,-3.153658025872963 from 1450ms to 1500ms ease linear
+  Move hero__face__eyes from 9.820415394761218,-3.153658025872963 to 9.825603935058783,-3.1471065791138595 from 1500ms to 1550ms ease linear
+  Move hero__face__eyes from 9.825603935058783,-3.1471065791138595 to 9.85760893534269,-3.1063115671464754 from 1550ms to 1600ms ease linear
+  Move hero__face__eyes from 9.85760893534269,-3.1063115671464754 to 9.913513368262592,-3.0334095348857977 from 1600ms to 1650ms ease linear
+  Move hero__face__eyes from 9.913513368262592,-3.0334095348857977 to 9.9894944083013,-2.930729285962421 from 1650ms to 1700ms ease linear
+  Move hero__face__eyes from 9.9894944083013,-2.930729285962421 to 10.081077125401446,-2.8008592477251666 from 1700ms to 1750ms ease linear
+  Move hero__face__eyes from 10.081077125401446,-2.8008592477251666 to 10.183409586410772,-2.6467043136240003 from 1750ms to 1800ms ease linear
+  Move hero__face__eyes from 10.183409586410772,-2.6467043136240003 to 10.291552447940594,-2.471512840736725 from 1800ms to 1850ms ease linear
+  Move hero__face__eyes from 10.291552447940594,-2.471512840736725 to 10.400767281226814,-2.2788607385065975 from 1850ms to 1900ms ease linear
+  Move hero__face__eyes from 10.400767281226814,-2.2788607385065975 to 10.506780839050197,-2.0725882401700093 from 1900ms to 1950ms ease linear
+  Move hero__face__eyes from 10.506780839050197,-2.0725882401700093 to 10.604459587053197,-1.8602550399687428 from 1950ms to 2000ms ease linear
+  Move hero__face__eyes from 10.604459587053197,-1.8602550399687428 to 10.688620609302596,-1.6537362757792062 from 2000ms to 2050ms ease linear
+  Move hero__face__eyes from 10.688620609302596,-1.6537362757792062 to 10.762866998296836,-1.4456375094942597 from 2050ms to 2100ms ease linear
+  Move hero__face__eyes from 10.762866998296836,-1.4456375094942597 to 10.826183394209774,-1.239481038536556 from 2100ms to 2150ms ease linear
+  Move hero__face__eyes from 10.826183394209774,-1.239481038536556 to 10.87827996293016,-1.0384676702372906 from 2150ms to 2200ms ease linear
+  Move hero__face__eyes from 10.87827996293016,-1.0384676702372906 to 10.919478493708128,-0.8454275745787829 from 2200ms to 2250ms ease linear
+  Move hero__face__eyes from 10.919478493708128,-0.8454275745787829 to 10.950573088158329,-0.6628420090493164 from 2250ms to 2300ms ease linear
+  Move hero__face__eyes from 10.950573088158329,-0.6628420090493164 to 10.972688875531775,-0.49296575240440665 from 2300ms to 2350ms ease linear
+  Move hero__face__eyes from 10.972688875531775,-0.49296575240440665 to 10.987185592095932,-0.3377842907593252 from 2350ms to 2400ms ease linear
+  Move hero__face__eyes from 10.987185592095932,-0.3377842907593252 to 10.995551326649341,-0.19906185192638504 from 2400ms to 2450ms ease linear
+  Move hero__face__eyes from 10.995551326649341,-0.19906185192638504 to 10.999309317092933,-0.07844210365467973 from 2450ms to 2500ms ease linear
+  Move hero__face__eyes from 10.999309317092933,-0.07844210365467973 to 10.999943507642477,0.02243422065604517 from 2500ms to 2550ms ease linear
+  Move hero__face__eyes from 10.999943507642477,0.02243422065604517 to 10.998836841849663,0.10179456674828778 from 2550ms to 2600ms ease linear
+  Move hero__face__eyes from 10.998836841849663,0.10179456674828778 to 10.99721249456911,0.15757852864180047 from 2600ms to 2650ms ease linear
+  Move hero__face__eyes from 10.99721249456911,0.15757852864180047 to 10.996063627421371,0.18725177251118302 from 2650ms to 2700ms ease linear
+  Move hero__face__eyes from 10.996063627421371,0.18725177251118302 to 10.995059625622375,0.20977216332885945 from 2700ms to 2750ms ease linear
+  Move hero__face__eyes from 10.995059625622375,0.20977216332885945 to 10.993225096480137,0.24564129138189236 from 2750ms to 2800ms ease linear
+  Move hero__face__eyes from 10.993225096480137,0.24564129138189236 to 10.990268391116377,0.29438314650071923 from 2800ms to 2850ms ease linear
+  Move hero__face__eyes from 10.990268391116377,0.29438314650071923 to 10.985783279232502,0.3557755043045641 from 2850ms to 2900ms ease linear
+  Move hero__face__eyes from 10.985783279232502,0.3557755043045641 to 10.979246416319608,0.4297919769442206 from 2900ms to 2950ms ease linear
+  Move hero__face__eyes from 10.979246416319608,0.4297919769442206 to 10.970009812514485,0.5165472701118438 from 2950ms to 3000ms ease linear
+  Move hero__face__eyes from 10.970009812514485,0.5165472701118438 to 10.95729233578664,0.6162368382411322 from 3000ms to 3050ms ease linear
+  Move hero__face__eyes from 10.95729233578664,0.6162368382411322 to 10.940175701520621,0.7290615805313492 from 3050ms to 3100ms ease linear
+  Move hero__face__eyes from 10.940175701520621,0.7290615805313492 to 10.917613267411177,0.8551270101358354 from 3100ms to 3150ms ease linear
+  Move hero__face__eyes from 10.917613267411177,0.8551270101358354 to 10.888464451874226,0.9943050737142993 from 3150ms to 3200ms ease linear
+  Move hero__face__eyes from 10.888464451874226,0.9943050737142993 to 10.85157361057773,1.146046594961039 from 3200ms to 3250ms ease linear
+  Move hero__face__eyes from 10.85157361057773,1.146046594961039 to 10.80591864865455,1.309135055361472 from 3250ms to 3300ms ease linear
+  Move hero__face__eyes from 10.80591864865455,1.309135055361472 to 10.750858306543691,1.481380967173594 from 3300ms to 3350ms ease linear
+  Move hero__face__eyes from 10.750858306543691,1.481380967173594 to 10.686501153685686,1.6592738666778581 from 3350ms to 3400ms ease linear
+  Move hero__face__eyes from 10.686501153685686,1.6592738666778581 to 10.61419278995721,1.8376383052765906 from 3400ms to 3450ms ease linear
+  Move hero__face__eyes from 10.61419278995721,1.8376383052765906 to 10.537057949509162,2.0093789975796206 from 3450ms to 3500ms ease linear
+  Move hero__face__eyes from 10.537057949509162,2.0093789975796206 to 10.46043704903823,2.1654377153996562 from 3500ms to 3550ms ease linear
+  Move hero__face__eyes from 10.46043704903823,2.1654377153996562 to 10.391945726417271,2.2951003091938973 from 3550ms to 3600ms ease linear
+  Move hero__face__eyes from 10.391945726417271,2.2951003091938973 to 10.340830427616748,2.3867646023253486 from 3600ms to 3650ms ease linear
+  Move hero__face__eyes from 10.340830427616748,2.3867646023253486 to 10.30436299334728,2.4498019177227066 from 3650ms to 3700ms ease linear
+  Move hero__face__eyes from 10.30436299334728,2.4498019177227066 to 10.27381517423517,2.5012184906876658 from 3700ms to 3750ms ease linear
+  Move hero__face__eyes from 10.27381517423517,2.5012184906876658 to 10.249400588066257,2.5414572374789124 from 3750ms to 3800ms ease linear
+  Move hero__face__eyes from 10.249400588066257,2.5414572374789124 to 10.2308296234889,2.5715804310909456 from 3800ms to 3850ms ease linear
+  Move hero__face__eyes from 10.2308296234889,2.5715804310909456 to 10.217414610812044,2.5930891862468375 from 3850ms to 3900ms ease linear
+  Move hero__face__eyes from 10.217414610812044,2.5930891862468375 to 10.208208188484704,2.607731342711798 from 3900ms to 3950ms ease linear
+  Move hero__face__eyes from 10.208208188484704,2.607731342711798 to 10.202137976331406,2.6173335982105392 from 3950ms to 4000ms ease linear
+  Move hero__face__eyes from 10.202137976331406,2.6173335982105392 to 10.198112574252379,2.623678724884662 from 4000ms to 4050ms ease linear
+  Move hero__face__eyes from 10.198112574252379,2.623678724884662 to 10.195088225600552,2.6284341999175314 from 4050ms to 4100ms ease linear
+  Move hero__face__eyes from 10.195088225600552,2.6284341999175314 to 10.19209646989774,2.6331285917546317 from 4100ms to 4150ms ease linear
+  Move hero__face__eyes from 10.19209646989774,2.6331285917546317 to 10.188238687774522,2.639167520896245 from 4150ms to 4200ms ease linear
+  Move hero__face__eyes from 10.188238687774522,2.639167520896245 to 10.182654169026847,2.647881032797981 from 4200ms to 4250ms ease linear
+  Move hero__face__eyes from 10.182654169026847,2.647881032797981 to 10.174465679761129,2.660597333100038 from 4250ms to 4300ms ease linear
+  Move hero__face__eyes from 10.174465679761129,2.660597333100038 to 10.162701554233855,2.6787430117131805 from 4300ms to 4350ms ease linear
+  Move hero__face__eyes from 10.162701554233855,2.6787430117131805 to 10.146186082459701,2.703977008290426 from 4350ms to 4400ms ease linear
+  Move hero__face__eyes from 10.146186082459701,2.703977008290426 to 10.123378726239665,2.7383758157324505 from 4400ms to 4450ms ease linear
+  Move hero__face__eyes from 10.123378726239665,2.7383758157324505 to 10.092122922188999,2.784703926942107 from 4450ms to 4500ms ease linear
+  Object hero__face__rest rect
+    Center: 0,19
+    Parent: hero__face
+    Size: 23,4
+    Form: pill
+    Color: #86FFE2
+  End
+  Object hero__face__mouth image
+    Center: 0,19
+    Parent: hero__face
+    Pivot: 0,0
+    Size: 32,22
+    Asset: AivBot_speech
+    Scale: 0.22
+  End
+  Scale hero__face__mouth from 0.22 to 0.22 from 0ms to 40ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.22 from 40ms to 119ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.22 from 119ms to 198ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.925361551811287 from 198ms to 277ms ease smooth
+  Scale hero__face__mouth from 0.925361551811287 to 0.9184894259363635 from 277ms to 356ms ease smooth
+  Scale hero__face__mouth from 0.9184894259363635 to 0.48816483687843626 from 356ms to 435ms ease smooth
+  Scale hero__face__mouth from 0.48816483687843626 to 0.8200280508758749 from 435ms to 514ms ease smooth
+  Scale hero__face__mouth from 0.8200280508758749 to 0.22 from 514ms to 594ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.44935358015269267 from 594ms to 673ms ease smooth
+  Scale hero__face__mouth from 0.44935358015269267 to 0.8733359807915151 from 673ms to 752ms ease smooth
+  Scale hero__face__mouth from 0.8733359807915151 to 0.8323540965782439 from 752ms to 831ms ease smooth
+  Scale hero__face__mouth from 0.8323540965782439 to 0.6928292897458604 from 831ms to 910ms ease smooth
+  Scale hero__face__mouth from 0.6928292897458604 to 0.22 from 910ms to 989ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.7231727536197896 from 989ms to 1068ms ease smooth
+  Scale hero__face__mouth from 0.7231727536197896 to 0.6718333567544793 from 1068ms to 1147ms ease smooth
+  Scale hero__face__mouth from 0.6718333567544793 to 0.9300825488083603 from 1147ms to 1227ms ease smooth
+  Scale hero__face__mouth from 0.9300825488083603 to 1.0446912315992019 from 1227ms to 1306ms ease smooth
+  Scale hero__face__mouth from 1.0446912315992019 to 1.07 from 1306ms to 1385ms ease smooth
+  Scale hero__face__mouth from 1.07 to 0.6579299308365197 from 1385ms to 1464ms ease smooth
+  Scale hero__face__mouth from 0.6579299308365197 to 0.22 from 1464ms to 1543ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.8154387298416694 from 1543ms to 1622ms ease smooth
+  Scale hero__face__mouth from 0.8154387298416694 to 0.8681606402687985 from 1622ms to 1701ms ease smooth
+  Scale hero__face__mouth from 0.8681606402687985 to 0.8316481433003843 from 1701ms to 1781ms ease smooth
+  Scale hero__face__mouth from 0.8316481433003843 to 0.8070265597427958 from 1781ms to 1860ms ease smooth
+  Scale hero__face__mouth from 0.8070265597427958 to 0.5896707612814477 from 1860ms to 1939ms ease smooth
+  Scale hero__face__mouth from 0.5896707612814477 to 0.22 from 1939ms to 2018ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.6918663204346361 from 2018ms to 2097ms ease smooth
+  Scale hero__face__mouth from 0.6918663204346361 to 0.9353582892059776 from 2097ms to 2176ms ease smooth
+  Scale hero__face__mouth from 0.9353582892059776 to 0.8875218644970375 from 2176ms to 2255ms ease smooth
+  Scale hero__face__mouth from 0.8875218644970375 to 0.8905897493110508 from 2255ms to 2334ms ease smooth
+  Scale hero__face__mouth from 0.8905897493110508 to 0.8589332768086335 from 2334ms to 2414ms ease smooth
+  Scale hero__face__mouth from 0.8589332768086335 to 0.8461258294968367 from 2414ms to 2493ms ease smooth
+  Scale hero__face__mouth from 0.8461258294968367 to 0.8102366630595587 from 2493ms to 2572ms ease smooth
+  Scale hero__face__mouth from 0.8102366630595587 to 0.22 from 2572ms to 2651ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.7882194067671938 from 2651ms to 2730ms ease smooth
+  Scale hero__face__mouth from 0.7882194067671938 to 0.9690422380732542 from 2730ms to 2809ms ease smooth
+  Scale hero__face__mouth from 0.9690422380732542 to 0.8013978873177516 from 2809ms to 2888ms ease smooth
+  Scale hero__face__mouth from 0.8013978873177516 to 0.6508174018012755 from 2888ms to 2968ms ease smooth
+  Scale hero__face__mouth from 0.6508174018012755 to 0.8366156731932134 from 2968ms to 3047ms ease smooth
+  Scale hero__face__mouth from 0.8366156731932134 to 0.8314730022537921 from 3047ms to 3126ms ease smooth
+  Scale hero__face__mouth from 0.8314730022537921 to 0.5880422843656893 from 3126ms to 3205ms ease smooth
+  Scale hero__face__mouth from 0.5880422843656893 to 0.22 from 3205ms to 3284ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.22 from 3284ms to 3363ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.22 from 3363ms to 3442ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.8016133812696246 from 3442ms to 3521ms ease smooth
+  Scale hero__face__mouth from 0.8016133812696246 to 0.7116259911747098 from 3521ms to 3601ms ease smooth
+  Scale hero__face__mouth from 0.7116259911747098 to 0.7797136109010566 from 3601ms to 3680ms ease smooth
+  Scale hero__face__mouth from 0.7797136109010566 to 0.7305885431856365 from 3680ms to 3759ms ease smooth
+  Scale hero__face__mouth from 0.7305885431856365 to 0.8049197316734875 from 3759ms to 3838ms ease smooth
+  Scale hero__face__mouth from 0.8049197316734875 to 0.4430145318729809 from 3838ms to 3917ms ease smooth
+  Scale hero__face__mouth from 0.4430145318729809 to 0.22 from 3917ms to 3996ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.22 from 3996ms to 4075ms ease smooth
+  Scale hero__face__mouth from 0.22 to 0.22 from 4075ms to 4115ms ease smooth
+  Object hero__face__look1 image
+    Center: 0,0
+    Parent: hero__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_happy
+    Span: 0ms 1100ms
+  End
+  Object hero__face__look2 image
+    Center: 0,0
+    Parent: hero__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_surprised
+    Span: 1100ms 2300ms
+  End
+  Object hero__face__look3 image
+    Center: 0,0
+    Parent: hero__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_blink
+    Span: 2300ms 2430ms
+  End
+  Object hero__face__look4 image
+    Center: 0,0
+    Parent: hero__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_happy
+    Span: 2430ms 4000ms
+  End
+  Object hero__face__look5 image
+    Center: 0,0
+    Parent: hero__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_wink
+    Span: 4000ms 4500ms
+  End
+  Object spark rect
+    Center: 561,221
+    Size: 68,68
+    Form: star
+    Color: #FFFFAD
+    Gradient: #FFAB39
+  End
+  Move spark from 561,221 to 855,153 from 0ms to 1450ms ease smooth
+  Rotate spark from 0 to 131 from 0ms to 1450ms ease smooth
+  Move spark from 855,153 to 1025,346 from 1450ms to 2700ms ease smooth
+  Rotate spark from 131 to 265 from 1450ms to 2700ms ease smooth
+  Move spark from 1025,346 to 879,380 from 2700ms to 3650ms ease smooth
+  Rotate spark from 265 to 360 from 2700ms to 3650ms ease smooth
+  Move spark from 879,380 to 962,391 from 3650ms to 4500ms ease smooth
+  Rotate spark from 360 to 376 from 3650ms to 4500ms ease smooth
+End

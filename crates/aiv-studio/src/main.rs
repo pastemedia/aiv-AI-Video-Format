@@ -74,7 +74,7 @@ impl Editor {
                 files: Default::default(),
             }
         };
-        ensure!(upload.files.len() <= 32, "attach up to 32 images");
+        ensure!(upload.files.len() <= 32, "attach up to 32 files");
         let project = aiv_compiler::story::compile(&upload.story, |alias| {
             if let Some(encoded) = upload.files.get(alias) {
                 return Ok(STANDARD.decode(encoded)?);
@@ -82,7 +82,7 @@ impl Editor {
             self.pool
                 .get(alias)
                 .cloned()
-                .context("attach a PNG, JPEG or SVG with this name")
+                .context("attach a PNG, JPEG, SVG or WAV with this name")
         })?;
         let mut bytes = self.pool.values().map(Vec::len).sum::<usize>();
         for (alias, data) in &project.assets {
@@ -149,6 +149,14 @@ impl Editor {
                 "prompt.txt" => (
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
+                ),
+                "stella.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/stella.json").to_vec(),
+                ),
+                "stella.wav" => (
+                    "audio/wav",
+                    include_bytes!("../../../examples/stella.wav").to_vec(),
                 ),
                 "hello.json" => (
                     "application/json",

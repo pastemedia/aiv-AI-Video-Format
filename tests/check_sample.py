@@ -22,7 +22,8 @@ video = sample.name == "timeline.aiv"
 story = sample.name == "solar.aiv"
 flight = sample.name == "flight.aiv"
 hello = sample.name == "hello.aiv"
-if video or story or flight or hello:
+stella = sample.name == "stella.aiv"
+if video or story or flight or hello or stella:
     source = sample.with_suffix(".txt")
 
 
@@ -64,6 +65,13 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
+if stella:
+    schema("story", json.loads((root / "examples/stella.json").read_bytes()))
+    scene = ir["movie"]["scenes"][0]
+    assert scene["audio"][0]["asset"] == "stella"
+    assert any(n["id"] == "hero__face__mouth" for n in scene["nodes"])
+    voice = manifest["assets"]["stella"]
+    assert b"".join(chunks[c] for c in voice["chunks"]) == (root / "examples/stella.wav").read_bytes()
 if hello:
     schema("story", json.loads((root / "examples/hello.json").read_bytes()))
     assert "hierarchy2d" in manifest["required_features"]
@@ -82,7 +90,7 @@ if flight:
         descriptor = manifest["assets"][art["id"]]
         assert descriptor["mime"] == "image/svg+xml"
         assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
-if not sync and not orbit and not video and not story and not flight and not hello:
+if not sync and not orbit and not video and not story and not flight and not hello and not stella:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -112,6 +120,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story and not flight and not hello:
+elif not story and not flight and not hello and not stella:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

@@ -62,6 +62,74 @@ the next expression to reopen the eyes after a blink. Talk is an open mouth
 pose without automatic lip sync. Use `"kind":"face"` alone on a custom head
 or name an artwork entry with `"expression":"asset:smile"` (160 × 80).
 
+## Walk, watch, reach and speak
+
+In **AI story**, choose **Voice demo**, preview, apply and press Play.
+[Stella catches a star](../examples/stella.json) uses an original SVG suit
+and a [local voice recording](../examples/stella.wav). This smaller example
+uses the same recording. Omit `voice` to run it without any files.
+
+```json
+{
+  "title": "Catch",
+  "scenes": [{"duration": 4.5, "layers": [
+    {"kind":"character", "walkPath":[[300,400],[700,400]],
+     "voice":"stella", "lookAt":"star", "reach":{"right":"star"}},
+    {"kind":"star", "id":"star", "center":[700,200], "size":[48,48],
+     "keys":[{"at":4,"center":[810,340]}]}
+  ]}]
+}
+```
+
+- **Walk** uses 2–64 chest positions in pixels. The actor follows straight
+  segments at constant speed for its visible span. Omit center, action and
+  keys. Steps follow the distance traveled, with a maximum of 32 cycles.
+  The puppet stays front-facing. Feet can slide on the ground.
+- **Look and reach** accept a point like `[810,340]` or the ID of a moving
+  layer. Use `left`, `right` or both inside reach. These refer to screen sides.
+  Each arm bends at the elbow. The hand can reach 16–136 pixels from the
+  shoulder before scaling. Outside this range the arm points at the target.
+  The shoulder sits 62 pixels to either side and 26 pixels above the chest.
+  Targeting uses root layer centers in the same camera space. Keep the actor
+  unparented with constant scale and zero rotation. The compiler samples up
+  to 128 intervals per shot. Short shots track rapid changes more closely.
+- **Speak** uses the filename stem of a local 48 kHz PCM16 mono or stereo WAV.
+  Choose **Add images or WAV or WAV** before copying the prompt. Files stay local.
+  The clip begins when the character appears and stops at the earlier of the
+  layer end or recording end, rounded down to milliseconds. Use 16 ms to 12 s
+  per clip. The compiler measures speech volume about every 80 ms to animate
+  jaw opening. Use clean dialogue, since background noise can move the mouth.
+  This does not synthesize speech or identify phonemes.
+- Put these cues on individual scene characters outside component definitions.
+  Use built-in expressions with voice or lookAt. Blinks still work during speech.
+  At most 256 characters can use these cues per story. Each scene supports
+  32 audio clips. The resulting keys are editable. Reapply the JSON to
+  recalculate tracking after changing a target or recording.
+
+### Reuse original character art
+
+Supply a top-level `"characters":[{"id":"Stella","parts":{"body":"suit"}}]`
+and name the artwork `suit` in art or an attachment. Use
+`{"kind":"character","character":"Stella"}` in any scene. Up to 128
+definitions share the built-in skeleton. Replace any combination of slots.
+
+| Slot | Artwork size | Placement |
+| --- | --- | --- |
+| head | 220 × 184 | Leave room for a 160 × 80 face centered at (110,105) |
+| body | 130 × 126 | Center at chest |
+| link | 48 × 96 | Limb pointing down from (24,18) |
+| hand | 60 × 56 | Center at wrist |
+| shoe | 72 × 44 | Center at foot |
+
+Overrides like `leftArm`, `rightForearm`, `leftHand`, `rightLeg` and
+`leftFoot` take precedence over shared slots. Both sides are available.
+Use components with custom pivots for a different skeleton.
+
+```sh
+aiv story examples/stella.json --assets examples --out catch.aiv
+aiv play catch.aiv
+```
+
 ### Custom joints and reusable sets
 
 Draw a puppet as separate SVGs in `art`. For a 40 × 120 arm named
@@ -115,7 +183,7 @@ its ID. This complete storyboard places one kite on screen.
 }
 ```
 
-For a generated still, choose **Add images** and select PNG, JPEG or SVG
+For a generated still, choose **Add images or WAV** and select PNG, JPEG or SVG
 files. Studio shows short names derived from the filenames. Copy prompt
 includes these names. Describe each image in the brief if the model has
 never seen it. The model can use the same image layer syntax with no art
@@ -138,7 +206,7 @@ aiv story reply.json --assets ./artwork --out movie.aiv --json
 
 Put files directly inside the selected directory, named with the exact
 alias and one lowercase suffix .png, .jpg, .jpeg or .svg. Use a dedicated
-folder of images you intend to share. Only referenced aliases are loaded.
+folder of images and voice clips you intend to share. Only referenced aliases are loaded.
 No remote images are fetched. Outputting .txt writes only the expanded
 instructions. Use .aiv to keep the media. Studio allows up to 32 attached
 files totaling 32 MiB. The original JSON limit still applies to inline art.
@@ -173,8 +241,7 @@ Pass back the diagnostic and the relevant layer when requesting a revision.
 
 ## Timing and limits
 
-The storyboard supports silent 2D scenes with still images. Use Studio for video,
-audio or source-level features. The language reference and an example
+The storyboard supports 2D scenes with still images and character voices. Use Studio for video, additional audio and source-level features. The language reference and an example
 are in the prompt. Times round to milliseconds. Scenes are consecutive.
 A transition lasts 500 ms or the scene length if shorter. A key time is
 relative to its layer's visible start. Each property interpolates from

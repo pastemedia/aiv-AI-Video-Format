@@ -11,6 +11,21 @@ impl Wave<'_> {
     pub fn frames(&self) -> u64 {
         (self.data.len() / (2 * self.channels)) as u64
     }
+    /// Root mean square amplitude across channels in a frame interval.
+    pub fn rms(&self, start: u64, end: u64) -> f64 {
+        let end = end.min(self.frames());
+        if start >= end {
+            return 0.;
+        }
+        let mut sum = 0.;
+        for i in start..end {
+            for c in 0..self.channels {
+                let v = self.sample(i as usize, c);
+                sum += v * v;
+            }
+        }
+        (sum / ((end - start) as f64 * self.channels as f64)).sqrt() / 32768.
+    }
     fn sample(&self, i: usize, c: usize) -> f64 {
         let k = 2 * (i * self.channels + c % self.channels);
         i16::from_le_bytes([self.data[k], self.data[k + 1]]) as f64

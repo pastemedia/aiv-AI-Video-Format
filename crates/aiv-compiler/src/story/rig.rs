@@ -216,6 +216,22 @@ impl Writer<'_> {
                 || matches!(l.kind.as_str(), "character" | "face"),
             "expressions require character or face"
         );
+        ensure!(
+            l.walk_path.is_none() && l.look_at.is_none() && l.reach.is_none() && l.voice.is_none(),
+            "walkPath, lookAt, reach and voice need a scene character"
+        );
+        ensure!(
+            l.character.is_none() || l.kind == "character",
+            "character definition requires kind character"
+        );
+        if let Some((alias, len)) = &l.drive.clip {
+            writeln!(
+                self.body,
+                "  Clip {alias} from {}ms to {}ms",
+                scope.start,
+                scope.start + len
+            )?;
+        }
         match l.kind.as_str() {
             "component" => {
                 let key = l.component.as_deref().context("missing component name")?;
@@ -231,7 +247,17 @@ impl Writer<'_> {
             }
             "character" | "face" => {
                 let parts = if l.kind == "character" {
-                    robot::parts(&l, scope.end - scope.start)?
+                    let mut parts = robot::parts(&l, scope.end - scope.start)?;
+                    if let Some(key) = &l.character {
+                        let skin = self
+                            .story
+                            .characters
+                            .iter()
+                            .find(|c| &c.id == key)
+                            .with_context(|| format!("unknown character {key}"))?;
+                        skin.apply(&mut parts);
+                    }
+                    parts
                 } else {
                     robot::faces(&l, scope.end - scope.start)?
                 };
