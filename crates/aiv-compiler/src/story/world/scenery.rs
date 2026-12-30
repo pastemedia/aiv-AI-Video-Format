@@ -82,7 +82,9 @@ fn landscape(
             out.push(star);
         }
     }
-    if matches!(e.landscape, Landscape::Harbor) {
+    if matches!(e.landscape, Landscape::Street) {
+        street(e, [w, h], camera, out, far);
+    } else if matches!(e.landscape, Landscape::Harbor) {
         harbor::draw(
             [w, h],
             camera,
@@ -94,7 +96,7 @@ fn landscape(
     } else {
         for (i, color) in [far, near].into_iter().enumerate() {
             let count = match e.landscape {
-                Landscape::Harbor => unreachable!(),
+                Landscape::Harbor | Landscape::Street => unreachable!(),
                 Landscape::City => 20,
                 Landscape::Mountains => 7,
                 Landscape::Forest => {
@@ -369,4 +371,78 @@ pub(super) fn build(
     }
     s.layers.extend(layers);
     Ok(())
+}
+
+// Use a separate stream so switching on the stars never rearranges the street.
+fn street(e: &Environment, [w, h]: [f64; 2], camera: bool, out: &mut Vec<Layer>, far: &str) {
+    use props::Kind::*;
+    let mut rng = Random(e.seed);
+    let night = matches!(e.time, Time::Night);
+    let mut plane = |mut l: Layer, f| {
+        l.parallax = camera.then_some(f);
+        out.push(l)
+    };
+    for i in 0..24 {
+        let height = h * (0.24 + 0.37 * rng.next());
+        plane(
+            shape(
+                "rect",
+                [w * (i as f64 / 12. - 0.5), h * 0.68 - height / 2.],
+                [w / 11., height],
+                far,
+            ),
+            0.18,
+        );
+    }
+    let cols = (w / (h * 0.32)).ceil().clamp(3., 16.) as i32;
+    let dx = w / f64::from(cols);
+    for i in -3..cols + 3 {
+        let k = match (rng.next() * 4.) as u8 {
+            0 => House,
+            1 => Tower,
+            _ => Shop,
+        };
+        let floors = Some(1 + (rng.next() * 4.) as u8);
+        let [a, b] = k.size(floors);
+        let height = b * dx / a;
+        plane(
+            Layer {
+                kind: "prop".into(),
+                prop: Some(k),
+                style: e.style.clone(),
+                lit: Some(night),
+                floors,
+                center: Some([(f64::from(i) + 0.5) * dx, h * 0.68 - height / 2.]),
+                size: Some([dx + 1., height]),
+                ..Default::default()
+            },
+            0.42,
+        );
+    }
+    for (y, height, paint) in [
+        (0.68, 0.6, if night { "#232438" } else { "#46516A" }),
+        (0.68, 0.09, if night { "#68607A" } else { "#EAC5A0" }),
+        (0.76, 0.012, "#B08B83"),
+    ] {
+        plane(
+            shape(
+                "rect",
+                [w / 2., h * (y + height / 2.)],
+                [w * 2., height * h],
+                paint,
+            ),
+            0.42,
+        );
+    }
+    for i in -4..13 {
+        plane(
+            shape(
+                "rect",
+                [f64::from(i) * w / 8., 0.94 * h],
+                [0.06 * w, 0.009 * h],
+                "#FFDF95",
+            ),
+            0.7,
+        );
+    }
 }

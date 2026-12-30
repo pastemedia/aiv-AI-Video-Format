@@ -11,6 +11,7 @@ mod lens;
 mod media;
 mod motion;
 mod physics;
+mod props;
 mod rig;
 mod screenplay;
 mod sound;
@@ -37,6 +38,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default)]
+    styles: Vec<props::Style>,
     #[serde(skip)]
     processed: BTreeSet<String>,
     #[serde(default)]
@@ -131,6 +134,10 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    prop: Option<props::Kind>,
+    style: Option<String>,
+    floors: Option<u8>,
+    lit: Option<bool>,
     z: Option<f64>,
     #[serde(default)]
     cast: bool,
@@ -648,6 +655,7 @@ fn source(
     sound::timing(story)?;
     illustration::prepare(story)?;
     world::prepare(story, size)?;
+    props::prepare(story)?;
     visual::prepare(story, size)?;
     effects::prepare(story, size)?;
     acting::prepare(story)?;

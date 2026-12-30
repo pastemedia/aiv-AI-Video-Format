@@ -277,3 +277,65 @@ fn cinema_limits_and_presets() {
     v["scenes"][0]["layers"][0]["mirror"] = json!(0.6);
     assert!(compile(v).is_err());
 }
+
+#[test]
+fn stock_art_is_portable_and_reused() {
+    let mut layers = Vec::new();
+    for prop in
+        "house shop tower car bus tree pine bench table chair lamp planter tree".split_whitespace()
+    {
+        layers.push(
+            json!({"kind":"prop","prop":prop,"center":[50,50],"style":"orchard","scale":0.3}),
+        );
+    }
+    let mut v = scene(json!(layers));
+    v["styles"] = json!([{"id":"orchard","leaf":"#66AA00"}]);
+    let p = compile(v.clone()).unwrap();
+    assert_eq!(p.assets.len(), 12);
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("props.aiv");
+    std::fs::write(&file, bytes).unwrap();
+    assert_eq!(red(&p, 0., 50, 50), red(&open(&file).unwrap(), 0., 50, 50));
+}
+#[test]
+fn street_is_seeded() {
+    let mut v = scene(json!([]));
+    v["environments"] = json!([{"id":"block","landscape":"street","time":"night","seed":3}]);
+    v["scenes"][0]["environment"] = json!("block");
+    let a = compile(v.clone()).unwrap().encode().unwrap();
+    assert_eq!(a, compile(v.clone()).unwrap().encode().unwrap());
+    v["environments"][0]["seed"] = json!(42);
+    assert_ne!(a, compile(v).unwrap().encode().unwrap());
+}
+#[test]
+fn invalid_props_are_rejected() {
+    for fields in [
+        json!({}),
+        json!({"prop":"fake"}),
+        json!({"prop":"tree","floors":2}),
+        json!({"prop":"bus","lit":true}),
+        json!({"prop":"shop","floors":7}),
+        json!({"prop":"house","floors":0}),
+        json!({"prop":"tree","style":"missing"}),
+        json!({"prop":"car","asset":"other"}),
+        json!({"prop":"bench","color":"url(x)"}),
+        json!({"kind":"circle","radius":10,"color":"#FFFFFF","prop":"lamp"}),
+    ] {
+        let mut l = json!({"kind":"prop","center":[50,50]});
+        l.as_object_mut()
+            .unwrap()
+            .extend(fields.as_object().unwrap().clone());
+        assert!(compile(scene(json!([l]))).is_err(), "{l}");
+    }
+    for styles in [
+        json!([{"id":"coastal"}]),
+        json!([{"id":"c"},{"id":"c"}]),
+        json!([{"id":"c","wood":"red"}]),
+    ] {
+        let mut v = scene(json!([{"kind":"prop","prop":"lamp","center":[50,50]}]));
+        v["styles"] = styles;
+        assert!(compile(v).is_err());
+    }
+}

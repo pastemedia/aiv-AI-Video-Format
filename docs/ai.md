@@ -4,6 +4,52 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Props and streets
+
+Ask a model to place objects by name. This example works offline with no
+asset folder. The car moves across a row of buildings in three seconds.
+
+```json
+{
+  "title":"Last light",
+  "styles":[{"id":"plum","ink":"#392751","accent":"#F58962"}],
+  "environments":[{"id":"block","landscape":"street","style":"plum","time":"night","seed":12}],
+  "scenes":[{"environment":"block","duration":3,"layers":[
+    {"kind":"prop","prop":"lamp","center":[380,400]},
+    {"kind":"prop","prop":"car","style":"plum","center":[-130,585],
+     "keys":[{"at":3,"center":[1410,585]}]}
+  ]}]
+}
+```
+
+| Prop | Default width × height |
+| --- | --- |
+| house, shop, tower | 180 × (80 + 60 per floor) |
+| car, bus | 240 × 110, 320 × 140 |
+| tree, pine | 160 × 260 |
+| bench, table, chair | 180 × 100, 180 × 100, 80 × 110 |
+| lamp, planter | 64 × 240, 96 × 90 |
+
+Use `scale` to preserve proportions or `size` to stretch. Houses default
+to two floors, shops to one and towers to five. Set `floors` from 1 to 6.
+Use `lit` on buildings (default false) and lamps (default true).
+Use `color` for the main paint. Other controls follow image layers,
+including keys, repetition and lens depth. Omit `asset`. Each drawing is
+static and identical drawings share one embedded SVG across scenes.
+
+A prop or street can select `coastal`, `storybook`, `noir` or a custom
+style. Define up to 64 unique style IDs outside those reserved names.
+Override any of `ink`, `paper`, `accent`, `water`, `leaf` and `wood` with
+six-digit hex colors. Missing colors use the story illustration palette
+(default coastal) plus green leaf and brown wood. Street style applies
+to the facades. Give foreground props the same style explicitly.
+The project supports up to 256 distinct generated prop drawings.
+
+Keep the street seed and canvas constant across cuts to preserve the
+buildings. Night lights their windows. Place feet near 72% of frame
+height for the sidewalk and wheels near 90% for the road. Try
+[Corner shop](../examples/quick-prop.json) or [Avenue](../examples/avenue.json).
+
 ## Choreography
 
 Ask a model for one scene with `duration` and `choreography`. This entire
@@ -477,7 +523,7 @@ needs no artwork.
   This is a 2.5D camera with parallel planes and no 3D geometry.
 - A lens replaces `camera`. Avoid `fixed`, `parent` or `parallax` on a
   projected root. Its children inherit the projection. Built-in forest,
-  city, mountain and harbor scenery automatically separates into planes.
+  city, street, mountain and harbor scenery automatically separates into planes.
   The sky stays fixed. Leave extra artwork at the edges during large moves.
 - Set `focus` to a z value and `aperture` from 0 (sharp) to 32.
   For inline SVG or PNG image layers the compiler uses the difference in
@@ -1267,7 +1313,7 @@ This complete [example](../examples/quick-world.json) uses no attachments.
 }
 ```
 
-**Location.** Define up to 64 named environments. Pick `city`, `forest`, `harbor`
+**Location.** Define up to 64 named environments. Pick `street`, `city`, `forest`, `harbor`
 or `mountains` for landscape and `day`, `sunset` or `night` for time.
 Use a seed from 0 to 4294967295, default 0. Reuse the environment id
 to keep the same skyline, mountains or trees. To add a landmark, set

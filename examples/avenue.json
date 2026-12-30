@@ -1,0 +1,14 @@
+{
+  "title":"Avenue",
+  "fps":24,
+  "styles":[{"id":"apricot","ink":"#293251","paper":"#FFF0CC","accent":"#EE6952","water":"#599CA4","leaf":"#248575"}],
+  "environments":[{"id":"market","landscape":"street","style":"apricot","seed":431}],
+  "scenes":[{"duration":6,"environment":"market","lens":{"travel":[125,0,0]},"layers":[
+    {"kind":"prop","prop":"lamp","id":"lights","center":[204,400],"count":3,"step":[540,0],"z":0},
+    {"kind":"prop","prop":"bench","id":"seat","center":[480,478],"z":0},
+    {"kind":"prop","prop":"tree","style":"apricot","id":"trees","center":[55,363],"count":3,"step":[540,0],"scale":1.3,"z":0},
+    {"kind":"prop","prop":"planter","center":[900,482],"count":2,"step":[105,0],"z":0},
+    {"kind":"prop","prop":"bus","id":"express","color":"#FFB331","scale":1.36,"center":[-230,540],"keys":[{"at":6,"center":[1640,540]}],"z":0},
+    {"kind":"prop","prop":"car","id":"coupe","center":[-710,592],"keys":[{"at":6,"center":[1240,592]}],"scale":1.45,"z":0}
+  ]}]
+}

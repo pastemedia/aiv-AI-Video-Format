@@ -1,0 +1,883 @@
+AIV 1.0
+Title: "Avenue"
+Size: 1280x720
+FPS: 24
+Duration: 6000ms
+Scene scene1 from 0ms to 6000ms
+  Background: #101B30
+  Object lensPlane0 group
+    Center: 0,0
+  End
+  Move lensPlane0 from 0,0 to -0.16049985532401934,0 from 0ms to 125ms ease linear
+  Scale lensPlane0 from 1 to 1 from 0ms to 125ms ease linear
+  Move lensPlane0 from -0.16049985532401934,0 to -0.6329571759259807,0 from 125ms to 250ms ease linear
+  Scale lensPlane0 from 1 to 1 from 125ms to 250ms ease linear
+  Move lensPlane0 from -0.6329571759259807,0 to -1.40380859375,0 from 250ms to 375ms ease linear
+  Scale lensPlane0 from 1 to 1 from 250ms to 375ms ease linear
+  Move lensPlane0 from -1.40380859375,0 to -2.459490740740762,0 from 375ms to 500ms ease linear
+  Scale lensPlane0 from 1 to 1 from 375ms to 500ms ease linear
+  Move lensPlane0 from -2.459490740740762,0 to -3.7864402488426094,0 from 500ms to 625ms ease linear
+  Scale lensPlane0 from 1 to 1 from 500ms to 625ms ease linear
+  Move lensPlane0 from -3.7864402488426094,0 to -5.37109375,0 from 625ms to 750ms ease linear
+  Scale lensPlane0 from 1 to 1 from 625ms to 750ms ease linear
+  Move lensPlane0 from -5.37109375,0 to -7.199887876157391,0 from 750ms to 875ms ease linear
+  Scale lensPlane0 from 1 to 1 from 750ms to 875ms ease linear
+  Move lensPlane0 from -7.199887876157391,0 to -9.259259259259238,0 from 875ms to 1000ms ease linear
+  Scale lensPlane0 from 1 to 1 from 875ms to 1000ms ease linear
+  Move lensPlane0 from -9.259259259259238,0 to -11.53564453125,0 from 1000ms to 1125ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1000ms to 1125ms ease linear
+  Move lensPlane0 from -11.53564453125,0 to -14.015480324074133,0 from 1125ms to 1250ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1125ms to 1250ms ease linear
+  Move lensPlane0 from -14.015480324074133,0 to -16.685203269675867,0 from 1250ms to 1375ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1250ms to 1375ms ease linear
+  Move lensPlane0 from -16.685203269675867,0 to -19.53125,0 from 1375ms to 1500ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1375ms to 1500ms ease linear
+  Move lensPlane0 from -19.53125,0 to -22.540057146990762,0 from 1500ms to 1625ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1500ms to 1625ms ease linear
+  Move lensPlane0 from -22.540057146990762,0 to -25.69806134259261,0 from 1625ms to 1750ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1625ms to 1750ms ease linear
+  Move lensPlane0 from -25.69806134259261,0 to -28.99169921875,0 from 1750ms to 1875ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1750ms to 1875ms ease linear
+  Move lensPlane0 from -28.99169921875,0 to -32.40740740740739,0 from 1875ms to 2000ms ease linear
+  Scale lensPlane0 from 1 to 1 from 1875ms to 2000ms ease linear
+  Move lensPlane0 from -32.40740740740739,0 to -35.93162254050924,0 from 2000ms to 2125ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2000ms to 2125ms ease linear
+  Move lensPlane0 from -35.93162254050924,0 to -39.55078125,0 from 2125ms to 2250ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2125ms to 2250ms ease linear
+  Move lensPlane0 from -39.55078125,0 to -43.25132016782402,0 from 2250ms to 2375ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2250ms to 2375ms ease linear
+  Move lensPlane0 from -43.25132016782402,0 to -47.01967592592598,0 from 2375ms to 2500ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2375ms to 2500ms ease linear
+  Move lensPlane0 from -47.01967592592598,0 to -50.84228515625,0 from 2500ms to 2625ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2500ms to 2625ms ease linear
+  Move lensPlane0 from -50.84228515625,0 to -54.70558449074076,0 from 2625ms to 2750ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2625ms to 2750ms ease linear
+  Move lensPlane0 from -54.70558449074076,0 to -58.59601056134261,0 from 2750ms to 2875ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2750ms to 2875ms ease linear
+  Move lensPlane0 from -58.59601056134261,0 to -62.5,0 from 2875ms to 3000ms ease linear
+  Scale lensPlane0 from 1 to 1 from 2875ms to 3000ms ease linear
+  Move lensPlane0 from -62.5,0 to -66.40398943865739,0 from 3000ms to 3125ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3000ms to 3125ms ease linear
+  Move lensPlane0 from -66.40398943865739,0 to -70.29441550925924,0 from 3125ms to 3250ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3125ms to 3250ms ease linear
+  Move lensPlane0 from -70.29441550925924,0 to -74.15771484375,0 from 3250ms to 3375ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3250ms to 3375ms ease linear
+  Move lensPlane0 from -74.15771484375,0 to -77.98032407407413,0 from 3375ms to 3500ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3375ms to 3500ms ease linear
+  Move lensPlane0 from -77.98032407407413,0 to -81.74867983217587,0 from 3500ms to 3625ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3500ms to 3625ms ease linear
+  Move lensPlane0 from -81.74867983217587,0 to -85.44921875,0 from 3625ms to 3750ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3625ms to 3750ms ease linear
+  Move lensPlane0 from -85.44921875,0 to -89.06837745949076,0 from 3750ms to 3875ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3750ms to 3875ms ease linear
+  Move lensPlane0 from -89.06837745949076,0 to -92.59259259259261,0 from 3875ms to 4000ms ease linear
+  Scale lensPlane0 from 1 to 1 from 3875ms to 4000ms ease linear
+  Move lensPlane0 from -92.59259259259261,0 to -96.00830078125,0 from 4000ms to 4125ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4000ms to 4125ms ease linear
+  Move lensPlane0 from -96.00830078125,0 to -99.30193865740739,0 from 4125ms to 4250ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4125ms to 4250ms ease linear
+  Move lensPlane0 from -99.30193865740739,0 to -102.45994285300924,0 from 4250ms to 4375ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4250ms to 4375ms ease linear
+  Move lensPlane0 from -102.45994285300924,0 to -105.46875,0 from 4375ms to 4500ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4375ms to 4500ms ease linear
+  Move lensPlane0 from -105.46875,0 to -108.31479673032413,0 from 4500ms to 4625ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4500ms to 4625ms ease linear
+  Move lensPlane0 from -108.31479673032413,0 to -110.98451967592587,0 from 4625ms to 4750ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4625ms to 4750ms ease linear
+  Move lensPlane0 from -110.98451967592587,0 to -113.46435546875,0 from 4750ms to 4875ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4750ms to 4875ms ease linear
+  Move lensPlane0 from -113.46435546875,0 to -115.74074074074076,0 from 4875ms to 5000ms ease linear
+  Scale lensPlane0 from 1 to 1 from 4875ms to 5000ms ease linear
+  Move lensPlane0 from -115.74074074074076,0 to -117.80011212384261,0 from 5000ms to 5125ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5000ms to 5125ms ease linear
+  Move lensPlane0 from -117.80011212384261,0 to -119.62890625,0 from 5125ms to 5250ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5125ms to 5250ms ease linear
+  Move lensPlane0 from -119.62890625,0 to -121.21355975115739,0 from 5250ms to 5375ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5250ms to 5375ms ease linear
+  Move lensPlane0 from -121.21355975115739,0 to -122.54050925925924,0 from 5375ms to 5500ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5375ms to 5500ms ease linear
+  Move lensPlane0 from -122.54050925925924,0 to -123.59619140625,0 from 5500ms to 5625ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5500ms to 5625ms ease linear
+  Move lensPlane0 from -123.59619140625,0 to -124.36704282407413,0 from 5625ms to 5750ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5625ms to 5750ms ease linear
+  Move lensPlane0 from -124.36704282407413,0 to -124.83950014467587,0 from 5750ms to 5875ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5750ms to 5875ms ease linear
+  Move lensPlane0 from -124.83950014467587,0 to -125,0 from 5875ms to 6000ms ease linear
+  Scale lensPlane0 from 1 to 1 from 5875ms to 6000ms ease linear
+  Object lensPlane4616815118003004302 group
+    Center: 524.8,295.2
+    Scale: 0.18
+  End
+  Move lensPlane4616815118003004302 from 524.8,295.2 to 524.7711100260417,295.2 from 0ms to 125ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 0ms to 125ms ease linear
+  Move lensPlane4616815118003004302 from 524.7711100260417,295.2 to 524.6860677083333,295.2 from 125ms to 250ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 125ms to 250ms ease linear
+  Move lensPlane4616815118003004302 from 524.6860677083333,295.2 to 524.547314453125,295.2 from 250ms to 375ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 250ms to 375ms ease linear
+  Move lensPlane4616815118003004302 from 524.547314453125,295.2 to 524.3572916666667,295.2 from 375ms to 500ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 375ms to 500ms ease linear
+  Move lensPlane4616815118003004302 from 524.3572916666667,295.2 to 524.1184407552083,295.2 from 500ms to 625ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 500ms to 625ms ease linear
+  Move lensPlane4616815118003004302 from 524.1184407552083,295.2 to 523.833203125,295.2 from 625ms to 750ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 625ms to 750ms ease linear
+  Move lensPlane4616815118003004302 from 523.833203125,295.2 to 523.5040201822917,295.2 from 750ms to 875ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 750ms to 875ms ease linear
+  Move lensPlane4616815118003004302 from 523.5040201822917,295.2 to 523.1333333333333,295.2 from 875ms to 1000ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 875ms to 1000ms ease linear
+  Move lensPlane4616815118003004302 from 523.1333333333333,295.2 to 522.723583984375,295.2 from 1000ms to 1125ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1000ms to 1125ms ease linear
+  Move lensPlane4616815118003004302 from 522.723583984375,295.2 to 522.2772135416667,295.2 from 1125ms to 1250ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1125ms to 1250ms ease linear
+  Move lensPlane4616815118003004302 from 522.2772135416667,295.2 to 521.7966634114583,295.2 from 1250ms to 1375ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1250ms to 1375ms ease linear
+  Move lensPlane4616815118003004302 from 521.7966634114583,295.2 to 521.284375,295.2 from 1375ms to 1500ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1375ms to 1500ms ease linear
+  Move lensPlane4616815118003004302 from 521.284375,295.2 to 520.7427897135417,295.2 from 1500ms to 1625ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1500ms to 1625ms ease linear
+  Move lensPlane4616815118003004302 from 520.7427897135417,295.2 to 520.1743489583333,295.2 from 1625ms to 1750ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1625ms to 1750ms ease linear
+  Move lensPlane4616815118003004302 from 520.1743489583333,295.2 to 519.581494140625,295.2 from 1750ms to 1875ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1750ms to 1875ms ease linear
+  Move lensPlane4616815118003004302 from 519.581494140625,295.2 to 518.9666666666667,295.2 from 1875ms to 2000ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 1875ms to 2000ms ease linear
+  Move lensPlane4616815118003004302 from 518.9666666666667,295.2 to 518.3323079427083,295.2 from 2000ms to 2125ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2000ms to 2125ms ease linear
+  Move lensPlane4616815118003004302 from 518.3323079427083,295.2 to 517.680859375,295.2 from 2125ms to 2250ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2125ms to 2250ms ease linear
+  Move lensPlane4616815118003004302 from 517.680859375,295.2 to 517.0147623697917,295.2 from 2250ms to 2375ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2250ms to 2375ms ease linear
+  Move lensPlane4616815118003004302 from 517.0147623697917,295.2 to 516.3364583333333,295.2 from 2375ms to 2500ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2375ms to 2500ms ease linear
+  Move lensPlane4616815118003004302 from 516.3364583333333,295.2 to 515.648388671875,295.2 from 2500ms to 2625ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2500ms to 2625ms ease linear
+  Move lensPlane4616815118003004302 from 515.648388671875,295.2 to 514.9529947916667,295.2 from 2625ms to 2750ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2625ms to 2750ms ease linear
+  Move lensPlane4616815118003004302 from 514.9529947916667,295.2 to 514.2527180989583,295.2 from 2750ms to 2875ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2750ms to 2875ms ease linear
+  Move lensPlane4616815118003004302 from 514.2527180989583,295.2 to 513.55,295.2 from 2875ms to 3000ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 2875ms to 3000ms ease linear
+  Move lensPlane4616815118003004302 from 513.55,295.2 to 512.8472819010417,295.2 from 3000ms to 3125ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3000ms to 3125ms ease linear
+  Move lensPlane4616815118003004302 from 512.8472819010417,295.2 to 512.1470052083333,295.2 from 3125ms to 3250ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3125ms to 3250ms ease linear
+  Move lensPlane4616815118003004302 from 512.1470052083333,295.2 to 511.451611328125,295.2 from 3250ms to 3375ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3250ms to 3375ms ease linear
+  Move lensPlane4616815118003004302 from 511.451611328125,295.2 to 510.7635416666667,295.2 from 3375ms to 3500ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3375ms to 3500ms ease linear
+  Move lensPlane4616815118003004302 from 510.7635416666667,295.2 to 510.0852376302083,295.2 from 3500ms to 3625ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3500ms to 3625ms ease linear
+  Move lensPlane4616815118003004302 from 510.0852376302083,295.2 to 509.419140625,295.2 from 3625ms to 3750ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3625ms to 3750ms ease linear
+  Move lensPlane4616815118003004302 from 509.419140625,295.2 to 508.7676920572917,295.2 from 3750ms to 3875ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3750ms to 3875ms ease linear
+  Move lensPlane4616815118003004302 from 508.7676920572917,295.2 to 508.1333333333333,295.2 from 3875ms to 4000ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 3875ms to 4000ms ease linear
+  Move lensPlane4616815118003004302 from 508.1333333333333,295.2 to 507.518505859375,295.2 from 4000ms to 4125ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4000ms to 4125ms ease linear
+  Move lensPlane4616815118003004302 from 507.518505859375,295.2 to 506.9256510416667,295.2 from 4125ms to 4250ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4125ms to 4250ms ease linear
+  Move lensPlane4616815118003004302 from 506.9256510416667,295.2 to 506.3572102864583,295.2 from 4250ms to 4375ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4250ms to 4375ms ease linear
+  Move lensPlane4616815118003004302 from 506.3572102864583,295.2 to 505.815625,295.2 from 4375ms to 4500ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4375ms to 4500ms ease linear
+  Move lensPlane4616815118003004302 from 505.815625,295.2 to 505.3033365885417,295.2 from 4500ms to 4625ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4500ms to 4625ms ease linear
+  Move lensPlane4616815118003004302 from 505.3033365885417,295.2 to 504.8227864583333,295.2 from 4625ms to 4750ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4625ms to 4750ms ease linear
+  Move lensPlane4616815118003004302 from 504.8227864583333,295.2 to 504.376416015625,295.2 from 4750ms to 4875ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4750ms to 4875ms ease linear
+  Move lensPlane4616815118003004302 from 504.376416015625,295.2 to 503.9666666666667,295.2 from 4875ms to 5000ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 4875ms to 5000ms ease linear
+  Move lensPlane4616815118003004302 from 503.9666666666667,295.2 to 503.5959798177083,295.2 from 5000ms to 5125ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5000ms to 5125ms ease linear
+  Move lensPlane4616815118003004302 from 503.5959798177083,295.2 to 503.266796875,295.2 from 5125ms to 5250ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5125ms to 5250ms ease linear
+  Move lensPlane4616815118003004302 from 503.266796875,295.2 to 502.9815592447917,295.2 from 5250ms to 5375ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5250ms to 5375ms ease linear
+  Move lensPlane4616815118003004302 from 502.9815592447917,295.2 to 502.7427083333333,295.2 from 5375ms to 5500ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5375ms to 5500ms ease linear
+  Move lensPlane4616815118003004302 from 502.7427083333333,295.2 to 502.552685546875,295.2 from 5500ms to 5625ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5500ms to 5625ms ease linear
+  Move lensPlane4616815118003004302 from 502.552685546875,295.2 to 502.4139322916667,295.2 from 5625ms to 5750ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5625ms to 5750ms ease linear
+  Move lensPlane4616815118003004302 from 502.4139322916667,295.2 to 502.3288899739583,295.2 from 5750ms to 5875ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5750ms to 5875ms ease linear
+  Move lensPlane4616815118003004302 from 502.3288899739583,295.2 to 502.3,295.2 from 5875ms to 6000ms ease linear
+  Scale lensPlane4616815118003004302 from 0.18 to 0.18 from 5875ms to 6000ms ease linear
+  Object lensPlane4608898075800920454 group
+    Center: 371.2,208.8
+    Scale: 0.42
+  End
+  Move lensPlane4608898075800920454 from 371.2,208.8 to 371.1325900607639,208.8 from 0ms to 125ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 0ms to 125ms ease linear
+  Move lensPlane4608898075800920454 from 371.1325900607639,208.8 to 370.9341579861111,208.8 from 125ms to 250ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 125ms to 250ms ease linear
+  Move lensPlane4608898075800920454 from 370.9341579861111,208.8 to 370.610400390625,208.8 from 250ms to 375ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 250ms to 375ms ease linear
+  Move lensPlane4608898075800920454 from 370.610400390625,208.8 to 370.1670138888889,208.8 from 375ms to 500ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 375ms to 500ms ease linear
+  Move lensPlane4608898075800920454 from 370.1670138888889,208.8 to 369.60969509548613,208.8 from 500ms to 625ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 500ms to 625ms ease linear
+  Move lensPlane4608898075800920454 from 369.60969509548613,208.8 to 368.944140625,208.8 from 625ms to 750ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 625ms to 750ms ease linear
+  Move lensPlane4608898075800920454 from 368.944140625,208.8 to 368.1760470920139,208.8 from 750ms to 875ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 750ms to 875ms ease linear
+  Move lensPlane4608898075800920454 from 368.1760470920139,208.8 to 367.31111111111113,208.8 from 875ms to 1000ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 875ms to 1000ms ease linear
+  Move lensPlane4608898075800920454 from 367.31111111111113,208.8 to 366.355029296875,208.8 from 1000ms to 1125ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1000ms to 1125ms ease linear
+  Move lensPlane4608898075800920454 from 366.355029296875,208.8 to 365.31349826388885,208.8 from 1125ms to 1250ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1125ms to 1250ms ease linear
+  Move lensPlane4608898075800920454 from 365.31349826388885,208.8 to 364.19221462673613,208.8 from 1250ms to 1375ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1250ms to 1375ms ease linear
+  Move lensPlane4608898075800920454 from 364.19221462673613,208.8 to 362.996875,208.8 from 1375ms to 1500ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1375ms to 1500ms ease linear
+  Move lensPlane4608898075800920454 from 362.996875,208.8 to 361.7331759982639,208.8 from 1500ms to 1625ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1500ms to 1625ms ease linear
+  Move lensPlane4608898075800920454 from 361.7331759982639,208.8 to 360.40681423611113,208.8 from 1625ms to 1750ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1625ms to 1750ms ease linear
+  Move lensPlane4608898075800920454 from 360.40681423611113,208.8 to 359.023486328125,208.8 from 1750ms to 1875ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1750ms to 1875ms ease linear
+  Move lensPlane4608898075800920454 from 359.023486328125,208.8 to 357.5888888888889,208.8 from 1875ms to 2000ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 1875ms to 2000ms ease linear
+  Move lensPlane4608898075800920454 from 357.5888888888889,208.8 to 356.10871853298613,208.8 from 2000ms to 2125ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2000ms to 2125ms ease linear
+  Move lensPlane4608898075800920454 from 356.10871853298613,208.8 to 354.588671875,208.8 from 2125ms to 2250ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2125ms to 2250ms ease linear
+  Move lensPlane4608898075800920454 from 354.588671875,208.8 to 353.0344455295139,208.8 from 2250ms to 2375ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2250ms to 2375ms ease linear
+  Move lensPlane4608898075800920454 from 353.0344455295139,208.8 to 351.4517361111111,208.8 from 2375ms to 2500ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2375ms to 2500ms ease linear
+  Move lensPlane4608898075800920454 from 351.4517361111111,208.8 to 349.846240234375,208.8 from 2500ms to 2625ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2500ms to 2625ms ease linear
+  Move lensPlane4608898075800920454 from 349.846240234375,208.8 to 348.2236545138889,208.8 from 2625ms to 2750ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2625ms to 2750ms ease linear
+  Move lensPlane4608898075800920454 from 348.2236545138889,208.8 to 346.58967556423613,208.8 from 2750ms to 2875ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2750ms to 2875ms ease linear
+  Move lensPlane4608898075800920454 from 346.58967556423613,208.8 to 344.95,208.8 from 2875ms to 3000ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 2875ms to 3000ms ease linear
+  Move lensPlane4608898075800920454 from 344.95,208.8 to 343.3103244357639,208.8 from 3000ms to 3125ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3000ms to 3125ms ease linear
+  Move lensPlane4608898075800920454 from 343.3103244357639,208.8 to 341.67634548611113,208.8 from 3125ms to 3250ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3125ms to 3250ms ease linear
+  Move lensPlane4608898075800920454 from 341.67634548611113,208.8 to 340.053759765625,208.8 from 3250ms to 3375ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3250ms to 3375ms ease linear
+  Move lensPlane4608898075800920454 from 340.053759765625,208.8 to 338.4482638888889,208.8 from 3375ms to 3500ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3375ms to 3500ms ease linear
+  Move lensPlane4608898075800920454 from 338.4482638888889,208.8 to 336.86555447048613,208.8 from 3500ms to 3625ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3500ms to 3625ms ease linear
+  Move lensPlane4608898075800920454 from 336.86555447048613,208.8 to 335.311328125,208.8 from 3625ms to 3750ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3625ms to 3750ms ease linear
+  Move lensPlane4608898075800920454 from 335.311328125,208.8 to 333.7912814670139,208.8 from 3750ms to 3875ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3750ms to 3875ms ease linear
+  Move lensPlane4608898075800920454 from 333.7912814670139,208.8 to 332.31111111111113,208.8 from 3875ms to 4000ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 3875ms to 4000ms ease linear
+  Move lensPlane4608898075800920454 from 332.31111111111113,208.8 to 330.876513671875,208.8 from 4000ms to 4125ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4000ms to 4125ms ease linear
+  Move lensPlane4608898075800920454 from 330.876513671875,208.8 to 329.4931857638889,208.8 from 4125ms to 4250ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4125ms to 4250ms ease linear
+  Move lensPlane4608898075800920454 from 329.4931857638889,208.8 to 328.16682400173613,208.8 from 4250ms to 4375ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4250ms to 4375ms ease linear
+  Move lensPlane4608898075800920454 from 328.16682400173613,208.8 to 326.903125,208.8 from 4375ms to 4500ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4375ms to 4500ms ease linear
+  Move lensPlane4608898075800920454 from 326.903125,208.8 to 325.7077853732639,208.8 from 4500ms to 4625ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4500ms to 4625ms ease linear
+  Move lensPlane4608898075800920454 from 325.7077853732639,208.8 to 324.58650173611113,208.8 from 4625ms to 4750ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4625ms to 4750ms ease linear
+  Move lensPlane4608898075800920454 from 324.58650173611113,208.8 to 323.544970703125,208.8 from 4750ms to 4875ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4750ms to 4875ms ease linear
+  Move lensPlane4608898075800920454 from 323.544970703125,208.8 to 322.5888888888889,208.8 from 4875ms to 5000ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 4875ms to 5000ms ease linear
+  Move lensPlane4608898075800920454 from 322.5888888888889,208.8 to 321.72395290798613,208.8 from 5000ms to 5125ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5000ms to 5125ms ease linear
+  Move lensPlane4608898075800920454 from 321.72395290798613,208.8 to 320.955859375,208.8 from 5125ms to 5250ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5125ms to 5250ms ease linear
+  Move lensPlane4608898075800920454 from 320.955859375,208.8 to 320.2903049045139,208.8 from 5250ms to 5375ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5250ms to 5375ms ease linear
+  Move lensPlane4608898075800920454 from 320.2903049045139,208.8 to 319.73298611111113,208.8 from 5375ms to 5500ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5375ms to 5500ms ease linear
+  Move lensPlane4608898075800920454 from 319.73298611111113,208.8 to 319.289599609375,208.8 from 5500ms to 5625ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5500ms to 5625ms ease linear
+  Move lensPlane4608898075800920454 from 319.289599609375,208.8 to 318.9658420138889,208.8 from 5625ms to 5750ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5625ms to 5750ms ease linear
+  Move lensPlane4608898075800920454 from 318.9658420138889,208.8 to 318.76740993923613,208.8 from 5750ms to 5875ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5750ms to 5875ms ease linear
+  Move lensPlane4608898075800920454 from 318.76740993923613,208.8 to 318.7,208.8 from 5875ms to 6000ms ease linear
+  Scale lensPlane4608898075800920454 from 0.42 to 0.42 from 5875ms to 6000ms ease linear
+  Object lensPlane4601392076421969628 group
+    Center: 192,108.00000000000003
+    Scale: 0.7
+  End
+  Move lensPlane4601392076421969628 from 192,108.00000000000003 to 191.8876501012732,108.00000000000003 from 0ms to 125ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 0ms to 125ms ease linear
+  Move lensPlane4601392076421969628 from 191.8876501012732,108.00000000000003 to 191.55692997685185,108.00000000000003 from 125ms to 250ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 125ms to 250ms ease linear
+  Move lensPlane4601392076421969628 from 191.55692997685185,108.00000000000003 to 191.01733398437506,108.00000000000003 from 250ms to 375ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 250ms to 375ms ease linear
+  Move lensPlane4601392076421969628 from 191.01733398437506,108.00000000000003 to 190.27835648148152,108.00000000000003 from 375ms to 500ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 375ms to 500ms ease linear
+  Move lensPlane4601392076421969628 from 190.27835648148152,108.00000000000003 to 189.34949182581022,108.00000000000003 from 500ms to 625ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 500ms to 625ms ease linear
+  Move lensPlane4601392076421969628 from 189.34949182581022,108.00000000000003 to 188.24023437500006,108.00000000000003 from 625ms to 750ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 625ms to 750ms ease linear
+  Move lensPlane4601392076421969628 from 188.24023437500006,108.00000000000003 to 186.96007848668984,108.00000000000003 from 750ms to 875ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 750ms to 875ms ease linear
+  Move lensPlane4601392076421969628 from 186.96007848668984,108.00000000000003 to 185.5185185185186,108.00000000000003 from 875ms to 1000ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 875ms to 1000ms ease linear
+  Move lensPlane4601392076421969628 from 185.5185185185186,108.00000000000003 to 183.92504882812506,108.00000000000003 from 1000ms to 1125ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1000ms to 1125ms ease linear
+  Move lensPlane4601392076421969628 from 183.92504882812506,108.00000000000003 to 182.18916377314815,108.00000000000003 from 1125ms to 1250ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1125ms to 1250ms ease linear
+  Move lensPlane4601392076421969628 from 182.18916377314815,108.00000000000003 to 180.3203577112269,108.00000000000003 from 1250ms to 1375ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1250ms to 1375ms ease linear
+  Move lensPlane4601392076421969628 from 180.3203577112269,108.00000000000003 to 178.32812500000006,108.00000000000003 from 1375ms to 1500ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1375ms to 1500ms ease linear
+  Move lensPlane4601392076421969628 from 178.32812500000006,108.00000000000003 to 176.22195999710652,108.00000000000003 from 1500ms to 1625ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1500ms to 1625ms ease linear
+  Move lensPlane4601392076421969628 from 176.22195999710652,108.00000000000003 to 174.01135706018522,108.00000000000003 from 1625ms to 1750ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1625ms to 1750ms ease linear
+  Move lensPlane4601392076421969628 from 174.01135706018522,108.00000000000003 to 171.70581054687506,108.00000000000003 from 1750ms to 1875ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1750ms to 1875ms ease linear
+  Move lensPlane4601392076421969628 from 171.70581054687506,108.00000000000003 to 169.31481481481484,108.00000000000003 from 1875ms to 2000ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 1875ms to 2000ms ease linear
+  Move lensPlane4601392076421969628 from 169.31481481481484,108.00000000000003 to 166.8478642216436,108.00000000000003 from 2000ms to 2125ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2000ms to 2125ms ease linear
+  Move lensPlane4601392076421969628 from 166.8478642216436,108.00000000000003 to 164.31445312500006,108.00000000000003 from 2125ms to 2250ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2125ms to 2250ms ease linear
+  Move lensPlane4601392076421969628 from 164.31445312500006,108.00000000000003 to 161.7240758825232,108.00000000000003 from 2250ms to 2375ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2250ms to 2375ms ease linear
+  Move lensPlane4601392076421969628 from 161.7240758825232,108.00000000000003 to 159.08622685185185,108.00000000000003 from 2375ms to 2500ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2375ms to 2500ms ease linear
+  Move lensPlane4601392076421969628 from 159.08622685185185,108.00000000000003 to 156.41040039062506,108.00000000000003 from 2500ms to 2625ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2500ms to 2625ms ease linear
+  Move lensPlane4601392076421969628 from 156.41040039062506,108.00000000000003 to 153.70609085648152,108.00000000000003 from 2625ms to 2750ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2625ms to 2750ms ease linear
+  Move lensPlane4601392076421969628 from 153.70609085648152,108.00000000000003 to 150.98279260706022,108.00000000000003 from 2750ms to 2875ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2750ms to 2875ms ease linear
+  Move lensPlane4601392076421969628 from 150.98279260706022,108.00000000000003 to 148.25000000000006,108.00000000000003 from 2875ms to 3000ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 2875ms to 3000ms ease linear
+  Move lensPlane4601392076421969628 from 148.25000000000006,108.00000000000003 to 145.51720739293984,108.00000000000003 from 3000ms to 3125ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3000ms to 3125ms ease linear
+  Move lensPlane4601392076421969628 from 145.51720739293984,108.00000000000003 to 142.7939091435186,108.00000000000003 from 3125ms to 3250ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3125ms to 3250ms ease linear
+  Move lensPlane4601392076421969628 from 142.7939091435186,108.00000000000003 to 140.08959960937506,108.00000000000003 from 3250ms to 3375ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3250ms to 3375ms ease linear
+  Move lensPlane4601392076421969628 from 140.08959960937506,108.00000000000003 to 137.41377314814815,108.00000000000003 from 3375ms to 3500ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3375ms to 3500ms ease linear
+  Move lensPlane4601392076421969628 from 137.41377314814815,108.00000000000003 to 134.7759241174769,108.00000000000003 from 3500ms to 3625ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3500ms to 3625ms ease linear
+  Move lensPlane4601392076421969628 from 134.7759241174769,108.00000000000003 to 132.18554687500006,108.00000000000003 from 3625ms to 3750ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3625ms to 3750ms ease linear
+  Move lensPlane4601392076421969628 from 132.18554687500006,108.00000000000003 to 129.65213577835652,108.00000000000003 from 3750ms to 3875ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3750ms to 3875ms ease linear
+  Move lensPlane4601392076421969628 from 129.65213577835652,108.00000000000003 to 127.18518518518522,108.00000000000003 from 3875ms to 4000ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 3875ms to 4000ms ease linear
+  Move lensPlane4601392076421969628 from 127.18518518518522,108.00000000000003 to 124.794189453125,108.00000000000003 from 4000ms to 4125ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4000ms to 4125ms ease linear
+  Move lensPlane4601392076421969628 from 124.794189453125,108.00000000000003 to 122.4886429398149,108.00000000000003 from 4125ms to 4250ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4125ms to 4250ms ease linear
+  Move lensPlane4601392076421969628 from 122.4886429398149,108.00000000000003 to 120.27804000289359,108.00000000000003 from 4250ms to 4375ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4250ms to 4375ms ease linear
+  Move lensPlane4601392076421969628 from 120.27804000289359,108.00000000000003 to 118.171875,108.00000000000003 from 4375ms to 4500ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4375ms to 4500ms ease linear
+  Move lensPlane4601392076421969628 from 118.171875,108.00000000000003 to 116.17964228877315,108.00000000000003 from 4500ms to 4625ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4500ms to 4625ms ease linear
+  Move lensPlane4601392076421969628 from 116.17964228877315,108.00000000000003 to 114.31083622685196,108.00000000000003 from 4625ms to 4750ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4625ms to 4750ms ease linear
+  Move lensPlane4601392076421969628 from 114.31083622685196,108.00000000000003 to 112.574951171875,108.00000000000003 from 4750ms to 4875ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4750ms to 4875ms ease linear
+  Move lensPlane4601392076421969628 from 112.574951171875,108.00000000000003 to 110.98148148148152,108.00000000000003 from 4875ms to 5000ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 4875ms to 5000ms ease linear
+  Move lensPlane4601392076421969628 from 110.98148148148152,108.00000000000003 to 109.53992151331022,108.00000000000003 from 5000ms to 5125ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5000ms to 5125ms ease linear
+  Move lensPlane4601392076421969628 from 109.53992151331022,108.00000000000003 to 108.259765625,108.00000000000003 from 5125ms to 5250ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5125ms to 5250ms ease linear
+  Move lensPlane4601392076421969628 from 108.259765625,108.00000000000003 to 107.1505081741899,108.00000000000003 from 5250ms to 5375ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5250ms to 5375ms ease linear
+  Move lensPlane4601392076421969628 from 107.1505081741899,108.00000000000003 to 106.22164351851859,108.00000000000003 from 5375ms to 5500ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5375ms to 5500ms ease linear
+  Move lensPlane4601392076421969628 from 106.22164351851859,108.00000000000003 to 105.482666015625,108.00000000000003 from 5500ms to 5625ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5500ms to 5625ms ease linear
+  Move lensPlane4601392076421969628 from 105.482666015625,108.00000000000003 to 104.94307002314815,108.00000000000003 from 5625ms to 5750ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5625ms to 5750ms ease linear
+  Move lensPlane4601392076421969628 from 104.94307002314815,108.00000000000003 to 104.61234989872696,108.00000000000003 from 5750ms to 5875ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5750ms to 5875ms ease linear
+  Move lensPlane4601392076421969628 from 104.61234989872696,108.00000000000003 to 104.5,108.00000000000003 from 5875ms to 6000ms ease linear
+  Scale lensPlane4601392076421969628 from 0.7 to 0.7 from 5875ms to 6000ms ease linear
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #73C9E1
+    Gradient: #FFF0C5
+  End
+  Object scenery1 circle
+    Center: 947.2,208.79999999999998
+    Radius: 90.72px
+    Color: #FFF8CC
+  End
+  Object scenery2 rect
+    Center: -6471.111111111111,301.70372898690414
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,280.18665756471455
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery3 rect
+    Center: -5878.518518518519,324.8016265174375
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,271.87141445372254
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery4 rect
+    Center: -5285.925925925926,-87.31136241927754
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,420.2320904709399
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery5 rect
+    Center: -4693.333333333333,139.77875233162214
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,338.4796491606161
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery6 rect
+    Center: -4100.740740740741,133.03449311293662
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,340.9075824793428
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery7 rect
+    Center: -3508.148148148148,-55.041489084250884
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,408.6149360703304
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery8 rect
+    Center: -2915.5555555555557,510.69173682481073
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,204.9509747430682
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery9 rect
+    Center: -2322.9629629629626,228.54801780078597
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,306.52271359171715
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery10 rect
+    Center: -1730.370370370371,34.63955274783103
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,376.3297610107809
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery11 rect
+    Center: -1137.7777777777778,346.84728307183855
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,263.9349780941382
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery12 rect
+    Center: -545.1851851851848,339.16485177353064
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,266.7006533615291
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery13 rect
+    Center: 47.40740740740705,-59.79196447413375
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,410.32510721068826
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery14 rect
+    Center: 640,125.6433919537815
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,343.5683788966387
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery15 rect
+    Center: 1232.5925925925917,512.301567825489
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,204.37143558282403
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery16 rect
+    Center: 1825.185185185186,292.4944217503072
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,283.50200816988945
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery17 rect
+    Center: 2417.777777777778,302.6736299926416
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,279.83749320264906
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery18 rect
+    Center: 3010.3703703703695,69.27320170216291
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,363.86164738722147
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery19 rect
+    Center: 3602.9629629629635,-38.627007664181406
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,402.7057227591053
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery20 rect
+    Center: 4195.555555555556,545.3774787299335
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,192.46410765722393
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery21 rect
+    Center: 4788.148148148147,-26.907357345335072
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,398.48664864432067
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery22 rect
+    Center: 5380.740740740742,316.32445604540425
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,274.9231958236545
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery23 rect
+    Center: 5973.333333333333,510.508676315658
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,205.01687652636318
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery24 rect
+    Center: 6565.925925925925,399.7540203854444
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,244.88855266124008
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery25 rect
+    Center: 7158.518518518519,486.09178154263657
+    Parent: lensPlane4616815118003004302
+    Size: 116.36363636363636,213.80695864465088
+    Color: #76ACAB
+    Scale: 5.555555555555555
+  End
+  Object scenery26 image
+    Center: -2153.650793650794,301.72839506172846
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,308.14814814814815
+    Asset: Prop_1d9b27e1c91285c3136315d4210293ce
+    Scale: 2.380952380952381
+  End
+  Object scenery27 image
+    Center: -1645.7142857142858,471.04056437389784
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,165.92592592592592
+    Asset: Prop_eced52a5e33c1223d68ae1ad4ef5939a
+    Scale: 2.380952380952381
+  End
+  Object scenery28 image
+    Center: -1137.7777777777776,471.04056437389784
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,165.92592592592592
+    Asset: Prop_eced52a5e33c1223d68ae1ad4ef5939a
+    Scale: 2.380952380952381
+  End
+  Object scenery29 image
+    Center: -629.8412698412699,217.0723104056437
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,379.2592592592593
+    Asset: Prop_a0480ad89c07f3b1877dfbdc3fb25cf9
+    Scale: 2.380952380952381
+  End
+  Object scenery30 image
+    Center: -121.90476190476193,301.72839506172846
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,308.14814814814815
+    Asset: Prop_1d9b27e1c91285c3136315d4210293ce
+    Scale: 2.380952380952381
+  End
+  Object scenery31 image
+    Center: 386.03174603174614,386.38447971781306
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,237.03703703703707
+    Asset: Prop_7391458168b2773986a6ab7707a4ca54
+    Scale: 2.380952380952381
+  End
+  Object scenery32 image
+    Center: 893.9682539682542,386.38447971781306
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,237.03703703703707
+    Asset: Prop_d948af3aa7818577054963206f22043e
+    Scale: 2.380952380952381
+  End
+  Object scenery33 image
+    Center: 1401.904761904762,301.72839506172846
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,308.14814814814815
+    Asset: Prop_acffb6588f09cd6fb57b897cb6897f46
+    Scale: 2.380952380952381
+  End
+  Object scenery34 image
+    Center: 1909.84126984127,301.72839506172846
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,308.14814814814815
+    Asset: Prop_1d9b27e1c91285c3136315d4210293ce
+    Scale: 2.380952380952381
+  End
+  Object scenery35 image
+    Center: 2417.7777777777783,301.72839506172846
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,308.14814814814815
+    Asset: Prop_1d9b27e1c91285c3136315d4210293ce
+    Scale: 2.380952380952381
+  End
+  Object scenery36 image
+    Center: 2925.714285714286,217.0723104056437
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,379.2592592592593
+    Asset: Prop_3184bc1502ce0246f7912edfb8f8416c
+    Scale: 2.380952380952381
+  End
+  Object scenery37 image
+    Center: 3433.650793650794,471.04056437389784
+    Parent: lensPlane4608898075800920454
+    Size: 214.33333333333334,165.92592592592592
+    Asset: Prop_93e79e060a9c903da80d4c4674c82fd1
+    Scale: 2.380952380952381
+  End
+  Object scenery38 rect
+    Center: 640,1182.857142857143
+    Parent: lensPlane4608898075800920454
+    Size: 2560,432
+    Color: #46516A
+    Scale: 2.380952380952381
+  End
+  Object scenery39 rect
+    Center: 640,745.714285714286
+    Parent: lensPlane4608898075800920454
+    Size: 2560,64.8
+    Color: #EAC5A0
+    Scale: 2.380952380952381
+  End
+  Object scenery40 rect
+    Center: 640,816
+    Parent: lensPlane4608898075800920454
+    Size: 2560,8.64
+    Color: #B08B83
+    Scale: 2.380952380952381
+  End
+  Object scenery41 rect
+    Center: -1188.5714285714287,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery42 rect
+    Center: -960,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery43 rect
+    Center: -731.4285714285716,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery44 rect
+    Center: -502.8571428571429,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery45 rect
+    Center: -274.28571428571433,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery46 rect
+    Center: -45.71428571428578,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery47 rect
+    Center: 182.85714285714283,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery48 rect
+    Center: 411.42857142857144,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery49 rect
+    Center: 640,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery50 rect
+    Center: 868.5714285714286,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery51 rect
+    Center: 1097.142857142857,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery52 rect
+    Center: 1325.7142857142858,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery53 rect
+    Center: 1554.2857142857142,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery54 rect
+    Center: 1782.857142857143,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery55 rect
+    Center: 2011.4285714285716,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery56 rect
+    Center: 2240,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object scenery57 rect
+    Center: 2468.5714285714284,812.5714285714284
+    Parent: lensPlane4601392076421969628
+    Size: 76.8,6.4799999999999995
+    Color: #FFDF95
+    Scale: 1.4285714285714286
+  End
+  Object lights image
+    Center: 204,400
+    Parent: lensPlane0
+    Size: 64,240
+    Asset: Prop_bcb2070fb2aa282ed044e63e7b52bb4a
+  End
+  Object lights_2 image
+    Center: 744,400
+    Parent: lensPlane0
+    Size: 64,240
+    Asset: Prop_bcb2070fb2aa282ed044e63e7b52bb4a
+  End
+  Object lights_3 image
+    Center: 1284,400
+    Parent: lensPlane0
+    Size: 64,240
+    Asset: Prop_bcb2070fb2aa282ed044e63e7b52bb4a
+  End
+  Object seat image
+    Center: 480,478
+    Parent: lensPlane0
+    Size: 180,100
+    Asset: Prop_975971f4af9d81299ed0bc006a88b49e
+  End
+  Object trees image
+    Center: 55,363
+    Parent: lensPlane0
+    Size: 160,260
+    Asset: Prop_db93efe021a4a8a2686cab1ef4a5292c
+    Scale: 1.3
+  End
+  Object trees_2 image
+    Center: 595,363
+    Parent: lensPlane0
+    Size: 160,260
+    Asset: Prop_db93efe021a4a8a2686cab1ef4a5292c
+    Scale: 1.3
+  End
+  Object trees_3 image
+    Center: 1135,363
+    Parent: lensPlane0
+    Size: 160,260
+    Asset: Prop_db93efe021a4a8a2686cab1ef4a5292c
+    Scale: 1.3
+  End
+  Object layer4 image
+    Center: 900,482
+    Parent: lensPlane0
+    Size: 96,90
+    Asset: Prop_73682d17673c2b3eb79d5d32007abfb7
+  End
+  Object layer4_2 image
+    Center: 1005,482
+    Parent: lensPlane0
+    Size: 96,90
+    Asset: Prop_73682d17673c2b3eb79d5d32007abfb7
+  End
+  Object express image
+    Center: -230,540
+    Parent: lensPlane0
+    Size: 320,140
+    Asset: Prop_5d80238a061df7a5eb74887280719bee
+    Scale: 1.36
+  End
+  Move express from -230,540 to 1640,540 from 0ms to 6000ms ease smooth
+  Object coupe image
+    Center: -710,592
+    Parent: lensPlane0
+    Size: 240,110
+    Asset: Prop_089d3811ec59af221c4d5caba4e0cb90
+    Scale: 1.45
+  End
+  Move coupe from -710,592 to 1240,592 from 0ms to 6000ms ease smooth
+End

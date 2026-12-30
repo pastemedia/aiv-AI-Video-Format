@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Build a street
+
+Choose **AI story → Props demo → Preview**. Change the environment seed
+to rearrange the buildings or edit the bus color. After applying the
+storyboard, select the express image to edit its motion. Keep the JSON
+to change the prop design later.
+
 ## Preview a focus pull
 
 Choose **AI story → Cinema demo → Preview**. Try changing `focusTo` to 0

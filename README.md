@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Build a street from JSON
+
+Choose **AI story → Props demo** in Studio. Avenue builds the shops,
+trees and passing traffic from twelve available prop types. Start with
+`{"kind":"prop","prop":"shop","floors":2,"center":[640,360]}`.
+
+[Watch Avenue](examples/output/avenue.mp4) · [AIV](examples/output/avenue.aiv) ·
+[Storyboard](examples/avenue.json) · [Props guide](docs/ai.md#props-and-streets)
+
+![A bus and a car passing shops on Avenue](examples/output/avenue.png)
+
 ## Pull focus across a lake
 
 Choose **AI story → Cinema demo** in Studio. In Vigil, focus moves
@@ -290,7 +301,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 27** is available for testing. The format is
+**Desktop 1.0 release candidate 28** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -430,5 +441,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC27 reads the 0.1 through 0.5 samples and RC1–RC26 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC28 reads the 0.1 through 0.5 samples and RC1–RC27 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

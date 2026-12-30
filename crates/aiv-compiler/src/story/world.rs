@@ -23,6 +23,7 @@ enum Landscape {
     Mountains,
     City,
     Harbor,
+    Street,
 }
 #[derive(Clone, Copy, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -37,6 +38,7 @@ enum Time {
 pub(super) struct Environment {
     id: String,
     landscape: Landscape,
+    style: Option<String>,
     #[serde(default)]
     time: Time,
     #[serde(default)]
@@ -56,6 +58,13 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
             "duplicate environment {}",
             e.id
         );
+        if let Some(id) = &e.style {
+            ensure!(
+                matches!(e.landscape, Landscape::Street),
+                "environment style requires street"
+            );
+            props::palette(&story.styles, story.illustration, Some(id))?;
+        }
         validate(e.crowd, e.wind)?;
     }
     let mut artwork = std::collections::BTreeMap::new();
@@ -111,6 +120,9 @@ pub(super) fn extent(l: &Layer) -> [f64; 2] {
     }
     if let Some(size) = l.size {
         return size;
+    }
+    if let Some(k) = l.prop {
+        return k.size(l.floors);
     }
     if let Some(text) = &l.text {
         let font = l.font.unwrap_or(48.);

@@ -362,7 +362,8 @@
               "forest",
               "city",
               "mountains",
-              "harbor"
+              "harbor",
+              "street"
             ]
           },
           "time": {
@@ -397,6 +398,19 @@
             "type": "number",
             "minimum": -1,
             "maximum": 1
+          },
+          "style": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          }
+        },
+        "dependentSchemas": {
+          "style": {
+            "properties": {
+              "landscape": {
+                "const": "street"
+              }
+            }
           }
         }
       }
@@ -1057,6 +1071,47 @@
           }
         }
       }
+    },
+    "styles": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "ink": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "paper": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "water": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "leaf": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "wood": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -1162,7 +1217,8 @@
             "vector",
             "texture",
             "media",
-            "rig"
+            "rig",
+            "prop"
           ]
         },
         "color": {
@@ -1710,6 +1766,34 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "prop": {
+          "enum": [
+            "house",
+            "shop",
+            "tower",
+            "car",
+            "bus",
+            "tree",
+            "pine",
+            "bench",
+            "table",
+            "chair",
+            "lamp",
+            "planter"
+          ]
+        },
+        "style": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "floors": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "lit": {
+          "type": "boolean"
         }
       },
       "oneOf": [
@@ -2111,6 +2195,37 @@
           "required": [
             "rig"
           ]
+        },
+        {
+          "required": [
+            "prop"
+          ],
+          "properties": {
+            "kind": {
+              "const": "prop"
+            },
+            "gradient": false,
+            "radius": false,
+            "text": false,
+            "font": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false,
+            "typography": false,
+            "asset": false
+          }
         }
       ],
       "allOf": [
@@ -2459,7 +2574,10 @@
             ],
             "properties": {
               "kind": {
-                "const": "image"
+                "enum": [
+                  "image",
+                  "prop"
+                ]
               },
               "shadow": false,
               "mask": false,
@@ -2480,13 +2598,70 @@
             ],
             "properties": {
               "kind": {
-                "const": "image"
+                "enum": [
+                  "image",
+                  "prop"
+                ]
               },
               "shadow": false,
               "mask": false,
               "clip": false,
               "delay": false,
               "blend": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "prop"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "prop": false,
+              "style": false,
+              "floors": false,
+              "lit": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "floors"
+            ]
+          },
+          "then": {
+            "properties": {
+              "prop": {
+                "enum": [
+                  "house",
+                  "shop",
+                  "tower"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "lit"
+            ]
+          },
+          "then": {
+            "properties": {
+              "prop": {
+                "enum": [
+                  "house",
+                  "shop",
+                  "tower",
+                  "lamp"
+                ]
+              }
             }
           }
         }

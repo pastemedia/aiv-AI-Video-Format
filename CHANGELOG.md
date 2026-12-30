@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.28
+
+Adds twelve procedural SVG props, reusable styles and seeded streets.
+Includes Avenue in Studio and accepts RC27 projects.
+
 ## 1.0.0-rc.27
 
 Adds three cinematic shot presets, animated focus, orbital camera

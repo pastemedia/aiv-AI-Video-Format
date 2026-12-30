@@ -1,0 +1,5 @@
+{"title":"Corner shop","scenes":[{"duration":3,"background":"#9DDDE0","layers":[
+  {"kind":"prop","prop":"shop","floors":3,"scale":2,"center":[640,360]},
+  {"kind":"prop","prop":"tree","center":[450,490]},
+  {"kind":"prop","prop":"bench","center":[820,570]}
+]}]}

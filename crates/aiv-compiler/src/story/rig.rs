@@ -8,7 +8,7 @@ pub(super) use robot::{FACES, asset};
 #[serde(deny_unknown_fields)]
 pub(super) struct Component {
     id: String,
-    layers: Vec<Layer>,
+    pub(super) layers: Vec<Layer>,
 }
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
