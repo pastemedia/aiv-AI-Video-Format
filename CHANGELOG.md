@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.14
+
+Adds five screenplay actions for costumes, vehicles and prop handling.
+Action shots use automatic positioning and wrist targets. Held props and
+clothing persist across cuts. Studio includes Special Delivery. Readers
+accept RC13 files and generated projects still use ordinary AIV tracks.
+
 ## 1.0.0-rc.13
 
 Turn dialogue and stage directions into editable scenes. The shot planner

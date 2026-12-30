@@ -66,6 +66,49 @@ To build [The Last Star](../examples/reunion.json) with its two local WAVs,
 run `aiv story examples/reunion.json --assets examples --out star.aiv`.
 The compiled project embeds both recordings.
 
+## Screenplay actions
+
+Use structured cues in `screenplay.lines` or in a named sequence.
+[Pass it on](../examples/quick-action.json) needs no local media.
+
+```json
+{
+  "title":"Pass it on",
+  "screenplay":{"lines":[
+    {"pick":"Ava","prop":"star"},
+    {"give":"Ava","prop":"star","to":"Bo"},
+    "Bo: Thank you!"
+  ]}
+}
+```
+
+Each action creates one shot. Add `duration` in seconds from 0.2 to 12.
+Add an explicit cast to control left-to-right order. Otherwise the compiler
+infers the cast, including recipients. Actors must be onstage.
+
+| Cue | Result | Default seconds |
+| --- | --- | --- |
+| `{"change":"Ava","outfit":"jacket","shirt":"#1497A1"}` | Cut to a human in a new outfit. Choose tee, jacket or hoodie. Optional shirt color persists with the outfit. | 1.2 |
+| `{"drive":"Ava","vehicle":"truck"}` | Show an empty-handed driver crossing left to right in a car or truck. | 3 |
+| `{"pick":"Ava","prop":"parcel"}` | Introduce a prop on the actor's stand or pick it up again there. | 1.4 |
+| `{"give":"Ava","prop":"parcel","to":"Bo"}` | Stage the actors within reach. Both wrists meet the object halfway through the shot. | 2 |
+| `{"place":"Bo","prop":"parcel"}` | Set the held object on Bo's stand. | 1.4 |
+
+Use `star`, `ball`, `parcel` or an id from top-level `art` (up to 59
+characters). Custom artwork fits a square. Each name identifies one prop.
+Each actor can hold one prop and has one stand. A stand must be empty
+before introducing a new prop or placing one. Only its actor can pick up
+a placed item. Use a handoff to transfer ownership. Exiting with a prop
+keeps it with the actor until re-entry.
+
+Action shots use dedicated framing. Hands are chosen for the shot, so an
+object may switch hands across a cut. Driving is a side-view insert and
+keeps cast positions unchanged in subsequent dialogue. For custom routes
+and explicit hand choices use individual scenes and interactions.
+
+[Special Delivery](../examples/delivery.json) combines all five actions.
+Run `aiv story examples/delivery.json --out delivery.aiv` to compile it.
+
 ## First video
 
 1. In Studio, choose **AI story**. Enter a brief such as “A nine-second

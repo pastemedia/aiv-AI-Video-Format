@@ -18,6 +18,12 @@ your model. Paste its JSON response into Studio, preview and apply it.
 The model supplies a storyboard. Studio builds an editable timeline locally.
 **Try example** works offline without a model.
 
+Choose **Action demo** for *Special Delivery*. A courier changes clothes,
+drives through town and hands over a parcel. The compiler positions the actors
+and animates their arms. Each action becomes an editable shot.
+[Watch the MP4](examples/output/delivery.mp4) · [Open the AIV](examples/output/delivery.aiv) ·
+[Read the script](examples/delivery.json) · [Write actions](docs/ai.md#screenplay-actions)
+
 For a conversation, type one line per speaker in **Video brief** and
 choose **Use script**. A model can also return this entire project as JSON.
 
@@ -123,7 +129,7 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 13** is available for testing. The format is
+**Desktop 1.0 release candidate 14** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -263,5 +269,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC13 reads the 0.1 through 0.5 samples and RC1–RC12 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC14 reads the 0.1 through 0.5 samples and RC1–RC13 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

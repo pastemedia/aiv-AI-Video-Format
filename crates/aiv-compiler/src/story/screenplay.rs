@@ -1,5 +1,6 @@
 //! Lower a short script into ordinary independent shots before storyboard expansion.
 use super::*;
+mod action;
 use std::collections::BTreeMap;
 
 #[derive(Deserialize)]
@@ -57,6 +58,33 @@ struct Speech {
 #[serde(untagged, deny_unknown_fields)]
 enum Cue {
     Line(String),
+    Pick {
+        pick: String,
+        prop: String,
+        duration: Option<f64>,
+    },
+    Place {
+        place: String,
+        prop: String,
+        duration: Option<f64>,
+    },
+    Give {
+        give: String,
+        prop: String,
+        to: String,
+        duration: Option<f64>,
+    },
+    Drive {
+        drive: String,
+        vehicle: action::Vehicle,
+        duration: Option<f64>,
+    },
+    Change {
+        change: String,
+        outfit: rig::human::Outfit,
+        shirt: Option<String>,
+        duration: Option<f64>,
+    },
     Speak(Speech),
     Enter {
         enter: String,
@@ -106,6 +134,11 @@ impl Cue {
     fn actor(&self) -> &str {
         match self {
             Self::Speak(s) => &s.speaker,
+            Self::Pick { pick, .. } => pick,
+            Self::Give { give, .. } => give,
+            Self::Place { place, .. } => place,
+            Self::Drive { drive, .. } => drive,
+            Self::Change { change, .. } => change,
             Self::Enter { enter, .. } => enter,
             Self::Exit { exit, .. } => exit,
             Self::Reaction { focus, .. } => focus,
@@ -209,6 +242,11 @@ pub(super) fn plan(
             if !cast.iter().any(|id| id == c.actor()) {
                 cast.push(c.actor().into());
             }
+            if let Cue::Give { to, .. } = c
+                && !cast.contains(to)
+            {
+                cast.push(to.clone());
+            }
         }
     }
     ensure!((1..=6).contains(&cast.len()), "use 1–6 cast members");
@@ -232,6 +270,8 @@ pub(super) fn plan(
         }
     }
     let mut stage = Stage {
+        wardrobe: cast.clone(),
+        props: BTreeMap::new(),
         cast,
         slots,
         active,
@@ -257,7 +297,7 @@ pub(super) fn plan(
             recorded = Some(direction::envelope(&voices[id])?.len);
         }
         let mut scene = stage
-            .direct(cue, i, recorded)
+            .direct(cue, i, recorded, story)
             .with_context(|| format!("screenplay shot {}", i + 1))?;
         scene.environment = d.environment.clone();
         scene.captions = d.captions;
@@ -267,6 +307,8 @@ pub(super) fn plan(
 }
 
 struct Stage {
+    wardrobe: Vec<String>,
+    props: BTreeMap<String, action::Location>,
     cast: Vec<String>,
     slots: BTreeMap<String, usize>,
     active: BTreeSet<usize>,
@@ -287,7 +329,13 @@ impl Stage {
             h * 0.52,
         ]
     }
-    fn direct(&mut self, cue: &Cue, index: usize, recorded: Option<u64>) -> Result<Scene> {
+    fn direct(
+        &mut self,
+        cue: &Cue,
+        index: usize,
+        recorded: Option<u64>,
+        story: &mut Story,
+    ) -> Result<Scene> {
         let actor = self.index(cue.actor())?;
         let entering = matches!(cue, Cue::Enter { .. });
         let exiting = matches!(cue, Cue::Exit { .. });
@@ -299,6 +347,9 @@ impl Stage {
             );
         }
         ensure!(self.active.contains(&actor), "{} is offstage", cue.actor());
+        if let Some(scene) = self.action(cue, index, actor, story)? {
+            return Ok(scene);
+        }
         let speech = if let Cue::Speak(s) = cue {
             Some(s)
         } else {
@@ -418,7 +469,7 @@ impl Stage {
             let mut layer = Layer {
                 id: Some(format!("actor_{i}")),
                 kind: "character".into(),
-                character: Some(self.cast[i].clone()),
+                character: Some(self.wardrobe[i].clone()),
                 center: Some(mark),
                 scale: Some(scale),
                 natural: true,
@@ -468,7 +519,10 @@ impl Stage {
                 Shot::Auto => unreachable!(),
             },
         };
+        let mut interactions = vec![];
+        self.dress_set(&mut layers, &mut interactions, scale, duration);
         Ok(Scene {
+            interactions,
             id: Some(format!("shot{}_{label}", index + 1)),
             duration,
             dialogue,

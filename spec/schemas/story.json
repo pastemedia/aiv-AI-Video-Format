@@ -2497,6 +2497,135 @@
               "maximum": 12.3
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pick",
+            "prop"
+          ],
+          "properties": {
+            "pick": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,58}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "give",
+            "prop",
+            "to"
+          ],
+          "properties": {
+            "give": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,58}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "place",
+            "prop"
+          ],
+          "properties": {
+            "place": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,58}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "change",
+            "outfit"
+          ],
+          "properties": {
+            "change": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12
+            },
+            "outfit": {
+              "enum": [
+                "tee",
+                "hoodie",
+                "jacket"
+              ]
+            },
+            "shirt": {
+              "type": "string",
+              "pattern": "^#[A-Fa-f0-9]{6}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive",
+            "vehicle"
+          ],
+          "properties": {
+            "drive": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12
+            },
+            "vehicle": {
+              "enum": [
+                "car",
+                "truck"
+              ]
+            }
+          }
         }
       ]
     }

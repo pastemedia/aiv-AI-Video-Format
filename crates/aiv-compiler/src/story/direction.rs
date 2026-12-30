@@ -21,6 +21,25 @@ pub(super) struct Interaction {
     until: f64,
     to: Option<Point>,
 }
+impl Interaction {
+    pub(super) fn grip(
+        actor: usize,
+        object: &str,
+        right: bool,
+        at: f64,
+        until: f64,
+        to: Option<Point>,
+    ) -> Self {
+        Self {
+            actor: format!("actor_{actor}"),
+            object: object.into(),
+            hand: if right { Hand::Right } else { Hand::Left },
+            at,
+            until,
+            to,
+        }
+    }
+}
 #[derive(Deserialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Hand {

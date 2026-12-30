@@ -4,7 +4,7 @@ use acting::Gesture;
 mod art;
 
 pub(in crate::story) type Artwork = std::collections::BTreeMap<String, String>;
-#[derive(Deserialize, Default)]
+#[derive(Clone, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 enum Hair {
     #[default]
@@ -13,22 +13,22 @@ enum Hair {
     Curls,
     Bun,
 }
-#[derive(Deserialize, Default)]
+#[derive(Clone, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
-enum Outfit {
+pub(in crate::story) enum Outfit {
     #[default]
     Tee,
     Jacket,
     Hoodie,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub(in crate::story) struct Style {
     skin: String,
     hair: Hair,
     hair_color: String,
-    outfit: Outfit,
-    shirt: String,
+    pub(in crate::story) outfit: Outfit,
+    pub(in crate::story) shirt: String,
     pants: String,
     shoes: String,
 }

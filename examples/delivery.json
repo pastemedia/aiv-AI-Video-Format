@@ -1,0 +1,19 @@
+{
+  "title":"Special Delivery",
+  "environments":[{"id":"town","landscape":"city","time":"sunset","seed":42}],
+  "screenplay":{
+    "cast":["Mira","Remy"],
+    "environment":"town",
+    "lines":[
+      {"change":"Mira","outfit":"jacket","shirt":"#1497A1"},
+      {"drive":"Mira","vehicle":"truck","duration":3.2},
+      {"use":"deliver"},
+      {"focus":"Remy","expression":"happy"},
+      {"place":"Remy","prop":"parcel"}
+    ],
+    "sequences":[{"id":"deliver","lines":[
+      {"pick":"Mira","prop":"parcel"},
+      {"give":"Mira","prop":"parcel","to":"Remy"}
+    ]}]
+  }
+}

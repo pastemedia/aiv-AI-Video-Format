@@ -254,3 +254,14 @@ To write your own scene, put one line per speaker in **Video brief**, such as
 replaces the JSON draft. You can edit the title and [direct individual
 shots](ai.md#screenplays) before previewing. Save the JSON to keep those
 directions. Apply converts them to editable AIV source and timeline tracks.
+
+## Animate a handoff
+
+Open **AI story → Action demo**. Choose **Preview**, then **Apply storyboard**.
+At 2.8 seconds Mira drives through town. At 6.8 seconds both actors touch
+the parcel. Scrub backward and forward to check contact. The generated
+source contains individual arm rotations and movements for `prop_parcel`.
+
+To try a different prop, reload the demo and replace every `parcel` value
+with `ball` in the JSON before previewing. Use the same name across pickup,
+handoff and placement. See [screenplay actions](ai.md#screenplay-actions).
