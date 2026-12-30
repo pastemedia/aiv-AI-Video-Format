@@ -14,9 +14,24 @@ pub(super) fn head(s: &Style) -> String {
         Hair::Puffs => {
             "<circle cx='26' cy='32' r='26'/><circle cx='134' cy='32' r='26'/><path d='M14 53Q24 44 40 49M120 49Q136 44 146 53' fill='none' stroke='#FFB53C' stroke-width='6'/>"
         }
-        Hair::Crop | Hair::Ponytail | Hair::Quiff => "",
+        Hair::Braids => {
+            "<path d='M11 75Q3 95 13 108Q1 120 14 133L6 155L28 151L22 132Q34 119 22 108L29 76ZM149 75Q157 95 147 108Q159 120 146 133L154 155L132 151L138 132Q126 119 138 108L131 76Z'/><path d='M7 135H25M135 135H153' stroke='#FFB53C' stroke-width='6'/>"
+        }
+        Hair::Waves => {
+            "<path d='M20 47Q-6 60 8 91Q-4 111 17 128Q16 151 49 145H112Q145 151 143 128Q164 111 152 91Q166 60 140 47Z'/>"
+        }
+        Hair::Buzz | Hair::Crop | Hair::Ponytail | Hair::Quiff => "",
     };
     let fringe = match s.hair {
+        Hair::Buzz => {
+            "<path d='M20 76Q16 14 80 12Q144 14 140 76L127 55L119 35Q80 29 41 35L33 55Z'/>"
+        }
+        Hair::Braids => {
+            "<path d='M13 85Q4 11 80 8Q156 11 147 85Q92 67 80 30Q68 67 13 85Z'/><path d='M80 13V33' stroke='#FFFFFF' opacity='.25' stroke-width='3'/>"
+        }
+        Hair::Waves => {
+            "<path d='M16 86Q-6 47 24 37Q28 4 71 9Q119 -9 132 29Q160 31 145 82Q123 70 111 42Q94 62 68 54Q46 73 33 61Z'/><path d='M33 36Q38 15 74 21Q53 23 33 36Z' fill='#FFFFFF' opacity='.23'/>"
+        }
         Hair::Puffs => {
             "<path d='M17 81Q7 26 80 17Q150 24 143 81L128 67Q94 60 80 33Q66 60 32 67Z'/>"
         }
@@ -36,15 +51,34 @@ pub(super) fn head(s: &Style) -> String {
             "<circle cx='30' cy='45' r='21'/><circle cx='51' cy='30' r='25'/><circle cx='85' cy='30' r='29'/><circle cx='117' cy='34' r='25'/><circle cx='135' cy='54' r='17'/>"
         }
     };
+    let features = match s.age {
+        Age::Adult => "",
+        Age::Child => {
+            "<g fill='#ED694B' opacity='.38'><ellipse cx='46' cy='105' rx='12' ry='6'/><ellipse cx='114' cy='105' rx='12' ry='6'/></g>"
+        }
+        Age::Senior => {
+            "<path d='M23 59L39 53L27 88ZM137 59L121 53L133 88Z' fill='#EFE7DA'/><path d='M32 94L41 97M128 94L119 97M57 106Q50 111 51 117M103 106Q110 111 109 117' fill='none' stroke='#744238' opacity='.53' stroke-width='2'/>"
+        }
+    };
+    let jewels=s.earrings.as_ref().map(|c|format!("<g fill='{c}'><circle cx='19' cy='105' r='6'/><circle cx='141' cy='105' r='6'/></g>")).unwrap_or_default();
     format!("<g fill='{hair}'>{back}<ellipse cx='80' cy='72' rx='63' ry='60'/></g>
     <g fill='{skin}'><circle cx='24' cy='93' r='13'/><circle cx='136' cy='93' r='13'/>
     <path d='M25 74Q25 23 80 23Q135 23 135 74L132 104Q126 143 80 145Q34 143 28 104Z'/></g>
     <path d='M79 82L75 92Q75 95 82 94' fill='none' stroke='#9E503F' stroke-width='2.5' opacity='.55' stroke-linecap='round'/>
-    <g fill='{hair}'>{fringe}</g>")
+    <g fill='{hair}'>{fringe}</g>{features}{jewels}")
 }
 pub(super) fn body(s: &Style) -> String {
     let (skin, shirt) = (&s.skin, &s.shirt);
     let detail = match s.outfit {
+        Outfit::Blazer => {
+            "<path fill='#FFF1DC' d='M37 15H93L65 94Z'/><path fill='#FFB53C' d='M56 21H74L69 32L76 72L65 85L54 72L61 32Z'/><path fill='#162539' opacity='.5' d='M35 14L19 38L35 42L28 53L65 98L102 53L95 42L111 38L95 14L65 87Z'/><path fill='#FFF1DC' d='M85 76L106 69V76Z'/><circle fill='#FFB53C' cx='65' cy='108' r='4'/>"
+        }
+        Outfit::Sweater => {
+            "<path fill='#162539' opacity='.35' d='M35 16Q65 60 95 16L85 12Q65 43 45 12ZM13 109H117V119H13Z'/><path fill='#FFF1DC' d='M11 60L29 44L47 60L65 44L83 60L101 44L119 60V72L101 56L83 72L65 56L47 72L29 56L11 72Z'/><path fill='#FFB53C' d='M21 76L29 68L37 76L29 84ZM57 76L65 68L73 76L65 84ZM93 76L101 68L109 76L101 84Z'/>"
+        }
+        Outfit::Tunic => {
+            "<path fill='none' stroke='#FFB53C' stroke-width='5' d='M44 16Q45 32 65 39Q85 32 86 16M65 39V77M13 108H117M13 117H117'/><path fill='#FFF1DC' d='M55 80L65 69L75 80L65 91Z'/>"
+        }
         Outfit::Sailor => {
             "<path d='M10 28L43 13L65 39L87 13L120 28L65 65Z' fill='#162539'/><path d='M15 26L65 57L115 26' fill='none' stroke='#FFF1DC' stroke-width='4'/><path d='M65 57L77 77L65 90L53 77Z' fill='#FFB53C'/><path d='M13 103H117V110H13Z' fill='#FFF1DC'/>"
         }
@@ -113,4 +147,19 @@ pub(super) fn shoe(s: &Style, left: bool) -> String {
         "<g transform='{transform}'><path d='M8 4H40Q43 15 62 19Q71 20 71 35H4Z' fill='{}'/><rect x='3' y='32' width='68' height='9' rx='4' fill='#FFF6DB'/><path d='M40 12L35 20M48 16L43 24' stroke='#FFF6DB' stroke-width='4'/></g>",
         s.shoes
     )
+}
+
+pub(super) fn hat(hat: Hat, color: &str) -> String {
+    let detail = match hat {
+        Hat::Cap => {
+            "<path d='M21 68Q20 12 87 9Q150 8 151 64Z'/><path d='M88 10Q116 23 115 59' fill='none' stroke='white' stroke-width='3' opacity='.4'/><path d='M23 62Q104 44 173 69Q160 87 103 72L21 74Z'/><path d='M23 62Q104 44 173 69Q160 87 103 72L21 74Z' fill='#112036' opacity='.28'/><circle cx='86' cy='9' r='7'/>"
+        }
+        Hat::Beanie => {
+            "<circle cx='87' cy='15' r='15'/><path d='M18 69Q22 14 87 14Q152 14 156 69Z'/><path d='M44 59Q45 30 79 20M70 57L85 21M107 57L91 21M132 59Q130 30 95 20' stroke='white' stroke-width='4' fill='none' opacity='.27'/><rect x='13' y='55' width='148' height='28' rx='9'/><rect x='13' y='55' width='148' height='28' rx='9' fill='#172238' opacity='.2'/><rect x='111' y='60' width='20' height='17' rx='3' fill='#FFE1A7'/>"
+        }
+        Hat::Beret => {
+            "<path d='M23 71C-24 51 40 16 84 17L91 4L100 6L96 16Q195 7 151 61L145 75Q74 61 23 80Z'/><path d='M23 67Q74 52 151 61L145 75Q74 61 23 80Z' fill='#112036' opacity='.35'/><circle cx='43' cy='51' r='7' fill='#FFCA67'/>"
+        }
+    };
+    format!("<g fill='{color}'>{detail}</g>")
 }

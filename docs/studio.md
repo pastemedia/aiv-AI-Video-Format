@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Try a wardrobe change
+
+Choose **AI story → Wardrobe demo → Preview** and scrub past three seconds.
+Change the winter hat color and preview both shots to see who wears it.
+After applying, select a hat image to inspect its head parent. Save the
+storyboard JSON separately to keep the wardrobe definitions editable.
+
 ## Build a street
 
 Choose **AI story → Props demo → Preview**. Change the environment seed

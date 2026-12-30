@@ -1,0 +1,1201 @@
+AIV 1.0
+Title: "Parade"
+Size: 1280x720
+FPS: 24
+Duration: 6000ms
+Scene scene1 from 0ms to 3000ms
+  Background: #FDD995
+  Object uma group
+    Center: 274,360
+    Scale: 1.28
+  End
+  Object uma__leftLeg image
+    Center: -33,49
+    Parent: uma
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object uma__rightLeg image
+    Center: 33,49
+    Parent: uma
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object uma__leftShin image
+    Center: 0,60
+    Parent: uma__leftLeg
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object uma__rightShin image
+    Center: 0,60
+    Parent: uma__rightLeg
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object uma__leftFoot image
+    Center: -7,65
+    Parent: uma__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_cae1a29e68e511cd91ebc55e73e9042e
+  End
+  Object uma__rightFoot image
+    Center: 7,65
+    Parent: uma__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5d91a3cf294344e9e76a43e4264833c4
+  End
+  Object uma__torsoMotion group
+    Center: 0,0
+    Parent: uma
+  End
+  Move uma__torsoMotion from 0,0 to 0.4065995034664179,-0.8329542073967515 from 0ms to 176ms ease smooth
+  Rotate uma__torsoMotion from 0 to -0.18296977655988805 from 0ms to 176ms ease smooth
+  Move uma__torsoMotion from 0.4065995034664179,-0.8329542073967515 to 0.7991898429387745,-1.5781042202677509 from 176ms to 353ms ease smooth
+  Rotate uma__torsoMotion from -0.18296977655988805 to -0.3596354293224485 from 176ms to 353ms ease smooth
+  Move uma__torsoMotion from 0.7991898429387745,-1.5781042202677509 to 1.1642445325230535,-2.156901546871209 from 353ms to 529ms ease smooth
+  Rotate uma__torsoMotion from -0.3596354293224485 to -0.5239100396353741 from 353ms to 529ms ease smooth
+  Move uma__torsoMotion from 1.1642445325230535,-2.156901546871209 to 1.4891858121148092,-2.5083334297172435 from 529ms to 706ms ease smooth
+  Rotate uma__torsoMotion from -0.5239100396353741 to -0.6701336154516642 from 529ms to 706ms ease smooth
+  Move uma__torsoMotion from 1.4891858121148092,-2.5083334297172435 to 1.7628180072593704,-2.5953543828356196 from 706ms to 882ms ease smooth
+  Rotate uma__torsoMotion from -0.6701336154516642 to -0.7932681032667167 from 706ms to 882ms ease smooth
+  Move uma__torsoMotion from 1.7628180072593704,-2.5953543828356196 to 1.9757132700052407,-2.408791267261949 from 882ms to 1059ms ease smooth
+  Rotate uma__torsoMotion from -0.7932681032667167 to -0.8890709715023584 from 882ms to 1059ms ease smooth
+  Move uma__torsoMotion from 1.9757132700052407,-2.408791267261949 to 2.120536410260109,-1.9683102590545252 from 1059ms to 1235ms ease smooth
+  Rotate uma__torsoMotion from -0.8890709715023584 to -0.9542413846170491 from 1059ms to 1235ms ease smooth
+  Move uma__torsoMotion from 2.120536410260109,-1.9683102590545252 to 2.192297625762367,-1.3203437788507544 from 1235ms to 1412ms ease smooth
+  Rotate uma__torsoMotion from -0.9542413846170491 to -0.9865339315930652 from 1235ms to 1412ms ease smooth
+  Move uma__torsoMotion from 2.192297625762367,-1.3203437788507544 to 2.188524422994896,-0.5331959115195916 from 1412ms to 1588ms ease smooth
+  Rotate uma__torsoMotion from -0.9865339315930652 to -0.9848359903477033 from 1412ms to 1588ms ease smooth
+  Move uma__torsoMotion from 2.188524422994896,-0.5331959115195916 to 2.1093468055998597,0.31015773173498196 from 1588ms to 1765ms ease smooth
+  Rotate uma__torsoMotion from -0.9848359903477033 to -0.9492060625199369 from 1588ms to 1765ms ease smooth
+  Move uma__torsoMotion from 2.1093468055998597,0.31015773173498196 to 1.9574927951741603,1.1208167207467497 from 1765ms to 1941ms ease smooth
+  Rotate uma__torsoMotion from -0.9492060625199369 to -0.8808717578283721 from 1765ms to 1941ms ease smooth
+  Move uma__torsoMotion from 1.9574927951741603,1.1208167207467497 to 1.7381944387741097,1.8133270666491539 from 1941ms to 2118ms ease smooth
+  Rotate uma__torsoMotion from -0.8808717578283721 to -0.7821874974483494 from 1941ms to 2118ms ease smooth
+  Move uma__torsoMotion from 1.7381944387741097,1.8133270666491539 to 1.4590075415894468,2.3146891824507927 from 2118ms to 2294ms ease smooth
+  Rotate uma__torsoMotion from -0.7821874974483494 to -0.6565533937152511 from 2118ms to 2294ms ease smooth
+  Move uma__torsoMotion from 1.4590075415894468,2.3146891824507927 to 1.129551335799031,2.5720529878558116 from 2294ms to 2471ms ease smooth
+  Rotate uma__torsoMotion from -0.6565533937152511 to -0.508298101109564 from 2294ms to 2471ms ease smooth
+  Move uma__torsoMotion from 1.129551335799031,2.5720529878558116 to 0.76117705517573,2.5582889943124987 from 2471ms to 2647ms ease smooth
+  Rotate uma__torsoMotion from -0.508298101109564 to -0.3425296748290785 from 2471ms to 2647ms ease smooth
+  Move uma__torsoMotion from 0.76117705517573,2.5582889943124987 to 0.3665768345216048,2.2748481055509693 from 2647ms to 2824ms ease smooth
+  Rotate uma__torsoMotion from -0.3425296748290785 to -0.16495957553472215 from 2647ms to 2824ms ease smooth
+  Move uma__torsoMotion from 0.3665768345216048,2.2748481055509693 to -0.04065359091008541,1.7516086734810485 from 2824ms to 3000ms ease smooth
+  Rotate uma__torsoMotion from -0.16495957553472215 to 0.018294115909538437 from 2824ms to 3000ms ease smooth
+  Object uma__leftArm image
+    Center: -62,-26
+    Parent: uma__torsoMotion
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: 20
+  End
+  Object uma__leftForearm image
+    Center: 0,60
+    Parent: uma__leftArm
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: -12
+  End
+  Object uma__leftHand image
+    Center: 0,76
+    Parent: uma__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_83a156e637942ae1a8cd448f374f8ed5
+  End
+  Object uma__rightArm image
+    Center: 62,-26
+    Parent: uma__torsoMotion
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: -20
+  End
+  Rotate uma__rightArm from -20 to -82 from 0ms to 500ms ease smooth
+  Rotate uma__rightArm from -82 to -92 from 500ms to 1000ms ease smooth
+  Rotate uma__rightArm from -92 to -82 from 1000ms to 1500ms ease smooth
+  Rotate uma__rightArm from -82 to -92 from 1500ms to 2000ms ease smooth
+  Rotate uma__rightArm from -92 to -82 from 2000ms to 2500ms ease smooth
+  Rotate uma__rightArm from -82 to -20 from 2500ms to 3000ms ease smooth
+  Object uma__rightForearm image
+    Center: 0,60
+    Parent: uma__rightArm
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: 12
+  End
+  Rotate uma__rightForearm from 12 to -56 from 0ms to 500ms ease smooth
+  Rotate uma__rightForearm from -56 to -99 from 500ms to 1000ms ease smooth
+  Rotate uma__rightForearm from -99 to -48 from 1000ms to 1500ms ease smooth
+  Rotate uma__rightForearm from -48 to -99 from 1500ms to 2000ms ease smooth
+  Rotate uma__rightForearm from -99 to -56 from 2000ms to 2500ms ease smooth
+  Rotate uma__rightForearm from -56 to 12 from 2500ms to 3000ms ease smooth
+  Object uma__rightHand image
+    Center: 0,76
+    Parent: uma__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f8b5c9a829fe04b9d4b5692c9c57e389
+  End
+  Object uma__body image
+    Center: 0,0
+    Parent: uma__torsoMotion
+    Pivot: 0,0
+    Size: 152.1,126
+    Asset: Cast_3e76d5bf33dbd3dc263f7807607b19f1
+  End
+  Object uma__head image
+    Center: 0,-49
+    Parent: uma__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_d388b9ebc7157bc6fddbf55d2be52e55
+    Scale: 0.97
+  End
+  Rotate uma__head from 0 to -9 from 0ms to 750ms ease smooth
+  Rotate uma__head from -9 to -5 from 750ms to 1500ms ease smooth
+  Rotate uma__head from -5 to -9 from 1500ms to 2250ms ease smooth
+  Rotate uma__head from -9 to 0 from 2250ms to 3000ms ease smooth
+  Object uma__face group
+    Center: 0,-64
+    Parent: uma__head
+    Scale: 0.62
+  End
+  Object uma__face__look1 image
+    Center: 0,20
+    Parent: uma__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+  End
+  Object uma__glasses image
+    Center: 0,4
+    Parent: uma__face
+    Size: 160,64
+    Asset: Cast_652feeac3ee23b33ab015d75bb3cb30e
+  End
+  Object uma__hat image
+    Center: 0,-119
+    Parent: uma__head
+    Size: 174,88
+    Asset: Cast_72691e4f08be56f43625416d13174e9d
+  End
+  Object mira group
+    Center: 640,422
+    Scale: 0.96
+  End
+  Object mira__leftLeg image
+    Center: -33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object mira__rightLeg image
+    Center: 33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object mira__leftShin image
+    Center: 0,60
+    Parent: mira__leftLeg
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object mira__rightShin image
+    Center: 0,60
+    Parent: mira__rightLeg
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object mira__leftFoot image
+    Center: -7,65
+    Parent: mira__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Object mira__rightFoot image
+    Center: 7,65
+    Parent: mira__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Object mira__torsoMotion group
+    Center: 0,0
+    Parent: mira
+  End
+  Move mira__torsoMotion from 0,0 to 0.4065995034664179,-0.8329542073967515 from 0ms to 176ms ease smooth
+  Rotate mira__torsoMotion from 0 to -0.18296977655988805 from 0ms to 176ms ease smooth
+  Move mira__torsoMotion from 0.4065995034664179,-0.8329542073967515 to 0.7991898429387745,-1.5781042202677509 from 176ms to 353ms ease smooth
+  Rotate mira__torsoMotion from -0.18296977655988805 to -0.3596354293224485 from 176ms to 353ms ease smooth
+  Move mira__torsoMotion from 0.7991898429387745,-1.5781042202677509 to 1.1642445325230535,-2.156901546871209 from 353ms to 529ms ease smooth
+  Rotate mira__torsoMotion from -0.3596354293224485 to -0.5239100396353741 from 353ms to 529ms ease smooth
+  Move mira__torsoMotion from 1.1642445325230535,-2.156901546871209 to 1.4891858121148092,-2.5083334297172435 from 529ms to 706ms ease smooth
+  Rotate mira__torsoMotion from -0.5239100396353741 to -0.6701336154516642 from 529ms to 706ms ease smooth
+  Move mira__torsoMotion from 1.4891858121148092,-2.5083334297172435 to 1.7628180072593704,-2.5953543828356196 from 706ms to 882ms ease smooth
+  Rotate mira__torsoMotion from -0.6701336154516642 to -0.7932681032667167 from 706ms to 882ms ease smooth
+  Move mira__torsoMotion from 1.7628180072593704,-2.5953543828356196 to 1.9757132700052407,-2.408791267261949 from 882ms to 1059ms ease smooth
+  Rotate mira__torsoMotion from -0.7932681032667167 to -0.8890709715023584 from 882ms to 1059ms ease smooth
+  Move mira__torsoMotion from 1.9757132700052407,-2.408791267261949 to 2.120536410260109,-1.9683102590545252 from 1059ms to 1235ms ease smooth
+  Rotate mira__torsoMotion from -0.8890709715023584 to -0.9542413846170491 from 1059ms to 1235ms ease smooth
+  Move mira__torsoMotion from 2.120536410260109,-1.9683102590545252 to 2.192297625762367,-1.3203437788507544 from 1235ms to 1412ms ease smooth
+  Rotate mira__torsoMotion from -0.9542413846170491 to -0.9865339315930652 from 1235ms to 1412ms ease smooth
+  Move mira__torsoMotion from 2.192297625762367,-1.3203437788507544 to 2.188524422994896,-0.5331959115195916 from 1412ms to 1588ms ease smooth
+  Rotate mira__torsoMotion from -0.9865339315930652 to -0.9848359903477033 from 1412ms to 1588ms ease smooth
+  Move mira__torsoMotion from 2.188524422994896,-0.5331959115195916 to 2.1093468055998597,0.31015773173498196 from 1588ms to 1765ms ease smooth
+  Rotate mira__torsoMotion from -0.9848359903477033 to -0.9492060625199369 from 1588ms to 1765ms ease smooth
+  Move mira__torsoMotion from 2.1093468055998597,0.31015773173498196 to 1.9574927951741603,1.1208167207467497 from 1765ms to 1941ms ease smooth
+  Rotate mira__torsoMotion from -0.9492060625199369 to -0.8808717578283721 from 1765ms to 1941ms ease smooth
+  Move mira__torsoMotion from 1.9574927951741603,1.1208167207467497 to 1.7381944387741097,1.8133270666491539 from 1941ms to 2118ms ease smooth
+  Rotate mira__torsoMotion from -0.8808717578283721 to -0.7821874974483494 from 1941ms to 2118ms ease smooth
+  Move mira__torsoMotion from 1.7381944387741097,1.8133270666491539 to 1.4590075415894468,2.3146891824507927 from 2118ms to 2294ms ease smooth
+  Rotate mira__torsoMotion from -0.7821874974483494 to -0.6565533937152511 from 2118ms to 2294ms ease smooth
+  Move mira__torsoMotion from 1.4590075415894468,2.3146891824507927 to 1.129551335799031,2.5720529878558116 from 2294ms to 2471ms ease smooth
+  Rotate mira__torsoMotion from -0.6565533937152511 to -0.508298101109564 from 2294ms to 2471ms ease smooth
+  Move mira__torsoMotion from 1.129551335799031,2.5720529878558116 to 0.76117705517573,2.5582889943124987 from 2471ms to 2647ms ease smooth
+  Rotate mira__torsoMotion from -0.508298101109564 to -0.3425296748290785 from 2471ms to 2647ms ease smooth
+  Move mira__torsoMotion from 0.76117705517573,2.5582889943124987 to 0.3665768345216048,2.2748481055509693 from 2647ms to 2824ms ease smooth
+  Rotate mira__torsoMotion from -0.3425296748290785 to -0.16495957553472215 from 2647ms to 2824ms ease smooth
+  Move mira__torsoMotion from 0.3665768345216048,2.2748481055509693 to -0.04065359091008541,1.7516086734810485 from 2824ms to 3000ms ease smooth
+  Rotate mira__torsoMotion from -0.16495957553472215 to 0.018294115909538437 from 2824ms to 3000ms ease smooth
+  Object mira__leftArm image
+    Center: -62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: 20
+  End
+  Object mira__leftForearm image
+    Center: 0,60
+    Parent: mira__leftArm
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: -12
+  End
+  Object mira__leftHand image
+    Center: 0,76
+    Parent: mira__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_5c52fea73bda4ed3a8b4006555d77b22
+  End
+  Object mira__rightArm image
+    Center: 62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: -20
+  End
+  Object mira__rightForearm image
+    Center: 0,60
+    Parent: mira__rightArm
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: 12
+  End
+  Object mira__rightHand image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f2641df8e9e336544eba935e0cceab66
+  End
+  Object mira__body image
+    Center: 0,0
+    Parent: mira__torsoMotion
+    Pivot: 0,0
+    Size: 113.1,126
+    Asset: Cast_e94d87fc342aaf6c92a668ad9541b6e3
+  End
+  Object mira__head image
+    Center: 0,-49
+    Parent: mira__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_0f05acc5aa82506a1fda9929a7578d53
+    Scale: 1.19
+  End
+  Move mira__head from 0,-49 to 0,-32 from 0ms to 600ms ease smooth
+  Rotate mira__head from 0 to -4 from 0ms to 600ms ease smooth
+  Move mira__head from 0,-32 to 0,-52 from 600ms to 1200ms ease smooth
+  Rotate mira__head from -4 to 3 from 600ms to 1200ms ease smooth
+  Move mira__head from 0,-52 to 0,-32 from 1200ms to 1800ms ease smooth
+  Rotate mira__head from 3 to -4 from 1200ms to 1800ms ease smooth
+  Move mira__head from 0,-32 to 0,-52 from 1800ms to 2400ms ease smooth
+  Rotate mira__head from -4 to 3 from 1800ms to 2400ms ease smooth
+  Move mira__head from 0,-52 to 0,-49 from 2400ms to 3000ms ease smooth
+  Rotate mira__head from 3 to 0 from 2400ms to 3000ms ease smooth
+  Object mira__face group
+    Center: 0,-64
+    Parent: mira__head
+    Scale: 0.62
+  End
+  Object mira__face__look1 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+  End
+  Object mira__hat image
+    Center: 0,-119
+    Parent: mira__head
+    Size: 174,88
+    Asset: Cast_8ce3924179c27610904e24c84ac306f3
+  End
+  Object mira__scarf image
+    Center: -27,-43
+    Parent: mira__body
+    Pivot: 0,-21
+    Size: 26,54
+    Asset: Cast_edd1e5bacb0302208ecc4580d47318e7
+    Rotation: 19
+  End
+  Rotate mira__scarf from 19 to 25.765363093972148 from 0ms to 176ms ease smooth
+  Rotate mira__scarf from 25.765363093972148 to 27.92347617489634 from 176ms to 352ms ease smooth
+  Rotate mira__scarf from 27.92347617489634 to 23.968440411334388 from 352ms to 529ms ease smooth
+  Rotate mira__scarf from 23.968440411334388 to 16.635633596212717 from 529ms to 705ms ease smooth
+  Rotate mira__scarf from 16.635633596212717 to 10.893978335520112 from 705ms to 882ms ease smooth
+  Rotate mira__scarf from 10.893978335520112 to 10.714512372943897 from 882ms to 1058ms ease smooth
+  Rotate mira__scarf from 10.714512372943897 to 16.21884705062547 from 1058ms to 1235ms ease smooth
+  Rotate mira__scarf from 16.21884705062547 to 23.600080043968642 from 1235ms to 1411ms ease smooth
+  Rotate mira__scarf from 23.600080043968642 to 27.856473763888374 from 1411ms to 1588ms ease smooth
+  Rotate mira__scarf from 27.856473763888374 to 26.044225535656302 from 1588ms to 1764ms ease smooth
+  Rotate mira__scarf from 26.044225535656302 to 19.391367327925366 from 1764ms to 1941ms ease smooth
+  Rotate mira__scarf from 19.391367327925366 to 12.499142135405203 from 1941ms to 2117ms ease smooth
+  Rotate mira__scarf from 12.499142135405203 to 10.037921676338126 from 2117ms to 2294ms ease smooth
+  Rotate mira__scarf from 10.037921676338126 to 13.70993272936774 from 2294ms to 2470ms ease smooth
+  Rotate mira__scarf from 13.70993272936774 to 21.02691408826495 from 2470ms to 2647ms ease smooth
+  Rotate mira__scarf from 21.02691408826495 to 26.928302583214432 from 2647ms to 2823ms ease smooth
+  Rotate mira__scarf from 26.928302583214432 to 27.415146184168734 from 2823ms to 3000ms ease smooth
+  Object mira__fringe image
+    Center: 0,43
+    Parent: mira__scarf
+    Pivot: 0,-21
+    Size: 26,54
+    Asset: Cast_edd1e5bacb0302208ecc4580d47318e7
+    Rotation: -21.01464807662998
+  End
+  Rotate mira__fringe from -21.01464807662998 to -9.587040000881295 from 0ms to 176ms ease smooth
+  Rotate mira__fringe from -9.587040000881295 to 2.9213511700545176 from 176ms to 352ms ease smooth
+  Rotate mira__fringe from 2.9213511700545176 to 7.989646492234439 from 352ms to 529ms ease smooth
+  Rotate mira__fringe from 7.989646492234439 to 2.11251673450176 from 529ms to 705ms ease smooth
+  Rotate mira__fringe from 2.11251673450176 to -10.727524497124998 from 705ms to 882ms ease smooth
+  Rotate mira__fringe from -10.727524497124998 to -21.65006100797156 from 882ms to 1058ms ease smooth
+  Rotate mira__fringe from -21.65006100797156 to -23.25366522032494 from 1058ms to 1235ms ease smooth
+  Rotate mira__fringe from -23.25366522032494 to -14.42925402764852 from 1235ms to 1411ms ease smooth
+  Rotate mira__fringe from -14.42925402764852 to -1.1565044302155751 from 1411ms to 1588ms ease smooth
+  Rotate mira__fringe from -1.1565044302155751 to 7.384898059549169 from 1588ms to 1764ms ease smooth
+  Rotate mira__fringe from 7.384898059549169 to 5.407051347904726 from 1764ms to 1941ms ease smooth
+  Rotate mira__fringe from 5.407051347904726 to -5.7221282437115555 from 1941ms to 2117ms ease smooth
+  Rotate mira__fringe from -5.7221282437115555 to -18.461185791810962 from 2117ms to 2294ms ease smooth
+  Rotate mira__fringe from -18.461185791810962 to -23.99954733371958 from 2294ms to 2470ms ease smooth
+  Rotate mira__fringe from -23.99954733371958 to -18.584258433357434 from 2470ms to 2647ms ease smooth
+  Rotate mira__fringe from -18.584258433357434 to -5.960635665811809 from 2647ms to 2823ms ease smooth
+  Rotate mira__fringe from -5.960635665811809 to 5.31718799901836 from 2823ms to 3000ms ease smooth
+  Object mira__collar image
+    Center: 0,-45
+    Parent: mira__body
+    Size: 112,42
+    Asset: Cast_04b330bff18435a14e398368c6f702f5
+  End
+  Object dev group
+    Center: 1000,351
+    Scale: 1.33
+  End
+  Object dev__leftLeg image
+    Center: -33,49
+    Parent: dev
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object dev__rightLeg image
+    Center: 33,49
+    Parent: dev
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object dev__leftShin image
+    Center: 0,60
+    Parent: dev__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object dev__rightShin image
+    Center: 0,60
+    Parent: dev__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object dev__leftFoot image
+    Center: -7,65
+    Parent: dev__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_0d152551f509bd63cbaa23913f146ef8
+  End
+  Object dev__rightFoot image
+    Center: 7,65
+    Parent: dev__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_cfb4ca6c0c293403a97bc9096a35574f
+  End
+  Object dev__torsoMotion group
+    Center: 0,0
+    Parent: dev
+  End
+  Move dev__torsoMotion from 0,0 to 0.4065995034664179,-0.8329542073967515 from 0ms to 176ms ease smooth
+  Rotate dev__torsoMotion from 0 to -0.18296977655988805 from 0ms to 176ms ease smooth
+  Move dev__torsoMotion from 0.4065995034664179,-0.8329542073967515 to 0.7991898429387745,-1.5781042202677509 from 176ms to 353ms ease smooth
+  Rotate dev__torsoMotion from -0.18296977655988805 to -0.3596354293224485 from 176ms to 353ms ease smooth
+  Move dev__torsoMotion from 0.7991898429387745,-1.5781042202677509 to 1.1642445325230535,-2.156901546871209 from 353ms to 529ms ease smooth
+  Rotate dev__torsoMotion from -0.3596354293224485 to -0.5239100396353741 from 353ms to 529ms ease smooth
+  Move dev__torsoMotion from 1.1642445325230535,-2.156901546871209 to 1.4891858121148092,-2.5083334297172435 from 529ms to 706ms ease smooth
+  Rotate dev__torsoMotion from -0.5239100396353741 to -0.6701336154516642 from 529ms to 706ms ease smooth
+  Move dev__torsoMotion from 1.4891858121148092,-2.5083334297172435 to 1.7628180072593704,-2.5953543828356196 from 706ms to 882ms ease smooth
+  Rotate dev__torsoMotion from -0.6701336154516642 to -0.7932681032667167 from 706ms to 882ms ease smooth
+  Move dev__torsoMotion from 1.7628180072593704,-2.5953543828356196 to 1.9757132700052407,-2.408791267261949 from 882ms to 1059ms ease smooth
+  Rotate dev__torsoMotion from -0.7932681032667167 to -0.8890709715023584 from 882ms to 1059ms ease smooth
+  Move dev__torsoMotion from 1.9757132700052407,-2.408791267261949 to 2.120536410260109,-1.9683102590545252 from 1059ms to 1235ms ease smooth
+  Rotate dev__torsoMotion from -0.8890709715023584 to -0.9542413846170491 from 1059ms to 1235ms ease smooth
+  Move dev__torsoMotion from 2.120536410260109,-1.9683102590545252 to 2.192297625762367,-1.3203437788507544 from 1235ms to 1412ms ease smooth
+  Rotate dev__torsoMotion from -0.9542413846170491 to -0.9865339315930652 from 1235ms to 1412ms ease smooth
+  Move dev__torsoMotion from 2.192297625762367,-1.3203437788507544 to 2.188524422994896,-0.5331959115195916 from 1412ms to 1588ms ease smooth
+  Rotate dev__torsoMotion from -0.9865339315930652 to -0.9848359903477033 from 1412ms to 1588ms ease smooth
+  Move dev__torsoMotion from 2.188524422994896,-0.5331959115195916 to 2.1093468055998597,0.31015773173498196 from 1588ms to 1765ms ease smooth
+  Rotate dev__torsoMotion from -0.9848359903477033 to -0.9492060625199369 from 1588ms to 1765ms ease smooth
+  Move dev__torsoMotion from 2.1093468055998597,0.31015773173498196 to 1.9574927951741603,1.1208167207467497 from 1765ms to 1941ms ease smooth
+  Rotate dev__torsoMotion from -0.9492060625199369 to -0.8808717578283721 from 1765ms to 1941ms ease smooth
+  Move dev__torsoMotion from 1.9574927951741603,1.1208167207467497 to 1.7381944387741097,1.8133270666491539 from 1941ms to 2118ms ease smooth
+  Rotate dev__torsoMotion from -0.8808717578283721 to -0.7821874974483494 from 1941ms to 2118ms ease smooth
+  Move dev__torsoMotion from 1.7381944387741097,1.8133270666491539 to 1.4590075415894468,2.3146891824507927 from 2118ms to 2294ms ease smooth
+  Rotate dev__torsoMotion from -0.7821874974483494 to -0.6565533937152511 from 2118ms to 2294ms ease smooth
+  Move dev__torsoMotion from 1.4590075415894468,2.3146891824507927 to 1.129551335799031,2.5720529878558116 from 2294ms to 2471ms ease smooth
+  Rotate dev__torsoMotion from -0.6565533937152511 to -0.508298101109564 from 2294ms to 2471ms ease smooth
+  Move dev__torsoMotion from 1.129551335799031,2.5720529878558116 to 0.76117705517573,2.5582889943124987 from 2471ms to 2647ms ease smooth
+  Rotate dev__torsoMotion from -0.508298101109564 to -0.3425296748290785 from 2471ms to 2647ms ease smooth
+  Move dev__torsoMotion from 0.76117705517573,2.5582889943124987 to 0.3665768345216048,2.2748481055509693 from 2647ms to 2824ms ease smooth
+  Rotate dev__torsoMotion from -0.3425296748290785 to -0.16495957553472215 from 2647ms to 2824ms ease smooth
+  Move dev__torsoMotion from 0.3665768345216048,2.2748481055509693 to -0.04065359091008541,1.7516086734810485 from 2824ms to 3000ms ease smooth
+  Rotate dev__torsoMotion from -0.16495957553472215 to 0.018294115909538437 from 2824ms to 3000ms ease smooth
+  Object dev__leftArm image
+    Center: -62,-26
+    Parent: dev__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: 20
+  End
+  Object dev__leftForearm image
+    Center: 0,60
+    Parent: dev__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: -12
+  End
+  Object dev__leftHand image
+    Center: 0,76
+    Parent: dev__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f050640716e080670e09422a606e0ac5
+  End
+  Object dev__rightArm image
+    Center: 62,-26
+    Parent: dev__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: -20
+  End
+  Rotate dev__rightArm from -20 to -82 from 0ms to 500ms ease smooth
+  Rotate dev__rightArm from -82 to -92 from 500ms to 1000ms ease smooth
+  Rotate dev__rightArm from -92 to -82 from 1000ms to 1500ms ease smooth
+  Rotate dev__rightArm from -82 to -92 from 1500ms to 2000ms ease smooth
+  Rotate dev__rightArm from -92 to -82 from 2000ms to 2500ms ease smooth
+  Rotate dev__rightArm from -82 to -20 from 2500ms to 3000ms ease smooth
+  Object dev__rightForearm image
+    Center: 0,60
+    Parent: dev__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: 12
+  End
+  Rotate dev__rightForearm from 12 to -56 from 0ms to 500ms ease smooth
+  Rotate dev__rightForearm from -56 to -99 from 500ms to 1000ms ease smooth
+  Rotate dev__rightForearm from -99 to -48 from 1000ms to 1500ms ease smooth
+  Rotate dev__rightForearm from -48 to -99 from 1500ms to 2000ms ease smooth
+  Rotate dev__rightForearm from -99 to -56 from 2000ms to 2500ms ease smooth
+  Rotate dev__rightForearm from -56 to 12 from 2500ms to 3000ms ease smooth
+  Object dev__rightHand image
+    Center: 0,76
+    Parent: dev__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_2c29b96c297dc2a74c58d0112fdff4fe
+  End
+  Object dev__body image
+    Center: 0,0
+    Parent: dev__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_c6696855083d6ce7d44d496aefad59e8
+  End
+  Object dev__head image
+    Center: 0,-49
+    Parent: dev__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_0e413f2e89450169341196e3e09e2d5c
+  End
+  Rotate dev__head from 0 to -9 from 0ms to 750ms ease smooth
+  Rotate dev__head from -9 to -5 from 750ms to 1500ms ease smooth
+  Rotate dev__head from -5 to -9 from 1500ms to 2250ms ease smooth
+  Rotate dev__head from -9 to 0 from 2250ms to 3000ms ease smooth
+  Object dev__face group
+    Center: 0,-64
+    Parent: dev__head
+    Scale: 0.62
+  End
+  Object dev__face__look1 image
+    Center: 0,20
+    Parent: dev__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+  End
+  Object dev__hat image
+    Center: 0,-119
+    Parent: dev__head
+    Size: 174,88
+    Asset: Cast_64fca695486308d20d51da4e2bff3a81
+  End
+End
+Scene scene2 from 3000ms to 6000ms
+  Background: #86CECB
+  Object uma group
+    Center: 274,360
+    Scale: 1.28
+  End
+  Object uma__leftLeg image
+    Center: -33,49
+    Parent: uma
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object uma__rightLeg image
+    Center: 33,49
+    Parent: uma
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object uma__leftShin image
+    Center: 0,60
+    Parent: uma__leftLeg
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object uma__rightShin image
+    Center: 0,60
+    Parent: uma__rightLeg
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object uma__leftFoot image
+    Center: -7,65
+    Parent: uma__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_cae1a29e68e511cd91ebc55e73e9042e
+  End
+  Object uma__rightFoot image
+    Center: 7,65
+    Parent: uma__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5d91a3cf294344e9e76a43e4264833c4
+  End
+  Object uma__torsoMotion group
+    Center: 0,0
+    Parent: uma
+  End
+  Move uma__torsoMotion from 0,0 to 0.4065995034664179,-0.8329542073967515 from 0ms to 176ms ease smooth
+  Rotate uma__torsoMotion from 0 to -0.18296977655988805 from 0ms to 176ms ease smooth
+  Move uma__torsoMotion from 0.4065995034664179,-0.8329542073967515 to 0.7991898429387745,-1.5781042202677509 from 176ms to 353ms ease smooth
+  Rotate uma__torsoMotion from -0.18296977655988805 to -0.3596354293224485 from 176ms to 353ms ease smooth
+  Move uma__torsoMotion from 0.7991898429387745,-1.5781042202677509 to 1.1642445325230535,-2.156901546871209 from 353ms to 529ms ease smooth
+  Rotate uma__torsoMotion from -0.3596354293224485 to -0.5239100396353741 from 353ms to 529ms ease smooth
+  Move uma__torsoMotion from 1.1642445325230535,-2.156901546871209 to 1.4891858121148092,-2.5083334297172435 from 529ms to 706ms ease smooth
+  Rotate uma__torsoMotion from -0.5239100396353741 to -0.6701336154516642 from 529ms to 706ms ease smooth
+  Move uma__torsoMotion from 1.4891858121148092,-2.5083334297172435 to 1.7628180072593704,-2.5953543828356196 from 706ms to 882ms ease smooth
+  Rotate uma__torsoMotion from -0.6701336154516642 to -0.7932681032667167 from 706ms to 882ms ease smooth
+  Move uma__torsoMotion from 1.7628180072593704,-2.5953543828356196 to 1.9757132700052407,-2.408791267261949 from 882ms to 1059ms ease smooth
+  Rotate uma__torsoMotion from -0.7932681032667167 to -0.8890709715023584 from 882ms to 1059ms ease smooth
+  Move uma__torsoMotion from 1.9757132700052407,-2.408791267261949 to 2.120536410260109,-1.9683102590545252 from 1059ms to 1235ms ease smooth
+  Rotate uma__torsoMotion from -0.8890709715023584 to -0.9542413846170491 from 1059ms to 1235ms ease smooth
+  Move uma__torsoMotion from 2.120536410260109,-1.9683102590545252 to 2.192297625762367,-1.3203437788507544 from 1235ms to 1412ms ease smooth
+  Rotate uma__torsoMotion from -0.9542413846170491 to -0.9865339315930652 from 1235ms to 1412ms ease smooth
+  Move uma__torsoMotion from 2.192297625762367,-1.3203437788507544 to 2.188524422994896,-0.5331959115195916 from 1412ms to 1588ms ease smooth
+  Rotate uma__torsoMotion from -0.9865339315930652 to -0.9848359903477033 from 1412ms to 1588ms ease smooth
+  Move uma__torsoMotion from 2.188524422994896,-0.5331959115195916 to 2.1093468055998597,0.31015773173498196 from 1588ms to 1765ms ease smooth
+  Rotate uma__torsoMotion from -0.9848359903477033 to -0.9492060625199369 from 1588ms to 1765ms ease smooth
+  Move uma__torsoMotion from 2.1093468055998597,0.31015773173498196 to 1.9574927951741603,1.1208167207467497 from 1765ms to 1941ms ease smooth
+  Rotate uma__torsoMotion from -0.9492060625199369 to -0.8808717578283721 from 1765ms to 1941ms ease smooth
+  Move uma__torsoMotion from 1.9574927951741603,1.1208167207467497 to 1.7381944387741097,1.8133270666491539 from 1941ms to 2118ms ease smooth
+  Rotate uma__torsoMotion from -0.8808717578283721 to -0.7821874974483494 from 1941ms to 2118ms ease smooth
+  Move uma__torsoMotion from 1.7381944387741097,1.8133270666491539 to 1.4590075415894468,2.3146891824507927 from 2118ms to 2294ms ease smooth
+  Rotate uma__torsoMotion from -0.7821874974483494 to -0.6565533937152511 from 2118ms to 2294ms ease smooth
+  Move uma__torsoMotion from 1.4590075415894468,2.3146891824507927 to 1.129551335799031,2.5720529878558116 from 2294ms to 2471ms ease smooth
+  Rotate uma__torsoMotion from -0.6565533937152511 to -0.508298101109564 from 2294ms to 2471ms ease smooth
+  Move uma__torsoMotion from 1.129551335799031,2.5720529878558116 to 0.76117705517573,2.5582889943124987 from 2471ms to 2647ms ease smooth
+  Rotate uma__torsoMotion from -0.508298101109564 to -0.3425296748290785 from 2471ms to 2647ms ease smooth
+  Move uma__torsoMotion from 0.76117705517573,2.5582889943124987 to 0.3665768345216048,2.2748481055509693 from 2647ms to 2824ms ease smooth
+  Rotate uma__torsoMotion from -0.3425296748290785 to -0.16495957553472215 from 2647ms to 2824ms ease smooth
+  Move uma__torsoMotion from 0.3665768345216048,2.2748481055509693 to -0.04065359091008541,1.7516086734810485 from 2824ms to 3000ms ease smooth
+  Rotate uma__torsoMotion from -0.16495957553472215 to 0.018294115909538437 from 2824ms to 3000ms ease smooth
+  Object uma__leftArm image
+    Center: -62,-26
+    Parent: uma__torsoMotion
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: 20
+  End
+  Object uma__leftForearm image
+    Center: 0,60
+    Parent: uma__leftArm
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: -12
+  End
+  Object uma__leftHand image
+    Center: 0,76
+    Parent: uma__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_83a156e637942ae1a8cd448f374f8ed5
+  End
+  Object uma__rightArm image
+    Center: 62,-26
+    Parent: uma__torsoMotion
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: -20
+  End
+  Object uma__rightForearm image
+    Center: 0,60
+    Parent: uma__rightArm
+    Pivot: 0,-30
+    Size: 54.72,96
+    Asset: Cast_6d5cbd52cd98166df0877e5a6c214da3
+    Rotation: 12
+  End
+  Object uma__rightHand image
+    Center: 0,76
+    Parent: uma__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f8b5c9a829fe04b9d4b5692c9c57e389
+  End
+  Object uma__body image
+    Center: 0,0
+    Parent: uma__torsoMotion
+    Pivot: 0,0
+    Size: 152.1,126
+    Asset: Cast_84b605c2fc7c36d5188e2b2c52b37a0b
+  End
+  Object uma__head image
+    Center: 0,-49
+    Parent: uma__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_d388b9ebc7157bc6fddbf55d2be52e55
+    Scale: 0.97
+  End
+  Move uma__head from 0,-49 to 0,-32 from 0ms to 600ms ease smooth
+  Rotate uma__head from 0 to -4 from 0ms to 600ms ease smooth
+  Move uma__head from 0,-32 to 0,-52 from 600ms to 1200ms ease smooth
+  Rotate uma__head from -4 to 3 from 600ms to 1200ms ease smooth
+  Move uma__head from 0,-52 to 0,-32 from 1200ms to 1800ms ease smooth
+  Rotate uma__head from 3 to -4 from 1200ms to 1800ms ease smooth
+  Move uma__head from 0,-32 to 0,-52 from 1800ms to 2400ms ease smooth
+  Rotate uma__head from -4 to 3 from 1800ms to 2400ms ease smooth
+  Move uma__head from 0,-52 to 0,-49 from 2400ms to 3000ms ease smooth
+  Rotate uma__head from 3 to 0 from 2400ms to 3000ms ease smooth
+  Object uma__face group
+    Center: 0,-64
+    Parent: uma__head
+    Scale: 0.62
+  End
+  Object uma__face__look1 image
+    Center: 0,20
+    Parent: uma__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+  End
+  Object uma__glasses image
+    Center: 0,4
+    Parent: uma__face
+    Size: 160,64
+    Asset: Cast_652feeac3ee23b33ab015d75bb3cb30e
+  End
+  Object uma__hat image
+    Center: 0,-119
+    Parent: uma__head
+    Size: 174,88
+    Asset: Cast_8ce3924179c27610904e24c84ac306f3
+  End
+  Object uma__scarf image
+    Center: -27,-43
+    Parent: uma__body
+    Pivot: 0,-21
+    Size: 26,54
+    Asset: Cast_edd1e5bacb0302208ecc4580d47318e7
+    Rotation: 19
+  End
+  Rotate uma__scarf from 19 to 25.765363093972148 from 0ms to 176ms ease smooth
+  Rotate uma__scarf from 25.765363093972148 to 27.92347617489634 from 176ms to 352ms ease smooth
+  Rotate uma__scarf from 27.92347617489634 to 23.968440411334388 from 352ms to 529ms ease smooth
+  Rotate uma__scarf from 23.968440411334388 to 16.635633596212717 from 529ms to 705ms ease smooth
+  Rotate uma__scarf from 16.635633596212717 to 10.893978335520112 from 705ms to 882ms ease smooth
+  Rotate uma__scarf from 10.893978335520112 to 10.714512372943897 from 882ms to 1058ms ease smooth
+  Rotate uma__scarf from 10.714512372943897 to 16.21884705062547 from 1058ms to 1235ms ease smooth
+  Rotate uma__scarf from 16.21884705062547 to 23.600080043968642 from 1235ms to 1411ms ease smooth
+  Rotate uma__scarf from 23.600080043968642 to 27.856473763888374 from 1411ms to 1588ms ease smooth
+  Rotate uma__scarf from 27.856473763888374 to 26.044225535656302 from 1588ms to 1764ms ease smooth
+  Rotate uma__scarf from 26.044225535656302 to 19.391367327925366 from 1764ms to 1941ms ease smooth
+  Rotate uma__scarf from 19.391367327925366 to 12.499142135405203 from 1941ms to 2117ms ease smooth
+  Rotate uma__scarf from 12.499142135405203 to 10.037921676338126 from 2117ms to 2294ms ease smooth
+  Rotate uma__scarf from 10.037921676338126 to 13.70993272936774 from 2294ms to 2470ms ease smooth
+  Rotate uma__scarf from 13.70993272936774 to 21.02691408826495 from 2470ms to 2647ms ease smooth
+  Rotate uma__scarf from 21.02691408826495 to 26.928302583214432 from 2647ms to 2823ms ease smooth
+  Rotate uma__scarf from 26.928302583214432 to 27.415146184168734 from 2823ms to 3000ms ease smooth
+  Object uma__fringe image
+    Center: 0,43
+    Parent: uma__scarf
+    Pivot: 0,-21
+    Size: 26,54
+    Asset: Cast_edd1e5bacb0302208ecc4580d47318e7
+    Rotation: -21.01464807662998
+  End
+  Rotate uma__fringe from -21.01464807662998 to -9.587040000881295 from 0ms to 176ms ease smooth
+  Rotate uma__fringe from -9.587040000881295 to 2.9213511700545176 from 176ms to 352ms ease smooth
+  Rotate uma__fringe from 2.9213511700545176 to 7.989646492234439 from 352ms to 529ms ease smooth
+  Rotate uma__fringe from 7.989646492234439 to 2.11251673450176 from 529ms to 705ms ease smooth
+  Rotate uma__fringe from 2.11251673450176 to -10.727524497124998 from 705ms to 882ms ease smooth
+  Rotate uma__fringe from -10.727524497124998 to -21.65006100797156 from 882ms to 1058ms ease smooth
+  Rotate uma__fringe from -21.65006100797156 to -23.25366522032494 from 1058ms to 1235ms ease smooth
+  Rotate uma__fringe from -23.25366522032494 to -14.42925402764852 from 1235ms to 1411ms ease smooth
+  Rotate uma__fringe from -14.42925402764852 to -1.1565044302155751 from 1411ms to 1588ms ease smooth
+  Rotate uma__fringe from -1.1565044302155751 to 7.384898059549169 from 1588ms to 1764ms ease smooth
+  Rotate uma__fringe from 7.384898059549169 to 5.407051347904726 from 1764ms to 1941ms ease smooth
+  Rotate uma__fringe from 5.407051347904726 to -5.7221282437115555 from 1941ms to 2117ms ease smooth
+  Rotate uma__fringe from -5.7221282437115555 to -18.461185791810962 from 2117ms to 2294ms ease smooth
+  Rotate uma__fringe from -18.461185791810962 to -23.99954733371958 from 2294ms to 2470ms ease smooth
+  Rotate uma__fringe from -23.99954733371958 to -18.584258433357434 from 2470ms to 2647ms ease smooth
+  Rotate uma__fringe from -18.584258433357434 to -5.960635665811809 from 2647ms to 2823ms ease smooth
+  Rotate uma__fringe from -5.960635665811809 to 5.31718799901836 from 2823ms to 3000ms ease smooth
+  Object uma__collar image
+    Center: 0,-45
+    Parent: uma__body
+    Size: 112,42
+    Asset: Cast_04b330bff18435a14e398368c6f702f5
+  End
+  Object mira group
+    Center: 640,422
+    Scale: 0.96
+  End
+  Object mira__leftLeg image
+    Center: -33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object mira__rightLeg image
+    Center: 33,49
+    Parent: mira
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object mira__leftShin image
+    Center: 0,60
+    Parent: mira__leftLeg
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object mira__rightShin image
+    Center: 0,60
+    Parent: mira__rightLeg
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object mira__leftFoot image
+    Center: -7,65
+    Parent: mira__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_0d152551f509bd63cbaa23913f146ef8
+  End
+  Object mira__rightFoot image
+    Center: 7,65
+    Parent: mira__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_cfb4ca6c0c293403a97bc9096a35574f
+  End
+  Object mira__torsoMotion group
+    Center: 0,0
+    Parent: mira
+  End
+  Move mira__torsoMotion from 0,0 to 0.4065995034664179,-0.8329542073967515 from 0ms to 176ms ease smooth
+  Rotate mira__torsoMotion from 0 to -0.18296977655988805 from 0ms to 176ms ease smooth
+  Move mira__torsoMotion from 0.4065995034664179,-0.8329542073967515 to 0.7991898429387745,-1.5781042202677509 from 176ms to 353ms ease smooth
+  Rotate mira__torsoMotion from -0.18296977655988805 to -0.3596354293224485 from 176ms to 353ms ease smooth
+  Move mira__torsoMotion from 0.7991898429387745,-1.5781042202677509 to 1.1642445325230535,-2.156901546871209 from 353ms to 529ms ease smooth
+  Rotate mira__torsoMotion from -0.3596354293224485 to -0.5239100396353741 from 353ms to 529ms ease smooth
+  Move mira__torsoMotion from 1.1642445325230535,-2.156901546871209 to 1.4891858121148092,-2.5083334297172435 from 529ms to 706ms ease smooth
+  Rotate mira__torsoMotion from -0.5239100396353741 to -0.6701336154516642 from 529ms to 706ms ease smooth
+  Move mira__torsoMotion from 1.4891858121148092,-2.5083334297172435 to 1.7628180072593704,-2.5953543828356196 from 706ms to 882ms ease smooth
+  Rotate mira__torsoMotion from -0.6701336154516642 to -0.7932681032667167 from 706ms to 882ms ease smooth
+  Move mira__torsoMotion from 1.7628180072593704,-2.5953543828356196 to 1.9757132700052407,-2.408791267261949 from 882ms to 1059ms ease smooth
+  Rotate mira__torsoMotion from -0.7932681032667167 to -0.8890709715023584 from 882ms to 1059ms ease smooth
+  Move mira__torsoMotion from 1.9757132700052407,-2.408791267261949 to 2.120536410260109,-1.9683102590545252 from 1059ms to 1235ms ease smooth
+  Rotate mira__torsoMotion from -0.8890709715023584 to -0.9542413846170491 from 1059ms to 1235ms ease smooth
+  Move mira__torsoMotion from 2.120536410260109,-1.9683102590545252 to 2.192297625762367,-1.3203437788507544 from 1235ms to 1412ms ease smooth
+  Rotate mira__torsoMotion from -0.9542413846170491 to -0.9865339315930652 from 1235ms to 1412ms ease smooth
+  Move mira__torsoMotion from 2.192297625762367,-1.3203437788507544 to 2.188524422994896,-0.5331959115195916 from 1412ms to 1588ms ease smooth
+  Rotate mira__torsoMotion from -0.9865339315930652 to -0.9848359903477033 from 1412ms to 1588ms ease smooth
+  Move mira__torsoMotion from 2.188524422994896,-0.5331959115195916 to 2.1093468055998597,0.31015773173498196 from 1588ms to 1765ms ease smooth
+  Rotate mira__torsoMotion from -0.9848359903477033 to -0.9492060625199369 from 1588ms to 1765ms ease smooth
+  Move mira__torsoMotion from 2.1093468055998597,0.31015773173498196 to 1.9574927951741603,1.1208167207467497 from 1765ms to 1941ms ease smooth
+  Rotate mira__torsoMotion from -0.9492060625199369 to -0.8808717578283721 from 1765ms to 1941ms ease smooth
+  Move mira__torsoMotion from 1.9574927951741603,1.1208167207467497 to 1.7381944387741097,1.8133270666491539 from 1941ms to 2118ms ease smooth
+  Rotate mira__torsoMotion from -0.8808717578283721 to -0.7821874974483494 from 1941ms to 2118ms ease smooth
+  Move mira__torsoMotion from 1.7381944387741097,1.8133270666491539 to 1.4590075415894468,2.3146891824507927 from 2118ms to 2294ms ease smooth
+  Rotate mira__torsoMotion from -0.7821874974483494 to -0.6565533937152511 from 2118ms to 2294ms ease smooth
+  Move mira__torsoMotion from 1.4590075415894468,2.3146891824507927 to 1.129551335799031,2.5720529878558116 from 2294ms to 2471ms ease smooth
+  Rotate mira__torsoMotion from -0.6565533937152511 to -0.508298101109564 from 2294ms to 2471ms ease smooth
+  Move mira__torsoMotion from 1.129551335799031,2.5720529878558116 to 0.76117705517573,2.5582889943124987 from 2471ms to 2647ms ease smooth
+  Rotate mira__torsoMotion from -0.508298101109564 to -0.3425296748290785 from 2471ms to 2647ms ease smooth
+  Move mira__torsoMotion from 0.76117705517573,2.5582889943124987 to 0.3665768345216048,2.2748481055509693 from 2647ms to 2824ms ease smooth
+  Rotate mira__torsoMotion from -0.3425296748290785 to -0.16495957553472215 from 2647ms to 2824ms ease smooth
+  Move mira__torsoMotion from 0.3665768345216048,2.2748481055509693 to -0.04065359091008541,1.7516086734810485 from 2824ms to 3000ms ease smooth
+  Rotate mira__torsoMotion from -0.16495957553472215 to 0.018294115909538437 from 2824ms to 3000ms ease smooth
+  Object mira__leftArm image
+    Center: -62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: 20
+  End
+  Object mira__leftForearm image
+    Center: 0,60
+    Parent: mira__leftArm
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: -12
+  End
+  Object mira__leftHand image
+    Center: 0,76
+    Parent: mira__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_5c52fea73bda4ed3a8b4006555d77b22
+  End
+  Object mira__rightArm image
+    Center: 62,-26
+    Parent: mira__torsoMotion
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: -20
+  End
+  Rotate mira__rightArm from -20 to -82 from 0ms to 500ms ease smooth
+  Rotate mira__rightArm from -82 to -92 from 500ms to 1000ms ease smooth
+  Rotate mira__rightArm from -92 to -82 from 1000ms to 1500ms ease smooth
+  Rotate mira__rightArm from -82 to -92 from 1500ms to 2000ms ease smooth
+  Rotate mira__rightArm from -92 to -82 from 2000ms to 2500ms ease smooth
+  Rotate mira__rightArm from -82 to -20 from 2500ms to 3000ms ease smooth
+  Object mira__rightForearm image
+    Center: 0,60
+    Parent: mira__rightArm
+    Pivot: 0,-30
+    Size: 42.24,96
+    Asset: Cast_394ee2f4dbf377575731a05568bbe4d7
+    Rotation: 12
+  End
+  Rotate mira__rightForearm from 12 to -56 from 0ms to 500ms ease smooth
+  Rotate mira__rightForearm from -56 to -99 from 500ms to 1000ms ease smooth
+  Rotate mira__rightForearm from -99 to -48 from 1000ms to 1500ms ease smooth
+  Rotate mira__rightForearm from -48 to -99 from 1500ms to 2000ms ease smooth
+  Rotate mira__rightForearm from -99 to -56 from 2000ms to 2500ms ease smooth
+  Rotate mira__rightForearm from -56 to 12 from 2500ms to 3000ms ease smooth
+  Object mira__rightHand image
+    Center: 0,76
+    Parent: mira__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f2641df8e9e336544eba935e0cceab66
+  End
+  Object mira__body image
+    Center: 0,0
+    Parent: mira__torsoMotion
+    Pivot: 0,0
+    Size: 113.1,126
+    Asset: Cast_ec0e2289f60c9bf75ec211aa943f7c2f
+  End
+  Object mira__head image
+    Center: 0,-49
+    Parent: mira__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_0f05acc5aa82506a1fda9929a7578d53
+    Scale: 1.19
+  End
+  Rotate mira__head from 0 to -9 from 0ms to 750ms ease smooth
+  Rotate mira__head from -9 to -5 from 750ms to 1500ms ease smooth
+  Rotate mira__head from -5 to -9 from 1500ms to 2250ms ease smooth
+  Rotate mira__head from -9 to 0 from 2250ms to 3000ms ease smooth
+  Object mira__face group
+    Center: 0,-64
+    Parent: mira__head
+    Scale: 0.62
+  End
+  Object mira__face__look1 image
+    Center: 0,20
+    Parent: mira__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+  End
+  Object mira__hat image
+    Center: 0,-119
+    Parent: mira__head
+    Size: 174,88
+    Asset: Cast_64fca695486308d20d51da4e2bff3a81
+  End
+  Object dev group
+    Center: 1000,351
+    Scale: 1.33
+  End
+  Object dev__leftLeg image
+    Center: -33,49
+    Parent: dev
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object dev__rightLeg image
+    Center: 33,49
+    Parent: dev
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object dev__leftShin image
+    Center: 0,60
+    Parent: dev__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object dev__rightShin image
+    Center: 0,60
+    Parent: dev__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object dev__leftFoot image
+    Center: -7,65
+    Parent: dev__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_cae1a29e68e511cd91ebc55e73e9042e
+  End
+  Object dev__rightFoot image
+    Center: 7,65
+    Parent: dev__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5d91a3cf294344e9e76a43e4264833c4
+  End
+  Object dev__torsoMotion group
+    Center: 0,0
+    Parent: dev
+  End
+  Move dev__torsoMotion from 0,0 to 0.4065995034664179,-0.8329542073967515 from 0ms to 176ms ease smooth
+  Rotate dev__torsoMotion from 0 to -0.18296977655988805 from 0ms to 176ms ease smooth
+  Move dev__torsoMotion from 0.4065995034664179,-0.8329542073967515 to 0.7991898429387745,-1.5781042202677509 from 176ms to 353ms ease smooth
+  Rotate dev__torsoMotion from -0.18296977655988805 to -0.3596354293224485 from 176ms to 353ms ease smooth
+  Move dev__torsoMotion from 0.7991898429387745,-1.5781042202677509 to 1.1642445325230535,-2.156901546871209 from 353ms to 529ms ease smooth
+  Rotate dev__torsoMotion from -0.3596354293224485 to -0.5239100396353741 from 353ms to 529ms ease smooth
+  Move dev__torsoMotion from 1.1642445325230535,-2.156901546871209 to 1.4891858121148092,-2.5083334297172435 from 529ms to 706ms ease smooth
+  Rotate dev__torsoMotion from -0.5239100396353741 to -0.6701336154516642 from 529ms to 706ms ease smooth
+  Move dev__torsoMotion from 1.4891858121148092,-2.5083334297172435 to 1.7628180072593704,-2.5953543828356196 from 706ms to 882ms ease smooth
+  Rotate dev__torsoMotion from -0.6701336154516642 to -0.7932681032667167 from 706ms to 882ms ease smooth
+  Move dev__torsoMotion from 1.7628180072593704,-2.5953543828356196 to 1.9757132700052407,-2.408791267261949 from 882ms to 1059ms ease smooth
+  Rotate dev__torsoMotion from -0.7932681032667167 to -0.8890709715023584 from 882ms to 1059ms ease smooth
+  Move dev__torsoMotion from 1.9757132700052407,-2.408791267261949 to 2.120536410260109,-1.9683102590545252 from 1059ms to 1235ms ease smooth
+  Rotate dev__torsoMotion from -0.8890709715023584 to -0.9542413846170491 from 1059ms to 1235ms ease smooth
+  Move dev__torsoMotion from 2.120536410260109,-1.9683102590545252 to 2.192297625762367,-1.3203437788507544 from 1235ms to 1412ms ease smooth
+  Rotate dev__torsoMotion from -0.9542413846170491 to -0.9865339315930652 from 1235ms to 1412ms ease smooth
+  Move dev__torsoMotion from 2.192297625762367,-1.3203437788507544 to 2.188524422994896,-0.5331959115195916 from 1412ms to 1588ms ease smooth
+  Rotate dev__torsoMotion from -0.9865339315930652 to -0.9848359903477033 from 1412ms to 1588ms ease smooth
+  Move dev__torsoMotion from 2.188524422994896,-0.5331959115195916 to 2.1093468055998597,0.31015773173498196 from 1588ms to 1765ms ease smooth
+  Rotate dev__torsoMotion from -0.9848359903477033 to -0.9492060625199369 from 1588ms to 1765ms ease smooth
+  Move dev__torsoMotion from 2.1093468055998597,0.31015773173498196 to 1.9574927951741603,1.1208167207467497 from 1765ms to 1941ms ease smooth
+  Rotate dev__torsoMotion from -0.9492060625199369 to -0.8808717578283721 from 1765ms to 1941ms ease smooth
+  Move dev__torsoMotion from 1.9574927951741603,1.1208167207467497 to 1.7381944387741097,1.8133270666491539 from 1941ms to 2118ms ease smooth
+  Rotate dev__torsoMotion from -0.8808717578283721 to -0.7821874974483494 from 1941ms to 2118ms ease smooth
+  Move dev__torsoMotion from 1.7381944387741097,1.8133270666491539 to 1.4590075415894468,2.3146891824507927 from 2118ms to 2294ms ease smooth
+  Rotate dev__torsoMotion from -0.7821874974483494 to -0.6565533937152511 from 2118ms to 2294ms ease smooth
+  Move dev__torsoMotion from 1.4590075415894468,2.3146891824507927 to 1.129551335799031,2.5720529878558116 from 2294ms to 2471ms ease smooth
+  Rotate dev__torsoMotion from -0.6565533937152511 to -0.508298101109564 from 2294ms to 2471ms ease smooth
+  Move dev__torsoMotion from 1.129551335799031,2.5720529878558116 to 0.76117705517573,2.5582889943124987 from 2471ms to 2647ms ease smooth
+  Rotate dev__torsoMotion from -0.508298101109564 to -0.3425296748290785 from 2471ms to 2647ms ease smooth
+  Move dev__torsoMotion from 0.76117705517573,2.5582889943124987 to 0.3665768345216048,2.2748481055509693 from 2647ms to 2824ms ease smooth
+  Rotate dev__torsoMotion from -0.3425296748290785 to -0.16495957553472215 from 2647ms to 2824ms ease smooth
+  Move dev__torsoMotion from 0.3665768345216048,2.2748481055509693 to -0.04065359091008541,1.7516086734810485 from 2824ms to 3000ms ease smooth
+  Rotate dev__torsoMotion from -0.16495957553472215 to 0.018294115909538437 from 2824ms to 3000ms ease smooth
+  Object dev__leftArm image
+    Center: -62,-26
+    Parent: dev__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: 20
+  End
+  Object dev__leftForearm image
+    Center: 0,60
+    Parent: dev__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: -12
+  End
+  Object dev__leftHand image
+    Center: 0,76
+    Parent: dev__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_f050640716e080670e09422a606e0ac5
+  End
+  Object dev__rightArm image
+    Center: 62,-26
+    Parent: dev__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: -20
+  End
+  Object dev__rightForearm image
+    Center: 0,60
+    Parent: dev__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_0e4163b33685a490c58484f950d20760
+    Rotation: 12
+  End
+  Object dev__rightHand image
+    Center: 0,76
+    Parent: dev__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_2c29b96c297dc2a74c58d0112fdff4fe
+  End
+  Object dev__body image
+    Center: 0,0
+    Parent: dev__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_030b216acfa409ab76ba2a115aae4490
+  End
+  Object dev__head image
+    Center: 0,-49
+    Parent: dev__torsoMotion
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_0e413f2e89450169341196e3e09e2d5c
+  End
+  Move dev__head from 0,-49 to 0,-32 from 0ms to 600ms ease smooth
+  Rotate dev__head from 0 to -4 from 0ms to 600ms ease smooth
+  Move dev__head from 0,-32 to 0,-52 from 600ms to 1200ms ease smooth
+  Rotate dev__head from -4 to 3 from 600ms to 1200ms ease smooth
+  Move dev__head from 0,-52 to 0,-32 from 1200ms to 1800ms ease smooth
+  Rotate dev__head from 3 to -4 from 1200ms to 1800ms ease smooth
+  Move dev__head from 0,-32 to 0,-52 from 1800ms to 2400ms ease smooth
+  Rotate dev__head from -4 to 3 from 1800ms to 2400ms ease smooth
+  Move dev__head from 0,-52 to 0,-49 from 2400ms to 3000ms ease smooth
+  Rotate dev__head from 3 to 0 from 2400ms to 3000ms ease smooth
+  Object dev__face group
+    Center: 0,-64
+    Parent: dev__head
+    Scale: 0.62
+  End
+  Object dev__face__look1 image
+    Center: 0,20
+    Parent: dev__face
+    Pivot: 0,0
+    Size: 160,120
+    Asset: Cast_77f60b3cf5f58f9be6c92a0e83ed7c19
+  End
+  Object dev__hat image
+    Center: 0,-119
+    Parent: dev__head
+    Size: 174,88
+    Asset: Cast_72691e4f08be56f43625416d13174e9d
+  End
+End

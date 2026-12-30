@@ -39,6 +39,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[serde(deny_unknown_fields)]
 struct Story {
     #[serde(default)]
+    wardrobes: Vec<rig::human::Wardrobe>,
+    #[serde(default)]
     styles: Vec<props::Style>,
     #[serde(skip)]
     processed: BTreeSet<String>,
@@ -134,6 +136,7 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    wardrobe: Option<String>,
     prop: Option<props::Kind>,
     style: Option<String>,
     floors: Option<u8>,
@@ -639,6 +642,7 @@ fn source(
         "invalid canvas size"
     );
     ensure!((1..=240).contains(&fps), "fps must be 1 to 240");
+    rig::human::prepare(story)?;
     match (story.input_scenes.take(), story.screenplay.take()) {
         (Some(scenes), None) => story.scenes = scenes,
         (None, Some(script)) => screenplay::plan(story, script, size, voices, load)?,

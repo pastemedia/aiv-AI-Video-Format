@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.29
+
+Adds reusable wardrobes, age and build presets, waves, braids, buzz cuts,
+sweaters, tunics, blazers, hats and earrings. Includes Parade in Studio
+and accepts RC28 projects.
+
 ## 1.0.0-rc.28
 
 Adds twelve procedural SVG props, reusable styles and seeded streets.

@@ -339,3 +339,87 @@ fn invalid_props_are_rejected() {
         assert!(compile(v).is_err());
     }
 }
+
+#[test]
+fn wardrobe_keeps_identity_and_follows_the_head() {
+    let mut v: Value = serde_json::from_str(include_str!("../../../examples/parade.json")).unwrap();
+    let initial = v["scenes"][0].clone();
+    v["scenes"].as_array_mut().unwrap().push(initial);
+    let p = compile(v).unwrap();
+    let assets = |id: &str| {
+        p.source
+            .split(&format!("Object {id} image"))
+            .skip(1)
+            .map(|part| {
+                part.split_once("Asset: ")
+                    .unwrap()
+                    .1
+                    .lines()
+                    .next()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect::<Vec<_>>()
+    };
+    for id in ["mira__head", "uma__head", "dev__head", "uma__glasses"] {
+        let a = assets(id);
+        assert_eq!(a.len(), 3);
+        assert_eq!(a[0], a[1]);
+        assert_eq!(a[0], a[2]);
+    }
+    for id in ["mira__hat", "uma__body", "dev__hat"] {
+        let a = assets(id);
+        assert_ne!(a[0], a[1]);
+        assert_eq!(a[0], a[2]);
+    }
+    assert!(
+        p.source
+            .contains("Object mira__hat image\n    Center: 0,-119\n    Parent: mira__head")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("parade.aiv");
+    std::fs::write(&file, p.encode().unwrap()).unwrap();
+    let reopened = open(&file).unwrap();
+    for t in [4., 1., 7.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [240, 135]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&reopened).data());
+    }
+}
+#[test]
+fn screenplay_keeps_wardrobe_after_change() {
+    let mut v = json!({"title":"Test","illustration":"coastal","wardrobes":[{"id":"winter","outfit":"sweater","hat":"beanie","shirt":"{{accent}}"}],"screenplay":{"lines":[{"change":"Ava","wardrobe":"winter"},"Ava: Here!"]}});
+    let p = compile(v.clone()).unwrap();
+    assert_eq!(p.source.matches("Object actor_0__hat image").count(), 2);
+    v["screenplay"]["lines"][0]["outfit"] = json!("tee");
+    assert!(compile(v).is_err());
+}
+#[test]
+fn reject_invalid_wardrobes_and_styles() {
+    let base: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-wardrobe.json")).unwrap();
+    for human in [
+        json!({"age":"young"}),
+        json!({"build":"short"}),
+        json!({"hat":"crown"}),
+        json!({"hatColor":"#FF4433"}),
+        json!({"hat":"cap","headwear":"art"}),
+        json!({"earrings":"url(x)"}),
+        json!({"wardrobe":"missing"}),
+    ] {
+        let mut v = base.clone();
+        v["characters"][0]["human"] = human;
+        assert!(compile(v).is_err());
+    }
+    for w in [
+        json!({"id":"extra","outfit":"tee","pants":"bad"}),
+        json!({"id":"winter","outfit":"tee"}),
+        json!({"id":"extra","outfit":"tee","hatColor":"#FFFFFF"}),
+    ] {
+        let mut v = base.clone();
+        v["wardrobes"].as_array_mut().unwrap().push(w);
+        assert!(compile(v).is_err());
+    }
+    let mut v = base;
+    v["scenes"][0]["layers"][0] = json!({"kind":"character","wardrobe":"winter"});
+    assert!(compile(v).is_err());
+}

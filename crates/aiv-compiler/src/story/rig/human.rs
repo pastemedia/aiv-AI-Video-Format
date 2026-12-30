@@ -2,6 +2,9 @@
 use super::*;
 use acting::Gesture;
 mod art;
+mod wardrobe;
+use wardrobe::{Age, Build, Hat};
+pub(in crate::story) use wardrobe::{Wardrobe, prepare};
 
 pub(in crate::story) type Artwork = std::collections::BTreeMap<String, String>;
 #[derive(Clone, Deserialize, Default)]
@@ -15,6 +18,9 @@ enum Hair {
     Puffs,
     Quiff,
     Ponytail,
+    Braids,
+    Waves,
+    Buzz,
 }
 #[derive(Clone, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -25,12 +31,21 @@ pub(in crate::story) enum Outfit {
     Hoodie,
     Sailor,
     Overalls,
+    Blazer,
+    Sweater,
+    Tunic,
 }
 #[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub(in crate::story) struct Style {
-    head_scale: f64,
-    torso_width: f64,
+    head_scale: Option<f64>,
+    torso_width: Option<f64>,
+    age: Age,
+    build: Build,
+    wardrobe: Option<String>,
+    hat: Option<Hat>,
+    hat_color: Option<String>,
+    earrings: Option<String>,
     headwear: Option<String>,
     #[serde(skip)]
     palette: Option<illustration::Palette>,
@@ -50,8 +65,14 @@ pub(in crate::story) struct Style {
 impl Default for Style {
     fn default() -> Self {
         Self {
-            head_scale: 1.,
-            torso_width: 1.,
+            head_scale: None,
+            torso_width: None,
+            age: Age::Adult,
+            build: Build::Regular,
+            wardrobe: None,
+            hat: None,
+            hat_color: None,
+            earrings: None,
             headwear: None,
             palette: None,
             glasses: None,
@@ -96,6 +117,8 @@ impl Style {
             &mut self.pants,
         ]
         .into_iter()
+        .chain(self.hat_color.iter_mut())
+        .chain(self.earrings.iter_mut())
         .chain(self.glasses.iter_mut())
         .chain(self.scarf.iter_mut())
         .chain(self.cape.iter_mut())
@@ -105,15 +128,30 @@ impl Style {
     }
     pub(in crate::story) fn validate(&self) -> Result<()> {
         ensure!((0.0..=1.).contains(&self.wind), "wind must be 0 to 1");
-        for c in self.glasses.iter().chain(&self.scarf).chain(&self.cape) {
+        ensure!(
+            self.hat.is_none() || self.headwear.is_none(),
+            "choose hat or headwear"
+        );
+        ensure!(
+            self.hat.is_some() || self.hat_color.is_none(),
+            "hatColor needs hat"
+        );
+        for c in self
+            .earrings
+            .iter()
+            .chain(&self.hat_color)
+            .chain(&self.glasses)
+            .chain(&self.scarf)
+            .chain(&self.cape)
+        {
             color(c)?;
         }
         ensure!(
-            (0.8..=1.25).contains(&self.head_scale),
+            (0.8..=1.25).contains(&self.head_scale()),
             "headScale must be 0.8–1.25"
         );
         ensure!(
-            (0.85..=1.2).contains(&self.torso_width),
+            (0.85..=1.2).contains(&self.torso_width()),
             "torsoWidth must be 0.85–1.2"
         );
         for id in self.badge.iter().chain(&self.headwear) {
@@ -180,6 +218,15 @@ pub(super) fn dress(
         let left = id.starts_with("left");
         let side = if left { "left" } else { "right" };
         let sign = if left { -1. } else { 1. };
+        if (id.ends_with("Arm") || id.ends_with("Forearm") || id.ends_with("Leg"))
+            && let Some(size) = &mut p.size
+        {
+            size[0] *= match style.build {
+                Build::Regular => 1.,
+                Build::Slim => 0.88,
+                Build::Broad => 1.14,
+            };
+        }
         match id.as_str() {
             "face" => {
                 p.human_face = true;
@@ -187,14 +234,14 @@ pub(super) fn dress(
             }
             "head" => {
                 p.size = Some([156., 156.]);
-                if style.head_scale != 1. {
-                    p.scale = Some(style.head_scale);
+                if style.head_scale() != 1. {
+                    p.scale = Some(style.head_scale());
                 }
                 p.pivot = Some([0., 64.]);
                 paint(p, "160 160", art::head(style), artwork);
             }
             "body" => {
-                p.size = Some([130. * style.torso_width, 126.]);
+                p.size = Some([130. * style.torso_width(), 126.]);
                 paint(p, "130 126", art::body(style), artwork)
             }
             "leftArm" | "rightArm" => paint(p, "48 96", art::limb(&style.shirt, false), artwork),
@@ -394,7 +441,7 @@ fn accessories(style: &Style, duration: u64, extra: &mut Vec<Layer>, artwork: &m
                 ["cape", "hem"],
                 "body",
                 [-14., -44.],
-                144. * style.torso_width,
+                144. * style.torso_width(),
                 110.,
                 color,
             )
@@ -459,13 +506,28 @@ fn accessories(style: &Style, duration: u64, extra: &mut Vec<Layer>, artwork: &m
         );
         extra.push(glasses);
     }
+    if let Some(hat) = style.hat {
+        let mut cap = item("hat", "head", [0., -119.], [174., 88.]);
+        paint(
+            &mut cap,
+            "174 88",
+            art::hat(hat, style.hat_color.as_ref().unwrap_or(&style.shirt)),
+            artwork,
+        );
+        extra.push(cap);
+    }
     if let Some(alias) = &style.headwear {
         let mut hat = item("headwear", "head", [0., -129.], [180., 90.]);
         hat.asset = Some(alias.clone());
         extra.push(hat);
     }
     if let Some(alias) = &style.badge {
-        let mut badge = item("badge", "body", [28. * style.torso_width, -4.], [28., 28.]);
+        let mut badge = item(
+            "badge",
+            "body",
+            [28. * style.torso_width(), -4.],
+            [28., 28.],
+        );
         badge.asset = Some(alias.clone());
         extra.push(badge);
     }

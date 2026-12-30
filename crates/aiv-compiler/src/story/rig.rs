@@ -330,6 +330,17 @@ impl Writer<'_> {
         Ok(())
     }
     fn item(&mut self, mut l: Layer, id: &str, copy: u32, scope: Scope) -> Result<()> {
+        if l.wardrobe.is_some() {
+            ensure!(
+                l.kind == "character"
+                    && self
+                        .story
+                        .characters
+                        .iter()
+                        .any(|c| Some(&c.id) == l.character.as_ref() && c.human.is_some()),
+                "wardrobe requires a human character"
+            );
+        }
         ensure!(
             l.action.is_none() || l.kind == "character",
             "action requires character"
@@ -490,6 +501,15 @@ impl Writer<'_> {
                             .find(|c| &c.id == key)
                             .with_context(|| format!("unknown character {key}"))?;
                         if let Some(style) = &skin.human {
+                            let mut dressed;
+                            let style = if let Some(key) = &l.wardrobe {
+                                dressed = style.clone();
+                                dressed.wear(&self.story.wardrobes, key)?;
+                                dressed.validate()?;
+                                &dressed
+                            } else {
+                                style
+                            };
                             human::dress(
                                 style,
                                 &l,

@@ -136,7 +136,10 @@
                   "bun",
                   "puffs",
                   "quiff",
-                  "ponytail"
+                  "ponytail",
+                  "waves",
+                  "braids",
+                  "buzz"
                 ]
               },
               "outfit": {
@@ -145,7 +148,10 @@
                   "jacket",
                   "hoodie",
                   "sailor",
-                  "overalls"
+                  "overalls",
+                  "blazer",
+                  "sweater",
+                  "tunic"
                 ]
               },
               "glasses": {
@@ -182,7 +188,51 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1
+              },
+              "age": {
+                "enum": [
+                  "child",
+                  "adult",
+                  "senior"
+                ]
+              },
+              "build": {
+                "enum": [
+                  "slim",
+                  "regular",
+                  "broad"
+                ]
+              },
+              "hat": {
+                "enum": [
+                  "cap",
+                  "beanie",
+                  "beret"
+                ]
+              },
+              "hatColor": {
+                "type": "string",
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+              },
+              "earrings": {
+                "type": "string",
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+              },
+              "wardrobe": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
               }
+            },
+            "not": {
+              "required": [
+                "hat",
+                "headwear"
+              ]
+            },
+            "dependentRequired": {
+              "hatColor": [
+                "hat"
+              ]
             }
           }
         },
@@ -1112,6 +1162,72 @@
           }
         }
       }
+    },
+    "wardrobes": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "outfit"
+        ],
+        "dependentRequired": {
+          "hatColor": [
+            "hat"
+          ]
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "outfit": {
+            "enum": [
+              "tee",
+              "jacket",
+              "hoodie",
+              "sailor",
+              "overalls",
+              "blazer",
+              "sweater",
+              "tunic"
+            ]
+          },
+          "shirt": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+          },
+          "shoes": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+          },
+          "pants": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+          },
+          "hat": {
+            "enum": [
+              "cap",
+              "beanie",
+              "beret"
+            ]
+          },
+          "hatColor": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+          },
+          "cape": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+          },
+          "scarf": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -1794,6 +1910,10 @@
         },
         "lit": {
           "type": "boolean"
+        },
+        "wardrobe": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
         }
       },
       "oneOf": [
@@ -2661,6 +2781,23 @@
                   "tower",
                   "lamp"
                 ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "wardrobe"
+            ]
+          },
+          "then": {
+            "required": [
+              "character"
+            ],
+            "properties": {
+              "kind": {
+                "const": "character"
               }
             }
           }
@@ -3838,8 +3975,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "change",
-            "outfit"
+            "change"
           ],
           "properties": {
             "change": {
@@ -3854,17 +3990,36 @@
             "outfit": {
               "enum": [
                 "tee",
-                "hoodie",
                 "jacket",
+                "hoodie",
                 "sailor",
-                "overalls"
+                "overalls",
+                "blazer",
+                "sweater",
+                "tunic"
               ]
             },
             "shirt": {
               "type": "string",
               "pattern": "^#[A-Fa-f0-9]{6}$"
+            },
+            "wardrobe": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
             }
-          }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "outfit"
+              ]
+            },
+            {
+              "required": [
+                "wardrobe"
+              ]
+            }
+          ]
         },
         {
           "type": "object",

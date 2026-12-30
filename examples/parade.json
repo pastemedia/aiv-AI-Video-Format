@@ -1,0 +1,26 @@
+{
+  "title":"Parade",
+  "fps":24,
+  "wardrobes":[
+    {"id":"club","outfit":"blazer","shirt":"#375397","shoes":"#542E44","hat":"beret","hatColor":"#D34150"},
+    {"id":"winter","outfit":"sweater","shirt":"#B83F4F","hat":"beanie","hatColor":"#DE6436","scarf":"#FFB936"},
+    {"id":"team","outfit":"tunic","shirt":"#148787","hat":"cap","hatColor":"#255678","shoes":"#FFBC42"}
+  ],
+  "characters":[
+    {"id":"Uma","human":{"age":"senior","build":"broad","hair":"waves","hairColor":"#E5E0D2","skin":"#A55A3C","glasses":"#472536","earrings":"#FFC03B","wardrobe":"club"}},
+    {"id":"Mira","human":{"age":"child","build":"slim","hair":"braids","skin":"#F7AD75","wardrobe":"winter"}},
+    {"id":"Dev","human":{"hair":"buzz","skin":"#CE764C","wardrobe":"team"}}
+  ],
+  "scenes":[
+    {"duration":3,"background":"#FDD995","layers":[
+      {"kind":"character","id":"uma","character":"Uma","center":[274,360],"scale":1.28,"natural":true,"action":"wave","expression":"happy"},
+      {"kind":"character","id":"mira","character":"Mira","center":[640,422],"scale":0.96,"natural":true,"action":"nod","expression":"happy"},
+      {"kind":"character","id":"dev","character":"Dev","center":[1000,351],"scale":1.33,"natural":true,"action":"wave","expression":"happy"}
+    ]},
+    {"duration":3,"background":"#86CECB","layers":[
+      {"kind":"character","id":"uma","character":"Uma","wardrobe":"winter","center":[274,360],"scale":1.28,"natural":true,"action":"nod","expression":"happy"},
+      {"kind":"character","id":"mira","character":"Mira","wardrobe":"team","center":[640,422],"scale":0.96,"natural":true,"action":"wave","expression":"happy"},
+      {"kind":"character","id":"dev","character":"Dev","wardrobe":"club","center":[1000,351],"scale":1.33,"natural":true,"action":"nod","expression":"happy"}
+    ]}
+  ]
+}

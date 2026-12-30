@@ -1,0 +1,8 @@
+{
+  "title":"Cold morning",
+  "wardrobes":[{"id":"winter","outfit":"sweater","shirt":"#A94146","hat":"beanie","scarf":"#FFD969"}],
+  "characters":[{"id":"Mira","human":{"hair":"braids","age":"child","wardrobe":"winter"}}],
+  "scenes":[{"duration":3,"background":"#8ECCDE","layers":[
+    {"kind":"character","character":"Mira","action":"wave","expression":"happy"}
+  ]}]
+}

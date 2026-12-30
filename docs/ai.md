@@ -4,6 +4,42 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Wardrobes and character identity
+
+Define a character once and reuse its ID. To change clothes without
+redrawing the face, use a named wardrobe. Here Mira wears her default
+sweater in the first shot and a team uniform in the second.
+
+```json
+{
+  "title":"Match day",
+  "wardrobes":[{"id":"team","outfit":"tunic","hat":"cap","shirt":"#187C85"}],
+  "characters":[{"id":"Mira","human":{"age":"child","hair":"braids","outfit":"sweater"}}],
+  "scenes":[
+    {"duration":2,"layers":[{"kind":"character","character":"Mira","action":"wave"}]},
+    {"duration":2,"layers":[{"kind":"character","character":"Mira","wardrobe":"team","action":"nod"}]}
+  ]
+}
+```
+
+Give each wardrobe a unique `id` and an `outfit`. Define up to 64.
+The wardrobe replaces the outfit, hat, scarf and cape together. Omitted
+shirt, pants and shoe colors keep their previous values. Use `hatColor`
+with a hat or let it match the shirt. Wardrobe colors accept illustration
+palette tokens. Custom `headwear` cannot share a head with a built-in hat.
+
+- Inside `human`, a wardrobe sets the default clothes.
+- On a character layer, a wardrobe overrides those clothes for that instance.
+- In a screenplay, `{"change":"Mira","wardrobe":"team"}` keeps the new look
+  in later shots. Supply either wardrobe or outfit. Optional shirt wins.
+
+Age changes the face and head size. Children have rosy cheeks and a
+1.19 head scale. Seniors have silver temples, smile lines and a 0.97
+head scale. Build adjusts torso and limb widths while keeping joints
+in place. Slim and broad use torso widths of 0.87 and 1.17. Explicit
+`headScale` and `torsoWidth` override preset dimensions. Set layer
+`scale` separately for height. See [Parade](../examples/parade.json).
+
 ## Props and streets
 
 Ask a model to place objects by name. This example works offline with no
@@ -669,7 +705,7 @@ infers the cast, including recipients. Actors must be onstage.
 
 | Cue | Result | Default seconds |
 | --- | --- | --- |
-| `{"change":"Ava","outfit":"jacket","shirt":"#1497A1"}` | Cut to a human in a new outfit. Choose tee, jacket, hoodie, sailor or overalls. Optional shirt color persists with the outfit. | 1.2 |
+| `{"change":"Ava","outfit":"jacket","shirt":"#1497A1"}` | Cut to a human in a new outfit. Choose tee, jacket, hoodie, sailor, overalls, sweater, tunic or blazer. Optional shirt color persists with the outfit. | 1.2 |
 | `{"drive":"Ava","vehicle":"truck"}` | Show an empty-handed driver crossing left to right in a car or truck. | 3 |
 | `{"pick":"Ava","prop":"parcel"}` | Introduce a prop on the actor's stand or pick it up again there. | 1.4 |
 | `{"give":"Ava","prop":"parcel","to":"Bo"}` | Stage the actors within reach. Both wrists meet the object halfway through the shot. | 2 |
@@ -1471,11 +1507,15 @@ dialogue or carry. The same definition can appear many times.
 
 | Field | Choices |
 |---|---|
-| hair | crop, bob, curls, bun, puffs, quiff, ponytail |
+| hair | crop, bob, curls, bun, puffs, quiff, ponytail, braids, waves, buzz |
+| age | child, adult (default), senior |
+| build | slim, regular (default), broad |
+| hat | cap, beanie, beret |
+| earrings, hatColor | Six-digit hex colors or palette tokens |
 | headScale | 0.8 to 1.25, default 1 |
 | torsoWidth | 0.85 to 1.2, default 1 |
 | headwear | Art ID for a 180 × 90 image |
-| outfit | tee, jacket, hoodie, sailor, overalls |
+| outfit | tee, jacket, hoodie, sailor, overalls, sweater, tunic, blazer |
 | skin, hairColor, shirt, pants, shoes | Six-digit hex colors such as #ED8557 |
 | gesture | Right hand, relaxed, open, fist, point, peace or thumbs |
 | leftGesture | Left hand, same choices |

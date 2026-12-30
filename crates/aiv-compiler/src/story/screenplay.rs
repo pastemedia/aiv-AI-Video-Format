@@ -88,7 +88,8 @@ enum Cue {
     },
     Change {
         change: String,
-        outfit: rig::human::Outfit,
+        outfit: Option<rig::human::Outfit>,
+        wardrobe: Option<String>,
         shirt: Option<String>,
         duration: Option<f64>,
     },

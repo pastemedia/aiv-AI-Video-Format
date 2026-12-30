@@ -183,14 +183,23 @@ impl Stage {
                 .any(|v| matches!(v,Location::Hand(b,_) if *b==a))
         };
         match cue {
-            Cue::Change { outfit, shirt, .. } => {
+            Cue::Change {
+                outfit,
+                wardrobe,
+                shirt,
+                ..
+            } => {
                 let mut style = story
                     .characters
                     .iter()
                     .find(|c| c.id == self.wardrobe[i])
                     .and_then(|c| c.human.clone())
                     .context("costumes require a human character")?;
-                style.outfit = outfit.clone();
+                match (outfit, wardrobe) {
+                    (Some(outfit), None) => style.outfit = outfit.clone(),
+                    (None, Some(key)) => style.wear(&story.wardrobes, key)?,
+                    _ => bail!("change needs exactly one of outfit or wardrobe"),
+                }
                 if let Some(c) = shirt {
                     style.shirt = color(c)?.into()
                 }

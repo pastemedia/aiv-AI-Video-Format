@@ -154,6 +154,16 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Dress a cast across shots
+
+Choose **AI story → Wardrobe demo** in Studio. Parade follows three
+characters as they swap outfits. Each keeps their own face and build.
+
+[Watch Parade](examples/output/parade.mp4) · [AIV](examples/output/parade.aiv) ·
+[Storyboard](examples/parade.json) · [Wardrobe guide](docs/ai.md#wardrobes-and-character-identity)
+
+![Three characters in a blazer, sweater and tunic](examples/output/parade.png)
+
 ## Build a street from JSON
 
 Choose **AI story → Props demo** in Studio. Avenue builds the shops,
@@ -301,7 +311,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 28** is available for testing. The format is
+**Desktop 1.0 release candidate 29** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -441,5 +451,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC28 reads the 0.1 through 0.5 samples and RC1–RC27 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC29 reads the 0.1 through 0.5 samples and RC1–RC28 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.
