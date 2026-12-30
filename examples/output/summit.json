@@ -1,0 +1,143 @@
+{
+  "characters": [
+    {
+      "id": "Rae",
+      "profile": "artist"
+    },
+    {
+      "id": "Sol",
+      "profile": "guide"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_forest_day",
+      "landscape": "forest",
+      "seed": 17,
+      "time": "day"
+    },
+    {
+      "id": "setting_mountains_sunset",
+      "landscape": "mountains",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_mountains_night",
+      "landscape": "mountains",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "profiles": {
+    "artist": {
+      "earrings": "#FFD357",
+      "features": {
+        "freckles": true,
+        "iris": "#29716B"
+      },
+      "hair": "puffs",
+      "hairColor": "#341F35",
+      "outfit": "overalls",
+      "shirt": "#197D7C",
+      "skin": "#BC7048"
+    },
+    "guide": {
+      "features": {
+        "iris": "#743937"
+      },
+      "glasses": "#172748",
+      "hair": "quiff",
+      "hairColor": "#572839",
+      "shirt": "#B44843",
+      "skin": "#FFB683"
+    }
+  },
+  "scenes": [
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 5.82,
+      "environment": "setting_forest_day",
+      "sequence": {
+        "actions": [
+          "meet",
+          {
+            "emotion": "curious",
+            "speaker": "Rae",
+            "text": "Race you to the top?"
+          },
+          {
+            "emotion": "happy",
+            "gesture": "explain",
+            "speaker": "Sol",
+            "text": "Only if we share the view."
+          }
+        ],
+        "cast": [
+          "Rae",
+          "Sol"
+        ]
+      }
+    },
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 3.19,
+      "environment": "setting_mountains_sunset",
+      "sequence": {
+        "actions": [
+          {
+            "emotion": "surprised",
+            "speaker": "Rae",
+            "text": "We made it!"
+          },
+          {
+            "emotion": "happy",
+            "gesture": "quiet",
+            "speaker": "Sol",
+            "text": "Look at that sky."
+          }
+        ],
+        "continue": true,
+        "costumes": {
+          "Rae": "winter",
+          "Sol": "trail"
+        }
+      }
+    },
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 1.6,
+      "environment": "setting_mountains_night",
+      "sequence": {
+        "actions": [
+          "react"
+        ],
+        "continue": true
+      }
+    }
+  ],
+  "title": "Summit",
+  "wardrobes": [
+    {
+      "hat": "beanie",
+      "hatColor": "#E34D5E",
+      "id": "winter",
+      "outfit": "sweater",
+      "scarf": "#FFBE37",
+      "shirt": "#7351AF"
+    },
+    {
+      "id": "trail",
+      "outfit": "jacket",
+      "scarf": "#F05C32",
+      "shirt": "#127E93"
+    }
+  ]
+}

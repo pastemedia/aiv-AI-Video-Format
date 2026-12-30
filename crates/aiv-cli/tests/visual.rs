@@ -947,3 +947,73 @@ fn cast_rejects_bad_voice_queues_and_unsupported_glyphs() {
         compile(json!({"title":"Unsupported","directions":"Cast Ann and Ben\nAnn: 你好"})).is_err()
     );
 }
+
+#[test]
+fn profiles_costumes_and_acting_survive_expansion() {
+    let input = include_str!("../../../examples/summit.json");
+    let (p, plan) = story::compile_with_plan(input, |_| panic!("external asset")).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        board["scenes"][0]["sequence"]["actions"][2]["gesture"],
+        "explain"
+    );
+    assert_eq!(board["scenes"][1]["sequence"]["costumes"]["Rae"], "winter");
+    assert_eq!(board["scenes"][2]["sequence"]["continue"], true);
+    assert_eq!(p.source.matches("Object Rae__hat image").count(), 2);
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board).unwrap().encode().unwrap()
+    );
+
+    let mut v: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-profile.json")).unwrap();
+    v["directions"] = json!(
+        "Cast Lin and Kai\nLin wears red.\nKai: Ready?\nScene forest at night\nLin wears default.\nKai: Ready?"
+    );
+    let twin = compile(v.clone()).unwrap();
+    let style = v["profiles"]["twin"].clone();
+    v["characters"] = json!([{"id":"Lin","human":style},{"id":"Kai","human":style}]);
+    assert_eq!(twin.source, compile(v).unwrap().source);
+}
+
+#[test]
+fn dialogue_gestures_follow_punctuation_and_allow_overrides() {
+    let make = |label: &str| {
+        compile(
+            json!({"title":"Acting","directions":format!("Cast Lin and Kai\nLin {label}: Ready?")}),
+        )
+        .unwrap()
+    };
+    let auto = make("(neutral)");
+    assert_eq!(auto.source, make("(neutral, ask)").source);
+    let frame = |p: &Project| render(&p.movie, &p.assets, 0.75 * 48000., [320, 180]).unwrap();
+    for gesture in ["still", "cheer", "explain", "quiet"] {
+        let other = make(&format!("(neutral, {gesture})"));
+        assert_ne!(frame(&auto).data(), frame(&other).data(), "{gesture}");
+    }
+}
+
+#[test]
+fn reject_bad_profiles_costumes_and_gestures() {
+    for body in [
+        "Lin wears missing.\nThey wait.",
+        "Kai wears red.\nKai wears red.\nThey wait.",
+        "Jay wears red.\nThey wait.",
+        "They wait.\nLin wears red.",
+        "Kai (happy, fly): Hi",
+    ] {
+        let mut v: Value =
+            serde_json::from_str(include_str!("../../../examples/quick-profile.json")).unwrap();
+        v["directions"] = json!(format!("Cast Lin and Kai\n{body}"));
+        assert!(compile(v).is_err(), "{body}");
+    }
+    for character in [
+        json!({"id":"Lin","profile":"absent"}),
+        json!({"id":"Lin","profile":"twin","human":{}}),
+    ] {
+        let mut v: Value =
+            serde_json::from_str(include_str!("../../../examples/quick-profile.json")).unwrap();
+        v["characters"][0] = character;
+        assert!(compile(v).is_err());
+    }
+}

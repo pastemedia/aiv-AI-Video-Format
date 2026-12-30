@@ -8,6 +8,7 @@ type Point = [f64; 2];
 pub(super) struct Character {
     pub id: String,
     pub human: Option<rig::human::Style>,
+    pub profile: Option<String>,
     #[serde(default)]
     parts: BTreeMap<String, String>,
 }
@@ -16,6 +17,7 @@ impl Character {
         Self {
             id,
             human: Some(rig::human::Style::performer(slot)),
+            profile: None,
             parts: BTreeMap::new(),
         }
     }

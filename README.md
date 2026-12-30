@@ -11,6 +11,15 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Recurring characters
+
+[Watch Summit](examples/output/summit.mp4) · [Open the AIV](examples/output/summit.aiv) ·
+[Edit the script](examples/summit.json) · [Character guide](docs/ai.md#recurring-actors-and-costume-changes)
+
+Choose **AI story → Profile demo** in Studio. Reuse a character profile,
+change clothes with `Rae wears winter.` and direct a line with
+`Rae (happy, cheer): We made it!` Omit the gesture for automatic acting.
+
 ## Multilingual Cast dialogue
 
 [Watch Chime](examples/output/chime.mp4) · [Open the AIV](examples/output/chime.aiv) ·
@@ -403,7 +412,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 38** is available for testing. The format is
+**Desktop 1.0 release candidate 39** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -543,5 +552,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC38 reads the 0.1 through 0.5 samples and RC1–RC37 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC39 reads the 0.1 through 0.5 samples and RC1–RC38 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

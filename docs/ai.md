@@ -62,6 +62,42 @@ The expanded `sequence.actions` array accepts a dialogue object such as
 names. These entries replace separate scene dialogue. Without recordings,
 editing the scene duration rescales all beat lengths proportionally.
 
+## Recurring actors and costume changes
+
+[Twins](../examples/quick-profile.json) shares one appearance between
+two roles. [Summit](../examples/summit.json) follows two friends across
+three scenes with a change of clothing at sunset.
+
+```json
+{
+  "title":"The climb",
+  "profiles":{"artist":{"hair":"puffs","skin":"#BC7048","shirt":"#197D7C"}},
+  "characters":[{"id":"Rae","profile":"artist"}],
+  "wardrobes":[{"id":"snow","outfit":"sweater","shirt":"#7351AF","hat":"beanie"}],
+  "directions":"Cast Rae and Sol\nScene forest at day\nRae: Ready?\nScene mountains at sunset\nRae wears snow.\nRae (happy, cheer): We made it!"
+}
+```
+
+- Copy the `profiles` object into another storyboard to keep a cast
+  library offline. Each of up to 128 entries takes the same fields as
+  `human`. Include referenced wardrobes and artwork too. A character
+  selects one of `profile`, `human` or `parts`. Profiles are copied per role,
+  so dressing one twin leaves the other unchanged.
+- Put `Rae wears snow.` before the scene's first action or line. Change
+  each actor at most once per scene. Costumes persist across location
+  changes and automatic cuts. Use `Rae wears default.` to restore her
+  original outfit. In expanded scenes, set `"costumes":{"Rae":"snow"}`
+  inside `sequence`. The key `default` is reserved for resetting clothing.
+- The compiler selects quiet movement for sad or sleepy lines, a questioning
+  gesture for curiosity, and a cheer for surprise or laughter. Otherwise
+  a question mark selects ask, an exclamation mark selects cheer and
+  ordinary speech selects explain. The listener reacts partway through
+  the line. An actor holding a prop gestures with the free arm.
+- Override any line with `Rae (happy, quiet): Look at that sky.` or set
+  `"gesture":"quiet"` on an expanded speech action. Choose `ask`,
+  `explain`, `cheer`, `quiet` or `still`. Still suppresses body gestures
+  while retaining facial animation, dialogue timing and lip movement.
+
 ## Mix scripts and attach voices
 
 Try [Greetings](../examples/quick-voice.json) with no recordings or

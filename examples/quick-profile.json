@@ -1,0 +1,7 @@
+{
+  "title":"Twins",
+  "profiles":{"twin":{"hair":"waves","skin":"#B96C47","shirt":"#1B887E"}},
+  "characters":[{"id":"Lin","profile":"twin"},{"id":"Kai","profile":"twin"}],
+  "wardrobes":[{"id":"red","outfit":"hoodie","shirt":"#D64052"}],
+  "directions":"Cast Lin and Kai\nLin wears red.\nKai: Ready?\nLin (happy, cheer): Always!"
+}

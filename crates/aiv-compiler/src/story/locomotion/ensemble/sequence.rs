@@ -9,6 +9,8 @@ pub(in crate::story) struct Plan {
     resume: bool,
     object: Option<String>,
     owner: Option<String>,
+    #[serde(default)]
+    costumes: std::collections::BTreeMap<String, String>,
     actions: Vec<CueLine>,
 }
 
@@ -20,6 +22,7 @@ enum CueLine {
         speaker: String,
         text: String,
         emotion: Option<String>,
+        gesture: Option<Gesture>,
         voice: Option<String>,
         #[serde(skip)]
         clip_ms: Option<u64>,
@@ -51,9 +54,69 @@ enum Beat {
 }
 use Beat::*;
 
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Gesture {
+    Ask,
+    Explain,
+    Cheer,
+    Quiet,
+    Still,
+}
+impl Gesture {
+    fn infer(mood: &str, text: &str) -> Self {
+        match mood {
+            "sad" | "sleepy" => Self::Quiet,
+            "curious" => Self::Ask,
+            "surprised" | "laugh" => Self::Cheer,
+            _ if text.trim_end().ends_with(['?', '？']) => Self::Ask,
+            _ if text.trim_end().ends_with(['!', '！']) => Self::Cheer,
+            _ => Self::Explain,
+        }
+    }
+    fn response(self) -> &'static str {
+        match self {
+            Self::Ask | Self::Explain => "curious",
+            Self::Cheer => "surprised",
+            Self::Quiet => "sad",
+            Self::Still => "neutral",
+        }
+    }
+    fn perform(self, p: &mut Sample, t: f64, dir: f64, speaker: bool, holding: bool) {
+        if matches!(self, Self::Still) {
+            return;
+        }
+        if !speaker {
+            // Delay the response and settle before the next cue.
+            let u = ((t - 0.38) / 0.54).clamp(0., 1.);
+            p.tilt =
+                dir * (PI * u).sin().powi(2) * if matches!(self, Self::Cheer) { -7. } else { 5. };
+            return;
+        }
+        let envelope = (PI * t).sin().powi(2);
+        let (x, y, lean, energy) = match self {
+            Self::Ask => (76., -28., 9., 0.88),
+            Self::Explain => (86., 12., 4., 0.82 + 0.18 * (4. * PI * t).sin()),
+            Self::Cheer => (58., -90., -8., 1.),
+            Self::Quiet => (42., 12., 8., 0.48),
+            Self::Still => return,
+        };
+        p.tilt = dir * lean * envelope;
+        let amount = envelope * energy;
+        // Leave the prop wrist under the handoff solver's control.
+        if !holding {
+            reach(p, dir, [x, y], amount);
+        }
+        if holding || matches!(self, Self::Cheer | Self::Ask) {
+            p.arms[usize::from(dir > 0.)] = [-dir * amount * (40. - y * 0.65), -dir * amount * 52.];
+        }
+    }
+}
+
 // Only retain the clean prop definition. Generated keys are scene-local.
 pub(super) struct Memory {
     cast: [String; 2],
+    costumes: [Option<String>; 2],
     object: Option<Layer>,
     owner: usize,
     close: bool,
@@ -176,11 +239,24 @@ impl Plan {
                 cast,
                 object,
                 owner,
+                costumes: Default::default(),
                 close: !matches!(self.actions[0], CueLine::Action(Meet)),
                 floor: s.floor.unwrap_or(h * 0.83),
             }
         };
         register(characters, s, &memory.cast)?;
+        for (actor, outfit) in self.costumes {
+            let slot = memory
+                .cast
+                .iter()
+                .position(|id| id == &actor)
+                .with_context(|| format!("unknown costume actor {actor}"))?;
+            memory.costumes[slot] = if outfit == "default" {
+                None
+            } else {
+                Some(name(Some(&outfit), "", 0)?)
+            };
+        }
         let scale = (w / 880.).min(memory.floor / 450.);
         scalar(2, scale)?;
         let mid = w / 2.;
@@ -190,6 +266,7 @@ impl Plan {
             kind: "character".into(),
             id: Some(memory.cast[i].clone()),
             character: Some(memory.cast[i].clone()),
+            wardrobe: memory.costumes[i].clone(),
             center: Some(base(i, memory.close)),
             scale: Some(scale),
             facing: Some(if i == 0 { Facing::Right } else { Facing::Left }),
@@ -225,6 +302,7 @@ impl Plan {
                     speaker,
                     text,
                     emotion,
+                    gesture,
                     voice,
                     ..
                 } => {
@@ -242,6 +320,16 @@ impl Plan {
                         rig::FACES.contains(&mood.as_str()),
                         "unknown sequence emotion {mood}"
                     );
+                    let pose = gesture.unwrap_or_else(|| Gesture::infer(&mood, &text));
+                    let listener = &mut actors[1 - index];
+                    listener.expressions.push(rig::Expression {
+                        at: time(6) as f64 / 1000.,
+                        name: pose.response().into(),
+                    });
+                    listener.expressions.push(rig::Expression {
+                        at: time(14) as f64 / 1000.,
+                        name: "happy".into(),
+                    });
                     let actor = &mut actors[index];
                     if start == 0 {
                         actor.expression = Some(mood)
@@ -263,7 +351,7 @@ impl Plan {
                         at: Some(start as f64 / 1000.),
                         duration: voice.is_none().then_some((time(15) - start) as f64 / 1000.),
                     });
-                    (Talk, Some(index))
+                    (Talk, Some((index, pose)))
                 }
             };
             ensure!(beat != Pass || object.is_some(), "pass requires an object");
@@ -348,10 +436,12 @@ impl Plan {
                             let grip = smooth(u * 4.) * smooth((1. - u) * 4.);
                             reach(&mut p, dir, [108., 22. + 10. * (4. * PI * u).sin()], grip);
                         }
+                        Talk if speaking.is_some() => {
+                            let (speaker, pose) = speaking.unwrap();
+                            pose.perform(&mut p, t, dir, i == speaker, holder && object.is_some());
+                        }
                         Talk | React => {
-                            let phase = if let Some(index) = speaking {
-                                if index == i { t } else { 0. }
-                            } else if beat == Talk {
+                            let phase = if beat == Talk {
                                 (2. * t - i as f64).clamp(0., 1.)
                             } else {
                                 (2. * t - if holder { 0. } else { 0.75 }).clamp(0., 1.)

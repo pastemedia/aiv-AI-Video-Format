@@ -39,6 +39,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default)]
+    profiles: std::collections::BTreeMap<String, rig::human::Style>,
     voices: Option<std::collections::BTreeMap<String, Vec<String>>>,
     #[serde(default, rename = "facePresets")]
     face_presets: Vec<rig::facial::Preset>,
@@ -695,6 +697,27 @@ fn source(
         "invalid canvas size"
     );
     ensure!((1..=240).contains(&fps), "fps must be 1 to 240");
+    // Limit the number of copies before expanding shared profiles.
+    ensure!(
+        story.characters.len() <= 128,
+        "maximum 128 character definitions"
+    );
+    ensure!(story.profiles.len() <= 128, "maximum 128 profiles");
+    for id in story.profiles.keys() {
+        name(Some(id), "", 0)?;
+    }
+    for c in &mut story.characters {
+        if let Some(key) = c.profile.take() {
+            ensure!(c.human.is_none(), "profile replaces human");
+            c.human = Some(
+                story
+                    .profiles
+                    .get(&key)
+                    .with_context(|| format!("unknown profile {key}"))?
+                    .clone(),
+            );
+        }
+    }
     rig::human::prepare(story)?;
     rig::facial::validate(&story.face_presets)?;
     match (story.input_scenes.take(), story.screenplay.take()) {

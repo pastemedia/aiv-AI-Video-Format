@@ -23,12 +23,24 @@ impl Cast<'_> {
 
     fn beat(&mut self, line: &str) -> Result<Value> {
         if let Some((label, text)) = line.split_once(':') {
+            let mut gesture = None;
             let (actor, emotion) = if let Some((name, mood)) = label.trim().split_once('(') {
                 let mood = mood
                     .strip_suffix(')')
                     .context("close the emotion with )")?
                     .trim()
                     .to_ascii_lowercase();
+                let mood = if let Some((face, pose)) = mood.split_once(',') {
+                    let pose = pose.trim();
+                    ensure!(
+                        matches!(pose, "ask" | "explain" | "cheer" | "quiet" | "still"),
+                        "unknown gesture {pose}"
+                    );
+                    gesture = Some(pose.to_owned());
+                    face.trim().to_owned()
+                } else {
+                    mood
+                };
                 ensure!(
                     rig::FACES.contains(&mood.as_str()),
                     "unknown emotion {mood}"
@@ -43,7 +55,11 @@ impl Cast<'_> {
                 (1..=120).contains(&text.chars().count()),
                 "dialogue must contain 1–120 characters"
             );
-            return Ok(json!({"speaker":actor,"emotion":emotion,"text":text}));
+            let mut cue = json!({"speaker":actor,"emotion":emotion,"text":text});
+            if let Some(g) = gesture {
+                cue["gesture"] = json!(g);
+            }
+            return Ok(cue);
         }
         let words: Vec<_> = line.trim_end_matches('.').split_whitespace().collect();
         let lower = line.trim_end_matches('.').to_ascii_lowercase();
@@ -97,6 +113,7 @@ struct Setting {
     place: &'static str,
     time: &'static str,
     actions: Vec<Value>,
+    costumes: BTreeMap<String, String>,
 }
 
 pub(super) fn expand(
@@ -149,6 +166,7 @@ pub(super) fn expand(
                 place: header.place,
                 time: header.time,
                 actions: vec![],
+                costumes: BTreeMap::new(),
             });
             continue;
         }
@@ -157,7 +175,25 @@ pub(super) fn expand(
                 place: "forest",
                 time: "day",
                 actions: vec![],
+                costumes: BTreeMap::new(),
             });
+        }
+        if let [actor, verb, outfit] = words.as_slice()
+            && verb.eq_ignore_ascii_case("wears")
+            && !line.contains(':')
+        {
+            cast.actor(actor).context(reader.at.clone())?;
+            let key = name(Some(outfit.trim_end_matches('.')), "", 0).context(reader.at.clone())?;
+            let scene = locations.last_mut().unwrap();
+            ensure!(
+                scene.actions.is_empty(),
+                "script line {number}: change costumes before scene action"
+            );
+            ensure!(
+                scene.costumes.insert(actor.to_string(), key).is_none(),
+                "script line {number}: duplicate costume for {actor}"
+            );
+            continue;
         }
         count += 1;
         ensure!(count <= 100, "maximum 100 script beats");
@@ -174,7 +210,7 @@ pub(super) fn expand(
         if !envs.iter().any(|e| e["id"] == id) {
             envs.push(json!({"id":id,"landscape":loc.place,"time":loc.time,"seed":17}));
         }
-        for actions in loc.actions.chunks(8) {
+        for (chunk, actions) in loc.actions.chunks(8).enumerate() {
             let duration = actions
                 .iter()
                 .map(|v| {
@@ -185,6 +221,9 @@ pub(super) fn expand(
                 .sum::<u64>() as f64
                 / 1000.;
             let mut scene = json!({"environment":id,"duration":duration,"camera":{"auto":"balanced"},"sequence":{"actions":actions}});
+            if chunk == 0 && !loc.costumes.is_empty() {
+                scene["sequence"]["costumes"] = json!(loc.costumes);
+            }
             if scenes.is_empty() {
                 scene["sequence"]["cast"] = json!(cast.names);
                 if let Some((kind, owner)) = cast.prop {

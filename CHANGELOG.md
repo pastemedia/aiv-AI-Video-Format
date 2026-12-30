@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.39
+
+Adds reusable human profiles and persistent Cast costumes. Speech cues
+drive speaker gestures and listener reactions. Includes Summit and reads RC38.
+
 ## 1.0.0-rc.38
 
 Adds mixed-script automatic captions, two-line layout and Cast voice queues.

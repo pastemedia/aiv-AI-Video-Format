@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Cast recurring characters
+
+Open **AI story → Profile demo → Preview**. Summit changes clothing
+at sunset. Scrub into the night scene to check continuity. Choose
+**Expand scenes** to edit the costume assignments or gestures directly.
+See [recurring actors](ai.md#recurring-actors-and-costume-changes).
+
 ## Preview multilingual dialogue
 
 Choose **AI story → Multilingual demo → Preview** to load Chime with

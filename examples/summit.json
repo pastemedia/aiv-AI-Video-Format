@@ -1,0 +1,14 @@
+{
+  "title":"Summit",
+  "fps":24,
+  "profiles":{
+    "artist":{"skin":"#BC7048","hair":"puffs","hairColor":"#341F35","earrings":"#FFD357","outfit":"overalls","shirt":"#197D7C","features":{"iris":"#29716B","freckles":true}},
+    "guide":{"skin":"#FFB683","hair":"quiff","hairColor":"#572839","glasses":"#172748","shirt":"#B44843","features":{"iris":"#743937"}}
+  },
+  "characters":[{"id":"Rae","profile":"artist"},{"id":"Sol","profile":"guide"}],
+  "wardrobes":[
+    {"id":"winter","outfit":"sweater","shirt":"#7351AF","hat":"beanie","hatColor":"#E34D5E","scarf":"#FFBE37"},
+    {"id":"trail","outfit":"jacket","shirt":"#127E93","scarf":"#F05C32"}
+  ],
+  "directions":"Cast Rae and Sol\nScene forest at day\nThey meet.\nRae (curious): Race you to the top?\nSol (happy, explain): Only if we share the view.\nScene mountains at sunset\nRae wears winter.\nSol wears trail.\nRae (surprised): We made it!\nSol (happy, quiet): Look at that sky.\nScene mountains at night\nThey react."
+}

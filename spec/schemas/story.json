@@ -105,156 +105,11 @@
             }
           },
           "human": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "skin": {
-                "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
-              },
-              "hairColor": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "shirt": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "pants": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "shoes": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "hair": {
-                "enum": [
-                  "crop",
-                  "bob",
-                  "curls",
-                  "bun",
-                  "puffs",
-                  "quiff",
-                  "ponytail",
-                  "waves",
-                  "braids",
-                  "buzz"
-                ]
-              },
-              "outfit": {
-                "enum": [
-                  "tee",
-                  "jacket",
-                  "hoodie",
-                  "sailor",
-                  "overalls",
-                  "blazer",
-                  "sweater",
-                  "tunic"
-                ]
-              },
-              "glasses": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "scarf": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "badge": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "headScale": {
-                "type": "number",
-                "minimum": 0.8,
-                "maximum": 1.25
-              },
-              "torsoWidth": {
-                "type": "number",
-                "minimum": 0.85,
-                "maximum": 1.2
-              },
-              "headwear": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "cape": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "wind": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
-              "age": {
-                "enum": [
-                  "child",
-                  "adult",
-                  "senior"
-                ]
-              },
-              "build": {
-                "enum": [
-                  "slim",
-                  "regular",
-                  "broad"
-                ]
-              },
-              "hat": {
-                "enum": [
-                  "cap",
-                  "beanie",
-                  "beret"
-                ]
-              },
-              "hatColor": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "earrings": {
-                "type": "string",
-                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-              },
-              "wardrobe": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "features": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "iris": {
-                    "type": "string",
-                    "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-                  },
-                  "brows": {
-                    "type": "string",
-                    "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-                  },
-                  "lips": {
-                    "type": "string",
-                    "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
-                  },
-                  "freckles": {
-                    "type": "boolean"
-                  }
-                }
-              }
-            },
-            "not": {
-              "required": [
-                "hat",
-                "headwear"
-              ]
-            },
-            "dependentRequired": {
-              "hatColor": [
-                "hat"
-              ]
-            }
+            "$ref": "#/$defs/human"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
           }
         },
         "oneOf": [
@@ -266,6 +121,11 @@
           {
             "required": [
               "parts"
+            ]
+          },
+          {
+            "required": [
+              "profile"
             ]
           }
         ]
@@ -1319,6 +1179,17 @@
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
         }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/human"
       }
     }
   },
@@ -4092,6 +3963,15 @@
                       "voice": {
                         "type": "string",
                         "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "gesture": {
+                        "enum": [
+                          "ask",
+                          "explain",
+                          "cheer",
+                          "quiet",
+                          "still"
+                        ]
                       }
                     }
                   }
@@ -4108,6 +3988,18 @@
             },
             "continue": {
               "type": "boolean"
+            },
+            "costumes": {
+              "type": "object",
+              "maxProperties": 2,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              }
             }
           },
           "dependentRequired": {
@@ -4807,6 +4699,158 @@
           }
         }
       ]
+    },
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skin": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hairColor": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "shirt": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "pants": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "shoes": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "hair": {
+          "enum": [
+            "crop",
+            "bob",
+            "curls",
+            "bun",
+            "puffs",
+            "quiff",
+            "ponytail",
+            "waves",
+            "braids",
+            "buzz"
+          ]
+        },
+        "outfit": {
+          "enum": [
+            "tee",
+            "jacket",
+            "hoodie",
+            "sailor",
+            "overalls",
+            "blazer",
+            "sweater",
+            "tunic"
+          ]
+        },
+        "glasses": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "scarf": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "badge": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "headScale": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.25
+        },
+        "torsoWidth": {
+          "type": "number",
+          "minimum": 0.85,
+          "maximum": 1.2
+        },
+        "headwear": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "cape": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "wind": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "age": {
+          "enum": [
+            "child",
+            "adult",
+            "senior"
+          ]
+        },
+        "build": {
+          "enum": [
+            "slim",
+            "regular",
+            "broad"
+          ]
+        },
+        "hat": {
+          "enum": [
+            "cap",
+            "beanie",
+            "beret"
+          ]
+        },
+        "hatColor": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "earrings": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+        },
+        "wardrobe": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "features": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+            },
+            "brows": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+            },
+            "lips": {
+              "type": "string",
+              "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+            },
+            "freckles": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "hat",
+          "headwear"
+        ]
+      },
+      "dependentRequired": {
+        "hatColor": [
+          "hat"
+        ]
+      }
     }
   },
   "oneOf": [
