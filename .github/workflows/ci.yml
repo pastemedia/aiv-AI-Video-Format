@@ -1,0 +1,34 @@
+name: AIV conformance
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - run: cargo test --workspace --locked --release
+      - run: cargo build --release --locked
+      - name: Package and seek offline sample
+        shell: bash
+        run: |
+          target/release/aiv compile examples/sunrise --out sunrise.aiv
+          target/release/aiv validate sunrise.aiv --strict --json
+          target/release/aiv render sunrise.aiv --at 5s --out frame.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omega-aiv-${{ matrix.os }}
+          path: |
+            target/release/aiv
+            target/release/aiv.exe
+            sunrise.aiv
+            frame.png
+            crates/aiv-assets/fonts/NOTICE
+            THIRD-PARTY-NOTICES*
