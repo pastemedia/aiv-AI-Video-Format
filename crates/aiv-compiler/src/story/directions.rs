@@ -1,6 +1,7 @@
 //! A small, offline direction language. Only closed sets of keywords are repaired.
 use super::*;
 mod cast;
+mod layout;
 mod narrative;
 pub(super) fn is_cast(lines: &str) -> bool {
     lines
@@ -107,6 +108,15 @@ impl Reader {
         ensure!(self.count <= 512, "maximum 512 expanded instructions");
         let words: Vec<_> = line.split_whitespace().collect();
         let (first, rest) = words.split_first().context("empty instruction")?;
+        if first.eq_ignore_ascii_case("place") && rest.len() == 4 {
+            return shot.place_item(rest);
+        }
+        if let [verb, to, id] = rest
+            && verb.eq_ignore_ascii_case("walks")
+            && to.eq_ignore_ascii_case("to")
+        {
+            return shot.assign(first, id);
+        }
         let verbs = ["waves", "bows", "cheers", "walks", "nods"];
         let commands = ["title", "subtitle", "weather", "zoom", "show"];
         // A literal actor verb takes priority over approximate command matching.
@@ -191,6 +201,10 @@ impl Reader {
                     .any(|s| matches!(s, Subject::Actor(_, "door" | "chair" | "table"))),
             "use one subject for an indoor walk"
         );
+        ensure!(
+            shot.furniture.is_empty() || shot.subjects.is_empty(),
+            "use named destinations for all actors in a custom room"
+        );
         ensure!(shot.subjects.len() <= 4, "maximum four subjects per scene");
         Ok(())
     }
@@ -209,6 +223,7 @@ struct Shot {
     subtitle: Option<String>,
     zoom: Option<&'static str>,
     weather: Option<&'static str>,
+    furniture: Vec<layout::Item>,
     subjects: Vec<Subject>,
 }
 
@@ -235,12 +250,13 @@ impl Shot {
             .chain(&self.subtitle)
             .map(|s| s.chars().count())
             .sum::<usize>();
-        let walking = self.subjects.iter().any(|s| {
-            matches!(
-                s,
-                Subject::Actor(_, "left" | "right" | "door" | "chair" | "table")
-            )
-        });
+        let walking = self.furniture.iter().any(|f| f.actor.is_some())
+            || self.subjects.iter().any(|s| {
+                matches!(
+                    s,
+                    Subject::Actor(_, "left" | "right" | "door" | "chair" | "table")
+                )
+            });
         let seconds = self
             .duration
             .unwrap_or_else(|| (1.4 + chars as f64 * 0.065).max(if walking { 3.6 } else { 2.5 }));
@@ -261,6 +277,10 @@ impl Shot {
             scene["camera"] = json!({"zoom":a,"keys":[{"at":seconds,"zoom":b}]});
         }
         let mut layers = vec![];
+        if !self.furniture.is_empty() {
+            scene["customFurniture"] = json!(true);
+            layers = layout::emit(self.furniture, w, h, cast);
+        }
         let lane = w * 0.88 / self.subjects.len().max(1) as f64;
         for (i, subject) in self.subjects.into_iter().enumerate() {
             let x = w * 0.06 + lane * (i as f64 + 0.5);
@@ -353,7 +373,10 @@ pub(super) fn plan(
             "recipe {id} needs 1–4096 bytes"
         );
         let mut check = Reader::default();
-        let mut sample = Shot::default();
+        let mut sample = Shot {
+            place: "library",
+            ..Default::default()
+        };
         for (j, line) in body.lines().map(str::trim).enumerate() {
             if line.is_empty() {
                 continue;

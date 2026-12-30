@@ -1221,3 +1221,49 @@ fn indoor_directions_reject_ambiguous_destinations() {
     let actor = json!({"kind":"character","character":"Mira","goTo":"roomSeat","center":[900,410]});
     assert!(compile(json!({"title":"Occupied","characters":[{"id":"Mira","human":{}}],"environments":[{"id":"inside","landscape":"library"}],"scenes":[{"environment":"inside","duration":4,"layers":[actor,actor]}]})).is_err());
 }
+
+#[test]
+fn named_rooms_preserve_seats_and_routes() {
+    let (p, plan) = story::compile_with_plan(
+        include_str!("../../../examples/rendezvous.json"),
+        |_| panic!(),
+    )
+    .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board.clone()).unwrap().encode().unwrap()
+    );
+    for (i, who) in ["Mira", "Kai"].iter().enumerate() {
+        let layers = &board["scenes"][i]["layers"];
+        assert_eq!(layers[1]["character"], *who);
+        assert_eq!(layers[1]["goTo"], "item_west");
+        assert_eq!(layers[4]["goTo"], "item_east");
+        assert!(layers[1]["center"][0].as_f64().unwrap() < 384.);
+        assert!(layers[4]["center"][0].as_f64().unwrap() > 896.);
+    }
+    assert!(!p.source.contains("Object roomTable "));
+    let q =
+        compile(serde_json::from_str(include_str!("../../../examples/quick-layout.json")).unwrap())
+            .unwrap();
+    assert!(q.source.contains("Object item_exit__open6 image"));
+}
+#[test]
+fn named_rooms_reject_conflicts() {
+    for cue in [
+        "Place door west at 72%",
+        "Place table desk at 41%",
+        "Place chair home at 91%",
+        "Mira walks to lost",
+        "Mira walks to west\nKai walks to west",
+        "Mira waves",
+        "Place sofa low at 70%",
+        "Place door east at 75%\nMira walks to west\nMira walks to east",
+    ] {
+        assert!(compile(json!({"title":"Invalid","directions":format!("Scene lounge\nPlace chair west at 30%\n{cue}")})).is_err(),"{cue}");
+    }
+    assert!(
+        compile(json!({"title":"Invalid","directions":"Scene forest\nPlace chair seat at 40%"}))
+            .is_err()
+    );
+}

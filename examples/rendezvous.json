@@ -1,0 +1,8 @@
+{
+  "title": "Rendezvous",
+  "fps": 24,
+  "recipes": {
+    "booth": "Place chair west at 30%\nPlace table desk at 50%\nPlace chair east at 70%"
+  },
+  "directions": "Scene cafe at sunset for 4s\nUse booth\nMira walks to west\nKai walks to east\nScene cafe at night for 4s\nWeather rain\nUse booth\nKai walks to west\nMira walks to east"
+}

@@ -1,0 +1,185 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Kai"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_cafe_sunset",
+      "landscape": "cafe",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_cafe_night",
+      "landscape": "cafe",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "customFurniture": true,
+      "duration": 4.0,
+      "environment": "setting_cafe_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            384.0,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_west",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_west",
+          "id": "visitor0",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            640.0,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            1208.9473684210527,
+            417.6
+          ],
+          "character": "Kai",
+          "goTo": "item_east",
+          "id": "visitor2",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 4.0,
+      "environment": "setting_cafe_night",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            384.0,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_west",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Kai",
+          "goTo": "item_west",
+          "id": "visitor0",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            640.0,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "center": [
+            896.0,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            1208.9473684210527,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_east",
+          "id": "visitor2",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32,
+      "weather": "rain"
+    }
+  ],
+  "title": "Rendezvous"
+}

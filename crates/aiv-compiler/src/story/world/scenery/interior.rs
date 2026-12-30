@@ -134,6 +134,9 @@ pub(super) fn build(
     }
     shell.push_str(&furnishings(e, accent, wood, ink, paper));
     out.push(plane("roomWalls", shell, size, -1000, art));
+    if s.custom_furniture {
+        return Ok(());
+    }
     let floor = s.floor.unwrap_or(h * 0.83);
     let target = |id: &str| s.layers.iter().find(|l| l.go_to.as_deref() == Some(id));
     let mut prop = |id: &str, kind: props::Kind, x: f64, width: f64, height: f64| {

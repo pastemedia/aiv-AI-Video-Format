@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.43
+
+Adds named furniture, reusable room layouts and simultaneous approaches
+for up to four actors. Includes Rendezvous and reads RC42 files.
+
 ## 1.0.0-rc.42
 
 Adds four indoor environments, window weather and directions for walking

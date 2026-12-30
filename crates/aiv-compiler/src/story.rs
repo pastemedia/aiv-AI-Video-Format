@@ -103,6 +103,8 @@ struct Scene {
     look: Option<String>,
     atmosphere: Option<visual::Air>,
     gravity: Option<f64>,
+    #[serde(default, rename = "customFurniture")]
+    custom_furniture: bool,
     floor: Option<f64>,
     water: Option<physics::Water>,
     #[serde(default)]

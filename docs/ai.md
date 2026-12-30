@@ -99,6 +99,41 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Reusable room layouts
+
+Choose **AI story → Layout demo** or open [Rendezvous](../examples/rendezvous.json).
+The booth stays in place when the light changes. The second scene swaps the
+two actors' destinations.
+
+```json
+{
+  "title": "Rendezvous",
+  "recipes": {
+    "booth": "Place chair west at 30%\nPlace table desk at 50%\nPlace chair east at 70%"
+  },
+  "directions": "Scene cafe at sunset for 4s\nUse booth\nMira walks to west\nKai walks to east\nScene cafe at night for 4s\nWeather rain\nUse booth\nKai walks to west\nMira walks to east"
+}
+```
+
+- Use `Place chair west at 30%` directly in a library, cafe, classroom or lounge
+  scene or put the placements in a recipe and call `Use booth` in each scene.
+  The first placement replaces the default floor furniture, including the door.
+- Choose `chair`, `table`, `door` or `planter`. Give each piece a unique,
+  case-sensitive identifier up to 50 bytes. Position up to six pieces by
+  their centers, measured from the left edge. Use whole percentages from
+  10 to 90 with at least 12 percentage points between centers.
+- Send up to four actors to distinct named destinations after placing them.
+  Use `Mira walks to west` without “the”. Chairs seat visitors and doors open.
+  Actors stop beside tables and planters. Keep other subject commands in
+  separate scenes. Titles, weather and zoom still work.
+- Each visitor approaches from the roomier side of their own section of floor.
+  Leave more space around a destination for a longer walk and a larger actor.
+  Each scene stages its own entrances. The planner does not track actors
+  between cuts.
+- **Expand scenes** emits `customFurniture: true` to suppress the default
+  floor props. Edit the generated `item_west` prop and the visitor's `goTo`
+  in the expanded JSON, or adjust percentages in the recipe and expand again.
+
 ## Indoor scenes and destinations
 
 Use `library`, `cafe`, `classroom` or `lounge` wherever you would use

@@ -286,6 +286,12 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Reuse a room
+
+Choose **AI story → Layout demo → Preview**. Watch Mira and Kai approach
+opposite chairs. Change `30%` to `25%` in the booth recipe to move the west
+chair in both scenes. See [reusable room layouts](ai.md#reusable-room-layouts).
+
 ## Stage a room
 
 Choose **AI story → Indoor demo → Preview** to play After Hours. Scrub

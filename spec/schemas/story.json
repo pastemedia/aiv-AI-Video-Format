@@ -3620,6 +3620,7 @@
           "minimum": 0,
           "maximum": 5000
         },
+        "customFurniture": { "type": "boolean" },
         "floor": {
           "type": "number",
           "minimum": 0.001,
