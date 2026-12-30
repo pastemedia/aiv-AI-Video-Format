@@ -370,7 +370,23 @@ impl Writer<'_> {
             l.placement.is_none(),
             "placement requires a scene media layer"
         );
+        ensure!(
+            l.kind == "rig" || (l.rig.is_none() && l.cycles.is_none()),
+            "rig and cycles require kind rig"
+        );
         match l.kind.as_str() {
+            "rig" => {
+                let parts = puppet::expand(
+                    self.story,
+                    &l,
+                    self.canvas,
+                    scope.end - scope.start,
+                    self.artwork,
+                )?;
+                l.kind = "group".into();
+                self.write(id, &l, copy)?;
+                self.layers(&parts, scope, false)
+            }
             "texture" | "vector" | "media" => {
                 let parts = if l.kind == "media" {
                     ensure!(

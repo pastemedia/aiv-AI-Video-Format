@@ -107,6 +107,83 @@ Keep only one file per alias in the asset folder. For the example above,
 replace ride.aivmj with ride.mp4 in a separate folder when using your own
 footage. Use the folder path after `--assets`.
 
+## Reusable rigs
+
+Add a `rig` layer to a scene or template. Move the root using center keys
+or a path. Scale the whole rig with `scale`. Each part becomes a normal,
+editable image layer. A rig instance called `scout` has children with
+names such as `scout__tail`. The compiled project includes their artwork.
+
+```json
+{"title":"Scout","scenes":[{"duration":3,"background":"#FFE5B4","layers":[{"kind":"rig","rig":"dog","center":[250,400],"cycles":5,"keys":[{"at":3,"center":[1030,400],"ease":"linear"}]}]}]}
+```
+
+| Built-in | Parts you can replace | Motion |
+| --- | --- | --- |
+| cat, dog | tail, farRearLeg, farFrontLeg, body, rearLeg, frontLeg, head | Head nods, tail wags and legs alternate during travel |
+| van | body, rearWheel, frontWheel | Wheels follow horizontal travel and easing, including stops and reverse |
+| windmill | tower, rotor | Rotor spins about its hub |
+
+Define up to 64 rigs in the top-level `rigs` list. Each needs a unique ID
+and 1–32 part entries. A `base` names one of the four built-ins.
+An entry matching a built-in part replaces the art and inherits its
+geometry unless overridden. New parts need a size. This example adds a
+bag to a van using the art ID from [Ramble](../examples/ramble.json).
+
+```json
+{"id":"tourer","base":"van","parts":[
+  {"id":"bag","asset":"rambleBag","parent":"body","center":[-45,-98],"size":[130,46]}
+]}
+```
+
+Omit `base` for a custom character. The following definition uses two
+art IDs from the same example. Instantiate it with
+`{"kind":"rig","rig":"finch","cycles":7}`. Reuse the definition across
+scenes without repeating SVG markup.
+
+```json
+{"id":"finch","parts":[
+  {"id":"body","asset":"finchBody","size":[100,50]},
+  {"id":"wing","asset":"finchWing","parent":"body","center":[6,3],
+   "size":[60,40],"pivot":[24,11]}
+]}
+```
+
+Use existing image assets or inline SVG art. Write parts in drawing order
+from back to front. Parent references are local to the rig. A part's
+`center` places its joint relative to the parent joint, defaulting to
+[0,0]. Its `pivot` is the offset of that joint from the center of the
+image in rendered rig units. Positive y points down. A child inherits
+the parent's movement. Cycles in the parent graph are invalid.
+
+| Exact part ID | Default motion |
+| --- | --- |
+| head | nod |
+| tail | wag |
+| wing, leftWing, rightWing | flap |
+| rotor, propeller | spin |
+| wheel, frontWheel, rearWheel | roll |
+| leftLeg, frontLeg, farRearLeg | step |
+| rightLeg, rearLeg, farFrontLeg | opposite |
+| Other names | still |
+
+Set `motion` on a part to override the inferred behavior. Use `still`
+for a fixed part. The compiler estimates pivots for named joints. It
+does not segment a single drawing or infer anatomy from pixels.
+
+- `cycles` sets 1–16 repetitions over the visible span. Allow at least
+  eight milliseconds per cycle for oscillating parts. Defaults use the
+  span or horizontal travel for walking rigs. Idle animals stay planted
+  unless cycles are explicit.
+- Use linear horizontal keys for the most convincing strides. The gait
+  lifts each paw during recovery and caps reach to the leg length.
+  Curved paths, variable speed or very long steps may show sliding.
+- Rolling uses the wheel height as its diameter and requires constant
+  instance scale. Rotation follows horizontal position keys independently
+  of cycles. Vertical travel alone does not rotate the wheels.
+- Definitions share the project’s ordinary layer, key and asset budgets.
+  Use a custom character instead for dialogue, hand targets or lip sync.
+
 ## Illustration palettes
 
 Use one top-level `illustration` setting to coordinate backgrounds, costume

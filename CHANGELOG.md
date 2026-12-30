@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.22
+
+Adds reusable image rigs with motion inferred from named parts, built-in
+animals, a van with distance-driven wheels and an animated windmill.
+Includes Ramble in Studio and accepts files written by RC21.
+
 ## 1.0.0-rc.21
 
 Adds shared illustration palettes, SVG color tokens, headwear, head and

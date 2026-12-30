@@ -742,6 +742,87 @@
         "storybook",
         "noir"
       ]
+    },
+    "rigs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "parts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "base": {
+            "enum": [
+              "dog",
+              "cat",
+              "van",
+              "windmill"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "asset"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "asset": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "parent": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "center": {
+                  "$ref": "#/$defs/point"
+                },
+                "size": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100000
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "pivot": {
+                  "$ref": "#/$defs/point"
+                },
+                "motion": {
+                  "enum": [
+                    "still",
+                    "nod",
+                    "wag",
+                    "spin",
+                    "roll",
+                    "step",
+                    "opposite",
+                    "flap"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -846,7 +927,8 @@
             "light",
             "vector",
             "texture",
-            "media"
+            "media",
+            "rig"
           ]
         },
         "color": {
@@ -1368,6 +1450,15 @@
             "bottom-left",
             "bottom-right"
           ]
+        },
+        "rig": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "cycles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
         }
       },
       "oneOf": [
@@ -1731,6 +1822,44 @@
             "effect": false,
             "typography": false
           }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "rig"
+            },
+            "asset": false,
+            "color": false,
+            "gradient": false,
+            "size": false,
+            "radius": false,
+            "text": false,
+            "font": false,
+            "pivot": false,
+            "action": false,
+            "expression": false,
+            "expressions": false,
+            "character": false,
+            "voice": false,
+            "lookAt": false,
+            "reach": false,
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false,
+            "seed": false,
+            "amount": false,
+            "effect": false,
+            "shadow": false,
+            "mask": false,
+            "clip": false,
+            "blend": false,
+            "typography": false,
+            "component": false
+          },
+          "required": [
+            "rig"
+          ]
         }
       ],
       "allOf": [
@@ -2000,6 +2129,29 @@
           "else": {
             "properties": {
               "placement": false
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "rig"
+                ]
+              },
+              {
+                "required": [
+                  "cycles"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "rig"
+              }
             }
           }
         }

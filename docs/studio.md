@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Work with reusable rigs
+
+Choose **AI story → Rig demo → Preview**. Ramble uses two SVG parts for
+a bird and a van with a custom bag. Edit the bird's cycles in the valley
+template and preview again. Save the JSON to retain the reusable definitions.
+After **Apply storyboard**, inspect bird__wing and camper__bag in the
+source. Undo restores the previous timeline. See [rig controls](ai.md#reusable-rigs).
+
 ## Preview illustrated characters
 
 Open **AI story → Art demo** and choose **Preview**. Change the top-level

@@ -154,6 +154,21 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Animate reusable SVG parts
+
+Choose **AI story → Rig demo** to open Ramble. Start with a cat, dog,
+van or windmill. Add your own art to an existing rig or build a new one
+from named parts. This example needs no external artwork.
+
+```json
+{"title":"Scout","scenes":[{"duration":3,"background":"#FFE5B4","layers":[{"kind":"rig","rig":"dog","center":[250,400],"cycles":5,"keys":[{"at":3,"center":[1030,400],"ease":"linear"}]}]}]}
+```
+
+[Watch Ramble](examples/output/ramble.mp4) · [AIV](examples/output/ramble.aiv) ·
+[Editable storyboard](examples/ramble.json) · [Rig guide](docs/ai.md#reusable-rigs)
+
+![A camper van, cat and dog pass a windmill](examples/output/ramble.png)
+
 ## Illustrate a story with a shared palette
 
 Choose **AI story → Art demo** in Studio. Preview The beacon, then change
@@ -220,7 +235,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 21** is available for testing. The format is
+**Desktop 1.0 release candidate 22** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -360,5 +375,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC21 reads the 0.1 through 0.5 samples and RC1–RC20 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC22 reads the 0.1 through 0.5 samples and RC1–RC21 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

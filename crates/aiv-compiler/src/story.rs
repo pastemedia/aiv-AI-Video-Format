@@ -3,6 +3,7 @@ mod acting;
 mod choreography;
 mod direction;
 mod directions;
+mod puppet;
 pub use directions::Plan;
 mod effects;
 mod illustration;
@@ -35,6 +36,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default)]
+    rigs: Vec<puppet::Definition>,
     illustration: Option<illustration::Palette>,
     #[serde(skip)]
     painted: std::collections::BTreeMap<String, String>,
@@ -120,6 +123,8 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    rig: Option<String>,
+    cycles: Option<u32>,
     placement: Option<media::Placement>,
     #[serde(skip)]
     sequence: Vec<Layer>,
@@ -629,6 +634,7 @@ fn source(
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;
+    puppet::validate(&story.rigs)?;
     let mut scenes = BTreeSet::new();
     let mut count = 0;
     for (index, s) in story.scenes.iter().enumerate() {

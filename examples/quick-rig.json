@@ -1,0 +1,1 @@
+{"title":"Scout","scenes":[{"duration":3,"background":"#FFE5B4","layers":[{"kind":"rig","rig":"dog","center":[250,400],"cycles":5,"keys":[{"at":3,"center":[1030,400],"ease":"linear"}]}]}]}

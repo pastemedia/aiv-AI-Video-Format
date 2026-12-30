@@ -1,0 +1,35 @@
+{
+  "title":"Ramble",
+  "fps":24,
+  "illustration":"coastal",
+  "art":[
+    {"id":"hillCountry","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><g fill='{{paper}}' opacity='.7'><path d='M9 171Q66 170 98 150Q139 127 177 149Q254 146 279 171Z'/><path d='M445 95Q510 65 561 71Q598 41 662 77L770 95Z'/></g><path fill='#7CABB0' d='M0 232L210 317L410 238L712 329L842 270L980 312L1280 170V720H0Z'/><path fill='#508F89' d='M0 342Q210 246 594 391Q970 241 1280 330V720H0Z'/><path fill='#EEE196' d='M0 360Q370 282 740 381Q1070 410 1280 322V720H0Z'/><path fill='#94B967' d='M0 402Q484 304 911 427Q1113 351 1280 359V720H0Z'/><path fill='#558860' d='M0 470Q1220 456 1280 391V720H0Z'/><path fill='{{ink}}' d='M0 497H1280V609H0Z'/><path fill='#FDBE71' d='M0 497H1280V506H0ZM0 598H1280V609H0Z'/><path fill='#F8D385' d='M0 642Q654 608 1280 646V720H0Z'/></svg>"},
+    {"id":"rambleBag","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 46'><path d='M48 16V6H82V16' fill='none' stroke='{{ink}}' stroke-width='5'/><rect y='12' width='130' height='34' rx='8' fill='#E3A640'/><path fill='{{ink}}' d='M24 12H34V46H24ZM96 12H106V46H96Z'/></svg>"},
+    {"id":"finchBody","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'><path fill='{{ink}}' d='M1 10L38 24Q80 -14 89 20Q91 47 45 40L29 33L0 39L9 25Z'/><path fill='{{accent}}' d='M87 16L100 23L87 25Z'/><circle fill='{{paper}}' cx='78' cy='17' r='4'/></svg>"},
+    {"id":"finchWing","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'><path fill='{{water}}' d='M57 33Q30 47 0 2Q39 8 57 33Z'/></svg>"}
+  ],
+  "rigs":[
+    {"id":"tourer","base":"van","parts":[{"id":"bag","asset":"rambleBag","parent":"body","center":[-45,-98],"size":[130,46]}]},
+    {"id":"finch","parts":[{"id":"body","asset":"finchBody","size":[100,50]},{"id":"wing","asset":"finchWing","size":[60,40],"parent":"body","center":[6,3],"pivot":[24,11]}]}
+  ],
+  "templates":[{"id":"valley","layers":[
+    {"kind":"rect","size":[1280,720],"color":"#52B2D0","gradient":"#FFF0BD"},
+    {"kind":"circle","center":[960,161],"radius":95,"color":"#FFF3D4"},
+    {"kind":"image","asset":"hillCountry","size":[1280,720]},
+    {"kind":"rig","id":"mill","rig":"windmill","center":[270,254],"cycles":1},
+    {"kind":"rect","size":[97,5],"center":[64,555],"count":8,"step":[164,0],"color":"#FFEABA"},
+    {"kind":"rig","id":"bird","rig":"finch","center":[80,136],"cycles":7,"keys":[{"at":4,"center":[1200,192],"ease":"linear"}]}
+  ]}],
+  "scenes":[
+    {"duration":4,"template":"valley","layers":[
+      {"kind":"rig","id":"camper","rig":"tourer","center":[-210,488],"keys":[{"at":4,"center":[1490,488],"ease":"linear"}]},
+      {"kind":"rig","id":"pup","rig":"dog","center":[55,594],"cycles":8,"keys":[{"at":4,"center":[1120,594],"ease":"linear"}]},
+      {"kind":"rig","id":"kit","rig":"cat","scale":0.77,"center":[-180,625],"cycles":10,"keys":[{"at":4,"center":[885,625],"ease":"linear"}]}
+    ]},
+    {"duration":4,"template":"valley","transition":"dissolve","camera":{"zoom":1,"keys":[{"at":4,"zoom":1.13}]},"layers":[
+      {"kind":"rig","rig":"tourer","center":[912,488]},
+      {"kind":"rig","rig":"dog","center":[-100,594],"cycles":6,"keys":[{"at":4,"center":[708,594],"ease":"linear"}]},
+      {"kind":"rig","rig":"cat","scale":0.77,"center":[-325,625],"cycles":8,"keys":[{"at":4,"center":[483,625],"ease":"linear"}]}
+    ]}
+  ]
+}
