@@ -5,6 +5,7 @@ mod effects;
 mod motion;
 mod physics;
 mod rig;
+mod screenplay;
 mod sound;
 mod templates;
 mod world;
@@ -36,6 +37,10 @@ struct Story {
     audio_presets: Vec<sound::Preset>,
     size: Option<[u32; 2]>,
     fps: Option<u32>,
+    #[serde(rename = "scenes")]
+    input_scenes: Option<Vec<Scene>>,
+    screenplay: Option<screenplay::Script>,
+    #[serde(skip)]
     scenes: Vec<Scene>,
     #[serde(default)]
     templates: Vec<templates::Template>,
@@ -50,7 +55,7 @@ struct Story {
     #[serde(default)]
     art: Vec<Artwork>,
 }
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
     gravity: Option<f64>,
@@ -531,6 +536,11 @@ fn source(
         "invalid canvas size"
     );
     ensure!((1..=240).contains(&fps), "fps must be 1 to 240");
+    match (story.input_scenes.take(), story.screenplay.take()) {
+        (Some(scenes), None) => story.scenes = scenes,
+        (None, Some(script)) => screenplay::plan(story, script, size, voices, load)?,
+        _ => bail!("supply either scenes or screenplay"),
+    }
     ensure!(
         (1..=100).contains(&story.scenes.len()),
         "use 1 to 100 scenes"

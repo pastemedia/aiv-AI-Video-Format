@@ -16,7 +16,7 @@ pub(super) struct Expression {
     pub at: f64,
     pub name: String,
 }
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Camera {
     pub frame: Option<Vec<String>>,
@@ -41,6 +41,25 @@ struct CameraKey {
     ease: Option<String>,
 }
 
+impl Camera {
+    pub(super) fn shot(center: [f64; 2], zoom: f64, push: Option<f64>) -> Self {
+        let mut camera = Self {
+            center: Some(center),
+            zoom: Some(zoom),
+            ..Default::default()
+        };
+        if let Some(at) = push {
+            camera.keys.push(CameraKey {
+                at,
+                zoom: Some(zoom * 1.045),
+                center: None,
+                rotation: None,
+                ease: None,
+            });
+        }
+        camera
+    }
+}
 pub(super) fn validate_components(components: &[Component]) -> Result<()> {
     ensure!(components.len() <= 128, "maximum 128 components");
     let mut ids = BTreeSet::new();

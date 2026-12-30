@@ -3,8 +3,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "title",
-    "scenes"
+    "title"
   ],
   "properties": {
     "title": {
@@ -458,6 +457,91 @@
           }
         }
       }
+    },
+    "screenplay": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lines"
+          ],
+          "properties": {
+            "cast": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true
+            },
+            "environment": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "captions": {
+              "type": "boolean"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/screenplayCue"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "use"
+                    ],
+                    "properties": {
+                      "use": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 100
+            },
+            "sequences": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "lines"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/screenplayCue"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "$defs": {
@@ -2285,6 +2369,148 @@
           ]
         }
       ]
+    },
+    "screenplayCue": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "speaker",
+            "text"
+          ],
+          "properties": {
+            "speaker": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "shot": {
+              "enum": [
+                "auto",
+                "wide",
+                "close",
+                "pair",
+                "reverse"
+              ]
+            },
+            "expression": {
+              "$ref": "#/$defs/mood"
+            },
+            "voice": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "phonemes": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.04,
+              "maximum": 12
+            }
+          },
+          "not": {
+            "required": [
+              "duration",
+              "voice"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "focus"
+          ],
+          "properties": {
+            "focus": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "expression": {
+              "$ref": "#/$defs/mood"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12.3
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enter"
+          ],
+          "properties": {
+            "enter": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12.3
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "exit"
+          ],
+          "properties": {
+            "exit": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 12.3
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "scenes"
+      ]
+    },
+    {
+      "required": [
+        "screenplay"
+      ]
+    }
+  ]
 }

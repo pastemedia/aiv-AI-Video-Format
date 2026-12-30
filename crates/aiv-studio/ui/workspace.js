@@ -576,7 +576,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach artwork or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local.",
+    "Attach artwork or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. For dialogue, type one Name: speech per line and choose Use script.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -592,6 +592,13 @@ $("story").onclick = async () => {
   upload.accept = ".png,.jpg,.jpeg,.svg,.wav";
   const tools = el("div", left, undefined, "row");
   const list = el("div", left, undefined, "storyFiles");
+  button(tools, "Use script", () => {
+    const screenplay = brief.value.trim();
+    if (!screenplay)
+      return message("Enter dialogue in Video brief first.", true);
+    reply.value = JSON.stringify({ title: "Screenplay", screenplay }, null, 2);
+    reply.oninput();
+  });
   button(tools, "Add images or WAV", () => upload.click(), "Image");
   function refreshFiles() {
     list.replaceChildren();
@@ -742,6 +749,9 @@ $("story").onclick = async () => {
     reply.value = await story.text();
     reply.oninput();
   }
+  button(row, "Script demo", () =>
+    loadStoryDemo("reunion", ["gift", "thanks"]),
+  );
   button(row, "Cast demo", () => loadStoryDemo("encore", []));
   button(row, "Physics demo", () => loadStoryDemo("tide", []));
   button(row, "World demo", () => loadStoryDemo("snowline", []));

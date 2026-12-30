@@ -1,5 +1,8 @@
-Omega AIV Desktop 1.0 RC12 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, fifteen compiled examples and guides.
+Omega AIV Desktop 1.0 RC13 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, sixteen compiled examples and guides.
+Choose Script demo for The Last Star or type a conversation into Video
+brief and choose Use script. Direct entrances, close-ups, reverse angles,
+reactions and exits. Reuse sequences and supply local dialogue recordings.
 Choose Cast demo for Encore. Create a human character, change clothing
 and hair, direct a walk and reuse an acting routine. The project includes
 all generated artwork and animation tracks.
@@ -22,7 +25,7 @@ mouth shapes and a tracking camera. Text-only lines animate silently.
 Choose Voice demo for a custom character with audio-driven lip sync, walking,
 eye tracking and two-link arm motion. Use a local 48 kHz PCM16 WAV for your own dialogue.
 Choose Character demo in AI story for a rigged SVG character, expressions,
-reusable scenery and two animated camera shots. Use RC12 to open these files.
+reusable scenery and two animated camera shots. Use RC13 to open these files.
 
 Use AI story in Studio to copy instructions into your preferred text model
 and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add images or WAV. Edit vector forms

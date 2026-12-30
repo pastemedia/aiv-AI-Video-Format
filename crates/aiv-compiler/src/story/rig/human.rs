@@ -46,6 +46,23 @@ impl Default for Style {
     }
 }
 impl Style {
+    pub(in crate::story) fn performer(slot: usize) -> Self {
+        let (hair, outfit, shirt, skin) = match slot {
+            0 => (Hair::Bun, Outfit::Jacket, "#EB7257", "#BA744F"),
+            1 => (Hair::Curls, Outfit::Hoodie, "#258E94", "#FFBD85"),
+            2 => (Hair::Bob, Outfit::Tee, "#E5A434", "#98583D"),
+            3 => (Hair::Crop, Outfit::Jacket, "#5865A6", "#F1A576"),
+            4 => (Hair::Bun, Outfit::Tee, "#488650", "#E0A583"),
+            _ => (Hair::Curls, Outfit::Jacket, "#AF5181", "#794734"),
+        };
+        Self {
+            hair,
+            outfit,
+            shirt: shirt.into(),
+            skin: skin.into(),
+            ..Default::default()
+        }
+    }
     pub(in crate::story) fn validate(&self) -> Result<()> {
         for v in [
             &self.skin,

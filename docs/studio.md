@@ -242,3 +242,15 @@ bun to bob and change her jacket color using the shirt field. Preview
 again and apply. Keep the JSON to reuse the cast and routine. Studio
 stores the resulting SVG parts, parent relationships and animation
 tracks in the saved AIV.
+
+## Direct a conversation
+
+Choose **AI story → Script demo** to load *The Last Star* with two local
+recordings. Choose **Preview**, then **Apply storyboard**. Scrub to 5.2 seconds
+to see Pip reply in the reverse shot. Undo restores the previous project.
+
+To write your own scene, put one line per speaker in **Video brief**, such as
+`Mira: Ready?` followed on the next line by `Remy: Yes!`. **Use script**
+replaces the JSON draft. You can edit the title and [direct individual
+shots](ai.md#screenplays) before previewing. Save the JSON to keep those
+directions. Apply converts them to editable AIV source and timeline tracks.

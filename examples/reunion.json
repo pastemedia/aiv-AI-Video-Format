@@ -1,0 +1,18 @@
+{
+  "title":"The Last Star",
+  "environments":[{"id":"roof","landscape":"city","time":"night","seed":23}],
+  "screenplay":{
+    "cast":["Stella","Pip","Mira"],
+    "environment":"roof",
+    "lines":[
+      {"enter":"Mira","side":"right","duration":1.4},
+      {"speaker":"Stella","to":"Pip","text":"Pip, I saved this star for you.","voice":"gift","shot":"close"},
+      {"speaker":"Pip","to":"Stella","text":"For me? Wow. Thank you, Stella!","voice":"thanks"},
+      {"use":"goodbye"}
+    ],
+    "sequences":[{"id":"goodbye","lines":[
+      {"focus":"Mira","expression":"surprised","duration":1.1},
+      {"exit":"Mira","side":"right","duration":1.4}
+    ]}]
+  }
+}

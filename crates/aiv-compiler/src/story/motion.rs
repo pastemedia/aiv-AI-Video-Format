@@ -12,6 +12,13 @@ pub(super) struct Character {
     parts: BTreeMap<String, String>,
 }
 impl Character {
+    pub(super) fn performer(id: String, slot: usize) -> Self {
+        Self {
+            id,
+            human: Some(rig::human::Style::performer(slot)),
+            parts: BTreeMap::new(),
+        }
+    }
     pub fn apply(&self, parts: &mut [Layer]) {
         for p in parts {
             let Some(slot) = p.asset.as_deref().and_then(|a| a.strip_prefix("AivBot_")) else {

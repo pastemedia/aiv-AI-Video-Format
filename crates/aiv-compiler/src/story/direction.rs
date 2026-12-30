@@ -4,12 +4,12 @@ type Point = [f64; 2];
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Line {
-    speaker: String,
-    text: String,
-    voice: Option<String>,
-    phonemes: Option<String>,
-    at: Option<f64>,
-    duration: Option<f64>,
+    pub speaker: String,
+    pub text: String,
+    pub voice: Option<String>,
+    pub phonemes: Option<String>,
+    pub at: Option<f64>,
+    pub duration: Option<f64>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -65,7 +65,7 @@ pub(super) struct Grab {
 }
 
 pub(super) struct Envelope {
-    len: u64,
+    pub len: u64,
     active: Vec<bool>,
 }
 pub(super) fn envelope(data: &[u8]) -> Result<Envelope> {

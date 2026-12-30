@@ -4,6 +4,68 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Screenplays
+
+For dialogue, give the model [this short example](../examples/quick-script.json).
+Use exactly one of `screenplay` and `scenes`. Studio also accepts the following
+plain text via **AI story → Video brief → Use script**.
+
+```text
+ENTER Mira
+Remy: Did you see it?
+Mira: A shooting star!
+EXIT Mira
+```
+
+Each nonblank line becomes one shot. Actors stand left to right in order of
+first appearance. An actor starts onstage unless their first cue is ENTER.
+Use simple names beginning with an ASCII letter, followed by letters, digits,
+underscores or hyphens (64 characters total). The compiler draws a human for
+each name. A matching top-level character definition overrides the default.
+
+For more control, mix short dialogue with structured cues.
+
+```json
+{
+  "title":"One wish",
+  "screenplay":{
+    "cast":["Mira","Remy","Sky"],
+    "lines":[
+      "Mira: Did you see it?",
+      {"speaker":"Remy","to":"Mira","text":"A shooting star!"},
+      {"focus":"Sky","expression":"surprised","duration":1.2},
+      {"speaker":"Sky","text":"Make a wish.","to":"Remy","shot":"pair"},
+      {"use":"leave"}
+    ],
+    "sequences":[{"id":"leave","lines":["EXIT Mira",{"exit":"Sky","side":"right"}]}]
+  }
+}
+```
+
+- An explicit cast fixes the left-to-right order. Keep 1–6 actors. Use
+  `environment` on the screenplay to repeat a named location across cuts.
+- Automatic framing opens wide, cuts to a reverse angle for replies to the
+  previous speaker, and otherwise pushes in on the speaker. The listener
+  defaults to the previous speaker or the nearest other actor still onstage.
+  Override with `to`. Choose `shot` from auto, wide, close, pair or reverse.
+  Pair shows two actors. Reverse uses a stylized foreground silhouette on
+  the listener's side. Both require a listener.
+- Keep each line under 181 characters. Speech duration follows text length
+  unless you set `duration` (0.04–12 seconds) or `voice` (a local 48 kHz
+  PCM16 WAV alias up to 12 seconds). Allow 0.1 seconds before speech and
+  0.2 after. Text alone animates mouths silently. Optional `phonemes` guides
+  articulation. Set `captions` to false on the screenplay to hide captions.
+- Use `expression` on speech or focus. Entrance and exit cues take optional
+  `side` left or right. Movement and reaction durations range from 0.2 to
+  12.3 seconds. Actors must be onstage to speak, react, listen or exit.
+- Define up to 32 named sequences. Each use expands in place. No nesting.
+  Keep within 100 expanded shots and the usual project limits. Save the
+  JSON separately to revise the script after applying it.
+
+To build [The Last Star](../examples/reunion.json) with its two local WAVs,
+run `aiv story examples/reunion.json --assets examples --out star.aiv`.
+The compiled project embeds both recordings.
+
 ## First video
 
 1. In Studio, choose **AI story**. Enter a brief such as “A nine-second

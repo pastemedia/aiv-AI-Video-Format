@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.0-rc.13
+
+Turn dialogue and stage directions into editable scenes. The shot planner
+keeps up to six performers in stable positions and chooses framing and
+eyelines. Structured cues support WAV timing, two-shots, reactions and
+reusable sequences. Studio adds Use script and The Last Star. The reader
+retains support for RC12 files.
+
 ## 1.0.0-rc.12
 
 Adds customizable human characters with generated SVG clothing, hairstyles,
