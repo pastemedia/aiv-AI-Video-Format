@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Walk to a destination
+
+Choose **AI story → Destination demo** in Studio. In Arrival,
+`"goTo":"rest"` sends Rae over a box and up four steps to sit on a bench.
+In the next shot she walks to the door and it opens.
+
+[Watch Arrival](examples/output/arrival.mp4) · [AIV](examples/output/arrival.aiv) ·
+[Storyboard](examples/arrival.json) · [Guide](docs/ai.md#walk-to-a-destination)
+
+![Rae approaching the mountaintop bench](examples/output/arrival.png)
+
 ## Run, jump and climb stairs
 
 Choose **AI story → Moves demo** in Studio. Six timed moves take Rae
@@ -341,7 +352,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 32** is available for testing. The format is
+**Desktop 1.0 release candidate 33** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -481,5 +492,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC32 reads the 0.1 through 0.5 samples and RC1–RC31 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC33 reads the 0.1 through 0.5 samples and RC1–RC32 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

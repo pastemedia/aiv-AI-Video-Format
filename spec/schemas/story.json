@@ -1971,7 +1971,8 @@
             "table",
             "chair",
             "lamp",
-            "planter"
+            "planter",
+            "door"
           ]
         },
         "style": {
@@ -2184,6 +2185,18 @@
               }
             ]
           }
+        },
+        "goTo": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "surface": {
+          "enum": [
+            "decor",
+            "stairs",
+            "obstacle",
+            "ground"
+          ]
         }
       },
       "oneOf": [
@@ -3155,6 +3168,11 @@
                 "required": [
                   "moves"
                 ]
+              },
+              {
+                "required": [
+                  "goTo"
+                ]
               }
             ]
           }
@@ -3192,6 +3210,46 @@
               "delay": false,
               "reach": false,
               "routine": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "goTo"
+            ]
+          },
+          "then": {
+            "required": [
+              "center",
+              "character"
+            ],
+            "properties": {
+              "kind": {
+                "const": "character"
+              },
+              "count": {
+                "const": 1
+              },
+              "rotation": {
+                "const": 0
+              },
+              "action": false,
+              "head": false,
+              "keys": false,
+              "turns": false,
+              "pose": false,
+              "beats": false,
+              "path": false,
+              "walkPath": false,
+              "parent": false,
+              "delay": false,
+              "reach": false,
+              "routine": false,
+              "moves": false,
+              "facing": {
+                "const": "auto"
+              }
             }
           }
         }

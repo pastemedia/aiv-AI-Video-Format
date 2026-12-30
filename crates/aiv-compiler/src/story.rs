@@ -139,6 +139,13 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    #[serde(rename = "goTo")]
+    go_to: Option<String>,
+    surface: Option<locomotion::navigation::Surface>,
+    #[serde(skip)]
+    door_phase: u8,
+    #[serde(skip)]
+    seat_drop: Option<f64>,
     moves: Option<Vec<locomotion::Move>>,
     #[serde(skip)]
     stride_frames: Vec<locomotion::Frame>,
@@ -674,6 +681,7 @@ fn source(
     sound::timing(story)?;
     illustration::prepare(story)?;
     world::prepare(story, size)?;
+    locomotion::navigation::prepare(story)?;
     props::prepare(story)?;
     visual::prepare(story, size)?;
     effects::prepare(story, size)?;

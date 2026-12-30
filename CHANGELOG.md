@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.33
+
+Adds goTo for named static destinations, floor and stair detection,
+box jumps, aligned seating and a door prop that opens on arrival.
+Includes Arrival in Studio and accepts RC32 projects.
+
 ## 1.0.0-rc.32
 
 Adds timed movement sequences for humans with planted steps, slopes,

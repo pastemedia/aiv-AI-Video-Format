@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Walk to a prop
+
+Choose **AI story → Destination demo → Preview**. Move the bench
+by changing its first center coordinate from 1080 to 1040 and preview
+again. The route and seated pose follow the bench. Apply to inspect
+the generated tracks. Keep the JSON to change destinations later.
+
 ## Edit a movement sequence
 
 Choose **AI story → Moves demo → Preview** and scrub to two seconds.

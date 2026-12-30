@@ -89,6 +89,9 @@ jobs:
           target/release/aiv story examples/quick-face.json --out facial-demo.aiv --json
           target/release/aiv story examples/quick-turn.json --out turn-demo.aiv --json
           target/release/aiv story examples/quick-moves.json --out moves-demo.aiv --json
+          target/release/aiv story examples/quick-go.json --out destination-demo.aiv --json
+          target/release/aiv story examples/arrival.json --out arrival.aiv --json
+          target/release/aiv validate arrival.aiv --strict --json
           target/release/aiv story examples/hurdles.json --out hurdles.aiv --json
           target/release/aiv validate hurdles.aiv --strict --json
           target/release/aiv story examples/compass.json --out compass.aiv --json
@@ -174,7 +177,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.32'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.33'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -191,8 +194,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey,replay,ripple,signal,beacon,ramble,lagoon,gust,ferry,ascent,vigil,avenue,parade,glance,compass,hurdles}.{aiv,mp4} packages/
+          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey,replay,ripple,signal,beacon,ramble,lagoon,gust,ferry,ascent,vigil,avenue,parade,glance,compass,hurdles,arrival}.{aiv,mp4} packages/
           cp examples/output/focus.aiv packages/
-          (cd packages && sha256sum focus.aiv Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* replay.* ripple.* signal.* beacon.* ramble.* lagoon.* gust.* ferry.* ascent.* vigil.* avenue.* parade.* glance.* compass.* hurdles.* > SHA256SUMS)
+          (cd packages && sha256sum focus.aiv Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* replay.* ripple.* signal.* beacon.* ramble.* lagoon.* gust.* ferry.* ascent.* vigil.* avenue.* parade.* glance.* compass.* hurdles.* arrival.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

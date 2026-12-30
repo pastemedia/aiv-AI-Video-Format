@@ -1,5 +1,6 @@
 //! Compile a center-to-center route into ordinary position and joint tracks.
 // Work in the unscaled rig's coordinates. A straight leg spans 60 + 65 px.
+pub(super) mod navigation;
 use super::*;
 use rig::human::views::{Facing, Turn};
 use std::f64::consts::PI;
@@ -311,6 +312,12 @@ pub(super) fn prepare(l: &mut Layer, duration: u64) -> Result<()> {
             current = Some(target);
             dir = if target == Facing::Left { -1. } else { 1. };
         }
+        let mut goal = posture(action, dir);
+        if action == Action::Sit
+            && let Some(drop) = l.seat_drop
+        {
+            goal.root[1] = drop;
+        }
         let standing = held.root == [0., 0.];
         let travel = stepping || action == Action::Jump;
         let rise = if travel && !standing { 4 } else { 0 };
@@ -358,12 +365,12 @@ pub(super) fn prepare(l: &mut Layer, duration: u64) -> Result<()> {
                 } else if action == Action::Jump {
                     jump(t, delta, height, dir)
                 } else {
-                    held.mix(posture(action, dir), smooth(t))
+                    held.mix(goal, smooth(t))
                 }
             };
             p.emit(l, base, scale, at, dir);
         }
-        held = posture(action, dir);
+        held = goal;
         base = dest;
         start = end;
     }

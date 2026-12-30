@@ -1,0 +1,30 @@
+{
+  "title":"Arrival",
+  "fps":24,
+  "characters":[{"id":"Rae","human":{"hair":"ponytail","hairColor":"#322343","skin":"#C87851","shirt":"#E84445","outfit":"hoodie","pants":"#233951","shoes":"#FA9539","wind":0.28,"features":{"iris":"#276F70"}}}],
+  "scenes":[{"duration":6,"background":"#FFD5A0","layers":[
+    {"kind":"rect","center":[640,350],"size":[1280,700],"color":"#689ABF","gradient":"#FFE1BB"},
+    {"kind":"circle","center":[904,154],"radius":90,"color":"#FFF1AE"},
+    {"kind":"triangle","center":[205,490],"size":[740,500],"color":"#809EAE","count":3,"step":[470,32]},
+    {"kind":"triangle","center":[492,550],"size":[700,470],"color":"#44788B","count":3,"step":[580,20]},
+    {"kind":"prop","prop":"pine","center":[45,438],"scale":1.5,"count":2,"step":[296,48]},
+    {"kind":"prop","prop":"pine","center":[1240,315],"scale":1.5},
+    {"kind":"rect","center":[640,670],"size":[1280,100],"color":"#243853","surface":"ground"},
+    {"kind":"rect","center":[490,588],"size":[80,64],"color":"#B74338"},
+    {"kind":"rect","center":[490,562],"size":[86,12],"color":"#FFB558","surface":"decor"},
+    {"kind":"rect","center":[700,660],"size":[60,140],"color":"#243853","count":4,"step":[60,-30]},
+    {"kind":"rect","center":[1095,610],"size":[370,220],"color":"#243853"},
+    {"kind":"rect","center":[700,596],"size":[60,12],"color":"#ECA451","count":4,"step":[60,-30],"surface":"decor"},
+    {"kind":"rect","center":[1095,506],"size":[370,12],"color":"#ECA451"},
+    {"kind":"prop","prop":"bench","id":"rest","center":[1080,430],"scale":1.4},
+    {"kind":"character","id":"guest","character":"Rae","center":[145,410],"goTo":"rest"}
+  ]},{"duration":3,"background":"#DE926D","layers":[
+    {"kind":"rect","center":[640,550],"size":[1280,200],"color":"#B55E52"},
+    {"kind":"rect","center":[640,670],"size":[1280,100],"color":"#243853"},
+    {"kind":"rect","center":[290,255],"size":[340,300],"color":"#FFE3AF"},
+    {"kind":"rect","center":[211,255],"size":[140,260],"color":"#86B9C6","gradient":"#FFDEAD","count":2,"step":[158,0]},
+    {"kind":"prop","prop":"planter","center":[124,530],"scale":2},
+    {"kind":"prop","prop":"door","color":"#176874","id":"entry","center":[964,370],"scale":1.25},
+    {"kind":"character","id":"guest","character":"Rae","center":[260,430],"goTo":"entry"}
+  ]}]
+}

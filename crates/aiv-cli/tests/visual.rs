@@ -618,3 +618,58 @@ fn invalid_moves_are_rejected() {
         assert!(compile(v.clone()).is_err());
     }
 }
+#[test]
+fn arrival_is_seekable_and_deterministic() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/arrival.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    assert!(p.source.contains("entry__open6"));
+    assert!(p.source.contains("to 490,292.6 ")); // jump apex
+    assert!(p.source.contains("to 880,310 ")); // upper landing
+    assert!(p.source.contains("to 1080,374.2 ")); // seated on the scaled slat
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("arrival.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    let frame = |p: &Project, t: f64| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+    for t in [8.9, 0., 2., 5.9, 8.44, 8.9] {
+        assert_eq!(frame(&p, t).data(), frame(&q, t).data());
+    }
+    assert_ne!(frame(&p, 8.4).data(), frame(&p, 8.9).data());
+}
+#[test]
+fn invalid_destinations_are_rejected() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/quick-go.json")).unwrap();
+    assert!(compile(v.clone()).is_ok());
+    for (i, field, value) in [
+        (2, "goTo", json!("missing")),
+        (2, "moves", json!([])),
+        (2, "facing", json!("left")),
+        (1, "rotation", json!(45)),
+        (1, "count", json!(2)),
+        (1, "center", json!([820, 200])),
+        (0, "surface", json!("stairs")),
+        (0, "id", json!("seat")),
+        (0, "surface", json!("wall")),
+    ] {
+        let mut bad = v.clone();
+        bad["scenes"][0]["layers"][i][field] = value;
+        assert!(compile(bad).is_err(), "{field}");
+    }
+}
+#[test]
+fn descend_to_a_prop_and_reject_blocked_route() {
+    let mut v = json!({"title":"Return","characters":[{"id":"Rae","human":{}}],"scenes":[{"duration":5,"layers":[
+ {"kind":"rect","center":[960,610],"size":[640,220],"surface":"ground"},
+ {"kind":"rect","center":[470,650],"size":[60,180],"step":[60,-30],"count":3},
+ {"kind":"prop","prop":"lamp","id":"light","center":[100,470]},
+ {"kind":"character","character":"Rae","center":[920,330],"goTo":"light"}]}]});
+    let p = compile(v.clone()).unwrap();
+    assert!(p.source.contains("to 410,400 "));
+    v["scenes"][0]["layers"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"kind":"rect","surface":"obstacle","center":[310,490],"size":[60,200]}));
+    assert!(compile(v).is_err());
+}

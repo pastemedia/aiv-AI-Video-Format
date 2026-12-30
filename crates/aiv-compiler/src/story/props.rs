@@ -14,6 +14,7 @@ pub(super) enum Kind {
     Bench,
     Table,
     Chair,
+    Door,
     Lamp,
     Planter,
 }
@@ -115,6 +116,7 @@ pub(super) fn prepare(story: &mut Story) -> Result<()> {
             size,
             paints,
             l.color.as_deref().map(color).transpose()?,
+            l.door_phase,
             l.lit.take().unwrap_or(k == Lamp),
         );
         let id = format!("Prop_{}", &aiv_container::hash(svg.as_bytes())[..32]);
@@ -154,6 +156,7 @@ impl Kind {
             Lamp => [64., 240.],
             Planter => [96., 90.],
             Bench | Table => [180., 100.],
+            Door => [200., 400.],
             Chair => [80., 110.],
         }
     }
@@ -162,6 +165,7 @@ impl Kind {
         [w, h]: [f64; 2],
         [ink, paper, accent, water, leaf, wood]: [&str; 6],
         paint: Option<&str>,
+        phase: u8,
         lit: bool,
     ) -> String {
         let mut s = format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}'>");
@@ -218,6 +222,11 @@ impl Kind {
  }
  Lamp=>write!(s,"<path fill='{body}' d='M16 240V226H23V214H28V73H16L7 26H0L28 8V0H36V8L64 26H57L48 73H36V214H41V226H48V240Z'/><path fill='{glass}' d='M14 30H50L44 64H20Z'/><path fill='{paper}' d='M25 34H29V59H25Z'/>").unwrap(),
  Planter=>write!(s,"<path fill='{leaf}' d='M48 57Q5 49 0 16Q27 18 40 38Q30 17 48 0Q66 17 56 38Q69 18 96 16Q91 49 48 57Z'/><path fill='{body}' d='M11 47H85L75 90H21Z'/><path fill='{ink}' opacity='.3' d='M11 56H84L75 90H58L66 62H13Z'/>").unwrap(),
+ Door=>{
+ let inset = phase as i32 * 5;
+ let x = 186 - phase as i32 * 23;
+ write!(s,"<rect width='200' height='400' rx='6' fill='{paper}'/><rect x='10' y='10' width='180' height='390' fill='{ink}'/><path fill='{water}' d='M14 14H186V396H14Z'/><path fill='{ink}' opacity='.35' d='M14 14H186V90L14 260Z'/><path fill='{body}' d='M14 14L{x} {}V{}L14 396Z'/><path fill='{paper}' opacity='.28' d='M22 27L{} {}V160L22 178Z'/><circle cx='{}' cy='215' r='8' fill='#FFDA79'/>",14+inset,396-inset,x-8,27+inset,x-12).unwrap();
+ }
  Bench|Chair|Table=>{
  let (a,b)=(w as i32-24,h as i32);
  for x in [12,a]{write!(s,"<rect x='{x}' y='{}' width='12' height='{}' fill='{ink}'/>",if self==Table{22}else{6},if self==Table{78}else{b-6}).unwrap();}

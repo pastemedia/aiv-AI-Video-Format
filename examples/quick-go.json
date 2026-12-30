@@ -1,0 +1,9 @@
+{
+  "title":"Take a seat",
+  "characters":[{"id":"Rae","human":{"outfit":"hoodie"}}],
+  "scenes":[{"duration":4,"background":"#AFE0DA","layers":[
+    {"kind":"rect","center":[640,650],"size":[1280,140],"color":"#346679"},
+    {"kind":"prop","prop":"chair","id":"seat","center":[820,525]},
+    {"kind":"character","character":"Rae","center":[240,410],"goTo":"seat"}
+  ]}]
+}

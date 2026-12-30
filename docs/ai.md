@@ -4,6 +4,52 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Walk to a destination
+
+Give a prop or rectangle an ID. Put it before the human so the actor
+appears in front. Use that ID as the actor’s `goTo` value.
+
+```json
+{
+  "title":"Take a seat",
+  "characters":[{"id":"Rae","human":{"outfit":"hoodie"}}],
+  "scenes":[{"duration":4,"background":"#AFE0DA","layers":[
+    {"kind":"rect","center":[640,650],"size":[1280,140],"color":"#346679"},
+    {"kind":"prop","prop":"chair","id":"seat","center":[820,525]},
+    {"kind":"character","character":"Rae","center":[240,410],"goTo":"seat"}
+  ]}]
+}
+```
+
+A chair or bench triggers sitting. The compiler aligns the hips with the
+seat slat. A door opens in six frames on the first arrival and stays open.
+Other destinations stop the character 55 scaled pixels from the near edge.
+Use a single static, unrotated, unparented scene target with a center and
+no timing, depth projection or motion. Leave facing automatic and omit
+other movement cues. Layer start and end set the actor’s available time.
+
+The planner follows one horizontal direction. At scale 1, feet are 190
+pixels below the starting center. To guide it, use these rectangle hints.
+
+- `"surface":"ground"` gives priority to the closest marked top under
+  the actor’s x coordinate. Otherwise the planner looks for a rectangle
+  at least 300 pixels wide with a top within 100 pixels of the feet.
+  Fallbacks are the scene floor, then the chair, bench or door base,
+  then the starting feet.
+- A box resting on the floor triggers a jump. Use `"surface":"obstacle"`
+  to mark a prop too. Allow 60 pixels of space each side, at most 180
+  pixels of width and 145 of height. These distances scale with the actor.
+- A repeated rectangle with `"count":4,"step":[60,-30],"size":[60,140]`
+  forms four touching treads. The first top is 30 above the lower floor.
+  The reverse route descends. Use `"surface":"stairs"` to require a valid
+  stair pattern. Draw the upper platform at the height of the last tread.
+- `"surface":"decor"` excludes trim and background shapes from detection.
+
+This is a side-view planner. Floors extend horizontally until stairs
+change their height. It does not detect gaps, moving objects or artwork
+inside SVGs. Use explicit moves for those shots. Generated routes share
+the movement limits below. See [Arrival](../examples/arrival.json).
+
 ## Movement sequences
 
 Give a named human a starting center and a list of moves. Each `at` is
@@ -203,6 +249,7 @@ asset folder. The car moves across a row of buildings in three seconds.
 | car, bus | 240 × 110, 320 × 140 |
 | tree, pine | 160 × 260 |
 | bench, table, chair | 180 × 100, 180 × 100, 80 × 110 |
+| door | 200 × 400 |
 | lamp, planter | 64 × 240, 96 × 90 |
 
 Use `scale` to preserve proportions or `size` to stretch. Houses default
