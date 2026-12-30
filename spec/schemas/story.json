@@ -2060,6 +2060,46 @@
               }
             }
           }
+        },
+        "facing": {
+          "enum": [
+            "front",
+            "threeLeft",
+            "threeRight",
+            "left",
+            "right",
+            "back",
+            "auto"
+          ]
+        },
+        "turns": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "facing"
+            ],
+            "properties": {
+              "at": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 86400
+              },
+              "facing": {
+                "enum": [
+                  "front",
+                  "threeLeft",
+                  "threeRight",
+                  "left",
+                  "right",
+                  "back"
+                ]
+              }
+            }
+          }
         }
       },
       "oneOf": [
@@ -2963,6 +3003,71 @@
                 ]
               }
             }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "facing"
+                ]
+              },
+              {
+                "required": [
+                  "turns"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "character"
+            ],
+            "properties": {
+              "kind": {
+                "const": "character"
+              },
+              "head": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "facing"
+            ],
+            "properties": {
+              "facing": {
+                "const": "auto"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "turns": {
+                "maxItems": 0
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "walkPath"
+                ]
+              },
+              {
+                "required": [
+                  "action",
+                  "keys",
+                  "center"
+                ],
+                "properties": {
+                  "action": {
+                    "const": "walk"
+                  }
+                }
+              }
+            ]
           }
         }
       ]

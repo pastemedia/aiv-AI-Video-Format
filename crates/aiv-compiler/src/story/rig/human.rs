@@ -2,6 +2,7 @@
 use super::*;
 use acting::Gesture;
 mod art;
+pub(in crate::story) mod views;
 mod wardrobe;
 use wardrobe::{Age, Build, Hat};
 pub(in crate::story) use wardrobe::{Wardrobe, prepare};
@@ -219,6 +220,7 @@ pub(super) fn dress(
     parts: &mut Vec<Layer>,
     duration: u64,
     artwork: &mut Artwork,
+    views: &[views::View],
 ) {
     let mut extra = vec![];
     for p in parts.iter_mut() {
@@ -298,7 +300,7 @@ pub(super) fn dress(
                 };
                 paint(&mut shin, "48 96", art::limb(&style.pants, false), artwork);
                 if actor.drive.strides > 0 || actor.action.as_deref() == Some("walk") {
-                    gait(actor, sign, duration, p, &mut shin);
+                    gait(actor, sign, duration, p, &mut shin, views);
                 } else {
                     // Keep the ankle at floor height when the torso bows or rises.
                     let bend = |angle: &mut f64, center: &mut [f64; 2]| {
@@ -372,7 +374,14 @@ pub(super) fn dress(
 
 // Two-link inverse kinematics, alternating stance and swing. Bend the knee
 // during the recovery half of each stride and keep the sole horizontal.
-fn gait(actor: &Layer, sign: f64, duration: u64, leg: &mut Layer, shin: &mut Layer) {
+fn gait(
+    actor: &Layer,
+    sign: f64,
+    duration: u64,
+    leg: &mut Layer,
+    shin: &mut Layer,
+    views: &[views::View],
+) {
     let cycles = if actor.drive.strides == 0 {
         duration.div_ceil(960).clamp(1, 16) as usize
     } else {
@@ -407,7 +416,7 @@ fn gait(actor: &Layer, sign: f64, duration: u64, leg: &mut Layer, shin: &mut Lay
         let knee = ((d * d - 60. * 60. - 65. * 65.) / (2. * 60. * 65.))
             .clamp(-1., 1.)
             .acos()
-            * sign;
+            * views::bend(views, u * duration as f64, sign);
         let hip = (-x).atan2(y) - (65. * knee.sin()).atan2(60. + 65. * knee.cos());
         for (limb, angle) in [(&mut *leg, hip), (&mut *shin, knee)] {
             limb.keys.push(Key {

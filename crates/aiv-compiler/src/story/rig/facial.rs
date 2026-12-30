@@ -88,7 +88,8 @@ pub(in crate::story) fn validate(presets: &[Preset]) -> Result<()> {
     Ok(())
 }
 pub(super) fn enabled(l: &Layer) -> bool {
-    l.facial.is_some()
+    l.profile != 0
+        || l.facial.is_some()
         || l.features.is_some()
         || l.expression
             .iter()
@@ -215,10 +216,13 @@ fn mouth(shape: Mouth, ink: &str) -> String {
     };
     format!("<g fill='none' stroke='{ink}' stroke-width='4' stroke-linecap='round'>{detail}</g>")
 }
-fn eyes(mood: &str, iris: &str) -> (String, String) {
+fn eyes(mood: &str, iris: &str, profile: i8) -> (String, String) {
     let mut sockets = String::new();
     let mut pupils = String::new();
     for x in [42, 118] {
+        if (profile == 1 && x == 118) || (profile == -1 && x == 42) {
+            continue;
+        }
         if matches!(mood, "blink" | "laugh" | "sleepy") || mood == "wink" && x == 118 {
             let y = if mood == "sleepy" { 45 } else { 23 };
             write!(sockets,"<path transform='translate({x} 0)' d='M-14 35Q0 {y} 14 35' stroke='#392339' stroke-width='5' stroke-linecap='round' fill='none'/>").unwrap();
@@ -230,15 +234,19 @@ fn eyes(mood: &str, iris: &str) -> (String, String) {
     }
     (sockets, pupils)
 }
-fn brows(shape: Brows, ink: &str) -> String {
-    let d = match shape {
-        Brows::Relaxed => "M26 13Q40 7 57 12M103 12Q120 7 134 13",
-        Brows::Raised => "M25 9Q40 -3 57 7M103 7Q120 -3 135 9",
-        Brows::Knitted => "M25 7L57 17M103 17L135 7",
-        Brows::Worried => "M25 16Q44 14 57 5M103 5Q116 14 135 16",
-        Brows::Arched => "M25 10Q40 -4 57 8M103 14L135 11",
+fn brows(shape: Brows, ink: &str, profile: i8) -> String {
+    let (left, right) = match shape {
+        Brows::Relaxed => ("M26 13Q40 7 57 12", "M103 12Q120 7 134 13"),
+        Brows::Raised => ("M25 9Q40 -3 57 7", "M103 7Q120 -3 135 9"),
+        Brows::Knitted => ("M25 7L57 17", "M103 17L135 7"),
+        Brows::Worried => ("M25 16Q44 14 57 5", "M103 5Q116 14 135 16"),
+        Brows::Arched => ("M25 10Q40 -4 57 8", "M103 14L135 11"),
     };
-    format!("<path d='{d}' stroke='{ink}' stroke-width='5' stroke-linecap='round' fill='none'/>")
+    let left = if profile == -1 { "" } else { left };
+    let right = if profile == 1 { "" } else { right };
+    format!(
+        "<path d='{left}{right}' stroke='{ink}' stroke-width='5' stroke-linecap='round' fill='none'/>"
+    )
 }
 
 pub(super) fn draw(
@@ -258,12 +266,18 @@ pub(super) fn draw(
     let mut closed = Layer::default();
     let mut result = vec![blink(&c, duration, &mut closed)?, pupils(l, &c, duration)?];
     if !closed.keys.is_empty() {
-        let mut arc = image("blink", None, eye(eyes("blink", "").0), human, art);
+        let mut arc = image(
+            "blink",
+            None,
+            eye(eyes("blink", "", l.profile).0),
+            human,
+            art,
+        );
         arc.opacity = closed.opacity;
         arc.keys = closed.keys;
         result.push(arc);
     }
-    if f.freckles {
+    if f.freckles && l.profile == 0 {
         result.push(image("freckles",None,eye("<g fill='#92482D' opacity='.69'><circle cx='23' cy='53' r='2'/><circle cx='30' cy='57' r='2'/><circle cx='37' cy='52' r='2'/><circle cx='137' cy='53' r='2'/><circle cx='130' cy='57' r='2'/><circle cx='123' cy='52' r='2'/></g>".into()),human,art));
     }
     let speaking = !l.drive.mouth.is_empty() || !l.drive.speech.is_empty();
@@ -355,12 +369,12 @@ pub(super) fn draw(
             }
             result.push(p);
         };
-        let (sockets, iris) = eyes(mood, f.iris.as_deref().unwrap_or("#39766E"));
+        let (sockets, iris) = eyes(mood, f.iris.as_deref().unwrap_or("#39766E"), l.profile);
         add("sockets", Some("lids"), eye(sockets));
         if !iris.is_empty() {
             add("pupils", Some("gaze"), eye(iris));
         }
-        add("brows", None, eye(brows(brow, ink)));
+        add("brows", None, eye(brows(brow, ink, l.profile)));
         if !speaking {
             add(
                 "lips",

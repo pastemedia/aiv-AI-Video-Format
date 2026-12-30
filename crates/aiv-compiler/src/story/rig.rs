@@ -331,7 +331,7 @@ impl Writer<'_> {
         Ok(())
     }
     fn item(&mut self, mut l: Layer, id: &str, copy: u32, scope: Scope) -> Result<()> {
-        if l.wardrobe.is_some() {
+        if l.wardrobe.is_some() || l.facing.is_some() || !l.turns.is_empty() {
             ensure!(
                 l.kind == "character"
                     && self
@@ -339,7 +339,7 @@ impl Writer<'_> {
                         .characters
                         .iter()
                         .any(|c| Some(&c.id) == l.character.as_ref() && c.human.is_some()),
-                "wardrobe requires a human character"
+                "wardrobe, facing and turns require a human character"
             );
         }
         ensure!(
@@ -511,13 +511,12 @@ impl Writer<'_> {
                             } else {
                                 style
                             };
-                            human::dress(
-                                style,
-                                &l,
-                                &mut parts,
-                                scope.end - scope.start,
-                                self.artwork,
-                            );
+                            let duration = scope.end - scope.start;
+                            if l.facing.is_some() || !l.turns.is_empty() {
+                                human::views::dress(style, &l, &mut parts, duration, self.artwork)?;
+                            } else {
+                                human::dress(style, &l, &mut parts, duration, self.artwork, &[]);
+                            }
                         } else {
                             skin.apply(&mut parts);
                         }

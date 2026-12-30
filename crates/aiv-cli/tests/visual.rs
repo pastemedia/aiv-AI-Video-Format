@@ -498,3 +498,74 @@ fn facial_presets_and_timing_are_bounded() {
     bad["characters"][0]["human"]["features"]["iris"] = json!("url(x)");
     assert!(compile(bad).is_err());
 }
+
+#[test]
+fn compass_views_share_art_and_seek_after_reopen() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/compass.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    assert!(p.source.contains("Object center__headView0 image"));
+    assert!(p.source.contains("Object west__leftArmNear image"));
+    assert!(
+        p.source
+            .contains("Opacity walker__faceRightGate from 1 to 0")
+    );
+    assert!(
+        p.source
+            .contains("Opacity walker__faceLeftGate from 0 to 1")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("walk.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    let frame = |p: &Project, t: f64| render(&p.movie, &p.assets, t * 48000., [240, 135]).unwrap();
+    for t in [6.11, 0., 2., 3.98, 5.8, 6.11] {
+        assert_eq!(frame(&p, t).data(), frame(&q, t).data());
+    }
+    assert_ne!(frame(&p, 1.).data(), frame(&p, 2.).data());
+}
+#[test]
+fn views_keep_accessories_and_dialogue_on_the_actor_clock() {
+    let mut v: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-turn.json")).unwrap();
+    v["characters"][0]["human"] = json!({"hair":"ponytail","glasses":"#273043","cape":"#999923","hat":"cap","scarf":"#AAA333"});
+    v["scenes"][0]["layers"][0]["id"] = json!("rae");
+    v["scenes"][0]["dialogue"] =
+        json!([{"speaker":"rae","text":"Move","duration":2,"phonemes":"M UW V"}]);
+    let p = compile(v).unwrap();
+    for name in [
+        "rae__hatView0",
+        "rae__glassesfaceRight",
+        "rae__glassesfaceLeft",
+        "rae__faceRight__sound1",
+        "rae__faceLeft__sound1",
+        "rae__ponyYaw",
+    ] {
+        assert!(p.source.contains(name), "{name}");
+    }
+}
+#[test]
+fn reject_invalid_directions_and_turns() {
+    let mut base: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-turn.json")).unwrap();
+    for layer in [
+        json!({"kind":"character","facing":"left"}),
+        json!({"kind":"character","character":"Rae","facing":"auto"}),
+        json!({"kind":"character","character":"Rae","facing":"west"}),
+        json!({"kind":"character","character":"Rae","facing":"left","head":"right"}),
+        json!({"kind":"character","character":"Rae","turns":[{"at":1,"facing":"auto"}]}),
+        json!({"kind":"character","character":"Rae","turns":[{"at":7,"facing":"left"}]}),
+        json!({"kind":"character","character":"Rae","turns":[{"at":0.01,"facing":"back"}]}),
+        json!({"kind":"character","character":"Rae","turns":[{"at":1,"facing":"left"},{"at":1,"facing":"right"}]}),
+        json!({"kind":"character","character":"Rae","facing":"auto","walkPath":[[0,0],[10,0]],"turns":[{"at":1,"facing":"back"}]}),
+        json!({"kind":"circle","radius":10,"color":"#FFFFFF","facing":"back"}),
+    ] {
+        base["scenes"][0]["layers"][0] = layer;
+        assert!(
+            compile(base.clone()).is_err(),
+            "{}",
+            base["scenes"][0]["layers"][0]
+        );
+    }
+}

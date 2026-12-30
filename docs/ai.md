@@ -4,6 +4,48 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Character angles
+
+Reuse a named human character for every view. In this shot Rae looks
+right, turns away and then returns to the camera over the other shoulder.
+
+```json
+{
+  "title":"Turnaround",
+  "characters":[{"id":"Rae","human":{"hair":"waves","outfit":"sweater"}}],
+  "scenes":[{"duration":4,"layers":[
+    {"kind":"character","character":"Rae","facing":"front",
+     "turns":[{"at":1,"facing":"right"},{"at":2,"facing":"back"},
+              {"at":3,"facing":"left"},{"at":4,"facing":"front"}]}
+  ]}]
+}
+```
+
+- Set `facing` to `front`, `threeLeft`, `threeRight`, `left`, `right` or
+  `back`. Left and right refer to the screen. The three-quarter views
+  turn 45 degrees. Omit facing to start a turn sequence at the front.
+- Each turn arrives at its target at the given time in seconds from the
+  layer start. Times must increase and fit within the layer. Repeat the
+  previous facing to hold it. The rig takes the shorter route. Give it
+  a side cue to choose the route through a half turn.
+- For [automatic direction](../examples/quick-turn.json) give a walking
+  character `"facing":"auto"` with a walkPath or a walk action with
+  center and position keys. Horizontal segments use profiles. Vertical
+  segments face back going up and front going down. Diagonals use
+  three-quarter views. At corners the actor turns over up to 0.24 seconds.
+  Omit turns in auto mode.
+- Use up to 16 manual cues and 60 angular steps per layer. Each 15-degree
+  step or hold needs at least 2 ms. Budget for the 4096 expanded layer
+  limit, particularly with long expression sequences and several actors.
+
+The rig animates joint offsets continuously and switches SVG drawings
+in 15-degree steps. It uses the detailed face, with one eye in profile
+and the face hidden from behind. Speech, gaze and blinks stay on the
+actor's clock. Use built-in expressions or face presets. Omit separate
+head directions, including head cues in beats. Custom artwork such as
+headwear stays a flat attachment. To retain the original front rig,
+omit both facing and turns. See [Compass](../examples/compass.json).
+
 ## Facial animation
 
 For a close-up, put `features` inside a human definition. Each appearance

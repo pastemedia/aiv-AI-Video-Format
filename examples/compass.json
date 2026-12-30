@@ -1,0 +1,19 @@
+{
+  "title":"Compass",
+  "fps":24,
+  "characters":[{"id":"Rae","human":{"hair":"waves","hairColor":"#39213D","skin":"#EFA573","earrings":"#FFC12B","shirt":"#CF4255","outfit":"sweater","pants":"#283450","shoes":"#F98335","features":{"iris":"#186B71"}}}],
+  "scenes":[
+    {"duration":4,"background":"#FFD68C","layers":[
+      {"kind":"rect","center":[640,617],"size":[1280,206],"color":"#F5B469"},
+      {"kind":"character","id":"west","character":"Rae","center":[245,330],"facing":"front","turns":[{"at":1,"facing":"threeRight"},{"at":2,"facing":"right"},{"at":3,"facing":"back"},{"at":4,"facing":"left"}]},
+      {"kind":"character","id":"center","character":"Rae","center":[640,300],"scale":1.34,"facing":"back","turns":[{"at":1,"facing":"right"},{"at":2,"facing":"front"},{"at":3,"facing":"left"},{"at":4,"facing":"back"}]},
+      {"kind":"character","id":"east","character":"Rae","center":[1035,330],"facing":"right","turns":[{"at":1,"facing":"back"},{"at":2,"facing":"back"},{"at":3,"facing":"left"},{"at":4,"facing":"front"}]}
+    ]},
+    {"duration":4,"background":"#A4DBD2","layers":[
+      {"kind":"rect","center":[640,635],"size":[1280,170],"color":"#63B9B1"},
+      {"kind":"prop","prop":"planter","center":[105,505]},
+      {"kind":"prop","prop":"planter","center":[1175,505]},
+      {"kind":"character","id":"walker","character":"Rae","facing":"auto","walkPath":[[300,365],[965,365],[300,365]],"natural":true}
+    ]}
+  ]
+}

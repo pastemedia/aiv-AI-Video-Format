@@ -1,0 +1,7 @@
+{
+  "title":"There and back",
+  "characters":[{"id":"Rae","human":{"hair":"quiff","outfit":"hoodie"}}],
+  "scenes":[{"duration":6,"background":"#FFDC93","layers":[
+    {"kind":"character","character":"Rae","facing":"auto","walkPath":[[330,380],[950,380],[330,380]],"natural":true}
+  ]}]
+}

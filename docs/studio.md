@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a turn
+
+Choose **AI story → Turn demo → Preview**. Scrub to two seconds for
+three views of Rae. At six seconds the walker turns back automatically.
+Change a turn time in JSON before applying. After applying, inspect the
+timed head drawings under the head group. Keep the storyboard to edit
+the original directions.
+
 ## Direct a close-up
 
 Choose **AI story → Facial demo → Preview**. Scrub to 0.82 seconds

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.31
+
+Adds directional human artwork, timed turns and automatic facing along
+walking paths. Includes Compass in Studio and accepts RC30 projects.
+
 ## 1.0.0-rc.30
 
 Adds optional facial features, gaze cues, automatic and timed blinks,

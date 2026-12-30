@@ -1,8 +1,6 @@
 use super::*;
 
-pub(super) fn head(s: &Style) -> String {
-    let skin = &s.skin;
-    let hair = &s.hair_color;
+fn hair_shapes(s: &Style) -> (&'static str, &'static str) {
     let back = match s.hair {
         Hair::Bob => {
             "<path d='M15 137 Q5 94 15 51 Q22 4 80 4 Q141 4 146 61 L151 135 Q128 150 80 142 Q26 148 15 137Z'/>"
@@ -51,6 +49,12 @@ pub(super) fn head(s: &Style) -> String {
             "<circle cx='30' cy='45' r='21'/><circle cx='51' cy='30' r='25'/><circle cx='85' cy='30' r='29'/><circle cx='117' cy='34' r='25'/><circle cx='135' cy='54' r='17'/>"
         }
     };
+    (back, fringe)
+}
+pub(super) fn head(s: &Style) -> String {
+    let (back, fringe) = hair_shapes(s);
+    let skin = &s.skin;
+    let hair = &s.hair_color;
     let features = match s.age {
         Age::Adult => "",
         Age::Child => {
@@ -162,4 +166,93 @@ pub(super) fn hat(hat: Hat, color: &str) -> String {
         }
     };
     format!("<g fill='{color}'>{detail}</g>")
+}
+
+// Reuse the actor's hair silhouette and paint for every angle. Draw the
+// right-facing view in head coordinates and reflect it for the other side.
+pub(super) fn turned_head(s: &Style, angle: i32) -> String {
+    if angle == 0 {
+        return head(s);
+    }
+    let a = angle.abs();
+    let (back, fringe) = hair_shapes(s);
+    let hair = &s.hair_color;
+    let skin = &s.skin;
+    let transform = if angle < 0 {
+        "translate(160 0) scale(-1 1)"
+    } else {
+        "translate(0 0)"
+    };
+    let mut svg = format!(
+        "<g transform='{transform}'><g fill='{hair}'>{back}<ellipse cx='80' cy='72' rx='63' ry='60'/></g>"
+    );
+    if a >= 120 {
+        write!(svg,"<path fill='{skin}' d='M46 115Q80 152 114 115L108 140Q80 152 52 140Z'/><path fill='{hair}' d='M18 71Q80 26 142 71L133 116L120 110L100 135L94 127L64 136L59 124L33 121Z'/>").unwrap();
+        if a < 165 {
+            let x = if a == 120 { 106 } else { 120 };
+            write!(svg,"<path fill='{skin}' d='M{x} 84L139 64Q151 115 116 130Z'/><circle cx='{x}' cy='94' r='13' fill='{skin}'/>").unwrap();
+        }
+    } else {
+        let x = if a <= 60 { 80 + a * 2 / 5 } else { 108 };
+        let ear = if a <= 60 { 24 + a / 2 } else { 65 };
+        let nose = if a <= 60 {
+            format!(
+                "<path d='M{x} 82l5 12h-7' fill='none' stroke='#9E503F' stroke-width='2.5' opacity='.6'/>"
+            )
+        } else {
+            String::new()
+        };
+        if a <= 60 {
+            let dx = a / 4;
+            write!(svg,"<path fill='{skin}' d='M{} 74Q45 23 82 23Q141 23 139 74L136 104Q128 143 {} 145Q48 143 {} 104Z'/>",25+dx,80+dx,28+dx).unwrap();
+        } else {
+            write!(svg,"<path fill='{skin}' d='M61 80Q69 25 108 33Q137 40 139 79L151 94Q152 98 139 100L133 124Q129 143 111 143Q72 139 61 106Z'/>").unwrap();
+        }
+        write!(svg,"{nose}<circle cx='{ear}' cy='93' r='13' fill='{skin}'/><path d='M{} 88q11 -6 9 9' fill='none' stroke='#9E503F' opacity='.5' stroke-width='3'/>",ear-6).unwrap();
+        if let Some(c) = &s.earrings {
+            write!(svg, "<circle cx='{ear}' cy='105' r='6' fill='{c}'/>").unwrap();
+        }
+        if matches!(s.age, Age::Senior) {
+            write!(svg, "<path fill='#EFE7DA' d='M{} 58h16l-10 29Z'/>", ear - 7).unwrap();
+        }
+        if matches!(s.age, Age::Child) {
+            write!(
+                svg,
+                "<ellipse cx='{}' cy='106' rx='10' ry='5' fill='#ED694B' opacity='.4'/>",
+                x - 23
+            )
+            .unwrap();
+        }
+    }
+    write!(svg, "<g fill='{hair}'>{fringe}</g></g>").unwrap();
+    svg
+}
+pub(super) fn turned_body(s: &Style, angle: i32) -> String {
+    let a = angle.abs();
+    let side = angle.signum();
+    let width = 1. - 0.32 * (angle as f64).to_radians().sin().abs();
+    let paint = &s.shirt;
+    let detail = if a >= 75 {
+        let seam = if a <= 105 { 65 + side * 43 } else { 65 };
+        let collar = if matches!(s.outfit, Outfit::Sweater) {
+            "<path fill='none' stroke='#FFF1DC' stroke-width='8' d='M11 60L29 44L47 60L65 44L83 60L101 44L119 60'/>"
+        } else if matches!(s.outfit, Outfit::Hoodie) {
+            "<path fill='#142446' opacity='.3' d='M12 24Q60 0 118 24Q65 113 12 24Z'/>"
+        } else {
+            ""
+        };
+        format!(
+            "<path fill='{paint}' d='M8 26Q65 -2 122 26L117 120Q65 132 13 120Z'/><path stroke='#18213B' stroke-width='3' fill='none' opacity='.22' d='M{seam} 30V115M16 111H114'/>{collar}"
+        )
+    } else {
+        body(s)
+    };
+    let shade = if side < 0 {
+        "M121 27Q89 73 99 123L117 120Z"
+    } else {
+        "M9 27Q41 73 31 123L13 120Z"
+    };
+    format!(
+        "<g transform='translate(65 0) scale({width} 1) translate(-65 0)'>{detail}<path fill='#162539' opacity='.14' d='{shade}'/></g>"
+    )
 }

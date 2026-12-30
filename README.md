@@ -154,6 +154,16 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Turn a character around
+
+Choose **AI story → Turn demo** in Studio. Compass shows one character
+from three directions, then follows a walk that reverses course.
+
+[Watch Compass](examples/output/compass.mp4) · [AIV](examples/output/compass.aiv) ·
+[Storyboard](examples/compass.json) · [Angle guide](docs/ai.md#character-angles)
+
+![Rae in profile, front and back views](examples/output/compass.png)
+
 ## Animate a close-up
 
 Choose **AI story → Facial demo** in Studio. Glance uses two shared
@@ -321,7 +331,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 30** is available for testing. The format is
+**Desktop 1.0 release candidate 31** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -461,5 +471,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC30 reads the 0.1 through 0.5 samples and RC1–RC29 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC31 reads the 0.1 through 0.5 samples and RC1–RC30 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

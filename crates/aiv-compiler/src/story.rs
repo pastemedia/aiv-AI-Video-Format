@@ -138,6 +138,11 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    facing: Option<rig::human::views::Facing>,
+    #[serde(default)]
+    turns: Vec<rig::human::views::Turn>,
+    #[serde(skip)]
+    profile: i8,
     facial: Option<rig::facial::Controls>,
     #[serde(skip)]
     features: Option<rig::facial::Features>,
