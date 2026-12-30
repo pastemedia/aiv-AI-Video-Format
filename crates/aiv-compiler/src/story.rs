@@ -37,6 +37,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[serde(deny_unknown_fields)]
 struct Story {
     #[serde(default)]
+    motions: Vec<puppet::Clip>,
+    #[serde(default)]
     rigs: Vec<puppet::Definition>,
     illustration: Option<illustration::Palette>,
     #[serde(skip)]
@@ -44,7 +46,7 @@ struct Story {
     #[serde(default)]
     media: Vec<media::Clip>,
     #[serde(skip)]
-    videos: Assets,
+    generated: Assets,
     directions: Option<String>,
     recipes: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
@@ -570,7 +572,7 @@ pub fn compile_with_plan(
         if ext == "wav" {
             return voices.remove(alias).context("missing voice");
         }
-        if let Some(video) = story.videos.remove(alias) {
+        if let Some(video) = story.generated.remove(alias) {
             return Ok(video);
         }
         if let Some(svg) = rig::asset(alias) {
@@ -587,6 +589,9 @@ pub fn compile_with_plan(
     // Trimming and short spans can legitimately omit some sequence frames.
     for frame in story.media.iter().flat_map(media::Clip::frames) {
         inline.remove(story.painted.get(frame).unwrap_or(frame));
+    }
+    for alias in story.rigs.iter().filter_map(|r| r.image.as_ref()) {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
     Ok((
@@ -634,7 +639,7 @@ fn source(
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;
-    puppet::validate(&story.rigs)?;
+    puppet::prepare(story, load)?;
     let mut scenes = BTreeSet::new();
     let mut count = 0;
     for (index, s) in story.scenes.iter().enumerate() {

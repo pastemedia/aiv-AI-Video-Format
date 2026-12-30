@@ -107,6 +107,50 @@ Keep only one file per alias in the asset folder. For the example above,
 replace ride.aivmj with ride.mp4 in a separate folder when using your own
 footage. Use the folder path after `--assets`.
 
+## Animate one drawing
+
+Ask a model to draw an SVG with one named group per moving part. This
+[self-contained example](../examples/quick-puppet.json) needs no local files.
+
+```json
+{
+  "title":"Little fish",
+  "rigs":[{"id":"fish","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><g id='tail'><path fill='#FF754E' d='M5 8L55 45L5 82Z'/></g><g id='body'><ellipse cx='94' cy='45' rx='60' ry='34' fill='#FFC459'/><circle cx='128' cy='37' r='6'/></g></svg>","joints":{"tail":{"at":[48,45]}}}],
+  "scenes":[{"duration":3,"layers":[{"kind":"rig","rig":"fish","scale":3}]}]
+}
+```
+
+Use a natural-size `viewBox='0 0 W H'` and 1–32 top-level `g` elements
+with unique IDs in drawing order. Put opacity on the groups. Nested paths
+and groups move together. Keep the canvas tight because each part retains
+the original viewport. Use the same safe shapes and palette tokens as
+inline artwork. Ungrouped shapes and scripts are rejected.
+
+The compiler estimates pivots from each group's bounds and uses the motion
+names below. A group named `body` automatically parents the others. Without
+it, groups attach to the rig root. For a chain, set a joint's `parent` to
+another group ID. Give `at` in absolute SVG coordinates to pin an exact hinge.
+A child follows its parent's rotation. Avoid parent cycles.
+
+For a reusable loop, add `"motions":[{"id":"swim","angles":[0,-16,0,16,0]}]`
+at the top level. On any joint or individual part use `"clip":"swim"` in
+place of `motion`. Each of up to 64 clips takes 2–9 equally spaced angles
+in degrees from −360 to 360. End on the starting angle. Set `cycles` on
+each rig instance to repeat the loop 1–16 times.
+
+For a flexible object, use `{"id":"kelp","image":"frond","bend":0.21}` in
+`rigs`. Supply `frond` through `art` or a local still image alias. The top
+and side edges stay fixed. Leave space at the sides, and rotate the layer
+180 degrees to anchor a plant at the bottom. Bend defaults to 0.16 and
+must be positive and at most 0.3. The compiler uses a 4 by 8 grid split
+into triangles and bakes eight transparent PNG frames per loop. Each
+input can contain up to 1,048,576 pixels, with 2,097,152 total across
+image rigs. Use `scale` to enlarge a small drawing. Keep the original
+JSON to revise the mesh or clips after compiling.
+
+See [Lagoon](../examples/lagoon.json) for both techniques in one scene.
+Each definition uses exactly one of `parts`, `svg` or `image`.
+
 ## Reusable rigs
 
 Add a `rig` layer to a scene or template. Move the root using center keys

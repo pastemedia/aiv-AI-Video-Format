@@ -750,8 +750,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id",
-          "parts"
+          "id"
         ],
         "properties": {
           "id": {
@@ -817,8 +816,190 @@
                     "opposite",
                     "flap"
                   ]
+                },
+                "clip": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                 }
+              },
+              "not": {
+                "required": [
+                  "motion",
+                  "clip"
+                ]
               }
+            }
+          },
+          "svg": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "bend": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.3
+          },
+          "joints": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/point"
+                },
+                "clip": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "motion": {
+                  "enum": [
+                    "still",
+                    "nod",
+                    "wag",
+                    "spin",
+                    "roll",
+                    "step",
+                    "opposite",
+                    "flap"
+                  ]
+                },
+                "parent": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              },
+              "not": {
+                "required": [
+                  "motion",
+                  "clip"
+                ]
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "parts"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "svg"
+                  ]
+                },
+                {
+                  "required": [
+                    "image"
+                  ]
+                },
+                {
+                  "required": [
+                    "joints"
+                  ]
+                },
+                {
+                  "required": [
+                    "bend"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "svg"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "parts"
+                  ]
+                },
+                {
+                  "required": [
+                    "base"
+                  ]
+                },
+                {
+                  "required": [
+                    "image"
+                  ]
+                },
+                {
+                  "required": [
+                    "bend"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "image"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "parts"
+                  ]
+                },
+                {
+                  "required": [
+                    "base"
+                  ]
+                },
+                {
+                  "required": [
+                    "svg"
+                  ]
+                },
+                {
+                  "required": [
+                    "joints"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "motions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "angles"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "angles": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 9,
+            "items": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             }
           }
         }

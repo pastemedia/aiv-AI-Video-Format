@@ -255,13 +255,13 @@ pub(super) fn prepare(
             .retime(&originals[alias], len)
             .with_context(|| format!("media {id}"))?;
         let key = format!("Video_{}", &aiv_container::hash(&bytes)[..32]);
-        if !story.videos.contains_key(&key) {
+        if !story.generated.contains_key(&key) {
             output_bytes += bytes.len();
             ensure!(
                 output_bytes <= 128 * 1024 * 1024,
                 "prepared video budget exceeded"
             );
-            story.videos.insert(key.clone(), bytes);
+            story.generated.insert(key.clone(), bytes);
         }
         prepared.insert(id, (key, dims[0] as f64 / dims[1] as f64));
     }

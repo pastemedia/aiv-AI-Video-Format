@@ -8,6 +8,16 @@ type Point = [f64; 2];
 pub(super) struct Definition {
     id: String,
     base: Option<String>,
+    svg: Option<String>,
+    pub(super) image: Option<String>,
+    bend: Option<f64>,
+    #[serde(skip)]
+    frames: Vec<String>,
+    #[serde(skip)]
+    dimensions: Point,
+    #[serde(default)]
+    joints: std::collections::BTreeMap<String, Binding>,
+    #[serde(default)]
     parts: Vec<Part>,
 }
 #[derive(Deserialize)]
@@ -20,6 +30,27 @@ struct Part {
     pivot: Option<Point>,
     size: Option<Point>,
     motion: Option<Motion>,
+    clip: Option<String>,
+    #[serde(skip)]
+    drawing: Option<String>,
+    #[serde(skip)]
+    bounds: Option<[f64; 4]>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+struct Binding {
+    at: Option<Point>,
+    parent: Option<String>,
+    motion: Option<Motion>,
+    clip: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Clip {
+    id: String,
+    angles: Vec<f64>,
 }
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -47,7 +78,9 @@ fn infer(id: &str) -> Motion {
     }
 }
 
-pub(super) fn validate(defs: &[Definition]) -> Result<()> {
+mod import;
+pub(super) use import::prepare;
+fn validate(defs: &[Definition], clips: &[Clip]) -> Result<()> {
     ensure!(defs.len() <= 64, "maximum 64 rigs");
     let mut ids = BTreeSet::new();
     for d in defs {
@@ -56,6 +89,18 @@ pub(super) fn validate(defs: &[Definition]) -> Result<()> {
             "duplicate or reserved rig {}",
             d.id
         );
+        if d.image.is_some() {
+            continue;
+        }
+        for p in &d.parts {
+            if let Some(id) = &p.clip {
+                ensure!(
+                    p.motion.is_none() && clips.iter().any(|c| &c.id == id),
+                    "use a known clip without motion on {}",
+                    p.id
+                );
+            }
+        }
         ensure!(
             (1..=32).contains(&d.parts.len()),
             "rig {} needs 1–32 parts",
@@ -130,7 +175,7 @@ fn customize(parts: &mut Vec<Joint>, d: &Definition) -> Result<()> {
             parts.len() - 1
         };
         let q = &mut parts[idx];
-        q.svg = None;
+        q.svg = p.drawing.clone();
         q.motion = p.motion.unwrap_or(q.motion);
         let l = &mut q.layer;
         l.asset = Some(p.asset.clone());
@@ -170,7 +215,8 @@ pub(super) fn expand(
     );
     let id = instance.rig.as_deref().context("missing rig name")?;
     let palette = story.illustration.unwrap_or(illustration::Palette::Coastal);
-    let mut joints = if let Some(def) = story.rigs.iter().find(|d| d.id == id) {
+    let def = story.rigs.iter().find(|d| d.id == id);
+    let mut joints = if let Some(def) = def {
         let mut parts = match &def.base {
             Some(base) => stock::parts(base, palette)?,
             None => vec![],
@@ -204,6 +250,21 @@ pub(super) fn expand(
         (1..=16).contains(&cycles),
         "use 1–16 cycles per rig instance"
     );
+    if let Some(d) = def.filter(|d| d.image.is_some()) {
+        let steps = u64::from(cycles) * 8;
+        ensure!(len >= steps, "rig duration too short for cycles");
+        return Ok((0..steps)
+            .map(|i| Layer {
+                kind: "image".into(),
+                id: Some(format!("frame{}", i + 1)),
+                asset: Some(d.frames[i as usize % 8].clone()),
+                size: Some(d.dimensions),
+                start: Some((len * i / steps) as f64 / 1000.),
+                end: Some((len * (i + 1) / steps) as f64 / 1000.),
+                ..Default::default()
+            })
+            .collect());
+    }
     for joint in &mut joints {
         let l = &mut joint.layer;
         if let Some(svg) = joint.svg.take() {
@@ -217,13 +278,36 @@ pub(super) fn expand(
             ease: Some("linear".into()),
             ..Default::default()
         };
+        let part = def.and_then(|d| d.parts.iter().find(|p| Some(&p.id) == l.id.as_ref()));
+        if let Some(id) = part.and_then(|p| p.clip.as_ref()) {
+            let angles = &story
+                .motions
+                .iter()
+                .find(|c| &c.id == id)
+                .context("unknown clip")?
+                .angles;
+            let period = (angles.len() - 1) as u64;
+            let steps = period * u64::from(cycles);
+            ensure!(len >= steps, "rig duration too short for clip");
+            l.rotation = Some(angles[0]);
+            for i in 1..=steps {
+                l.keys.push(turn(
+                    (len * i / steps) as f64 / 1000.,
+                    angles[(i % period) as usize],
+                ));
+            }
+            continue;
+        }
+        let bounds = part.and_then(|p| p.bounds);
         match joint.motion {
             Motion::Still => {}
             Motion::Spin => l.keys.push(turn(len as f64 / 1000., 360. * cycles as f64)),
             Motion::Roll => {
                 // Keep the contact patch stationary on horizontal runs, including
                 // reverse travel. Each segment follows the root's position easing.
-                let radius = l.size.unwrap()[1] * 0.5 * instance.scale.unwrap_or(1.);
+                let radius = bounds.map_or(l.size.unwrap()[1], |b| b[3])
+                    * 0.5
+                    * instance.scale.unwrap_or(1.);
                 ensure!(
                     radius > 0. && !instance.keys.iter().any(|k| k.scale.is_some()),
                     "rolling wheels need a constant positive scale"
@@ -245,7 +329,8 @@ pub(super) fn expand(
                 let steps = 8 * u64::from(cycles);
                 ensure!(len >= steps, "rig duration too short for cycles");
                 let [x, y] = l.center.unwrap_or_default();
-                let length = l.size.unwrap()[1] * 0.5 - l.pivot.unwrap()[1];
+                let half = l.size.unwrap()[1] * 0.5;
+                let length = bounds.map_or(half, |b| b[1] + b[3] - half) - l.pivot.unwrap()[1];
                 ensure!(length > 0., "step pivot must sit above the foot");
                 let stride = if distance > 0. {
                     distance / (4. * cycles as f64 * scale)

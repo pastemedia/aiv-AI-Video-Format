@@ -1,0 +1,5 @@
+{
+  "title":"Little fish",
+  "rigs":[{"id":"fish","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><g id='tail'><path fill='#FF754E' d='M5 8L55 45L5 82Z'/></g><g id='body'><ellipse cx='94' cy='45' rx='60' ry='34' fill='#FFC459'/><circle cx='128' cy='37' r='6'/></g></svg>","joints":{"tail":{"at":[48,45]}}}],
+  "scenes":[{"duration":3,"layers":[{"kind":"rig","rig":"fish","scale":3}]}]
+}

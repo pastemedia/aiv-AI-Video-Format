@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Animate one drawing
+
+Open **AI story → Puppet demo** in Studio. In [Lagoon](examples/lagoon.json),
+one SVG supplies the body, tail and fin of four koi. The tail and fin share
+a motion clip. A second drawing bends with the current.
+
+[Watch Lagoon](examples/output/lagoon.mp4) · [Open the project](examples/output/lagoon.aiv) ·
+[Minimal JSON](examples/quick-puppet.json) · [Puppet guide](docs/ai.md#animate-one-drawing)
+
+![Orange and cream koi swimming through a turquoise lagoon](examples/output/lagoon.png)
+
 ## Animate reusable SVG parts
 
 Choose **AI story → Rig demo** to open Ramble. Start with a cat, dog,
@@ -235,7 +246,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 22** is available for testing. The format is
+**Desktop 1.0 release candidate 23** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -375,5 +386,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC22 reads the 0.1 through 0.5 samples and RC1–RC21 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC23 reads the 0.1 through 0.5 samples and RC1–RC22 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

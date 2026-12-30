@@ -1,0 +1,28 @@
+{
+  "title":"Lagoon",
+  "fps":24,
+  "illustration":"coastal",
+  "motions":[{"id":"swim","angles":[0,-16,0,16,0]}],
+  "rigs":[
+    {
+      "id":"koi",
+      "svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 240'><g id='tail'><path fill='#F65C41' d='M144 116Q54 107 9 22Q-3 93 48 124Q16 141 4 209Q73 150 144 138Z'/><path fill='#FFB650' d='M116 123Q48 99 21 54Q38 107 87 126L31 173Z'/></g><g id='body'><path fill='#E54B36' d='M147 83Q209 16 263 34L318 84M227 170Q224 208 174 203L189 156'/><path fill='{{paper}}' d='M88 127Q222 -18 372 84Q446 129 365 166Q230 231 88 127Z'/><path fill='{{accent}}' d='M88 127Q222 -18 372 84Q396 99 400 109Q355 83 324 129Q270 188 228 139Q197 114 156 148Z'/><path fill='#FFB344' d='M143 82Q206 46 252 51Q243 96 204 106Z'/><path fill='{{paper}}' d='M254 51Q293 48 334 65Q267 71 273 145L246 149Q249 112 227 97Z'/><path fill='none' stroke='#DC492D' stroke-width='5' stroke-linecap='round' d='M318 98Q303 126 324 142M378 135Q387 141 398 136'/><circle cx='355' cy='110' r='19' fill='white'/><circle cx='359' cy='111' r='13' fill='{{ink}}'/><circle cx='363' cy='106' r='4' fill='white'/></g><g id='fin'><path fill='#E85137' d='M276 135Q253 213 160 222Q175 135 276 135Z'/><path fill='#FFA94C' d='M258 144L177 207Q187 157 258 144Z'/></g></svg>",
+      "joints":{"tail":{"at":[109,126],"clip":"swim"},"fin":{"at":[269,138],"clip":"swim"}}
+    },
+    {"id":"kelp","image":"frond","bend":0.21}
+  ],
+  "art":[
+    {"id":"frond","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 390'><path fill='none' stroke='#067778' stroke-width='8' d='M85 0Q45 94 85 203T73 365'/><path fill='#10A595' d='M70 93Q30 83 21 10Q80 23 70 93M69 140Q67 51 142 21Q137 110 69 140M86 215Q17 192 21 120Q77 135 86 215M93 250Q86 185 153 151Q151 222 93 250M94 311Q34 284 33 221Q97 247 94 311M75 370Q77 279 135 253Q133 328 75 370'/></svg>"},
+    {"id":"reef","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><g fill='#CCFFF1' opacity='.14'><path d='M280 0H465L42 617H0V495ZM527 0H595L208 570ZM785 0H1070L483 624H365ZM1120 0H1160L741 569Z'/></g><path fill='#0A616E' d='M0 398Q90 369 173 496T492 590Q622 483 838 560T1280 375V720H0Z'/><path fill='#08475A' d='M0 524Q203 447 451 640Q560 688 943 551T1280 576V720H0Z'/><path fill='#06384C' d='M0 543Q274 576 453 665T921 655T1280 493V720H0Z'/><g fill='none' stroke='#D6FFED' stroke-width='3' opacity='.6'><circle cx='417' cy='146' r='18'/><circle cx='449' cy='103' r='9'/><circle cx='977' cy='350' r='23'/><circle cx='949' cy='302' r='10'/><circle cx='929' cy='257' r='6'/><circle cx='288' cy='462' r='10'/></g></svg>"}
+  ],
+  "scenes":[{"duration":6,"layers":[
+    {"kind":"rect","size":[1280,720],"color":"#60DCCA","gradient":"#004763"},
+    {"kind":"image","asset":"reef","size":[1280,720]},
+    {"kind":"rig","id":"sprig","rig":"kelp","center":[180,586],"rotation":180,"cycles":3,"scale":0.68},
+    {"kind":"rig","id":"shoal","rig":"koi","center":[-150,108],"scale":0.42,"count":3,"step":[-220,35],"cycles":9,"keys":[{"at":6,"center":[1760,91],"ease":"linear"}]},
+    {"kind":"rig","id":"pearl","rig":"koi","center":[-265,393],"scale":1.17,"cycles":7,"keys":[{"at":3,"center":[644,332],"rotation":-6,"ease":"linear"},{"at":6,"center":[1560,435],"rotation":5,"ease":"linear"}]},
+    {"kind":"rig","id":"fern","rig":"kelp","center":[65,472],"rotation":180,"scale":1.36,"cycles":4},
+    {"kind":"rig","id":"reed","rig":"kelp","center":[1076,602],"rotation":180,"scale":0.78,"cycles":4},
+    {"kind":"rig","id":"fan","rig":"kelp","center":[1212,428],"rotation":180,"scale":1.56,"cycles":3}
+  ]}]
+}

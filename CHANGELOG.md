@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.23
+
+Adds named SVG group import, automatic joint placement, shared rotation
+clips and mesh deformation for still images. Includes Lagoon in Studio
+and accepts files written by RC22.
+
 ## 1.0.0-rc.22
 
 Adds reusable image rigs with motion inferred from named parts, built-in

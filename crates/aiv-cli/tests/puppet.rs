@@ -100,3 +100,23 @@ fn invalid_library_definitions_and_motion_are_rejected() {
         assert!(compile(v).is_err());
     }
 }
+
+#[test]
+fn grouped_art_keeps_joint_positions_through_a_chain() {
+    let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'>\
+        <g id='tip'><circle cx='10' cy='10' r='5'/></g>\
+        <g id='arm'><rect x='10' y='10' width='60' height='10'/></g>\
+        <g id='body'><circle cx='90' cy='40' r='25'/></g></svg>";
+    let mut v = scene(
+        json!({"id":"toy","kind":"rig","rig":"toyRig","cycles":1,"center":[300,200],"scale":2}),
+    );
+    v["motions"] = json!([{"id":"turn","angles":[0,90,0]}]);
+    v["rigs"] = json!([{"id":"toyRig","svg":svg,"joints":{"arm":{"at":[70,10],"clip":"turn"},"tip":{"parent":"arm"}}}]);
+    let p = compile(v).unwrap();
+    for (t, expected) in [(0., [120., 120.]), (2., [240., 0.])] {
+        let joint = pose(&p, "toy__tip", t).joint;
+        for i in 0..2 {
+            assert!((joint[i] - expected[i]).abs() < 0.001);
+        }
+    }
+}

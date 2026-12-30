@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a drawing as a puppet
+
+Choose **AI story → Puppet demo → Preview**. In Lagoon, change the
+`swim` angles to adjust all four fish or set `bend` to 0.08 for calmer
+kelp. Apply the storyboard and select `pearl__fin` to inspect its rotation
+keys. The plants use timed image layers. Keep the JSON for changes to
+the shared definitions. Undo restores the previous source and timeline.
+
 ## Work with reusable rigs
 
 Choose **AI story → Rig demo → Preview**. Ramble uses two SVG parts for

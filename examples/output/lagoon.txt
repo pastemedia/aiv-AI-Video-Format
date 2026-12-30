@@ -1,0 +1,1202 @@
+AIV 1.0
+Title: "Lagoon"
+Size: 1280x720
+FPS: 24
+Duration: 6000ms
+Scene scene1 from 0ms to 6000ms
+  Background: #101B30
+  Object layer1 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #60DCCA
+    Gradient: #004763
+  End
+  Object layer2 image
+    Center: 640,360
+    Size: 1280,720
+    Asset: reef
+  End
+  Object sprig group
+    Center: 180,586
+    Rotation: 180
+    Scale: 0.68
+  End
+  Object sprig__frame1 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 0ms 250ms
+  End
+  Object sprig__frame2 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 250ms 500ms
+  End
+  Object sprig__frame3 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 500ms 750ms
+  End
+  Object sprig__frame4 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 750ms 1000ms
+  End
+  Object sprig__frame5 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 1000ms 1250ms
+  End
+  Object sprig__frame6 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 1250ms 1500ms
+  End
+  Object sprig__frame7 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 1500ms 1750ms
+  End
+  Object sprig__frame8 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 1750ms 2000ms
+  End
+  Object sprig__frame9 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 2000ms 2250ms
+  End
+  Object sprig__frame10 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 2250ms 2500ms
+  End
+  Object sprig__frame11 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 2500ms 2750ms
+  End
+  Object sprig__frame12 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 2750ms 3000ms
+  End
+  Object sprig__frame13 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 3000ms 3250ms
+  End
+  Object sprig__frame14 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 3250ms 3500ms
+  End
+  Object sprig__frame15 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 3500ms 3750ms
+  End
+  Object sprig__frame16 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 3750ms 4000ms
+  End
+  Object sprig__frame17 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 4000ms 4250ms
+  End
+  Object sprig__frame18 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 4250ms 4500ms
+  End
+  Object sprig__frame19 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 4500ms 4750ms
+  End
+  Object sprig__frame20 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 4750ms 5000ms
+  End
+  Object sprig__frame21 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 5000ms 5250ms
+  End
+  Object sprig__frame22 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 5250ms 5500ms
+  End
+  Object sprig__frame23 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 5500ms 5750ms
+  End
+  Object sprig__frame24 image
+    Center: 0,0
+    Parent: sprig
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 5750ms 6000ms
+  End
+  Object shoal group
+    Center: -150,108
+    Scale: 0.42
+  End
+  Move shoal from -150,108 to 1760,91 from 0ms to 6000ms ease linear
+  Object shoal__tail image
+    Center: -138.66452026367188,9.115184783935547
+    Parent: shoal__body
+    Pivot: -101,6
+    Size: 420,240
+    Asset: Rig_1ea94b0eaffb2c596f34cab34b7e362c
+  End
+  Rotate shoal__tail from 0 to -16 from 0ms to 166ms ease linear
+  Rotate shoal__tail from -16 to 0 from 166ms to 333ms ease linear
+  Rotate shoal__tail from 0 to 16 from 333ms to 500ms ease linear
+  Rotate shoal__tail from 16 to 0 from 500ms to 666ms ease linear
+  Rotate shoal__tail from 0 to -16 from 666ms to 833ms ease linear
+  Rotate shoal__tail from -16 to 0 from 833ms to 1000ms ease linear
+  Rotate shoal__tail from 0 to 16 from 1000ms to 1166ms ease linear
+  Rotate shoal__tail from 16 to 0 from 1166ms to 1333ms ease linear
+  Rotate shoal__tail from 0 to -16 from 1333ms to 1500ms ease linear
+  Rotate shoal__tail from -16 to 0 from 1500ms to 1666ms ease linear
+  Rotate shoal__tail from 0 to 16 from 1666ms to 1833ms ease linear
+  Rotate shoal__tail from 16 to 0 from 1833ms to 2000ms ease linear
+  Rotate shoal__tail from 0 to -16 from 2000ms to 2166ms ease linear
+  Rotate shoal__tail from -16 to 0 from 2166ms to 2333ms ease linear
+  Rotate shoal__tail from 0 to 16 from 2333ms to 2500ms ease linear
+  Rotate shoal__tail from 16 to 0 from 2500ms to 2666ms ease linear
+  Rotate shoal__tail from 0 to -16 from 2666ms to 2833ms ease linear
+  Rotate shoal__tail from -16 to 0 from 2833ms to 3000ms ease linear
+  Rotate shoal__tail from 0 to 16 from 3000ms to 3166ms ease linear
+  Rotate shoal__tail from 16 to 0 from 3166ms to 3333ms ease linear
+  Rotate shoal__tail from 0 to -16 from 3333ms to 3500ms ease linear
+  Rotate shoal__tail from -16 to 0 from 3500ms to 3666ms ease linear
+  Rotate shoal__tail from 0 to 16 from 3666ms to 3833ms ease linear
+  Rotate shoal__tail from 16 to 0 from 3833ms to 4000ms ease linear
+  Rotate shoal__tail from 0 to -16 from 4000ms to 4166ms ease linear
+  Rotate shoal__tail from -16 to 0 from 4166ms to 4333ms ease linear
+  Rotate shoal__tail from 0 to 16 from 4333ms to 4500ms ease linear
+  Rotate shoal__tail from 16 to 0 from 4500ms to 4666ms ease linear
+  Rotate shoal__tail from 0 to -16 from 4666ms to 4833ms ease linear
+  Rotate shoal__tail from -16 to 0 from 4833ms to 5000ms ease linear
+  Rotate shoal__tail from 0 to 16 from 5000ms to 5166ms ease linear
+  Rotate shoal__tail from 16 to 0 from 5166ms to 5333ms ease linear
+  Rotate shoal__tail from 0 to -16 from 5333ms to 5500ms ease linear
+  Rotate shoal__tail from -16 to 0 from 5500ms to 5666ms ease linear
+  Rotate shoal__tail from 0 to 16 from 5666ms to 5833ms ease linear
+  Rotate shoal__tail from 16 to 0 from 5833ms to 6000ms ease linear
+  Object shoal__body image
+    Center: 37.664520263671875,-3.115184783935547
+    Parent: shoal
+    Pivot: 37.664520263671875,-3.115184783935547
+    Size: 420,240
+    Asset: Rig_9576678188b1a8bbb041551e7e16a5ca
+  End
+  Object shoal__fin image
+    Center: 21.335479736328125,21.115184783935547
+    Parent: shoal__body
+    Pivot: 59,18
+    Size: 420,240
+    Asset: Rig_8faba142e710326b010b0949ddc78ee9
+  End
+  Rotate shoal__fin from 0 to -16 from 0ms to 166ms ease linear
+  Rotate shoal__fin from -16 to 0 from 166ms to 333ms ease linear
+  Rotate shoal__fin from 0 to 16 from 333ms to 500ms ease linear
+  Rotate shoal__fin from 16 to 0 from 500ms to 666ms ease linear
+  Rotate shoal__fin from 0 to -16 from 666ms to 833ms ease linear
+  Rotate shoal__fin from -16 to 0 from 833ms to 1000ms ease linear
+  Rotate shoal__fin from 0 to 16 from 1000ms to 1166ms ease linear
+  Rotate shoal__fin from 16 to 0 from 1166ms to 1333ms ease linear
+  Rotate shoal__fin from 0 to -16 from 1333ms to 1500ms ease linear
+  Rotate shoal__fin from -16 to 0 from 1500ms to 1666ms ease linear
+  Rotate shoal__fin from 0 to 16 from 1666ms to 1833ms ease linear
+  Rotate shoal__fin from 16 to 0 from 1833ms to 2000ms ease linear
+  Rotate shoal__fin from 0 to -16 from 2000ms to 2166ms ease linear
+  Rotate shoal__fin from -16 to 0 from 2166ms to 2333ms ease linear
+  Rotate shoal__fin from 0 to 16 from 2333ms to 2500ms ease linear
+  Rotate shoal__fin from 16 to 0 from 2500ms to 2666ms ease linear
+  Rotate shoal__fin from 0 to -16 from 2666ms to 2833ms ease linear
+  Rotate shoal__fin from -16 to 0 from 2833ms to 3000ms ease linear
+  Rotate shoal__fin from 0 to 16 from 3000ms to 3166ms ease linear
+  Rotate shoal__fin from 16 to 0 from 3166ms to 3333ms ease linear
+  Rotate shoal__fin from 0 to -16 from 3333ms to 3500ms ease linear
+  Rotate shoal__fin from -16 to 0 from 3500ms to 3666ms ease linear
+  Rotate shoal__fin from 0 to 16 from 3666ms to 3833ms ease linear
+  Rotate shoal__fin from 16 to 0 from 3833ms to 4000ms ease linear
+  Rotate shoal__fin from 0 to -16 from 4000ms to 4166ms ease linear
+  Rotate shoal__fin from -16 to 0 from 4166ms to 4333ms ease linear
+  Rotate shoal__fin from 0 to 16 from 4333ms to 4500ms ease linear
+  Rotate shoal__fin from 16 to 0 from 4500ms to 4666ms ease linear
+  Rotate shoal__fin from 0 to -16 from 4666ms to 4833ms ease linear
+  Rotate shoal__fin from -16 to 0 from 4833ms to 5000ms ease linear
+  Rotate shoal__fin from 0 to 16 from 5000ms to 5166ms ease linear
+  Rotate shoal__fin from 16 to 0 from 5166ms to 5333ms ease linear
+  Rotate shoal__fin from 0 to -16 from 5333ms to 5500ms ease linear
+  Rotate shoal__fin from -16 to 0 from 5500ms to 5666ms ease linear
+  Rotate shoal__fin from 0 to 16 from 5666ms to 5833ms ease linear
+  Rotate shoal__fin from 16 to 0 from 5833ms to 6000ms ease linear
+  Object shoal_2 group
+    Center: -370,143
+    Scale: 0.42
+  End
+  Move shoal_2 from -370,143 to 1540,126 from 0ms to 6000ms ease linear
+  Object shoal_2__tail image
+    Center: -138.66452026367188,9.115184783935547
+    Parent: shoal_2__body
+    Pivot: -101,6
+    Size: 420,240
+    Asset: Rig_1ea94b0eaffb2c596f34cab34b7e362c
+  End
+  Rotate shoal_2__tail from 0 to -16 from 0ms to 166ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 166ms to 333ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 333ms to 500ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 500ms to 666ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 666ms to 833ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 833ms to 1000ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 1000ms to 1166ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 1166ms to 1333ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 1333ms to 1500ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 1500ms to 1666ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 1666ms to 1833ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 1833ms to 2000ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 2000ms to 2166ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 2166ms to 2333ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 2333ms to 2500ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 2500ms to 2666ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 2666ms to 2833ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 2833ms to 3000ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 3000ms to 3166ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 3166ms to 3333ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 3333ms to 3500ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 3500ms to 3666ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 3666ms to 3833ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 3833ms to 4000ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 4000ms to 4166ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 4166ms to 4333ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 4333ms to 4500ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 4500ms to 4666ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 4666ms to 4833ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 4833ms to 5000ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 5000ms to 5166ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 5166ms to 5333ms ease linear
+  Rotate shoal_2__tail from 0 to -16 from 5333ms to 5500ms ease linear
+  Rotate shoal_2__tail from -16 to 0 from 5500ms to 5666ms ease linear
+  Rotate shoal_2__tail from 0 to 16 from 5666ms to 5833ms ease linear
+  Rotate shoal_2__tail from 16 to 0 from 5833ms to 6000ms ease linear
+  Object shoal_2__body image
+    Center: 37.664520263671875,-3.115184783935547
+    Parent: shoal_2
+    Pivot: 37.664520263671875,-3.115184783935547
+    Size: 420,240
+    Asset: Rig_9576678188b1a8bbb041551e7e16a5ca
+  End
+  Object shoal_2__fin image
+    Center: 21.335479736328125,21.115184783935547
+    Parent: shoal_2__body
+    Pivot: 59,18
+    Size: 420,240
+    Asset: Rig_8faba142e710326b010b0949ddc78ee9
+  End
+  Rotate shoal_2__fin from 0 to -16 from 0ms to 166ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 166ms to 333ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 333ms to 500ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 500ms to 666ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 666ms to 833ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 833ms to 1000ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 1000ms to 1166ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 1166ms to 1333ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 1333ms to 1500ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 1500ms to 1666ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 1666ms to 1833ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 1833ms to 2000ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 2000ms to 2166ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 2166ms to 2333ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 2333ms to 2500ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 2500ms to 2666ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 2666ms to 2833ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 2833ms to 3000ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 3000ms to 3166ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 3166ms to 3333ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 3333ms to 3500ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 3500ms to 3666ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 3666ms to 3833ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 3833ms to 4000ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 4000ms to 4166ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 4166ms to 4333ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 4333ms to 4500ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 4500ms to 4666ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 4666ms to 4833ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 4833ms to 5000ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 5000ms to 5166ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 5166ms to 5333ms ease linear
+  Rotate shoal_2__fin from 0 to -16 from 5333ms to 5500ms ease linear
+  Rotate shoal_2__fin from -16 to 0 from 5500ms to 5666ms ease linear
+  Rotate shoal_2__fin from 0 to 16 from 5666ms to 5833ms ease linear
+  Rotate shoal_2__fin from 16 to 0 from 5833ms to 6000ms ease linear
+  Object shoal_3 group
+    Center: -590,178
+    Scale: 0.42
+  End
+  Move shoal_3 from -590,178 to 1320,161 from 0ms to 6000ms ease linear
+  Object shoal_3__tail image
+    Center: -138.66452026367188,9.115184783935547
+    Parent: shoal_3__body
+    Pivot: -101,6
+    Size: 420,240
+    Asset: Rig_1ea94b0eaffb2c596f34cab34b7e362c
+  End
+  Rotate shoal_3__tail from 0 to -16 from 0ms to 166ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 166ms to 333ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 333ms to 500ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 500ms to 666ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 666ms to 833ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 833ms to 1000ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 1000ms to 1166ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 1166ms to 1333ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 1333ms to 1500ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 1500ms to 1666ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 1666ms to 1833ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 1833ms to 2000ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 2000ms to 2166ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 2166ms to 2333ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 2333ms to 2500ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 2500ms to 2666ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 2666ms to 2833ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 2833ms to 3000ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 3000ms to 3166ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 3166ms to 3333ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 3333ms to 3500ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 3500ms to 3666ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 3666ms to 3833ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 3833ms to 4000ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 4000ms to 4166ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 4166ms to 4333ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 4333ms to 4500ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 4500ms to 4666ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 4666ms to 4833ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 4833ms to 5000ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 5000ms to 5166ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 5166ms to 5333ms ease linear
+  Rotate shoal_3__tail from 0 to -16 from 5333ms to 5500ms ease linear
+  Rotate shoal_3__tail from -16 to 0 from 5500ms to 5666ms ease linear
+  Rotate shoal_3__tail from 0 to 16 from 5666ms to 5833ms ease linear
+  Rotate shoal_3__tail from 16 to 0 from 5833ms to 6000ms ease linear
+  Object shoal_3__body image
+    Center: 37.664520263671875,-3.115184783935547
+    Parent: shoal_3
+    Pivot: 37.664520263671875,-3.115184783935547
+    Size: 420,240
+    Asset: Rig_9576678188b1a8bbb041551e7e16a5ca
+  End
+  Object shoal_3__fin image
+    Center: 21.335479736328125,21.115184783935547
+    Parent: shoal_3__body
+    Pivot: 59,18
+    Size: 420,240
+    Asset: Rig_8faba142e710326b010b0949ddc78ee9
+  End
+  Rotate shoal_3__fin from 0 to -16 from 0ms to 166ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 166ms to 333ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 333ms to 500ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 500ms to 666ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 666ms to 833ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 833ms to 1000ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 1000ms to 1166ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 1166ms to 1333ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 1333ms to 1500ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 1500ms to 1666ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 1666ms to 1833ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 1833ms to 2000ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 2000ms to 2166ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 2166ms to 2333ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 2333ms to 2500ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 2500ms to 2666ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 2666ms to 2833ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 2833ms to 3000ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 3000ms to 3166ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 3166ms to 3333ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 3333ms to 3500ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 3500ms to 3666ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 3666ms to 3833ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 3833ms to 4000ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 4000ms to 4166ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 4166ms to 4333ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 4333ms to 4500ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 4500ms to 4666ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 4666ms to 4833ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 4833ms to 5000ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 5000ms to 5166ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 5166ms to 5333ms ease linear
+  Rotate shoal_3__fin from 0 to -16 from 5333ms to 5500ms ease linear
+  Rotate shoal_3__fin from -16 to 0 from 5500ms to 5666ms ease linear
+  Rotate shoal_3__fin from 0 to 16 from 5666ms to 5833ms ease linear
+  Rotate shoal_3__fin from 16 to 0 from 5833ms to 6000ms ease linear
+  Object pearl group
+    Center: -265,393
+    Scale: 1.17
+  End
+  Move pearl from -265,393 to 644,332 from 0ms to 3000ms ease linear
+  Rotate pearl from 0 to -6 from 0ms to 3000ms ease linear
+  Move pearl from 644,332 to 1560,435 from 3000ms to 6000ms ease linear
+  Rotate pearl from -6 to 5 from 3000ms to 6000ms ease linear
+  Object pearl__tail image
+    Center: -138.66452026367188,9.115184783935547
+    Parent: pearl__body
+    Pivot: -101,6
+    Size: 420,240
+    Asset: Rig_1ea94b0eaffb2c596f34cab34b7e362c
+  End
+  Rotate pearl__tail from 0 to -16 from 0ms to 214ms ease linear
+  Rotate pearl__tail from -16 to 0 from 214ms to 428ms ease linear
+  Rotate pearl__tail from 0 to 16 from 428ms to 642ms ease linear
+  Rotate pearl__tail from 16 to 0 from 642ms to 857ms ease linear
+  Rotate pearl__tail from 0 to -16 from 857ms to 1071ms ease linear
+  Rotate pearl__tail from -16 to 0 from 1071ms to 1285ms ease linear
+  Rotate pearl__tail from 0 to 16 from 1285ms to 1500ms ease linear
+  Rotate pearl__tail from 16 to 0 from 1500ms to 1714ms ease linear
+  Rotate pearl__tail from 0 to -16 from 1714ms to 1928ms ease linear
+  Rotate pearl__tail from -16 to 0 from 1928ms to 2142ms ease linear
+  Rotate pearl__tail from 0 to 16 from 2142ms to 2357ms ease linear
+  Rotate pearl__tail from 16 to 0 from 2357ms to 2571ms ease linear
+  Rotate pearl__tail from 0 to -16 from 2571ms to 2785ms ease linear
+  Rotate pearl__tail from -16 to 0 from 2785ms to 3000ms ease linear
+  Rotate pearl__tail from 0 to 16 from 3000ms to 3214ms ease linear
+  Rotate pearl__tail from 16 to 0 from 3214ms to 3428ms ease linear
+  Rotate pearl__tail from 0 to -16 from 3428ms to 3642ms ease linear
+  Rotate pearl__tail from -16 to 0 from 3642ms to 3857ms ease linear
+  Rotate pearl__tail from 0 to 16 from 3857ms to 4071ms ease linear
+  Rotate pearl__tail from 16 to 0 from 4071ms to 4285ms ease linear
+  Rotate pearl__tail from 0 to -16 from 4285ms to 4500ms ease linear
+  Rotate pearl__tail from -16 to 0 from 4500ms to 4714ms ease linear
+  Rotate pearl__tail from 0 to 16 from 4714ms to 4928ms ease linear
+  Rotate pearl__tail from 16 to 0 from 4928ms to 5142ms ease linear
+  Rotate pearl__tail from 0 to -16 from 5142ms to 5357ms ease linear
+  Rotate pearl__tail from -16 to 0 from 5357ms to 5571ms ease linear
+  Rotate pearl__tail from 0 to 16 from 5571ms to 5785ms ease linear
+  Rotate pearl__tail from 16 to 0 from 5785ms to 6000ms ease linear
+  Object pearl__body image
+    Center: 37.664520263671875,-3.115184783935547
+    Parent: pearl
+    Pivot: 37.664520263671875,-3.115184783935547
+    Size: 420,240
+    Asset: Rig_9576678188b1a8bbb041551e7e16a5ca
+  End
+  Object pearl__fin image
+    Center: 21.335479736328125,21.115184783935547
+    Parent: pearl__body
+    Pivot: 59,18
+    Size: 420,240
+    Asset: Rig_8faba142e710326b010b0949ddc78ee9
+  End
+  Rotate pearl__fin from 0 to -16 from 0ms to 214ms ease linear
+  Rotate pearl__fin from -16 to 0 from 214ms to 428ms ease linear
+  Rotate pearl__fin from 0 to 16 from 428ms to 642ms ease linear
+  Rotate pearl__fin from 16 to 0 from 642ms to 857ms ease linear
+  Rotate pearl__fin from 0 to -16 from 857ms to 1071ms ease linear
+  Rotate pearl__fin from -16 to 0 from 1071ms to 1285ms ease linear
+  Rotate pearl__fin from 0 to 16 from 1285ms to 1500ms ease linear
+  Rotate pearl__fin from 16 to 0 from 1500ms to 1714ms ease linear
+  Rotate pearl__fin from 0 to -16 from 1714ms to 1928ms ease linear
+  Rotate pearl__fin from -16 to 0 from 1928ms to 2142ms ease linear
+  Rotate pearl__fin from 0 to 16 from 2142ms to 2357ms ease linear
+  Rotate pearl__fin from 16 to 0 from 2357ms to 2571ms ease linear
+  Rotate pearl__fin from 0 to -16 from 2571ms to 2785ms ease linear
+  Rotate pearl__fin from -16 to 0 from 2785ms to 3000ms ease linear
+  Rotate pearl__fin from 0 to 16 from 3000ms to 3214ms ease linear
+  Rotate pearl__fin from 16 to 0 from 3214ms to 3428ms ease linear
+  Rotate pearl__fin from 0 to -16 from 3428ms to 3642ms ease linear
+  Rotate pearl__fin from -16 to 0 from 3642ms to 3857ms ease linear
+  Rotate pearl__fin from 0 to 16 from 3857ms to 4071ms ease linear
+  Rotate pearl__fin from 16 to 0 from 4071ms to 4285ms ease linear
+  Rotate pearl__fin from 0 to -16 from 4285ms to 4500ms ease linear
+  Rotate pearl__fin from -16 to 0 from 4500ms to 4714ms ease linear
+  Rotate pearl__fin from 0 to 16 from 4714ms to 4928ms ease linear
+  Rotate pearl__fin from 16 to 0 from 4928ms to 5142ms ease linear
+  Rotate pearl__fin from 0 to -16 from 5142ms to 5357ms ease linear
+  Rotate pearl__fin from -16 to 0 from 5357ms to 5571ms ease linear
+  Rotate pearl__fin from 0 to 16 from 5571ms to 5785ms ease linear
+  Rotate pearl__fin from 16 to 0 from 5785ms to 6000ms ease linear
+  Object fern group
+    Center: 65,472
+    Rotation: 180
+    Scale: 1.36
+  End
+  Object fern__frame1 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 0ms 187ms
+  End
+  Object fern__frame2 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 187ms 375ms
+  End
+  Object fern__frame3 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 375ms 562ms
+  End
+  Object fern__frame4 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 562ms 750ms
+  End
+  Object fern__frame5 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 750ms 937ms
+  End
+  Object fern__frame6 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 937ms 1125ms
+  End
+  Object fern__frame7 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 1125ms 1312ms
+  End
+  Object fern__frame8 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 1312ms 1500ms
+  End
+  Object fern__frame9 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 1500ms 1687ms
+  End
+  Object fern__frame10 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 1687ms 1875ms
+  End
+  Object fern__frame11 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 1875ms 2062ms
+  End
+  Object fern__frame12 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 2062ms 2250ms
+  End
+  Object fern__frame13 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 2250ms 2437ms
+  End
+  Object fern__frame14 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 2437ms 2625ms
+  End
+  Object fern__frame15 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 2625ms 2812ms
+  End
+  Object fern__frame16 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 2812ms 3000ms
+  End
+  Object fern__frame17 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 3000ms 3187ms
+  End
+  Object fern__frame18 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 3187ms 3375ms
+  End
+  Object fern__frame19 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 3375ms 3562ms
+  End
+  Object fern__frame20 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 3562ms 3750ms
+  End
+  Object fern__frame21 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 3750ms 3937ms
+  End
+  Object fern__frame22 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 3937ms 4125ms
+  End
+  Object fern__frame23 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 4125ms 4312ms
+  End
+  Object fern__frame24 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 4312ms 4500ms
+  End
+  Object fern__frame25 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 4500ms 4687ms
+  End
+  Object fern__frame26 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 4687ms 4875ms
+  End
+  Object fern__frame27 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 4875ms 5062ms
+  End
+  Object fern__frame28 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 5062ms 5250ms
+  End
+  Object fern__frame29 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 5250ms 5437ms
+  End
+  Object fern__frame30 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 5437ms 5625ms
+  End
+  Object fern__frame31 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 5625ms 5812ms
+  End
+  Object fern__frame32 image
+    Center: 0,0
+    Parent: fern
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 5812ms 6000ms
+  End
+  Object reed group
+    Center: 1076,602
+    Rotation: 180
+    Scale: 0.78
+  End
+  Object reed__frame1 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 0ms 187ms
+  End
+  Object reed__frame2 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 187ms 375ms
+  End
+  Object reed__frame3 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 375ms 562ms
+  End
+  Object reed__frame4 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 562ms 750ms
+  End
+  Object reed__frame5 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 750ms 937ms
+  End
+  Object reed__frame6 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 937ms 1125ms
+  End
+  Object reed__frame7 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 1125ms 1312ms
+  End
+  Object reed__frame8 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 1312ms 1500ms
+  End
+  Object reed__frame9 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 1500ms 1687ms
+  End
+  Object reed__frame10 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 1687ms 1875ms
+  End
+  Object reed__frame11 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 1875ms 2062ms
+  End
+  Object reed__frame12 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 2062ms 2250ms
+  End
+  Object reed__frame13 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 2250ms 2437ms
+  End
+  Object reed__frame14 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 2437ms 2625ms
+  End
+  Object reed__frame15 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 2625ms 2812ms
+  End
+  Object reed__frame16 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 2812ms 3000ms
+  End
+  Object reed__frame17 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 3000ms 3187ms
+  End
+  Object reed__frame18 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 3187ms 3375ms
+  End
+  Object reed__frame19 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 3375ms 3562ms
+  End
+  Object reed__frame20 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 3562ms 3750ms
+  End
+  Object reed__frame21 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 3750ms 3937ms
+  End
+  Object reed__frame22 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 3937ms 4125ms
+  End
+  Object reed__frame23 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 4125ms 4312ms
+  End
+  Object reed__frame24 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 4312ms 4500ms
+  End
+  Object reed__frame25 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 4500ms 4687ms
+  End
+  Object reed__frame26 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 4687ms 4875ms
+  End
+  Object reed__frame27 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 4875ms 5062ms
+  End
+  Object reed__frame28 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 5062ms 5250ms
+  End
+  Object reed__frame29 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 5250ms 5437ms
+  End
+  Object reed__frame30 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 5437ms 5625ms
+  End
+  Object reed__frame31 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 5625ms 5812ms
+  End
+  Object reed__frame32 image
+    Center: 0,0
+    Parent: reed
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 5812ms 6000ms
+  End
+  Object fan group
+    Center: 1212,428
+    Rotation: 180
+    Scale: 1.56
+  End
+  Object fan__frame1 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 0ms 250ms
+  End
+  Object fan__frame2 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 250ms 500ms
+  End
+  Object fan__frame3 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 500ms 750ms
+  End
+  Object fan__frame4 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 750ms 1000ms
+  End
+  Object fan__frame5 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 1000ms 1250ms
+  End
+  Object fan__frame6 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 1250ms 1500ms
+  End
+  Object fan__frame7 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 1500ms 1750ms
+  End
+  Object fan__frame8 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 1750ms 2000ms
+  End
+  Object fan__frame9 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 2000ms 2250ms
+  End
+  Object fan__frame10 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 2250ms 2500ms
+  End
+  Object fan__frame11 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 2500ms 2750ms
+  End
+  Object fan__frame12 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 2750ms 3000ms
+  End
+  Object fan__frame13 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 3000ms 3250ms
+  End
+  Object fan__frame14 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 3250ms 3500ms
+  End
+  Object fan__frame15 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 3500ms 3750ms
+  End
+  Object fan__frame16 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 3750ms 4000ms
+  End
+  Object fan__frame17 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_ec198d260b536525d2db4fb72970bc99
+    Span: 4000ms 4250ms
+  End
+  Object fan__frame18 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_20969be26799157b54e106b614aa146f
+    Span: 4250ms 4500ms
+  End
+  Object fan__frame19 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_53e809ddfd127715085fa2fc113adf07
+    Span: 4500ms 4750ms
+  End
+  Object fan__frame20 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_36dfdcdb21285be86ebbad8903a7cdb1
+    Span: 4750ms 5000ms
+  End
+  Object fan__frame21 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_0bf5bc205a55f188ac4a8aadea61b45b
+    Span: 5000ms 5250ms
+  End
+  Object fan__frame22 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_e2b635f0e3c9944f85f961a821e819f2
+    Span: 5250ms 5500ms
+  End
+  Object fan__frame23 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_dbdaba3c1539a934240987b7ea333a77
+    Span: 5500ms 5750ms
+  End
+  Object fan__frame24 image
+    Center: 0,0
+    Parent: fan
+    Size: 170,390
+    Asset: Bend_7bb8aa5e66d4b48822a43f6ce2846505
+    Span: 5750ms 6000ms
+  End
+End
