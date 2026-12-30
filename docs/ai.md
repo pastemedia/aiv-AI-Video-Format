@@ -4,10 +4,67 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Short scene directions
+
+Give the model the [short prompt](directions-prompt.txt) and your brief.
+Choose one of `directions`, `screenplay` or `scenes`. Directions use a small
+English vocabulary parsed locally. No network or model call is required.
+
+```json
+{
+  "title":"Welcome",
+  "recipes":{"greet":"Mira waves\nZoom in"},
+  "directions":"Scene forest at sunset\nTitle Welcome home\nUse greet\nScene city at night for 3s\nUse greet"
+}
+```
+
+Start with a Scene line. Each Scene creates a new shot. Blank lines are
+ignored. Use one instruction per line. Keywords ignore case. Names and
+recipe ids are case sensitive. The subjects act simultaneously in order
+from left to right. Start a new shot for sequential actions.
+
+| Example | Choices |
+| --- | --- |
+| Scene forest at sunset for 3s | forest, mountains or city. Optional time day, sunset or night. Optional duration 1–30 seconds. |
+| Title Welcome home | One title and one Subtitle, each 1–48 characters |
+| Weather snow | snow, rain or clear |
+| Zoom in | in or out |
+| Mira walks right | walks left, walks right, waves, nods, bows or cheers |
+| Show gold star | gold, red, blue, mint or white with star, triangle, diamond or hexagon |
+| Use greet | Insert a named recipe containing subject, text, weather or camera instructions |
+
+Use single-word actor names starting with an ASCII letter. Avoid command
+names. An existing character id selects that design. Otherwise a human
+is generated once per actor. Subjects share up to four lanes per shot.
+Walking takes at least 3.6 seconds by default. Other shots take at least
+2.5 seconds. More title text adds reading time. An explicit duration
+overrides those defaults. Shots after the first start with a short dissolve.
+
+Keep within 100 scenes, 32 recipes and 512 expanded instructions, plus the
+usual storyboard limits. Recipes cannot nest or start a scene. Keep lines
+under 513 bytes and recipe bodies under 4097 bytes.
+
+The compiler repairs an unambiguous one-character keyword error, including
+adjacent transpositions, for words of at least three ASCII characters in
+supported positions. For example, `Scene forset` selects forest. Check the
+correction list before applying. Names, labels and recipe references are
+never spellchecked. Invalid instructions produce line or recipe diagnostics.
+
+```sh
+aiv story examples/journey.json --json
+aiv story examples/journey.json --out expanded.json
+aiv story expanded.json --out journey.aiv
+```
+
+The first command validates without writing a file. The second saves
+[ordinary scenes](../examples/output/journey.json) for detailed editing.
+Corrections appear on stderr or in the JSON validation result. Keep the
+[compact original](../examples/journey.json) to edit the reusable recipe.
+
 ## Screenplays
 
 For dialogue, give the model [this short example](../examples/quick-script.json).
-Use exactly one of `screenplay` and `scenes`. Studio also accepts the following
+Use `screenplay` alone for dialogue. Studio also accepts the following
 plain text via **AI story → Video brief → Use script**.
 
 ```text

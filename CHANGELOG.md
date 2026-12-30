@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.16
+
+Adds offline scene directions with automatic staging, timing and reusable
+recipes. Studio shows keyword corrections and can expand a draft into
+ordinary scenes. The CLI accepts .json output for directions. Includes
+The long way home and retains support for RC15 files.
+
 ## 1.0.0-rc.15
 
 Adds vector and texture layers, mirrored vector reflections, reusable looks

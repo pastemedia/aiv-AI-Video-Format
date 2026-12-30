@@ -1,0 +1,14 @@
+Turn the brief into an Omega AIV video. Return one valid JSON object only.
+Use this pattern. Put one instruction on each line using escaped newlines.
+
+{"title":"Welcome","recipes":{"arrival":"Mira walks right\nZoom in"},"directions":"Scene forest at sunset\nTitle Welcome home\nUse arrival\nScene city at night for 3s\nMira waves\nRemy cheers"}
+
+Use only these instructions.
+- Start each scene with Scene forest, Scene city or Scene mountains. Optionally add at day, at sunset or at night, then optionally for 3s (1–30 seconds). Otherwise timing is automatic.
+- Title followed by text, Subtitle followed by text. Use each at most once per scene. Keep each under 49 characters and avoid emoji.
+- Weather snow, Weather rain or Weather clear. Zoom in or Zoom out. Use each category at most once per scene.
+- Mira waves, Mira nods, Mira bows, Mira cheers, Mira walks left or Mira walks right. Replace Mira with a consistent single ASCII name starting with a letter. One action per actor in a scene.
+- Show gold star. Colors are gold, red, blue, mint or white. Shapes are star, diamond, triangle or hexagon.
+- Up to four subjects including shapes per scene. All actions in a scene happen together. Start another scene for the next action.
+- Optional recipes are named groups of instructions. Use arrival inserts the example recipe. Do not put Scene or Use in a recipe.
+- Do not invent commands. Keep the story short. Choose the closest supported staging for the brief.

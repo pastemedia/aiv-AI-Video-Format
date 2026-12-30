@@ -59,7 +59,11 @@ impl Editor {
             job: None,
         }
     }
-    fn storyboard(&self, req: &mut Request, files: bool) -> Result<Project> {
+    fn storyboard(
+        &self,
+        req: &mut Request,
+        files: bool,
+    ) -> Result<(Project, Option<aiv_compiler::story::Plan>)> {
         #[derive(serde::Deserialize)]
         #[serde(deny_unknown_fields)]
         struct Upload {
@@ -75,7 +79,7 @@ impl Editor {
             }
         };
         ensure!(upload.files.len() <= 32, "attach up to 32 files");
-        let project = aiv_compiler::story::compile(&upload.story, |alias| {
+        let (project, plan) = aiv_compiler::story::compile_with_plan(&upload.story, |alias| {
             if let Some(encoded) = upload.files.get(alias) {
                 return Ok(STANDARD.decode(encoded)?);
             }
@@ -99,7 +103,7 @@ impl Editor {
             }
         }
         ensure!(bytes <= 128 * MIB, "Studio asset budget exceeded");
-        Ok(project)
+        Ok((project, plan))
     }
     fn state(&self) -> Result<Vec<u8>> {
         let p = &self.project;
@@ -154,6 +158,10 @@ impl Editor {
                 "prompt.txt" => (
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
+                ),
+                "journey.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/journey.json").to_vec(),
                 ),
                 "tarn.json" => (
                     "application/json",
@@ -273,7 +281,7 @@ impl Editor {
                 return Ok(("application/octet-stream", frame.take()));
             }
             "story" => {
-                let story = self.storyboard(req, arg == "files")?;
+                let (story, plan) = self.storyboard(req, arg == "files")?;
                 let movie = &story.movie;
                 let index = (movie.scenes[0].end * movie.fps[0] as u64) / 96000;
                 let size = preview_size(movie.size);
@@ -281,7 +289,7 @@ impl Editor {
                 return Ok((
                     json,
                     serde_json::to_vec(&json!({
-                        "source":story.source,"movie":movie,"preview":size,"index":index,
+                        "plan":plan,"source":story.source,"movie":movie,"preview":size,"index":index,
                         "pixels":STANDARD.encode(frame.data())
                     }))?,
                 ));
@@ -349,7 +357,7 @@ impl Editor {
             }
             "edit" | "apply-story" => {
                 let next = if op == "apply-story" {
-                    let project = self.storyboard(req, arg == "files")?;
+                    let (project, _) = self.storyboard(req, arg == "files")?;
                     for (name, bytes) in &project.assets {
                         if !name.starts_with('@') {
                             self.pool

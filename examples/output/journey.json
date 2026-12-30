@@ -1,0 +1,379 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Remy"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_mountains_sunset",
+      "landscape": "mountains",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_forest_night",
+      "landscape": "forest",
+      "seed": 17,
+      "time": "night"
+    },
+    {
+      "id": "setting_city_night",
+      "landscape": "city",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 3.6,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "duration": 3.6,
+      "environment": "setting_mountains_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            425.984,
+            630.3555555555556
+          ],
+          "color": "#0F0B25",
+          "keys": [
+            {
+              "at": 3.6,
+              "center": [
+                854.0160000000001,
+                630.3555555555556
+              ],
+              "ease": "linear"
+            }
+          ],
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            200.88888888888889,
+            21.333333333333332
+          ]
+        },
+        {
+          "character": "Mira",
+          "expression": "happy",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888,
+          "walkPath": [
+            [
+              425.984,
+              442.8
+            ],
+            [
+              854.0160000000001,
+              442.8
+            ]
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            129.6
+          ],
+          "color": "#10182F",
+          "fixed": true,
+          "kind": "rect",
+          "opacity": 0.83,
+          "size": [
+            1100.8,
+            176.4
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            217.8
+          ],
+          "color": "#F9C777",
+          "fixed": true,
+          "kind": "rect",
+          "size": [
+            115.19999999999999,
+            3.6
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            104.39999999999999
+          ],
+          "color": "#FFF4CF",
+          "fixed": true,
+          "font": 57.2235294117647,
+          "kind": "text",
+          "text": "THE LONG WAY HOME",
+          "typography": {
+            "bold": true,
+            "reveal": "rise",
+            "seconds": 0.48
+          }
+        },
+        {
+          "center": [
+            640.0,
+            170.64
+          ],
+          "color": "#91E9DF",
+          "fixed": true,
+          "font": 31.68,
+          "kind": "text",
+          "text": "Over the ridge",
+          "typography": {
+            "bold": false,
+            "reveal": "rise",
+            "seconds": 0.48
+          }
+        }
+      ],
+      "weather": "snow"
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 3.6,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "duration": 3.6,
+      "environment": "setting_forest_night",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            425.984,
+            630.3555555555556
+          ],
+          "color": "#0F0B25",
+          "keys": [
+            {
+              "at": 3.6,
+              "center": [
+                854.0160000000001,
+                630.3555555555556
+              ],
+              "ease": "linear"
+            }
+          ],
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            200.88888888888889,
+            21.333333333333332
+          ]
+        },
+        {
+          "character": "Mira",
+          "expression": "happy",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888,
+          "walkPath": [
+            [
+              425.984,
+              442.8
+            ],
+            [
+              854.0160000000001,
+              442.8
+            ]
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            129.6
+          ],
+          "color": "#10182F",
+          "fixed": true,
+          "kind": "rect",
+          "opacity": 0.83,
+          "size": [
+            920.16,
+            122.4
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            190.8
+          ],
+          "color": "#F9C777",
+          "fixed": true,
+          "kind": "rect",
+          "size": [
+            115.19999999999999,
+            3.6
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            129.6
+          ],
+          "color": "#FFF4CF",
+          "fixed": true,
+          "font": 57.2235294117647,
+          "kind": "text",
+          "text": "THROUGH THE PINES",
+          "typography": {
+            "bold": true,
+            "reveal": "rise",
+            "seconds": 0.48
+          }
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32,
+      "weather": "snow"
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 3.0,
+            "zoom": 1.0
+          }
+        ],
+        "zoom": 1.12
+      },
+      "duration": 3.0,
+      "environment": "setting_city_night",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            630.3555555555556
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            200.88888888888889,
+            21.333333333333332
+          ]
+        },
+        {
+          "action": "wave",
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Mira",
+          "expression": "happy",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            630.3555555555556
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            200.88888888888889,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Remy",
+          "expression": "happy",
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "pose": "cheer",
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            640.0,
+            129.6
+          ],
+          "color": "#10182F",
+          "fixed": true,
+          "kind": "rect",
+          "opacity": 0.83,
+          "size": [
+            689.76,
+            122.4
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            190.8
+          ],
+          "color": "#F9C777",
+          "fixed": true,
+          "kind": "rect",
+          "size": [
+            115.19999999999999,
+            3.6
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            129.6
+          ],
+          "color": "#FFF4CF",
+          "fixed": true,
+          "font": 64.8,
+          "kind": "text",
+          "text": "HOME AT LAST",
+          "typography": {
+            "bold": true,
+            "reveal": "rise",
+            "seconds": 0.48
+          }
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32
+    }
+  ],
+  "title": "The long way home"
+}

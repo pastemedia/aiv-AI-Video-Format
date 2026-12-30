@@ -276,3 +276,18 @@ an embedded SVG with a timed span. The trail starts on the second frame.
 Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
+
+## Write scene directions
+
+Open **AI story → Directions demo**. Choose **Preview** to validate
+all three scenes and inspect the first shot. Check any keyword corrections
+under the image. **Save reply** keeps the short version.
+
+Choose **Expand scenes** to replace the draft with editable layer JSON.
+**Restore directions** brings back the original until you edit the expanded
+draft. Preview the edited JSON before applying. Applying updates the
+timeline in one undoable edit.
+
+To start your own video, enter `Scene mountains at sunset` in **Video brief**.
+On separate lines add `Mira walks right` and `Weather snow`. Choose
+**Use directions** and edit the project title. See [supported instructions](ai.md#short-scene-directions).

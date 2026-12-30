@@ -40,7 +40,7 @@ enum Action {
         /// Print a complete example storyboard.
         #[arg(long,conflicts_with_all=["file","out","json"])]
         example: bool,
-        /// Write a new .aiv package or editable .txt source file.
+        /// Write .aiv, editable .txt or expanded .json for directions.
         #[arg(long)]
         out: Option<PathBuf>,
         /// Return a JSON validation result instead of printing source.
@@ -147,7 +147,7 @@ fn run(action: Action) -> Result<()> {
             } else {
                 bounded(&path, MIB)?
             };
-            let p = story::compile(std::str::from_utf8(&data)?, |name| {
+            let (p, plan) = story::compile_with_plan(std::str::from_utf8(&data)?, |name| {
                 let dir = assets
                     .as_ref()
                     .context("attach files using --assets DIRECTORY")?
@@ -168,16 +168,30 @@ fn run(action: Action) -> Result<()> {
                 match dest.extension().and_then(|x| x.to_str()) {
                     Some("aiv") => save(&dest, &p.encode()?, true)?,
                     Some("txt") => save(&dest, p.source.as_bytes(), false)?,
-                    _ => bail!("use .aiv or .txt"),
+                    Some("json") => save(
+                        &dest,
+                        plan.as_ref()
+                            .context(".json output requires directions")?
+                            .storyboard
+                            .as_bytes(),
+                        false,
+                    )?,
+                    _ => bail!("use .aiv, .txt or .json"),
                 }
             } else if !json {
                 print!("{}", p.source);
             }
+            let mut summary = json!({"valid":true,"frames":p.movie.frames(),"scenes":p.movie.scenes.len(),"title":p.movie.title});
+            if let Some(plan) = plan {
+                if !json {
+                    for fix in &plan.corrections {
+                        eprintln!("{fix}");
+                    }
+                }
+                summary["corrections"] = json!(plan.corrections);
+            }
             if json {
-                println!(
-                    "{}",
-                    json!({"valid":true,"frames":p.movie.frames(),"scenes":p.movie.scenes.len(),"title":p.movie.title})
-                );
+                println!("{summary}");
             }
         }
         Action::Init { project } => {

@@ -1,0 +1,380 @@
+//! A small, offline direction language. Only closed sets of keywords are repaired.
+use super::*;
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+#[derive(serde::Serialize)]
+pub struct Plan {
+    pub storyboard: String,
+    pub corrections: Vec<String>,
+}
+
+fn one_edit(a: &str, b: &str) -> bool {
+    if !a.is_ascii() || a.len() < 3 || a.len().abs_diff(b.len()) > 1 {
+        return false;
+    }
+    let (a, b) = if a.len() >= b.len() {
+        (a.as_bytes(), b.as_bytes())
+    } else {
+        (b.as_bytes(), a.as_bytes())
+    };
+    let i = a.iter().zip(b).take_while(|(u, v)| u == v).count();
+    if a.len() != b.len() {
+        return a[i + 1..] == b[i..];
+    }
+    i < a.len()
+        && (a[i + 1..] == b[i + 1..]
+            || (i + 1 < a.len()
+                && a[i] == b[i + 1]
+                && a[i + 1] == b[i]
+                && a[i + 2..] == b[i + 2..]))
+}
+#[derive(Default)]
+struct Reader {
+    at: String,
+    corrections: Vec<String>,
+    count: usize,
+}
+impl Reader {
+    fn word(&mut self, s: &str, choices: &[&'static str]) -> Result<&'static str> {
+        let lower = s.to_ascii_lowercase();
+        if let Some(&v) = choices.iter().find(|&&v| v == lower) {
+            return Ok(v);
+        }
+        let mut matches = choices.iter().copied().filter(|v| one_edit(&lower, v));
+        if let Some(v) = matches.next()
+            && matches.next().is_none()
+        {
+            self.corrections.push(format!("{}: {s} → {v}", self.at));
+            return Ok(v);
+        }
+        bail!("unexpected '{s}', expected {}", choices.join(", "))
+    }
+    fn header(&mut self, words: &[&str]) -> Result<Shot> {
+        let [place, rest @ ..] = words else {
+            bail!("try Scene forest at sunset")
+        };
+        let place = self.word(place, &["city", "forest", "mountains"])?;
+        let (time, rest) = match rest {
+            [at, time, rest @ ..] if at.eq_ignore_ascii_case("at") => {
+                (self.word(time, &["day", "night", "sunset"])?, rest)
+            }
+            _ => ("day", rest),
+        };
+        let duration = match rest {
+            [] => None,
+            [f, n] if f.eq_ignore_ascii_case("for") => {
+                let v = n
+                    .strip_suffix(['s', 'S'])
+                    .unwrap_or(n)
+                    .parse::<f64>()
+                    .context("try for 3s")?;
+                ensure!((1.0..=30.).contains(&v), "duration must be 1–30 seconds");
+                Some(ms(v)? as f64 / 1000.)
+            }
+            _ => bail!("try Scene forest at sunset for 3s"),
+        };
+        Ok(Shot {
+            place,
+            time,
+            duration,
+            ..Default::default()
+        })
+    }
+    fn cue(&mut self, shot: &mut Shot, line: &str) -> Result<()> {
+        self.count += 1;
+        ensure!(self.count <= 512, "maximum 512 expanded instructions");
+        let words: Vec<_> = line.split_whitespace().collect();
+        let (first, rest) = words.split_first().context("empty instruction")?;
+        let verbs = ["waves", "bows", "cheers", "walks", "nods"];
+        let commands = ["title", "subtitle", "weather", "zoom", "show"];
+        // A literal actor verb takes priority over approximate command matching.
+        if !commands.iter().any(|w| first.eq_ignore_ascii_case(w))
+            && !rest.is_empty()
+            && (verbs.iter().any(|w| rest[0].eq_ignore_ascii_case(w))
+                || !commands
+                    .iter()
+                    .any(|w| one_edit(&first.to_ascii_lowercase(), w)))
+        {
+            name(Some(first), "", 0)?;
+            let verb = self.word(rest[0], &verbs)?;
+            let action = match (verb, rest) {
+                ("walks", [_, side]) => self.word(side, &["left", "right"])?,
+                ("walks", _) => bail!("try Mira walks right"),
+                (_, [_]) => verb,
+                _ => bail!("one action per actor, e.g. Mira waves"),
+            };
+            ensure!(
+                !shot
+                    .subjects
+                    .iter()
+                    .any(|s| matches!(s,Subject::Actor(a,_) if a==first)),
+                "duplicate actor {first}"
+            );
+            shot.subjects
+                .push(Subject::Actor(first.to_string(), action));
+        } else {
+            let command = self.word(first, &commands)?;
+            match (command, rest) {
+                ("title" | "subtitle", _) => {
+                    let text = line[first.len()..].trim();
+                    ensure!(
+                        (1..=48).contains(&text.chars().count()),
+                        "use 1–48 characters for {command}"
+                    );
+                    let dst = if command == "title" {
+                        &mut shot.title
+                    } else {
+                        &mut shot.subtitle
+                    };
+                    ensure!(dst.replace(text.into()).is_none(), "duplicate {command}");
+                }
+                ("zoom", [direction]) => {
+                    ensure!(shot.zoom.is_none(), "duplicate zoom");
+                    shot.zoom = Some(self.word(direction, &["in", "out"])?)
+                }
+                ("weather", [kind]) => {
+                    ensure!(shot.weather.is_none(), "duplicate weather");
+                    shot.weather = Some(self.word(kind, &["snow", "rain", "clear"])?)
+                }
+                ("show", [paint, shape]) => {
+                    let color = match self.word(paint, &["gold", "red", "blue", "mint", "white"])? {
+                        "gold" => "#FFCB49",
+                        "red" => "#FF6051",
+                        "blue" => "#52C6FF",
+                        "mint" => "#6FF1C2",
+                        _ => "#FFFFFF",
+                    };
+                    shot.subjects.push(Subject::Shape(
+                        color,
+                        self.word(shape, &["star", "diamond", "hexagon", "triangle"])?,
+                    ))
+                }
+                _ => bail!("try Zoom in, Weather snow or Show gold star"),
+            }
+        }
+        ensure!(shot.subjects.len() <= 4, "maximum four subjects per scene");
+        Ok(())
+    }
+}
+
+enum Subject {
+    Actor(String, &'static str),
+    Shape(&'static str, &'static str),
+}
+#[derive(Default)]
+struct Shot {
+    place: &'static str,
+    time: &'static str,
+    duration: Option<f64>,
+    title: Option<String>,
+    subtitle: Option<String>,
+    zoom: Option<&'static str>,
+    weather: Option<&'static str>,
+    subjects: Vec<Subject>,
+}
+
+impl Shot {
+    fn emit(
+        self,
+        index: usize,
+        [w, h]: [f64; 2],
+        cast: &mut Vec<Value>,
+        envs: &mut Vec<Value>,
+    ) -> Value {
+        let chars = self
+            .title
+            .iter()
+            .chain(&self.subtitle)
+            .map(|s| s.chars().count())
+            .sum::<usize>();
+        let walking = self
+            .subjects
+            .iter()
+            .any(|s| matches!(s, Subject::Actor(_, "left" | "right")));
+        let seconds = self
+            .duration
+            .unwrap_or_else(|| (1.4 + chars as f64 * 0.065).max(if walking { 3.6 } else { 2.5 }));
+        let env = format!("setting_{}_{}", self.place, self.time);
+        if !envs.iter().any(|v| v["id"] == env) {
+            envs.push(json!({"id":env,"landscape":self.place,"time":self.time,"seed":17}));
+        }
+        let mut scene = json!({"id":format!("scene{index}"),"environment":env,"duration":seconds});
+        if index > 1 {
+            scene["transition"] = json!("dissolve");
+            scene["transitionDuration"] = json!(0.32);
+        }
+        if let Some(weather) = self.weather {
+            scene["weather"] = json!(weather)
+        }
+        if let Some(zoom) = self.zoom {
+            let (a, b) = if zoom == "in" { (1., 1.12) } else { (1.12, 1.) };
+            scene["camera"] = json!({"zoom":a,"keys":[{"at":seconds,"zoom":b}]});
+        }
+        let mut layers = vec![];
+        let lane = w * 0.88 / self.subjects.len().max(1) as f64;
+        for (i, subject) in self.subjects.into_iter().enumerate() {
+            let x = w * 0.06 + lane * (i as f64 + 0.5);
+            let y = h * 0.615;
+            match subject {
+                Subject::Actor(id, act) => {
+                    if !cast.iter().any(|c| c["id"] == id) {
+                        let style = cast.len() % 4;
+                        let hair = ["bun", "curls", "bob", "crop"][style];
+                        let outfit = ["jacket", "hoodie", "tee", "jacket"][style];
+                        let shirt = ["#E35742", "#178E9C", "#E7AB37", "#5764BC"][style];
+                        cast.push(
+                            json!({"id":id,"human":{"hair":hair,"outfit":outfit,"shirt":shirt}}),
+                        );
+                    }
+                    let scale = (h / 810.).min(lane / 490.);
+                    let floor = y + scale * 211.;
+                    let mut shadow = json!({"kind":"ellipse","center":[x,floor],"size":[scale*226.,scale*24.],"color":"#0F0B25","opacity":0.42});
+                    let mut actor = json!({"id":format!("subject{i}"),"kind":"character","character":id,"expression":"happy","scale":scale,"natural":true});
+                    actor["center"] = json!([x, y]);
+                    match act {
+                        "left" | "right" => {
+                            let dx = lane * if act == "right" { 0.19 } else { -0.19 };
+                            actor.as_object_mut().unwrap().remove("center");
+                            actor["walkPath"] = json!([[x - dx, y], [x + dx, y]]);
+                            actor["head"] = json!(act);
+                            shadow["center"] = json!([x - dx, floor]);
+                            shadow["keys"] =
+                                json!([{"at":seconds,"center":[x+dx,floor],"ease":"linear"}]);
+                        }
+                        "bows" | "cheers" => actor["pose"] = json!(act.trim_end_matches('s')),
+                        _ => actor["action"] = json!(act.trim_end_matches('s')),
+                    }
+                    layers.push(shadow);
+                    layers.push(actor);
+                }
+                Subject::Shape(color, kind) => {
+                    let size = (h * 0.32).min(lane * 0.62);
+                    layers.push(json!({"kind":kind,"center":[x,y],"size":[size,size],"color":color,"preset":"float","shadow":true}));
+                }
+            }
+        }
+        let both = self.title.is_some() && self.subtitle.is_some();
+        if chars > 0 {
+            let panel_height = h * if both { 0.245 } else { 0.17 };
+            let width = (h * (chars as f64 * 0.064 + 0.19)).clamp(w * 0.34, w * 0.86);
+            layers.push(json!({"kind":"rect","fixed":true,"size":[width,panel_height],"center":[w/2.,h*0.18],"color":"#10182F","opacity":0.83}));
+            layers.push(json!({"kind":"rect","fixed":true,"size":[w*0.09,h*0.005],"center":[w/2.,h*0.18+panel_height/2.],"color":"#F9C777"}));
+        }
+        for (big, label) in [(true, self.title), (false, self.subtitle)] {
+            if let Some(text) = label {
+                let y = if !both {
+                    0.18
+                } else if big {
+                    0.145
+                } else {
+                    0.237
+                };
+                let font = (h * if big { 0.09 } else { 0.044 })
+                    .min(w * 0.76 / text.chars().count() as f64);
+                layers.push(json!({"kind":"text","fixed":true,"center":[w/2.,h*y],"text":text,"font":font,"color":if big{"#FFF4CF"}else{"#91E9DF"},"typography":{"bold":big,"reveal":"rise","seconds":0.48}}));
+            }
+        }
+        scene["layers"] = json!(layers);
+        scene
+    }
+}
+
+pub(super) fn plan(
+    input: &str,
+    lines: &str,
+    recipes: BTreeMap<String, String>,
+    size: [u32; 2],
+) -> Result<Plan> {
+    ensure!(recipes.len() <= 32, "maximum 32 recipes");
+    for (id, body) in &recipes {
+        name(Some(id), "", 0)?;
+        ensure!(
+            !body.trim().is_empty() && body.len() <= 4096,
+            "recipe {id} needs 1–4096 bytes"
+        );
+        let mut check = Reader::default();
+        let mut sample = Shot::default();
+        for (j, line) in body.lines().map(str::trim).enumerate() {
+            if line.is_empty() {
+                continue;
+            }
+            ensure!(
+                line.len() <= 512,
+                "recipe {id} line {} exceeds 512 bytes",
+                j + 1
+            );
+            let cmd = line.split_whitespace().next().unwrap();
+            ensure!(
+                !cmd.eq_ignore_ascii_case("use") && !cmd.eq_ignore_ascii_case("scene"),
+                "recipe {id} cannot contain Use or Scene"
+            );
+            check
+                .cue(&mut sample, line)
+                .with_context(|| format!("recipe {id} line {}", j + 1))?;
+        }
+    }
+    let mut reader = Reader::default();
+    let mut shots: Vec<Shot> = vec![];
+    for (i, line) in lines.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        reader.at = format!("directions line {}", i + 1);
+        let at = reader.at.clone();
+        ensure!(line.len() <= 512, "{at}: maximum 512 bytes");
+        let words: Vec<_> = line.split_whitespace().collect();
+        if words[0].eq_ignore_ascii_case("scene") {
+            ensure!(shots.len() < 100, "maximum 100 scenes");
+            shots.push(reader.header(&words[1..]).context(at)?);
+            continue;
+        }
+        let shot = shots
+            .last_mut()
+            .with_context(|| format!("{at}: start with Scene forest at sunset"))?;
+        if words[0].eq_ignore_ascii_case("use") {
+            ensure!(words.len() == 2, "{at}: expected Use recipeName");
+            let body = recipes
+                .get(words[1])
+                .with_context(|| format!("{at}: unknown recipe {}", words[1]))?;
+            for (j, cue) in body.lines().enumerate() {
+                if cue.trim().is_empty() {
+                    continue;
+                }
+                reader.at = format!("{at}, recipe {} line {}", words[1], j + 1);
+                reader.cue(shot, cue.trim()).context(reader.at.clone())?;
+            }
+        } else {
+            reader.cue(shot, line).context(at)?;
+        }
+    }
+    ensure!(!shots.is_empty(), "directions need a Scene");
+    let mut output: Value = serde_json::from_str(input)?;
+    let obj = output.as_object_mut().unwrap();
+    obj.remove("directions");
+    obj.remove("recipes");
+    let mut cast: Vec<Value> =
+        serde_json::from_value(obj.remove("characters").unwrap_or(json!([])))?;
+    let mut envs: Vec<Value> = vec![];
+    let scenes: Vec<_> = shots
+        .into_iter()
+        .enumerate()
+        .map(|(i, s)| s.emit(i + 1, size.map(f64::from), &mut cast, &mut envs))
+        .collect();
+    let mut settings: Vec<Value> =
+        serde_json::from_value(obj.remove("environments").unwrap_or(json!([])))?;
+    settings.extend(envs);
+    obj.insert("environments".into(), json!(settings));
+    obj.insert("characters".into(), json!(cast));
+    obj.insert("scenes".into(), json!(scenes));
+    let storyboard = serde_json::to_string_pretty(&output)?;
+    ensure!(
+        storyboard.len() <= 1024 * 1024,
+        "expanded storyboard exceeds 1 MiB"
+    );
+    Ok(Plan {
+        storyboard,
+        corrections: reader.corrections,
+    })
+}

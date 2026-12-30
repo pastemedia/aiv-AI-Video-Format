@@ -576,7 +576,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach artwork or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. For dialogue, type one Name: speech per line and choose Use script.",
+    "Attach artwork or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech. For directions, start with Scene forest at sunset and add Mira waves on a new line.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -592,6 +592,13 @@ $("story").onclick = async () => {
   upload.accept = ".png,.jpg,.jpeg,.svg,.wav";
   const tools = el("div", left, undefined, "row");
   const list = el("div", left, undefined, "storyFiles");
+  button(tools, "Use directions", () => {
+    const directions = brief.value.trim();
+    if (!directions)
+      return message("Start with Scene forest at sunset in Video brief.", true);
+    reply.value = JSON.stringify({ title: "My video", directions }, null, 2);
+    reply.oninput();
+  });
   button(tools, "Use script", () => {
     const screenplay = brief.value.trim();
     if (!screenplay)
@@ -749,6 +756,7 @@ $("story").onclick = async () => {
     reply.value = await story.text();
     reply.oninput();
   }
+  button(row, "Directions demo", () => loadStoryDemo("journey", []));
   button(row, "Vector demo", () => loadStoryDemo("tarn", []));
   button(row, "Action demo", () => loadStoryDemo("delivery", []));
   button(row, "Script demo", () =>
@@ -762,6 +770,22 @@ $("story").onclick = async () => {
   button(row, "Effects demo", () => loadStoryDemo("lanterns", []));
   button(row, "Voice demo", () => loadStoryDemo("stella", ["stella"]));
   button(row, "Dialogue demo", () => loadStoryDemo("gift", ["gift", "thanks"]));
+  let compact;
+  const expand = button(row, "Expand scenes", () => {
+    if (!proposal?.plan) return;
+    const original = reply.value;
+    reply.value = proposal.plan.storyboard;
+    reply.oninput();
+    compact = original;
+    restore.hidden = false;
+    message(
+      "Expanded to ordinary scene JSON. Preview again before applying. Editing clears Restore directions.",
+    );
+  });
+  const restore = button(row, "Restore directions", () => {
+    reply.value = compact;
+    reply.oninput();
+  });
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();
@@ -822,6 +846,17 @@ $("story").onclick = async () => {
           0,
           0,
         );
+      if (data.plan?.corrections.length) {
+        const fixes = el("details", preview);
+        el(
+          "summary",
+          fixes,
+          data.plan.corrections.length + " keyword corrections",
+        );
+        for (const note of data.plan.corrections) el("p", fixes, note);
+        fixes.open = true;
+      }
+      expand.hidden = !data.plan;
       message(
         movie.title +
           " · " +
@@ -833,7 +868,7 @@ $("story").onclick = async () => {
           " s. Apply replaces the timeline. Undo restores it.",
       );
       saveReply.disabled = false;
-      proposal = { source: data.source, index, payload };
+      proposal = { source: data.source, index, payload, plan: data.plan };
       repair.hidden = true;
       apply.disabled = false;
     } catch (e) {
@@ -859,6 +894,9 @@ $("story").onclick = async () => {
   reply.oninput = () => {
     generation++;
     storyDraft = reply.value;
+    expand.hidden = true;
+    restore.hidden = true;
+    compact = undefined;
     saveReply.disabled = true;
     proposal = null;
     preview.replaceChildren();

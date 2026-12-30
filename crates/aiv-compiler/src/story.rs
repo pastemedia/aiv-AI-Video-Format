@@ -1,6 +1,8 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
 mod acting;
 mod direction;
+mod directions;
+pub use directions::Plan;
 mod effects;
 mod motion;
 mod physics;
@@ -30,6 +32,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    directions: Option<String>,
+    recipes: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
     looks: Vec<visual::Look>,
     title: String,
@@ -451,7 +455,7 @@ fn name(id: Option<&str>, prefix: &str, index: usize) -> Result<String> {
     }
 }
 
-fn parse(input: &str) -> Result<Story> {
+fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
     ensure!(input.len() <= 1024 * 1024, "storyboard exceeds 1 MiB");
     let text = input.trim();
     let text = if let Some(s) = text.strip_prefix("```") {
@@ -466,11 +470,28 @@ fn parse(input: &str) -> Result<Story> {
     } else {
         text
     };
-    serde_json::from_str(text).context("storyboard JSON")
+    let mut story: Story = serde_json::from_str(text).context("storyboard JSON")?;
+    if let Some(lines) = story.directions.take() {
+        ensure!(
+            story.screenplay.is_none() && story.input_scenes.is_none(),
+            "directions replace screenplay and scenes"
+        );
+        let plan = directions::plan(
+            text,
+            &lines,
+            story.recipes.take().unwrap_or_default(),
+            story.size.unwrap_or([1280, 720]),
+        )?;
+        let expanded = serde_json::from_str(&plan.storyboard)?;
+        Ok((expanded, Some(plan)))
+    } else {
+        ensure!(story.recipes.is_none(), "recipes require directions");
+        Ok((story, None))
+    }
 }
 
 pub fn expand(input: &str) -> Result<String> {
-    source(&mut parse(input)?, &mut Assets::new(), &mut |_| {
+    source(&mut parse(input)?.0, &mut Assets::new(), &mut |_| {
         bail!("voice requires compile with local WAV assets")
     })
 }
@@ -480,7 +501,15 @@ pub fn compile(
     input: &str,
     mut load: impl FnMut(&str) -> Result<Vec<u8>>,
 ) -> Result<super::Project> {
-    let mut story = parse(input)?;
+    Ok(compile_with_plan(input, &mut load)?.0)
+}
+
+/// Return the reviewed, expanded storyboard alongside its compiled project.
+pub fn compile_with_plan(
+    input: &str,
+    mut load: impl FnMut(&str) -> Result<Vec<u8>>,
+) -> Result<(super::Project, Option<Plan>)> {
+    let (mut story, plan) = parse(input)?;
     let mut voices = Assets::new();
     let source = source(&mut story, &mut voices, &mut load)?;
     let movie = aiv_language::parse(&source)?;
@@ -528,11 +557,14 @@ pub fn compile(
         Ok(still)
     })?;
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
-    Ok(super::Project {
-        source,
-        movie,
-        assets,
-    })
+    Ok((
+        super::Project {
+            source,
+            movie,
+            assets,
+        },
+        plan,
+    ))
 }
 
 fn source(

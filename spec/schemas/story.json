@@ -614,6 +614,22 @@
           }
         }
       }
+    },
+    "directions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipes": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      }
     }
   },
   "$defs": {
@@ -2827,6 +2843,16 @@
       "required": [
         "screenplay"
       ]
+    },
+    {
+      "required": [
+        "directions"
+      ]
     }
-  ]
+  ],
+  "dependentRequired": {
+    "recipes": [
+      "directions"
+    ]
+  }
 }

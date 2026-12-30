@@ -1,5 +1,8 @@
-Omega AIV Desktop 1.0 RC15 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, eighteen compiled examples and guides.
+Omega AIV Desktop 1.0 RC16 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, nineteen compiled examples and guides.
+Choose Directions demo for The long way home. Write short English
+directions with automatic timing and layout. Preview reports keyword
+repairs. Expand scenes turns the result into editable storyboard JSON.
 Choose Vector demo for Stillwater. Use SVG path data for filled shapes,
 animated strokes and morphs. Add mirrored reflections, procedural textures
 and reusable looks with moving light and color grading.
@@ -31,7 +34,7 @@ mouth shapes and a tracking camera. Text-only lines animate silently.
 Choose Voice demo for a custom character with audio-driven lip sync, walking,
 eye tracking and two-link arm motion. Use a local 48 kHz PCM16 WAV for your own dialogue.
 Choose Character demo in AI story for a rigged SVG character, expressions,
-reusable scenery and two animated camera shots. Use RC15 to open these files.
+reusable scenery and two animated camera shots. Use RC16 to open these files.
 
 Use AI story in Studio to copy instructions into your preferred text model
 and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add images or WAV. Edit vector forms
