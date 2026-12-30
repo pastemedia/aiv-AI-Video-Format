@@ -1,0 +1,22 @@
+AIV 1.0
+Title: "A simple sunrise"
+Size: 1920x1080
+FPS: 30
+Duration: 10s
+Scene sunrise from 0s to 10s
+  Background: #F5DEC0
+  Object sun circle
+    Center: 960, 780
+    Radius: 140px
+    Color: #F18B32
+    Layer: 1
+  End
+  Move sun from 960,780 to 960,350 from 0s to 8s ease smooth
+  Object caption text
+    Text: "Beautiful Manipur"
+    Center: 960, 900
+    FontSize: 48px
+    Color: #222222
+    Layer: 2
+  End
+End
