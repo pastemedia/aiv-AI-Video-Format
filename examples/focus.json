@@ -1,0 +1,432 @@
+{
+  "title": "Two hours of focus",
+  "fps": 2,
+  "size": [
+    960,
+    540
+  ],
+  "templates": [
+    {
+      "id": "focus",
+      "background": "#101D2B",
+      "layers": [
+        {
+          "kind": "circle",
+          "center": [
+            480,
+            250
+          ],
+          "radius": 179,
+          "color": "#60E5BC",
+          "opacity": 0.18
+        },
+        {
+          "kind": "circle",
+          "center": [
+            480,
+            250
+          ],
+          "radius": 177,
+          "color": "#101D2B"
+        },
+        {
+          "kind": "circle",
+          "center": [
+            480,
+            73
+          ],
+          "radius": 7,
+          "color": "#60E5BC"
+        },
+        {
+          "kind": "text",
+          "text": "FOCUS",
+          "font": 22,
+          "color": "#60E5BC",
+          "center": [
+            480,
+            160
+          ],
+          "typography": {
+            "tracking": 6,
+            "bold": true
+          }
+        },
+        {
+          "kind": "text",
+          "text": "{{minutes}}",
+          "font": 132,
+          "color": "#F7FAF5",
+          "center": [
+            480,
+            247
+          ],
+          "typography": {
+            "tracking": 0,
+            "bold": true
+          }
+        },
+        {
+          "kind": "text",
+          "text": "MIN LEFT",
+          "font": 17,
+          "color": "#60E5BC",
+          "center": [
+            480,
+            337
+          ],
+          "typography": {
+            "tracking": 4,
+            "bold": true
+          }
+        },
+        {
+          "kind": "text",
+          "text": "SESSION   {{round}}   /   04",
+          "font": 16,
+          "color": "#F7FAF5",
+          "center": [
+            480,
+            465
+          ],
+          "typography": {
+            "tracking": 3,
+            "bold": true
+          }
+        },
+        {
+          "kind": "rect",
+          "size": [
+            740,
+            3
+          ],
+          "center": [
+            480,
+            500
+          ],
+          "color": "#F7FAF5",
+          "opacity": 0.25
+        },
+        {
+          "kind": "rect",
+          "size": [
+            740,
+            3
+          ],
+          "center": [
+            -260,
+            500
+          ],
+          "color": "#60E5BC",
+          "clip": [
+            110,
+            496,
+            740,
+            8
+          ],
+          "keys": [
+            {
+              "at": 60,
+              "center": [
+                480,
+                500
+              ],
+              "ease": "linear"
+            }
+          ]
+        },
+        {
+          "kind": "circle",
+          "radius": 6,
+          "color": "#60E5BC",
+          "center": [
+            110,
+            500
+          ],
+          "keys": [
+            {
+              "at": 60,
+              "center": [
+                850,
+                500
+              ],
+              "ease": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "background": "#30202B",
+      "layers": [
+        {
+          "kind": "circle",
+          "center": [
+            480,
+            250
+          ],
+          "radius": 179,
+          "color": "#FFAF79",
+          "opacity": 0.18
+        },
+        {
+          "kind": "circle",
+          "center": [
+            480,
+            250
+          ],
+          "radius": 177,
+          "color": "#30202B"
+        },
+        {
+          "kind": "circle",
+          "center": [
+            480,
+            73
+          ],
+          "radius": 7,
+          "color": "#FFAF79"
+        },
+        {
+          "kind": "text",
+          "text": "REST",
+          "font": 22,
+          "color": "#FFAF79",
+          "center": [
+            480,
+            160
+          ],
+          "typography": {
+            "tracking": 6,
+            "bold": true
+          }
+        },
+        {
+          "kind": "text",
+          "text": "{{minutes}}",
+          "font": 132,
+          "color": "#FFF1D7",
+          "center": [
+            480,
+            247
+          ],
+          "typography": {
+            "tracking": 0,
+            "bold": true
+          }
+        },
+        {
+          "kind": "text",
+          "text": "MIN LEFT",
+          "font": 17,
+          "color": "#FFAF79",
+          "center": [
+            480,
+            337
+          ],
+          "typography": {
+            "tracking": 4,
+            "bold": true
+          }
+        },
+        {
+          "kind": "text",
+          "text": "SESSION   {{round}}   /   04",
+          "font": 16,
+          "color": "#FFF1D7",
+          "center": [
+            480,
+            465
+          ],
+          "typography": {
+            "tracking": 3,
+            "bold": true
+          }
+        },
+        {
+          "kind": "rect",
+          "size": [
+            740,
+            3
+          ],
+          "center": [
+            480,
+            500
+          ],
+          "color": "#FFF1D7",
+          "opacity": 0.25
+        },
+        {
+          "kind": "rect",
+          "size": [
+            740,
+            3
+          ],
+          "center": [
+            -260,
+            500
+          ],
+          "color": "#FFAF79",
+          "clip": [
+            110,
+            496,
+            740,
+            8
+          ],
+          "keys": [
+            {
+              "at": 60,
+              "center": [
+                480,
+                500
+              ],
+              "ease": "linear"
+            }
+          ]
+        },
+        {
+          "kind": "circle",
+          "radius": 6,
+          "color": "#FFAF79",
+          "center": [
+            110,
+            500
+          ],
+          "keys": [
+            {
+              "at": 60,
+              "center": [
+                850,
+                500
+              ],
+              "ease": "linear"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {"duration": 60, "template": "focus", "values": {"minutes": "25", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "24", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "23", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "22", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "21", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "20", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "19", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "18", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "17", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "16", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "15", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "14", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "13", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "12", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "11", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "10", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "09", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "08", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "07", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "06", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "05", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "04", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "03", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "02", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "01", "round": "01"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "05", "round": "01"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "04", "round": "01"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "03", "round": "01"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "02", "round": "01"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "01", "round": "01"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "25", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "24", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "23", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "22", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "21", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "20", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "19", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "18", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "17", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "16", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "15", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "14", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "13", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "12", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "11", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "10", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "09", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "08", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "07", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "06", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "05", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "04", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "03", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "02", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "01", "round": "02"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "05", "round": "02"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "04", "round": "02"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "03", "round": "02"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "02", "round": "02"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "01", "round": "02"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "25", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "24", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "23", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "22", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "21", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "20", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "19", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "18", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "17", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "16", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "15", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "14", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "13", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "12", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "11", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "10", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "09", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "08", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "07", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "06", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "05", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "04", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "03", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "02", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "01", "round": "03"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "05", "round": "03"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "04", "round": "03"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "03", "round": "03"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "02", "round": "03"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "01", "round": "03"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "25", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "24", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "23", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "22", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "21", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "20", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "19", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "18", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "17", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "16", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "15", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "14", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "13", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "12", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "11", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "10", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "09", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "08", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "07", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "06", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "05", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "04", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "03", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "02", "round": "04"}},
+    {"duration": 60, "template": "focus", "values": {"minutes": "01", "round": "04"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "05", "round": "04"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "04", "round": "04"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "03", "round": "04"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "02", "round": "04"}},
+    {"duration": 60, "template": "rest", "values": {"minutes": "01", "round": "04"}}
+  ]
+}

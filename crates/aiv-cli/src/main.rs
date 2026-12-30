@@ -64,6 +64,24 @@ enum Action {
         #[arg(long, default_value = "core2d")]
         profile: String,
     },
+    /// Rebuild damaged IR or time maps into a new file.
+    Repair {
+        file: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Time evenly spaced frame seeks including the final frame.
+    Benchmark {
+        file: PathBuf,
+        #[arg(long,default_value_t=12,value_parser=clap::value_parser!(u64).range(1..=240))]
+        samples: u64,
+        #[arg(long, default_value = "320x180")]
+        size: String,
+        #[arg(long)]
+        json: bool,
+    },
     Validate {
         file: PathBuf,
         #[arg(long)]
@@ -110,6 +128,23 @@ enum Action {
         #[arg(long)]
         out: PathBuf,
     },
+}
+fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
+    for (name, b) in &p.assets {
+        if aiv_assets::footage::is_video(b) {
+            let (_, duration) = aiv_assets::footage::inspect(b)?;
+            for tick in (0..duration).step_by(1600) {
+                aiv_assets::footage::frame(b, tick)
+                    .with_context(|| format!("Decode {name} at tick {tick}"))?;
+            }
+        }
+    }
+
+    Ok(())
+}
+fn dimensions(s: &str) -> Result<[u32; 2]> {
+    let (a, b) = s.split_once('x').context("expected WxH")?;
+    Ok([a.parse()?, b.parse()?])
 }
 fn run(action: Action) -> Result<()> {
     match action {
@@ -255,23 +290,70 @@ fn run(action: Action) -> Result<()> {
             render(&p.movie, &p.assets, 0., p.movie.size)?;
             save(&out, &p.encode()?, true)?;
         }
-        Action::Validate { file, json, strict } => {
+        Action::Repair { file, out, json } => {
+            let checked = aiv_compiler::check(&file, true)?;
+            ensure!(!checked.rebuilt.is_empty(), "no repair needed");
+            verify_media(&checked.project)?;
+            save(&out, &checked.project.encode()?, true)?;
+            if json {
+                println!(
+                    "{}",
+                    json!({"rebuilt":checked.rebuilt,"original_compiler":checked.compiler,"compiler":env!("CARGO_PKG_VERSION"),"out":out})
+                )
+            } else {
+                println!(
+                    "Rebuilt {} in {}",
+                    checked.rebuilt.join(", "),
+                    out.display()
+                )
+            }
+        }
+        Action::Benchmark {
+            file,
+            samples,
+            size,
+            json,
+        } => {
+            use std::time::Instant;
+            let size = dimensions(&size)?;
+            let start = Instant::now();
             let p = open(&file)?;
+            let open_ms = start.elapsed().as_secs_f64() * 1000.;
+            let frames = p.movie.frames();
+            let count = samples.min(frames);
+            let mut times = Vec::new();
+            for i in 0..count {
+                let frame = i * (frames - 1) / (count - 1).max(1);
+                let start = Instant::now();
+                let _pixels = render(&p.movie, &p.assets, p.movie.tick(frame), size)?;
+                times.push(start.elapsed().as_secs_f64() * 1000.);
+            }
+            times.sort_by(f64::total_cmp);
+            let n = times.len();
+            let median = (times[(n - 1) / 2] + times[n / 2]) / 2.;
+            let p95 = times[(n * 95).div_ceil(100) - 1];
+            if json {
+                println!(
+                    "{}",
+                    json!({"frames":frames,"samples":count,"size":size,"open_ms":open_ms,"median_ms":median,"p95_ms":p95})
+                )
+            } else {
+                println!(
+                    "{count} samples at {}x{} | open {open_ms:.2} ms | median {median:.2} ms | p95 {p95:.2} ms",
+                    size[0], size[1]
+                )
+            }
+        }
+        Action::Validate { file, json, strict } => {
+            let checked = aiv_compiler::check(&file, false)?;
+            let p = checked.project;
             if strict {
-                for (name, b) in &p.assets {
-                    if aiv_assets::footage::is_video(b) {
-                        let (_, duration) = aiv_assets::footage::inspect(b)?;
-                        for tick in (0..duration).step_by(1600) {
-                            aiv_assets::footage::frame(b, tick)
-                                .with_context(|| format!("Decode {name} at tick {tick}"))?;
-                        }
-                    }
-                }
+                verify_media(&p)?;
             }
             if json {
                 println!(
                     "{}",
-                    json!({"valid":true,"frames":p.movie.frames(),"assets":p.assets.len()})
+                    json!({"valid":true,"compiler":checked.compiler,"required_features":checked.features,"scenes":p.movie.scenes.len(),"duration_ticks":p.movie.duration.to_string(),"frames":p.movie.frames(),"assets":p.assets.len()})
                 )
             } else {
                 println!(
@@ -331,8 +413,7 @@ fn run(action: Action) -> Result<()> {
             ensure!(!out.exists(), "output exists");
             let p = open(&file)?;
             let size = if let Some(s) = size {
-                let (a, b) = s.split_once('x').context("expected WxH")?;
-                [a.parse()?, b.parse()?]
+                dimensions(&s)?
             } else {
                 p.movie.size
             };
@@ -368,6 +449,8 @@ fn main() {
         cli.action,
         Action::Story { json: true, .. }
             | Action::Validate { json: true, .. }
+            | Action::Repair { json: true, .. }
+            | Action::Benchmark { json: true, .. }
             | Action::Inspect { json: true, .. }
     );
     if let Err(e) = run(cli.action) {

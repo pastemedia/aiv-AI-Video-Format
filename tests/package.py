@@ -1,4 +1,5 @@
 """Assemble native desktop artifacts after the conformance checks pass."""
+import hashlib
 import json
 from pathlib import Path
 import platform
@@ -42,7 +43,24 @@ for f in (sysroot / "share/doc/rust").glob("COPYRIGHT*"):
     shutil.copy(f, root / "licenses")
 arch = {"AMD64":"x64", "x86_64":"x64"}.get(platform.machine(), platform.machine())
 name = f"target/Omega-AIV-{system.replace('Darwin', 'macOS')}-{arch}"
-subprocess.run([str((root / binary).resolve()), "validate", "examples/output/sunrise.aiv",
-                "--strict", "--json"], cwd=root, check=True)
-shutil.make_archive(name, "zip" if system == "Windows" else "gztar", root)
+archive = shutil.make_archive(name, "zip" if system == "Windows" else "gztar", root)
 staging.cleanup()
+
+# Exercise exactly what a user gets after unpacking, independent of the checkout.
+with tempfile.TemporaryDirectory() as tmp:
+    shutil.unpack_archive(archive, tmp)
+    cli = str(Path(tmp) / binary)
+    for exe in (binary, studio):
+        subprocess.run([str(Path(tmp) / exe), "--version"], cwd=tmp, check=True)
+    for project in ("sunrise", "replay", "focus"):
+        subprocess.run([cli, "validate", f"examples/output/{project}.aiv",
+                        "--strict", "--json"], cwd=tmp, check=True)
+    focus = "examples/output/focus.aiv"
+    subprocess.run([cli, "render", focus, "--at", "7199s", "--out", "last.png"],
+                   cwd=tmp, check=True)
+    report = json.loads(subprocess.check_output(
+        [cli, "benchmark", focus, "--samples", "3", "--json"], cwd=tmp))
+    assert report["samples"] == 3 and report["frames"] == 14400
+
+digest = hashlib.sha256(Path(archive).read_bytes()).hexdigest()
+Path(archive + ".sha256").write_text(f"{digest}  {Path(archive).name}\n", encoding="ascii")

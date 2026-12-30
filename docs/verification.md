@@ -53,3 +53,22 @@ invalid source and stale revisions, then edits Orbit, renders a frame and
 reopens the resulting AIV after CLI validation. Rust tests cover noncommitting
 drag previews and retaining unused assets for undo. Browser interaction checks
 were performed in headless Chromium on Linux.
+
+## RC18 long projects and validation
+
+Local Linux x64 release builds, same example files and machine. Each number
+is the median wall time in milliseconds for 12 launches of
+`aiv validate examples/output/NAME.aiv --json` per version, including process
+startup. Runs alternated the order of the two binaries after two warmups
+per version. Strict video decoding was disabled for this comparison.
+
+| Example | RC17 | RC18 |
+| --- | ---: | ---: |
+| sunrise | 12.78 | 10.66 |
+| tarn | 36.20 | 28.72 |
+| replay | 49.23 | 32.16 |
+
+One run of `aiv benchmark examples/output/focus.aiv --samples 24 --size 960x540`
+measured 17.58 ms to open, 15.31 ms median and 32.67 ms p95 per sampled
+CPU frame. This exercises the beginning and end of a two-hour timeline.
+Sustained playback and audio sync need separate device tests.

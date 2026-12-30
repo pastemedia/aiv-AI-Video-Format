@@ -85,9 +85,34 @@ pub fn compile(folder: &Path) -> Result<Project> {
         assets,
     })
 }
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Release {
+    Alpha(u8),
+    Rc(u8),
+}
+impl Release {
+    fn parse(version: &str) -> Result<Self> {
+        for n in 1..=5 {
+            if version == format!("0.{n}.0-alpha") {
+                return Ok(Self::Alpha(n));
+            }
+        }
+        for n in 1..=18 {
+            if version == format!("1.0.0-rc.{n}") {
+                return Ok(Self::Rc(n));
+            }
+        }
+        anyhow::bail!("unsupported compiler version {version}")
+    }
+}
 impl Project {
     fn parts(&self, version: &str) -> Result<Vec<(&'static str, Vec<u8>)>> {
+        let release = Release::parse(version)?;
         let m = &self.movie;
+        ensure!(
+            release != Release::Alpha(1) || !aiv_audio::has_audio(m),
+            "unsupported compiler version"
+        );
         let waves = aiv_audio::sources(m, &self.assets)?;
         let mut seen = BTreeMap::new();
         let mut assets = BTreeMap::new();
@@ -144,31 +169,7 @@ impl Project {
             .flat_map(|s| &s.nodes)
             .any(|n| !n.tracks.is_empty());
         if animated || vector {
-            ensure!(
-                matches!(
-                    version,
-                    env!("CARGO_PKG_VERSION")
-                        | "1.0.0-rc.16"
-                        | "1.0.0-rc.15"
-                        | "1.0.0-rc.14"
-                        | "1.0.0-rc.13"
-                        | "1.0.0-rc.12"
-                        | "1.0.0-rc.11"
-                        | "1.0.0-rc.10"
-                        | "1.0.0-rc.9"
-                        | "1.0.0-rc.8"
-                        | "1.0.0-rc.7"
-                        | "1.0.0-rc.6"
-                        | "1.0.0-rc.5"
-                        | "1.0.0-rc.4"
-                        | "1.0.0-rc.3"
-                        | "1.0.0-rc.2"
-                        | "1.0.0-rc.1"
-                        | "0.5.0-alpha"
-                ) || version == "0.3.0-alpha"
-                    || version == "0.4.0-alpha",
-                "unsupported legacy feature"
-            );
+            ensure!(release >= Release::Alpha(3), "unsupported legacy feature");
         }
         if vector {
             features.push("svg-basic");
@@ -182,25 +183,7 @@ impl Project {
             .any(|n| n.form.is_some() || n.gradient.is_some())
         {
             ensure!(
-                matches!(
-                    version,
-                    env!("CARGO_PKG_VERSION")
-                        | "1.0.0-rc.16"
-                        | "1.0.0-rc.15"
-                        | "1.0.0-rc.14"
-                        | "1.0.0-rc.13"
-                        | "1.0.0-rc.12"
-                        | "1.0.0-rc.11"
-                        | "1.0.0-rc.10"
-                        | "1.0.0-rc.9"
-                        | "1.0.0-rc.8"
-                        | "1.0.0-rc.7"
-                        | "1.0.0-rc.6"
-                        | "1.0.0-rc.5"
-                        | "1.0.0-rc.4"
-                        | "1.0.0-rc.3"
-                        | "1.0.0-rc.2"
-                ),
+                release >= Release::Rc(2),
                 "unsupported legacy vector styles"
             );
             features.push("vector-styles");
@@ -209,23 +192,7 @@ impl Project {
             n.parent.is_some() || n.pivot.is_some() || matches!(n.shape, aiv_ir::Shape::Group {})
         }) {
             ensure!(
-                matches!(
-                    version,
-                    env!("CARGO_PKG_VERSION")
-                        | "1.0.0-rc.16"
-                        | "1.0.0-rc.15"
-                        | "1.0.0-rc.14"
-                        | "1.0.0-rc.13"
-                        | "1.0.0-rc.12"
-                        | "1.0.0-rc.11"
-                        | "1.0.0-rc.10"
-                        | "1.0.0-rc.9"
-                        | "1.0.0-rc.8"
-                        | "1.0.0-rc.7"
-                        | "1.0.0-rc.6"
-                        | "1.0.0-rc.5"
-                        | "1.0.0-rc.4"
-                ),
+                release >= Release::Rc(4),
                 "legacy version cannot use parenting"
             );
             features.push("hierarchy2d");
@@ -241,27 +208,7 @@ impl Project {
             features.push("timeline2")
         }
         ensure!(
-            matches!(
-                version,
-                env!("CARGO_PKG_VERSION")
-                    | "1.0.0-rc.16"
-                    | "1.0.0-rc.15"
-                    | "1.0.0-rc.14"
-                    | "1.0.0-rc.13"
-                    | "1.0.0-rc.12"
-                    | "1.0.0-rc.11"
-                    | "1.0.0-rc.10"
-                    | "1.0.0-rc.9"
-                    | "1.0.0-rc.8"
-                    | "1.0.0-rc.7"
-                    | "1.0.0-rc.6"
-                    | "1.0.0-rc.5"
-                    | "1.0.0-rc.4"
-                    | "1.0.0-rc.3"
-                    | "1.0.0-rc.2"
-                    | "1.0.0-rc.1"
-                    | "0.5.0-alpha"
-            ) || (!video && !features.contains(&"timeline2")),
+            release >= Release::Alpha(5) || (!video && !features.contains(&"timeline2")),
             "unsupported legacy timeline"
         );
         if m.scenes.iter().any(|s| {
@@ -273,20 +220,7 @@ impl Project {
                     .any(|n| n.shadow.is_some() || n.form.as_deref() == Some("light"))
         }) {
             ensure!(
-                matches!(
-                    version,
-                    env!("CARGO_PKG_VERSION")
-                        | "1.0.0-rc.16"
-                        | "1.0.0-rc.15"
-                        | "1.0.0-rc.14"
-                        | "1.0.0-rc.13"
-                        | "1.0.0-rc.12"
-                        | "1.0.0-rc.11"
-                        | "1.0.0-rc.10"
-                        | "1.0.0-rc.9"
-                        | "1.0.0-rc.8"
-                        | "1.0.0-rc.7"
-                ),
+                release >= Release::Rc(7),
                 "legacy version cannot use effects2d"
             );
             features.push("effects2d");
@@ -301,19 +235,7 @@ impl Project {
                 })
         }) {
             ensure!(
-                matches!(
-                    version,
-                    env!("CARGO_PKG_VERSION")
-                        | "1.0.0-rc.16"
-                        | "1.0.0-rc.15"
-                        | "1.0.0-rc.14"
-                        | "1.0.0-rc.13"
-                        | "1.0.0-rc.12"
-                        | "1.0.0-rc.11"
-                        | "1.0.0-rc.10"
-                        | "1.0.0-rc.9"
-                        | "1.0.0-rc.8"
-                ),
+                release >= Release::Rc(8),
                 "legacy version cannot use composite2d"
             );
             features.push("composite2d");
@@ -324,18 +246,7 @@ impl Project {
             .any(|a| a.mix.is_some())
         {
             ensure!(
-                matches!(
-                    version,
-                    env!("CARGO_PKG_VERSION")
-                        | "1.0.0-rc.16"
-                        | "1.0.0-rc.15"
-                        | "1.0.0-rc.14"
-                        | "1.0.0-rc.13"
-                        | "1.0.0-rc.12"
-                        | "1.0.0-rc.11"
-                        | "1.0.0-rc.10"
-                        | "1.0.0-rc.9"
-                ),
+                release >= Release::Rc(9),
                 "legacy version cannot use mix_audio"
             );
             features.push("mix_audio");
@@ -365,8 +276,20 @@ impl Project {
 /// Alpha accepts the canonical output of this compiler. Rebuild semantic data
 /// from inert source so that stale or forged instructions cannot reach rendering.
 pub fn open(path: &Path) -> Result<Project> {
+    Ok(check(path, false)?.project)
+}
+pub struct CheckedProject {
+    pub project: Project,
+    pub compiler: String,
+    pub features: Value,
+    pub rebuilt: Vec<String>,
+}
+/// Recovery only tolerates damage to derived payloads. Always verify source,
+/// manifest, asset references and container structure before returning.
+pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
     let mut doc = Document::open(path)?;
-    let manifest: Value = serde_json::from_slice(&doc.kind("MANF")?)?;
+    let original = doc.kind("MANF")?;
+    let manifest: Value = serde_json::from_slice(&original)?;
     ensure!(
         manifest["required_features"]
             .as_array()
@@ -390,12 +313,13 @@ pub fn open(path: &Path) -> Result<Project> {
     );
     let source = String::from_utf8(doc.kind("SRCE")?)?;
     let movie = aiv_language::parse(&source)?;
+    let mut loaded = std::collections::BTreeSet::new();
     let assets = load_assets(&movie, |n, _| {
-        doc.read(
-            manifest["assets"][n]["chunks"][0]
-                .as_str()
-                .context("missing reference")?,
-        )
+        let id = manifest["assets"][n]["chunks"][0]
+            .as_str()
+            .context("missing reference")?;
+        loaded.insert(id);
+        doc.read(id)
     })?;
     let project = Project {
         source,
@@ -405,49 +329,42 @@ pub fn open(path: &Path) -> Result<Project> {
     let version = manifest["build"]["compiler"]
         .as_str()
         .context("missing compiler version")?;
-    ensure!(
-        matches!(
-            version,
-            env!("CARGO_PKG_VERSION")
-                | "1.0.0-rc.16"
-                | "1.0.0-rc.15"
-                | "1.0.0-rc.14"
-                | "1.0.0-rc.13"
-                | "1.0.0-rc.12"
-                | "1.0.0-rc.11"
-                | "1.0.0-rc.10"
-                | "1.0.0-rc.9"
-                | "1.0.0-rc.8"
-                | "1.0.0-rc.7"
-                | "1.0.0-rc.6"
-                | "1.0.0-rc.5"
-                | "1.0.0-rc.4"
-                | "1.0.0-rc.3"
-                | "1.0.0-rc.2"
-                | "1.0.0-rc.1"
-                | "0.5.0-alpha"
-        ) || version == "0.3.0-alpha"
-            || version == "0.4.0-alpha"
-            || version == "0.2.0-alpha"
-            || (version == "0.1.0-alpha" && !aiv_audio::has_audio(&project.movie)),
-        "unsupported compiler version"
-    );
     let parts = project.parts(version)?;
+    let mut rebuilt = Vec::new();
     for (i, (kind, bytes)) in parts.iter().enumerate() {
         let id = (i + 1).to_string();
         ensure!(
-            doc.entries().iter().any(|e| e.id == id && e.kind == *kind) && doc.read(&id)? == *bytes,
-            "stale or invalid {kind}"
+            doc.entry(&id).is_some_and(|e| e.kind == *kind),
+            "missing or misplaced {kind}"
         );
+        // The canonical manifest binds every loaded asset to its ID and digest.
+        match *kind {
+            "MANF" => ensure!(original == *bytes, "stale or invalid MANF"),
+            "SRCE" => continue,
+            // Fonts resolved locally still need their embedded payload checked.
+            "ASST" if loaded.contains(id.as_str()) => continue,
+            "IRJS" | "TMAP" if recover => {
+                if !doc.read(&id).is_ok_and(|data| data == *bytes) {
+                    rebuilt.push(kind.to_string())
+                }
+            }
+            _ => ensure!(doc.read(&id)? == *bytes, "stale or invalid {kind}"),
+        }
     }
-    for e in doc.entries() {
-        ensure!(
-            e.flags == 0 || e.id.parse::<usize>()? <= parts.len(),
-            "unexpected critical chunk"
-        )
+    for i in 0..doc.entries().len() {
+        let e = &doc.entries()[i];
+        if !(1..=parts.len()).contains(&e.id.parse::<usize>()?) {
+            ensure!(e.flags == 0, "unexpected critical chunk");
+            ensure!(!recover, "repair would discard extension chunks");
+            doc.read(&e.id.clone())?;
+        }
     }
-    doc.verify()?;
-    Ok(project)
+    Ok(CheckedProject {
+        project,
+        compiler: version.into(),
+        features: manifest["required_features"].clone(),
+        rebuilt,
+    })
 }
 
 /// The first patch operation changes a single explicit color token.
@@ -513,4 +430,26 @@ pub fn compile_source(source: String, pool: &Assets) -> Result<Project> {
         movie,
         assets,
     })
+}
+
+#[cfg(test)]
+mod compatibility {
+    use super::*;
+    #[test]
+    fn canonical_versions_and_feature_boundaries() {
+        for v in [
+            "1.0.0-rc.0",
+            "1.0.0-rc.01",
+            "1.0.0-rc.19",
+            "0.6.0-alpha",
+            "1.0.0",
+        ] {
+            assert!(Release::parse(v).is_err());
+        }
+        let p = open(Path::new("../../examples/output/focus.aiv")).unwrap();
+        assert!(p.parts("0.2.0-alpha").is_err());
+        assert!(p.parts("1.0.0-rc.7").is_err());
+        assert!(p.parts("1.0.0-rc.8").is_ok());
+        assert!(p.parts(env!("CARGO_PKG_VERSION")).is_ok());
+    }
 }

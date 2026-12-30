@@ -600,8 +600,8 @@ fn source(
         _ => bail!("supply either scenes or screenplay"),
     }
     ensure!(
-        (1..=100).contains(&story.scenes.len()),
-        "use 1 to 100 scenes"
+        (1..=1000).contains(&story.scenes.len()),
+        "use 1 to 1000 scenes"
     );
     let mut body = String::new();
     let mut clock = 0;

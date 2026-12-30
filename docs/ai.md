@@ -709,7 +709,7 @@ its own preceding key. Copies shift every center by the same multiple
 of step and share an end time. IDs default to scene1, layer1, etc.
 Subsequent copies append _2, _3 and so on.
 
-Use at most 1 MiB of input, 8 MiB of expanded instructions, 100 scenes,
+Use at most 1 MiB of input, 8 MiB of expanded instructions, 1000 direct scenes,
 4096 expanded layers, 128 copies and 128 keys per layer. IDs are limited
 to 64 ASCII bytes and strings to 4096 UTF-8 bytes per title or text layer.
 Use the bundled Latin, Bengali, Devanagari or Meetei Mayek fonts and keep

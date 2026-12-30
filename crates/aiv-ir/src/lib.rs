@@ -194,6 +194,12 @@ impl Node {
     }
 }
 impl Movie {
+    /// Scenes are ordered and disjoint. Gaps have no active scene.
+    pub fn scene_at(&self, t: f64) -> Option<&Scene> {
+        self.scenes
+            .get(self.scenes.partition_point(|s| s.end as f64 <= t))
+            .filter(|s| s.start as f64 <= t)
+    }
     pub fn frames(&self) -> u64 {
         (self.duration * self.fps[0] as u64).div_ceil(48000 * self.fps[1] as u64)
     }

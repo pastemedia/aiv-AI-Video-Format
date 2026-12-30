@@ -1,5 +1,15 @@
 # Changes
 
+## 1.0.0-rc.18
+
+- Read RC17 files and report the compiler, required features and timeline
+  length in validation JSON. Avoid repeated payload checks on open.
+- Recover derived chunks into a separate file when the original inputs pass
+  validation. Add a sampled CPU rendering benchmark.
+- Support up to 1,000 direct scenes and use binary search for frame seeks.
+  Include a two-hour timer built from reusable templates.
+- Extract and exercise packaged binaries in CI and generate SHA-256 sidecars.
+
 ## 1.0.0-rc.17
 
 Adds named video and image sequences to storyboards with trimming,

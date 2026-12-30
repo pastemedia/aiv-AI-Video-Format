@@ -1,0 +1,7925 @@
+AIV 1.0
+Title: "Two hours of focus"
+Size: 960x540
+FPS: 2
+Duration: 7200000ms
+Scene scene1 from 0ms to 60000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "25"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene2 from 60000ms to 120000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "24"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene3 from 120000ms to 180000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "23"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene4 from 180000ms to 240000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "22"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene5 from 240000ms to 300000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "21"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene6 from 300000ms to 360000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "20"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene7 from 360000ms to 420000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "19"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene8 from 420000ms to 480000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "18"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene9 from 480000ms to 540000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "17"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene10 from 540000ms to 600000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "16"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene11 from 600000ms to 660000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "15"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene12 from 660000ms to 720000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "14"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene13 from 720000ms to 780000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "13"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene14 from 780000ms to 840000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "12"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene15 from 840000ms to 900000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "11"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene16 from 900000ms to 960000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "10"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene17 from 960000ms to 1020000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "09"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene18 from 1020000ms to 1080000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "08"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene19 from 1080000ms to 1140000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "07"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene20 from 1140000ms to 1200000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "06"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene21 from 1200000ms to 1260000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene22 from 1260000ms to 1320000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene23 from 1320000ms to 1380000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene24 from 1380000ms to 1440000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene25 from 1440000ms to 1500000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene26 from 1500000ms to 1560000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene27 from 1560000ms to 1620000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene28 from 1620000ms to 1680000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene29 from 1680000ms to 1740000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene30 from 1740000ms to 1800000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   01   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene31 from 1800000ms to 1860000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "25"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene32 from 1860000ms to 1920000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "24"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene33 from 1920000ms to 1980000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "23"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene34 from 1980000ms to 2040000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "22"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene35 from 2040000ms to 2100000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "21"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene36 from 2100000ms to 2160000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "20"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene37 from 2160000ms to 2220000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "19"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene38 from 2220000ms to 2280000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "18"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene39 from 2280000ms to 2340000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "17"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene40 from 2340000ms to 2400000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "16"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene41 from 2400000ms to 2460000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "15"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene42 from 2460000ms to 2520000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "14"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene43 from 2520000ms to 2580000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "13"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene44 from 2580000ms to 2640000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "12"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene45 from 2640000ms to 2700000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "11"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene46 from 2700000ms to 2760000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "10"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene47 from 2760000ms to 2820000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "09"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene48 from 2820000ms to 2880000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "08"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene49 from 2880000ms to 2940000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "07"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene50 from 2940000ms to 3000000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "06"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene51 from 3000000ms to 3060000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene52 from 3060000ms to 3120000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene53 from 3120000ms to 3180000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene54 from 3180000ms to 3240000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene55 from 3240000ms to 3300000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene56 from 3300000ms to 3360000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene57 from 3360000ms to 3420000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene58 from 3420000ms to 3480000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene59 from 3480000ms to 3540000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene60 from 3540000ms to 3600000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   02   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene61 from 3600000ms to 3660000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "25"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene62 from 3660000ms to 3720000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "24"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene63 from 3720000ms to 3780000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "23"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene64 from 3780000ms to 3840000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "22"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene65 from 3840000ms to 3900000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "21"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene66 from 3900000ms to 3960000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "20"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene67 from 3960000ms to 4020000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "19"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene68 from 4020000ms to 4080000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "18"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene69 from 4080000ms to 4140000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "17"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene70 from 4140000ms to 4200000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "16"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene71 from 4200000ms to 4260000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "15"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene72 from 4260000ms to 4320000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "14"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene73 from 4320000ms to 4380000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "13"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene74 from 4380000ms to 4440000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "12"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene75 from 4440000ms to 4500000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "11"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene76 from 4500000ms to 4560000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "10"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene77 from 4560000ms to 4620000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "09"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene78 from 4620000ms to 4680000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "08"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene79 from 4680000ms to 4740000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "07"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene80 from 4740000ms to 4800000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "06"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene81 from 4800000ms to 4860000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene82 from 4860000ms to 4920000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene83 from 4920000ms to 4980000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene84 from 4980000ms to 5040000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene85 from 5040000ms to 5100000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene86 from 5100000ms to 5160000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene87 from 5160000ms to 5220000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene88 from 5220000ms to 5280000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene89 from 5280000ms to 5340000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene90 from 5340000ms to 5400000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   03   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene91 from 5400000ms to 5460000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "25"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene92 from 5460000ms to 5520000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "24"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene93 from 5520000ms to 5580000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "23"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene94 from 5580000ms to 5640000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "22"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene95 from 5640000ms to 5700000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "21"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene96 from 5700000ms to 5760000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "20"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene97 from 5760000ms to 5820000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "19"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene98 from 5820000ms to 5880000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "18"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene99 from 5880000ms to 5940000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "17"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene100 from 5940000ms to 6000000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "16"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene101 from 6000000ms to 6060000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "15"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene102 from 6060000ms to 6120000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "14"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene103 from 6120000ms to 6180000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "13"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene104 from 6180000ms to 6240000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "12"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene105 from 6240000ms to 6300000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "11"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene106 from 6300000ms to 6360000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "10"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene107 from 6360000ms to 6420000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "09"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene108 from 6420000ms to 6480000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "08"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene109 from 6480000ms to 6540000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "07"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene110 from 6540000ms to 6600000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "06"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene111 from 6600000ms to 6660000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene112 from 6660000ms to 6720000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene113 from 6720000ms to 6780000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene114 from 6780000ms to 6840000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene115 from 6840000ms to 6900000ms
+  Background: #101D2B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #60E5BC
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #101D2B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #60E5BC
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "FOCUS"
+    FontSize: 22px
+    Color: #60E5BC
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #F7FAF5
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #60E5BC
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #F7FAF5
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #F7FAF5
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #60E5BC
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #60E5BC
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene116 from 6900000ms to 6960000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "05"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene117 from 6960000ms to 7020000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "04"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene118 from 7020000ms to 7080000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "03"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene119 from 7080000ms to 7140000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "02"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End
+Scene scene120 from 7140000ms to 7200000ms
+  Background: #30202B
+  Object layer1 circle
+    Center: 480,250
+    Radius: 179px
+    Color: #FFAF79
+    Opacity: 0.18
+  End
+  Object layer2 circle
+    Center: 480,250
+    Radius: 177px
+    Color: #30202B
+  End
+  Object layer3 circle
+    Center: 480,73
+    Radius: 7px
+    Color: #FFAF79
+  End
+  Object layer4 text
+    Center: 480,160
+    Typography: {"tracking":6.0,"bold":true,"italic":false}
+    Text: "REST"
+    FontSize: 22px
+    Color: #FFAF79
+  End
+  Object layer5 text
+    Center: 480,247
+    Typography: {"tracking":0.0,"bold":true,"italic":false}
+    Text: "01"
+    FontSize: 132px
+    Color: #FFF1D7
+  End
+  Object layer6 text
+    Center: 480,337
+    Typography: {"tracking":4.0,"bold":true,"italic":false}
+    Text: "MIN LEFT"
+    FontSize: 17px
+    Color: #FFAF79
+  End
+  Object layer7 text
+    Center: 480,465
+    Typography: {"tracking":3.0,"bold":true,"italic":false}
+    Text: "SESSION   04   /   04"
+    FontSize: 16px
+    Color: #FFF1D7
+  End
+  Object layer8 rect
+    Center: 480,500
+    Size: 740,3
+    Color: #FFF1D7
+    Opacity: 0.25
+  End
+  Object layer9 rect
+    Center: -260,500
+    Clip: [110.0,496.0,740.0,8.0]
+    Size: 740,3
+    Color: #FFAF79
+  End
+  Move layer9 from -260,500 to 480,500 from 0ms to 60000ms ease linear
+  Object layer10 circle
+    Center: 110,500
+    Radius: 6px
+    Color: #FFAF79
+  End
+  Move layer10 from 110,500 to 850,500 from 0ms to 60000ms ease linear
+End

@@ -140,10 +140,7 @@ fn over(dst: &mut [u8], src: &[u8], opacity: f32) {
 /// All frames are evaluated independently. Rasterize only the visible object bounds.
 pub fn render(m: &Movie, assets: &Assets, t: f64, size: [u32; 2]) -> Result<Pixmap> {
     let mut current = render_at(m, assets, t, size)?;
-    if let Some(scene) = m
-        .scenes
-        .iter()
-        .find(|s| s.start as f64 <= t && t < s.end as f64)
+    if let Some(scene) = m.scene_at(t)
         && let Some(tr) = &scene.transition
         && t < (scene.start + tr.duration) as f64
     {
@@ -210,12 +207,8 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
         "canvas budget exceeded"
     );
     let mut out = Pixmap::new(w, h).context("canvas")?;
-    out.fill(Color::BLACK);
-    let Some(scene) = m
-        .scenes
-        .iter()
-        .find(|s| t >= s.start as f64 && t < s.end as f64)
-    else {
+    let Some(scene) = m.scene_at(t) else {
+        out.fill(Color::BLACK);
         return Ok(out);
     };
     let scale = (w as f32 / m.size[0] as f32).min(h as f32 / m.size[1] as f32);
@@ -227,6 +220,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
     if x0 == 0 && y0 == 0 {
         out.fill(Color::from_rgba8(r, g, b, 255))
     } else {
+        out.fill(Color::BLACK);
         for y in y0..h - y0 {
             for x in x0..w - x0 {
                 out.pixels_mut()[(y * w + x) as usize] =

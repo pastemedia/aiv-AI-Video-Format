@@ -112,6 +112,7 @@ fn payload(f: &mut File, e: &Entry) -> Result<Vec<u8>> {
 pub struct Document {
     file: File,
     entries: Vec<Entry>,
+    by_id: std::collections::HashMap<String, usize>,
 }
 impl Document {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
@@ -161,12 +162,15 @@ impl Document {
         );
         let entries: Vec<Entry> = serde_json::from_slice(&bytes)?;
         let mut next = 64;
-        let mut ids = std::collections::HashSet::from([idx.id]);
+        let mut by_id = std::collections::HashMap::new();
         let mut total = 0;
         for e in &entries {
             let b = block(&mut f, next)?;
             ensure!(
-                &entry(next, &b)? == e && e.kind != "INDX" && ids.insert(e.id.clone()),
+                &entry(next, &b)? == e
+                    && e.kind != "INDX"
+                    && e.id != idx.id
+                    && by_id.insert(e.id.clone(), by_id.len()).is_none(),
                 "index mismatch or duplicate ID"
             );
             total += num(&b, 16);
@@ -186,7 +190,14 @@ impl Document {
                 "expected one {k}"
             );
         }
-        Ok(Self { file: f, entries })
+        Ok(Self {
+            file: f,
+            entries,
+            by_id,
+        })
+    }
+    pub fn entry(&self, id: &str) -> Option<&Entry> {
+        self.entries.get(*self.by_id.get(id)?)
     }
     pub fn entries(&self) -> &[Entry] {
         &self.entries
@@ -194,10 +205,7 @@ impl Document {
     pub fn read(&mut self, id: &str) -> Result<Vec<u8>> {
         payload(
             &mut self.file,
-            self.entries
-                .iter()
-                .find(|e| e.id == id)
-                .context("missing chunk")?,
+            &self.entries[*self.by_id.get(id).context("missing chunk")?],
         )
     }
     pub fn kind(&mut self, k: &str) -> Result<Vec<u8>> {
