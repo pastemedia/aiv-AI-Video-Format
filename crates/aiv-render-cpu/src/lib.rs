@@ -197,21 +197,20 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
         }
     }
     let mut work = 0u64;
-    for n in &scene.nodes {
-        let local_tick = t - scene.start as f64;
-        if n.span
-            .as_ref()
-            .is_some_and(|s| local_tick < s.start as f64 || local_tick >= s.end as f64)
-        {
+    let local_tick = t - scene.start as f64;
+    let poses = scene.poses(local_tick)?;
+    for (n, pose) in scene.nodes.iter().zip(poses) {
+        if pose.opacity == 0. || matches!(n.shape, Shape::Group {}) {
             continue;
         }
         let source_tick = n.span.as_ref().map_or(local_tick, |s| {
             local_tick - s.start as f64 + s.offset as f64
         });
-        let [x, y] = n.position(t - scene.start as f64);
+        let [x, y] = pose.map(n.pivot.unwrap_or_default().map(|v| -v));
         let (x, y) = (dx + x as f32 * scale, dy + y as f32 * scale);
         let mut image = None;
         let path = match &n.shape {
+            Shape::Group {} => continue,
             Shape::Circle(radius) => {
                 PathBuilder::from_circle(0., 0., *radius as f32).context("circle")?
             }
@@ -235,17 +234,9 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             }
         };
         let b = path.bounds();
-        let value = |key: &str, default: f32| {
-            n.tracks
-                .get(key)
-                .map_or(default, |v| v.at(t - scene.start as f64) as f32)
-        };
-        let opacity = value("opacity", 1.);
-        if opacity == 0. {
-            continue;
-        }
-        let zoom = scale * value("scale", 1.);
-        let (sin, cos) = value("rotation", 0.).to_radians().sin_cos();
+        let opacity = pose.opacity as f32;
+        let zoom = scale * pose.scale as f32;
+        let (sin, cos) = (pose.angle as f32).to_radians().sin_cos();
         let world = Transform::from_row(zoom * cos, zoom * sin, -zoom * sin, zoom * cos, x, y);
         let bounds = b.transform(world).context("invalid transform")?;
         let l = (bounds.left().floor() as u32).max(x0);

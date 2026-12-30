@@ -132,3 +132,17 @@ side to 720 or 1080 pixels and round dimensions to even numbers.
 Studio exports up to ten minutes of WAV or MP4 with a 36,000-frame cap
 on MP4. Use the CLI for longer exports. Cancel export stops rendering
 at a frame boundary. A browser download starts after encoding succeeds.
+
+## Edit a character
+
+Choose **AI story → Character demo → Preview → Apply storyboard**.
+Select pip__rightHand in Layers. Under Hierarchy, follow Parent to the
+forearm and edit its rotation to move both parts. Pivot X and Y put the
+rotation joint at a pixel offset from the artwork center. Dragging on
+the canvas converts screen movement into local coordinates. Changing
+Parent keeps the local numbers, so the part may move on screen.
+
+Use a Group layer as a shared joint. Reparent children before deleting
+their parent. The camera expands into cameraPan and cameraView groups.
+Edit the storyboard for world-space camera values and reusable definitions.
+Save the JSON separately before applying it.

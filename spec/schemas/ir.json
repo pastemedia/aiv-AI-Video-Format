@@ -137,7 +137,8 @@
                           "Circle",
                           "Rect",
                           "Text",
-                          "Image"
+                          "Image",
+                          "Group"
                         ]
                       }
                     },
@@ -274,6 +275,17 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 16777215
+                    },
+                    "parent": {
+                      "type": "string"
+                    },
+                    "pivot": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
                     }
                   }
                 }

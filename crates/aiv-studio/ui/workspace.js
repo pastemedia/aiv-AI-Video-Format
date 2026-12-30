@@ -666,6 +666,12 @@ $("story").onclick = async () => {
     reply.value = await response.text();
     reply.oninput();
   });
+  button(row, "Character demo", async () => {
+    const response = await fetch("hello.json");
+    if (!response.ok) return message("Example unavailable", true);
+    reply.value = await response.text();
+    reply.oninput();
+  });
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();

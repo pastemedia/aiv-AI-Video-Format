@@ -1,0 +1,12 @@
+{
+  "title": "Hello",
+  "scenes": [{
+    "duration": 4,
+    "camera": {"keys": [{"at": 4, "zoom": 1.2}]},
+    "layers": [{
+      "kind": "character",
+      "action": "wave",
+      "expressions": [{"at": 2, "name": "wink"}, {"at": 2.4, "name": "happy"}]
+    }]
+  }]
+}

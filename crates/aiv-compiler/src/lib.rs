@@ -147,7 +147,11 @@ impl Project {
             ensure!(
                 matches!(
                     version,
-                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
+                    env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.3"
+                        | "1.0.0-rc.2"
+                        | "1.0.0-rc.1"
+                        | "0.5.0-alpha"
                 ) || version == "0.3.0-alpha"
                     || version == "0.4.0-alpha",
                 "unsupported legacy feature"
@@ -165,10 +169,22 @@ impl Project {
             .any(|n| n.form.is_some() || n.gradient.is_some())
         {
             ensure!(
-                matches!(version, env!("CARGO_PKG_VERSION") | "1.0.0-rc.2"),
+                matches!(
+                    version,
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.3" | "1.0.0-rc.2"
+                ),
                 "unsupported legacy vector styles"
             );
             features.push("vector-styles");
+        }
+        if m.scenes.iter().flat_map(|s| &s.nodes).any(|n| {
+            n.parent.is_some() || n.pivot.is_some() || matches!(n.shape, aiv_ir::Shape::Group {})
+        }) {
+            ensure!(
+                version == env!("CARGO_PKG_VERSION"),
+                "legacy version cannot use parenting"
+            );
+            features.push("hierarchy2d");
         }
         if video {
             features.push("mjpeg30")
@@ -183,7 +199,11 @@ impl Project {
         ensure!(
             matches!(
                 version,
-                env!("CARGO_PKG_VERSION") | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
+                env!("CARGO_PKG_VERSION")
+                    | "1.0.0-rc.3"
+                    | "1.0.0-rc.2"
+                    | "1.0.0-rc.1"
+                    | "0.5.0-alpha"
             ) || (!video && !features.contains(&"timeline2")),
             "unsupported legacy timeline"
         );
@@ -226,6 +246,7 @@ pub fn open(path: &Path) -> Result<Project> {
                         | "svg-basic"
                         | "mjpeg30"
                         | "timeline2"
+                        | "hierarchy2d"
                         | "vector-styles"
                 )
             ))),
@@ -251,7 +272,7 @@ pub fn open(path: &Path) -> Result<Project> {
     ensure!(
         matches!(
             version,
-            env!("CARGO_PKG_VERSION") | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
+            env!("CARGO_PKG_VERSION") | "1.0.0-rc.3" | "1.0.0-rc.2" | "1.0.0-rc.1" | "0.5.0-alpha"
         ) || version == "0.3.0-alpha"
             || version == "0.4.0-alpha"
             || version == "0.2.0-alpha"
@@ -305,7 +326,10 @@ pub fn edit(mut p: Project, patch: ColorPatch) -> Result<Project> {
         .and_then(|s| s.nodes.iter().find(|n| n.id == patch.object))
         .context("unknown patch target")?;
     ensure!(
-        !matches!(node.shape, aiv_ir::Shape::Image { .. }),
+        !matches!(
+            node.shape,
+            aiv_ir::Shape::Image { .. } | aiv_ir::Shape::Group {}
+        ),
         "image has no color"
     );
     let mut offset = 0;

@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
 const paths = {
+  Group: "M3 3h8v8H3zM13 13h8v8h-8zM11 7h6v6",
   plus: "M12 4v16M4 12h16",
   folder: "M2 19V5h8l3 3h9v11zM2 10h20",
   save: "M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6",
@@ -576,17 +577,41 @@ function overlays() {
   const hits = $("hits");
   hits.replaceChildren();
   if (!scene || clean || playing) return;
+  const local = tick() - scene.start;
+  const byId = new Map(scene.nodes.map((n) => [n.id, n]));
+  const poses = new Map();
+  function rotate([x, y], angle, s) {
+    const a = (angle * Math.PI) / 180,
+      c = Math.cos(a),
+      r = Math.sin(a);
+    return [(x * c - y * r) * s, (x * r + y * c) * s];
+  }
+  const root = { x: 0, y: 0, s: 1, angle: 0, visible: true };
+  function pose(n) {
+    if (poses.has(n)) return poses.get(n);
+    const p = n.parent ? pose(byId.get(n.parent)) : root;
+    const [dx, dy] = rotate(center(n), p.angle, p.s);
+    const world = {
+      x: p.x + dx,
+      y: p.y + dy,
+      s: p.s * track(n, "scale", 1),
+      angle: p.angle + track(n, "rotation", 0),
+      visible:
+        p.visible && (!n.span || (local >= n.span.start && local < n.span.end)),
+      parent: p,
+    };
+    poses.set(n, world);
+    return world;
+  }
   for (const n of scene.nodes) {
-    if (
-      n.span &&
-      (tick() - scene.start < n.span.start ||
-        tick() - scene.start >= n.span.end)
-    )
-      continue;
-    let [x, y] = center(n),
-      [w, h] = dimensions(n),
-      s = track(n, "scale", 1),
-      angle = track(n, "rotation", 0);
+    const group = kind(n) === "Group";
+    const { x: jointX, y: jointY, s, angle, parent, visible } = pose(n);
+    if (!visible || (group && n.id !== selection)) continue;
+    const [px, py] = rotate(n.pivot || [0, 0], angle, s);
+    const x = jointX - px,
+      y = jointY - py;
+    const [w, h] = group ? [26 / s, 26 / s] : dimensions(n);
+    const own = track(n, "scale", 1);
     const hit = el(
       "div",
       hits,
@@ -594,6 +619,12 @@ function overlays() {
       "hit" + (n.id === selection ? " selected" : ""),
     );
     hit.title = n.id;
+    if (group) hit.classList.add("joint");
+    if (n.id === selection && n.pivot) {
+      const marker = el("div", hits, undefined, "pivotDot");
+      marker.style.left = (jointX / m.size[0]) * 100 + "%";
+      marker.style.top = (jointY / m.size[1]) * 100 + "%";
+    }
     Object.assign(hit.style, {
       left: (x / m.size[0]) * 100 + "%",
       top: (y / m.size[1]) * 100 + "%",
@@ -601,7 +632,7 @@ function overlays() {
       height: ((h * s) / m.size[1]) * 100 + "%",
       transform: "translate(-50%,-50%) rotate(" + angle + "deg)",
     });
-    if (n.id === selection && !n.tracks?.scale?.keys.length)
+    if (!group && n.id === selection && !n.tracks?.scale?.keys.length)
       el("div", hit, undefined, "handle");
     hit.onpointerdown = (e) => {
       if (guard() || e.button !== 0) return;
@@ -622,24 +653,27 @@ function overlays() {
       hit.setPointerCapture(e.pointerId);
       let dx = 0,
         dy = 0,
-        factor = s;
+        factor = own;
       hit.onpointermove = (v) => {
         if (resize) {
           factor = Math.max(
             0.01,
-            Math.min(100, (s * dist(v)) / Math.max(1, initial)),
+            Math.min(100, (own * dist(v)) / Math.max(1, initial)),
           );
           hit.style.transform =
             "translate(-50%,-50%) rotate(" +
             angle +
             "deg) scale(" +
-            factor / s +
+            factor / own +
             ")";
         } else {
-          dx = Math.round((v.clientX - e.clientX) * ratio);
-          dy = Math.round((v.clientY - e.clientY) * ratio);
-          hit.style.marginLeft = dx / ratio + "px";
-          hit.style.marginTop = dy / ratio + "px";
+          const mx = v.clientX - e.clientX,
+            my = v.clientY - e.clientY;
+          [dx, dy] = rotate([mx, my], -parent.angle, ratio / parent.s).map(
+            (v) => +fmt(v),
+          );
+          hit.style.marginLeft = mx + "px";
+          hit.style.marginTop = my + "px";
         }
         if (resize) prop(n, "Scale", fmt(factor), true);
         else move(n, n.center[0] + dx, n.center[1] + dy, true);
@@ -651,7 +685,7 @@ function overlays() {
       };
       hit.onpointerup = () => {
         hit.onpointermove = null;
-        if (resize && factor !== s) prop(n, "Scale", fmt(factor));
+        if (resize && factor !== own) prop(n, "Scale", fmt(factor));
         else if (dx || dy) move(n, n.center[0] + dx, n.center[1] + dy);
         else seek(frame);
       };
@@ -688,7 +722,8 @@ function insert(type, alias, sz) {
                 ]
               ).join(", "),
           ];
-  props.push(type === "Image" ? "Asset: " + alias : "Color: #71E4C5");
+  if (type === "Group") props = [];
+  else props.push(type === "Image" ? "Asset: " + alias : "Color: #71E4C5");
   a.splice(
     stop,
     0,
@@ -814,6 +849,8 @@ function inspector() {
           return w;
         });
         b[n.line - 1] = b[n.line - 1].replace(/(object\s+)\S+/i, "$1" + name);
+        for (const child of scene.nodes)
+          if (child.parent === n.id) setProp(b, child, "Parent", name);
         edit(join(b), { selection: name });
       },
       "text",
@@ -844,7 +881,7 @@ function inspector() {
       r = row();
     }
     input(r, "Layer", n.layer, (v) => prop(n, "Layer", v));
-    if (k !== "Image")
+    if (k !== "Image" && k !== "Group")
       input(
         p,
         "Fill",
@@ -867,7 +904,7 @@ function inspector() {
       form.value = n.form || "rect";
       form.onchange = () => prop(n, "Form", form.value);
     }
-    if (k !== "Image") {
+    if (k !== "Image" && k !== "Group") {
       if (n.gradient != null) {
         input(
           p,
@@ -898,6 +935,31 @@ function inspector() {
           () => prop(n, "Gradient", n.color === 0 ? "#FFFFFF" : "#000000"),
           "plus",
         );
+    }
+    el("h4", p, "Hierarchy");
+    const parent = el("select", el("label", p, "Parent"));
+    el("option", parent, "Scene root").value = "";
+    for (const candidate of scene.nodes)
+      if (candidate !== n) el("option", parent, candidate.id);
+    parent.value = n.parent || "";
+    parent.onchange = () => {
+      if (parent.value) return prop(n, "Parent", parent.value);
+      const a = lines(),
+        last = end(a, n.line);
+      for (let i = n.line; i < last; i++)
+        if (/^\s*parent\s*:/i.test(a[i])) {
+          a.splice(i, 1);
+          break;
+        }
+      edit(join(a));
+    };
+    if (n.parent)
+      button(p, "Select " + n.parent, () => choose(n.parent), "Group");
+    if (k !== "Group") {
+      const [x, y] = n.pivot || [0, 0];
+      const pair = row();
+      input(pair, "Pivot X", x, (v) => prop(n, "Pivot", v + "," + y));
+      input(pair, "Pivot Y", y, (v) => prop(n, "Pivot", x + "," + v));
     }
     el("h4", p, "Transform");
     r = row();
@@ -1037,6 +1099,10 @@ function panels() {
     el("small", b, n.layer);
   }
   for (const id of ["delete", "up", "down", "copy"]) $(id).disabled = !node;
+  if (node && scene.nodes.some((n) => n.parent === node.id)) {
+    $("delete").disabled = true;
+    $("copy").disabled = true;
+  }
   $("up").disabled = !node || node === nodes.at(-1);
   $("down").disabled = !node || node === nodes[0];
   for (const name of doc.assets) {

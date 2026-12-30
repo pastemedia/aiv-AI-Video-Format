@@ -29,6 +29,70 @@ visual changes update AIV source, leaving the saved reply unchanged.
 Treat imported strings as data. Review text, layout, full timing and any
 claims in the generated content before sharing.
 
+## Direct a character in one layer
+
+Choose **Character demo** to load [Hello, Pip!](../examples/hello.json).
+For a first experiment, paste this [complete storyboard](../examples/quick-character.json)
+into Studio. The camera moves closer while Pip waves and winks.
+
+```json
+{
+  "title": "Hello",
+  "scenes": [{
+    "duration": 4,
+    "camera": {"keys": [{"at": 4, "zoom": 1.2}]},
+    "layers": [{
+      "kind": "character",
+      "action": "wave",
+      "expressions": [{"at": 2, "name": "wink"}, {"at": 2.4, "name": "happy"}]
+    }]
+  }]
+}
+```
+
+Choose one action per character layer (`idle`, `wave`, `nod`, `walk`).
+The animation spans the layer. Walk cycles in place, so add a `center`
+key for travel. Position Pip by the chest and use `scale` for height.
+The compiler supplies the SVG parts and joints.
+
+Set `expression` for the opening pose. Each entry in `expressions` replaces
+it at a time in seconds from the layer start and holds until the next change.
+Choose happy, neutral, blink, wink, surprised, sad, angry or talk. Schedule
+the next expression to reopen the eyes after a blink. Talk is an open mouth
+pose without automatic lip sync. Use `"kind":"face"` alone on a custom head
+or name an artwork entry with `"expression":"asset:smile"` (160 × 80).
+
+### Custom joints and reusable sets
+
+Draw a puppet as separate SVGs in `art`. For a 40 × 120 arm named
+`sleeve`, these layers place its shoulder 60 pixels to the right of
+the body joint. The hand follows the arm tip through the rotation.
+
+```json
+[
+  {"kind":"group","id":"body","center":[640,360]},
+  {"kind":"image","asset":"sleeve","id":"arm","parent":"body",
+   "size":[40,120],"center":[60,0],"pivot":[0,-60],
+   "keys":[{"at":1,"rotation":-90}]},
+  {"kind":"circle","parent":"arm","center":[0,120],"radius":18}
+]
+```
+
+A child's center locates its joint relative to its parent's joint.
+Pivot measures from the artwork center to its own joint, in pixels.
+List nearer layers last. Use a top-level `components` array of objects
+with `id` and `layers` to reuse a puppet or a set. Place one using
+`{"kind":"component","component":"garden","id":"park"}`.
+Local coordinates default to [0,0] and local time starts with the instance.
+Reference parents by local ID. A part named tree becomes `park__tree`.
+Each copy is editable independently. To revise all copies, edit the JSON
+definition and reapply the storyboard.
+
+A scene camera can animate `center` (world point at screen center), `zoom`
+and `rotation` (degrees) together or separately. Use scene seconds in its
+keys. Extend scenery beyond the frame for pans and rolls. Set
+`"fixed":true` on a top-level caption or overlay group to bypass the camera.
+
 ## Include generated artwork
 
 Choose **SVG demo** to preview [Paper flight](../examples/flight.json).

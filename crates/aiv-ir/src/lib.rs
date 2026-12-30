@@ -52,6 +52,10 @@ pub struct Node {
     pub layer: u32,
     pub shape: Shape,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pivot: Option<Point>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub form: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gradient: Option<u32>,
@@ -90,6 +94,7 @@ impl Track {
 }
 #[derive(Serialize, Debug)]
 pub enum Shape {
+    Group {},
     Circle(f64),
     Rect(Point),
     Text {
@@ -134,5 +139,86 @@ impl Movie {
     }
     pub fn tick(&self, frame: u64) -> f64 {
         (frame * 48000 * self.fps[1] as u64) as f64 / self.fps[0] as f64
+    }
+}
+
+/// Scene-space location of a joint. Descendants live in its local coordinates.
+#[derive(Clone, Copy, Debug)]
+pub struct Pose {
+    pub joint: Point,
+    pub angle: f64,
+    pub scale: f64,
+    pub opacity: f64,
+}
+impl Pose {
+    pub fn map(&self, [x, y]: Point) -> Point {
+        let (s, c) = self.angle.to_radians().sin_cos();
+        [
+            self.joint[0] + self.scale * (c * x - s * y),
+            self.joint[1] + self.scale * (s * x + c * y),
+        ]
+    }
+}
+impl Scene {
+    /// Resolve parents independently of layer order. Memoize shared ancestors.
+    pub fn poses(&self, t: f64) -> anyhow::Result<Vec<Pose>> {
+        use std::collections::BTreeMap;
+        let names: BTreeMap<_, _> = self
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(i, n)| (n.id.as_str(), i))
+            .collect();
+        let root = Pose {
+            joint: [0., 0.],
+            scale: 1.,
+            angle: 0.,
+            opacity: 1.,
+        };
+        let mut result = vec![root; self.nodes.len()];
+        let mut ready = vec![false; self.nodes.len()];
+        let mut chain = Vec::new();
+        for i in 0..self.nodes.len() {
+            let mut at = i;
+            let mut base = loop {
+                if ready[at] {
+                    break result[at];
+                }
+                anyhow::ensure!(chain.len() < 25, "invalid hierarchy");
+                chain.push(at);
+                let Some(id) = self.nodes[at].parent.as_deref() else {
+                    break root;
+                };
+                at = *names
+                    .get(id)
+                    .ok_or_else(|| anyhow::anyhow!("missing parent"))?;
+            };
+            while let Some(j) = chain.pop() {
+                let n = &self.nodes[j];
+                let value = |k: &str, d: f64| n.tracks.get(k).map_or(d, |track| track.at(t));
+                let hidden = n
+                    .span
+                    .as_ref()
+                    .is_some_and(|s| t < s.start as f64 || t >= s.end as f64);
+                base = Pose {
+                    joint: base.map(n.position(t)),
+                    angle: base.angle + value("rotation", 0.),
+                    scale: base.scale * value("scale", 1.),
+                    opacity: if hidden {
+                        0.
+                    } else {
+                        base.opacity * value("opacity", 1.)
+                    },
+                };
+                anyhow::ensure!(
+                    (1e-8..=1e6).contains(&base.scale),
+                    "combined scale out of bounds for {}",
+                    n.id
+                );
+                result[j] = base;
+                ready[j] = true;
+            }
+        }
+        Ok(result)
     }
 }

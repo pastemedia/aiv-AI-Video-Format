@@ -1,0 +1,721 @@
+AIV 1.0
+Title: "Hello, Pip!"
+Size: 1280x720
+FPS: 30
+Duration: 9000ms
+Scene scene1 from 0ms to 5000ms
+  Background: #101B30
+  Object cameraView group
+    Center: 640,360
+  End
+  Scale cameraView from 1 to 1.19 from 0ms to 5000ms ease smooth
+  Object cameraPan group
+    Center: -640,-360
+    Parent: cameraView
+  End
+  Move cameraPan from -640,-360 to -737,-336 from 0ms to 5000ms ease smooth
+  Object layer1 group
+    Center: 640,360
+    Parent: cameraPan
+  End
+  Object layer1__layer1 rect
+    Center: 0,0
+    Parent: layer1
+    Size: 2400,1500
+    Color: #164268
+    Gradient: #5BCEC3
+  End
+  Object layer1__layer2 circle
+    Center: 325,-92
+    Parent: layer1
+    Radius: 222px
+    Color: #FFE7A0
+    Gradient: #FF976C
+  End
+  Object layer1__layer3 rect
+    Center: -535,330
+    Parent: layer1
+    Size: 1470,640
+    Form: ellipse
+    Color: #307A80
+  End
+  Object layer1__layer4 rect
+    Center: 604,365
+    Parent: layer1
+    Size: 1500,660
+    Form: ellipse
+    Color: #155369
+  End
+  Object layer1__layer5 rect
+    Center: 0,560
+    Parent: layer1
+    Size: 2600,820
+    Form: ellipse
+    Color: #143952
+    Gradient: #0F1E37
+  End
+  Object layer1__layer6 rect
+    Center: -560,-278
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_2 rect
+    Center: -435,-281
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_3 rect
+    Center: -310,-284
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_4 rect
+    Center: -185,-287
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_5 rect
+    Center: -60,-290
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_6 rect
+    Center: 65,-293
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_7 rect
+    Center: 190,-296
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_8 rect
+    Center: 315,-299
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_9 rect
+    Center: 440,-302
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_10 rect
+    Center: 565,-305
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer2 group
+    Center: 244,603
+    Parent: cameraPan
+  End
+  Object layer2__layer1 rect
+    Center: 0,-40
+    Parent: layer2
+    Size: 9,80
+    Form: pill
+    Color: #62CFAB
+  End
+  Object layer2__layer2 rect
+    Center: -20,-32
+    Parent: layer2
+    Size: 48,18
+    Form: ellipse
+    Color: #76D7AC
+    Rotation: 25
+  End
+  Object layer2__bloom rect
+    Center: 0,-83
+    Parent: layer2
+    Size: 75,75
+    Form: star
+    Color: #FF835D
+  End
+  Rotate layer2__bloom from 0 to 60 from 0ms to 2000ms ease smooth
+  Object layer2__layer4 circle
+    Center: 0,0
+    Parent: layer2__bloom
+    Radius: 12px
+    Color: #FFF1AB
+  End
+  Object layer2_2 group
+    Center: 318,619
+    Parent: cameraPan
+    Span: 180ms 5000ms
+  End
+  Object layer2_2__layer1 rect
+    Center: 0,-40
+    Parent: layer2_2
+    Size: 9,80
+    Form: pill
+    Color: #62CFAB
+    Span: 180ms 5000ms
+  End
+  Object layer2_2__layer2 rect
+    Center: -20,-32
+    Parent: layer2_2
+    Size: 48,18
+    Form: ellipse
+    Color: #76D7AC
+    Span: 180ms 5000ms
+    Rotation: 25
+  End
+  Object layer2_2__bloom rect
+    Center: 0,-83
+    Parent: layer2_2
+    Size: 75,75
+    Form: star
+    Color: #FF835D
+    Span: 180ms 5000ms
+  End
+  Rotate layer2_2__bloom from 0 to 60 from 180ms to 2180ms ease smooth
+  Object layer2_2__layer4 circle
+    Center: 0,0
+    Parent: layer2_2__bloom
+    Radius: 12px
+    Color: #FFF1AB
+    Span: 180ms 5000ms
+  End
+  Object layer2_3 group
+    Center: 392,635
+    Parent: cameraPan
+    Span: 360ms 5000ms
+  End
+  Object layer2_3__layer1 rect
+    Center: 0,-40
+    Parent: layer2_3
+    Size: 9,80
+    Form: pill
+    Color: #62CFAB
+    Span: 360ms 5000ms
+  End
+  Object layer2_3__layer2 rect
+    Center: -20,-32
+    Parent: layer2_3
+    Size: 48,18
+    Form: ellipse
+    Color: #76D7AC
+    Span: 360ms 5000ms
+    Rotation: 25
+  End
+  Object layer2_3__bloom rect
+    Center: 0,-83
+    Parent: layer2_3
+    Size: 75,75
+    Form: star
+    Color: #FF835D
+    Span: 360ms 5000ms
+  End
+  Rotate layer2_3__bloom from 0 to 60 from 360ms to 2360ms ease smooth
+  Object layer2_3__layer4 circle
+    Center: 0,0
+    Parent: layer2_3__bloom
+    Radius: 12px
+    Color: #FFF1AB
+    Span: 360ms 5000ms
+  End
+  Object layer3 rect
+    Center: 895,570
+    Parent: cameraPan
+    Size: 262,38
+    Form: ellipse
+    Color: #0B243D
+    Opacity: 0.7
+  End
+  Object pip group
+    Center: 895,402
+    Parent: cameraPan
+    Scale: 1.18
+  End
+  Object pip__leftArm image
+    Center: -62,-26
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 20
+  End
+  Object pip__leftForearm image
+    Center: 0,60
+    Parent: pip__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -12
+  End
+  Object pip__leftHand image
+    Center: 0,76
+    Parent: pip__leftForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object pip__leftLeg image
+    Center: -33,49
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Object pip__leftFoot image
+    Center: -6,69
+    Parent: pip__leftLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Object pip__rightArm image
+    Center: 62,-26
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -20
+  End
+  Rotate pip__rightArm from -20 to -82 from 0ms to 833ms ease smooth
+  Rotate pip__rightArm from -82 to -92 from 833ms to 1667ms ease smooth
+  Rotate pip__rightArm from -92 to -82 from 1667ms to 2500ms ease smooth
+  Rotate pip__rightArm from -82 to -92 from 2500ms to 3333ms ease smooth
+  Rotate pip__rightArm from -92 to -82 from 3333ms to 4167ms ease smooth
+  Rotate pip__rightArm from -82 to -20 from 4167ms to 5000ms ease smooth
+  Object pip__rightForearm image
+    Center: 0,60
+    Parent: pip__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 12
+  End
+  Rotate pip__rightForearm from 12 to -56 from 0ms to 833ms ease smooth
+  Rotate pip__rightForearm from -56 to -99 from 833ms to 1667ms ease smooth
+  Rotate pip__rightForearm from -99 to -48 from 1667ms to 2500ms ease smooth
+  Rotate pip__rightForearm from -48 to -99 from 2500ms to 3333ms ease smooth
+  Rotate pip__rightForearm from -99 to -56 from 3333ms to 4167ms ease smooth
+  Rotate pip__rightForearm from -56 to 12 from 4167ms to 5000ms ease smooth
+  Object pip__rightHand image
+    Center: 0,76
+    Parent: pip__rightForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object pip__rightLeg image
+    Center: 33,49
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Object pip__rightFoot image
+    Center: 6,69
+    Parent: pip__rightLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Object pip__body image
+    Center: 0,0
+    Parent: pip
+    Pivot: 0,0
+    Size: 130,126
+    Asset: AivBot_body
+  End
+  Object pip__head image
+    Center: 0,-49
+    Parent: pip
+    Pivot: 0,77
+    Size: 220,184
+    Asset: AivBot_head
+  End
+  Rotate pip__head from 0 to -9 from 0ms to 1250ms ease smooth
+  Rotate pip__head from -9 to -5 from 1250ms to 2500ms ease smooth
+  Rotate pip__head from -5 to -9 from 2500ms to 3750ms ease smooth
+  Rotate pip__head from -9 to 0 from 3750ms to 5000ms ease smooth
+  Object pip__face group
+    Center: 0,-64
+    Parent: pip__head
+  End
+  Object pip__face__look1 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_happy
+    Span: 0ms 1200ms
+  End
+  Object pip__face__look2 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_blink
+    Span: 1200ms 1360ms
+  End
+  Object pip__face__look3 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_happy
+    Span: 1360ms 2400ms
+  End
+  Object pip__face__look4 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_wink
+    Span: 2400ms 3000ms
+  End
+  Object pip__face__look5 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_talk
+    Span: 3000ms 3500ms
+  End
+  Object pip__face__look6 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_happy
+    Span: 3500ms 5000ms
+  End
+  Object layer5 text
+    Center: 326,255
+    Text: "HELLO,"
+    FontSize: 98px
+    Color: #FFFAE4
+    Opacity: 0
+  End
+  Opacity layer5 from 0 to 1 from 0ms to 600ms ease smooth
+  Opacity layer5 from 1 to 0 from 4600ms to 5000ms ease smooth
+  Object layer6 text
+    Center: 295,404
+    Text: "PIP!"
+    FontSize: 174px
+    Color: #FFDB87
+    Opacity: 0
+  End
+  Opacity layer6 from 0 to 1 from 0ms to 900ms ease smooth
+  Opacity layer6 from 1 to 0 from 4600ms to 5000ms ease smooth
+End
+Scene scene2 from 5000ms to 9000ms
+  Background: #101B30
+  Transition: wipe 500ms
+  Object cameraView group
+    Center: 640,360
+    Scale: 1.1
+  End
+  Rotate cameraView from 0 to 4 from 0ms to 4000ms ease smooth
+  Scale cameraView from 1.1 to 1.52 from 0ms to 4000ms ease smooth
+  Object cameraPan group
+    Center: -700,-353
+    Parent: cameraView
+  End
+  Move cameraPan from -700,-353 to -832,-334 from 0ms to 4000ms ease smooth
+  Object layer1 group
+    Center: 640,360
+    Parent: cameraPan
+  End
+  Object layer1__layer1 rect
+    Center: 0,0
+    Parent: layer1
+    Size: 2400,1500
+    Color: #164268
+    Gradient: #5BCEC3
+  End
+  Object layer1__layer2 circle
+    Center: 325,-92
+    Parent: layer1
+    Radius: 222px
+    Color: #FFE7A0
+    Gradient: #FF976C
+  End
+  Object layer1__layer3 rect
+    Center: -535,330
+    Parent: layer1
+    Size: 1470,640
+    Form: ellipse
+    Color: #307A80
+  End
+  Object layer1__layer4 rect
+    Center: 604,365
+    Parent: layer1
+    Size: 1500,660
+    Form: ellipse
+    Color: #155369
+  End
+  Object layer1__layer5 rect
+    Center: 0,560
+    Parent: layer1
+    Size: 2600,820
+    Form: ellipse
+    Color: #143952
+    Gradient: #0F1E37
+  End
+  Object layer1__layer6 rect
+    Center: -560,-278
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_2 rect
+    Center: -435,-281
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_3 rect
+    Center: -310,-284
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_4 rect
+    Center: -185,-287
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_5 rect
+    Center: -60,-290
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_6 rect
+    Center: 65,-293
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_7 rect
+    Center: 190,-296
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_8 rect
+    Center: 315,-299
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_9 rect
+    Center: 440,-302
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer1__layer6_10 rect
+    Center: 565,-305
+    Parent: layer1
+    Size: 15,15
+    Form: star
+    Color: #FDF3CA
+  End
+  Object layer2 group
+    Center: 475,555
+    Parent: cameraPan
+    Scale: 1.5
+  End
+  Object layer2__layer1 rect
+    Center: 0,-40
+    Parent: layer2
+    Size: 9,80
+    Form: pill
+    Color: #62CFAB
+  End
+  Object layer2__layer2 rect
+    Center: -20,-32
+    Parent: layer2
+    Size: 48,18
+    Form: ellipse
+    Color: #76D7AC
+    Rotation: 25
+  End
+  Object layer2__bloom rect
+    Center: 0,-83
+    Parent: layer2
+    Size: 75,75
+    Form: star
+    Color: #FF835D
+  End
+  Rotate layer2__bloom from 0 to 60 from 0ms to 2000ms ease smooth
+  Object layer2__layer4 circle
+    Center: 0,0
+    Parent: layer2__bloom
+    Radius: 12px
+    Color: #FFF1AB
+  End
+  Object pip group
+    Center: 865,404
+    Parent: cameraPan
+  End
+  Object pip__leftArm image
+    Center: -62,-26
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 20
+  End
+  Object pip__leftForearm image
+    Center: 0,60
+    Parent: pip__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -12
+  End
+  Object pip__leftHand image
+    Center: 0,76
+    Parent: pip__leftForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object pip__leftLeg image
+    Center: -33,49
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Object pip__leftFoot image
+    Center: -6,69
+    Parent: pip__leftLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Object pip__rightArm image
+    Center: 62,-26
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -20
+  End
+  Object pip__rightForearm image
+    Center: 0,60
+    Parent: pip__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 12
+  End
+  Object pip__rightHand image
+    Center: 0,76
+    Parent: pip__rightForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object pip__rightLeg image
+    Center: 33,49
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Object pip__rightFoot image
+    Center: 6,69
+    Parent: pip__rightLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Object pip__body image
+    Center: 0,0
+    Parent: pip
+    Pivot: 0,0
+    Size: 130,126
+    Asset: AivBot_body
+  End
+  Object pip__head image
+    Center: 0,-49
+    Parent: pip
+    Pivot: 0,77
+    Size: 220,184
+    Asset: AivBot_head
+  End
+  Move pip__head from 0,-49 to 0,-32 from 0ms to 800ms ease smooth
+  Rotate pip__head from 0 to -4 from 0ms to 800ms ease smooth
+  Move pip__head from 0,-32 to 0,-52 from 800ms to 1600ms ease smooth
+  Rotate pip__head from -4 to 3 from 800ms to 1600ms ease smooth
+  Move pip__head from 0,-52 to 0,-32 from 1600ms to 2400ms ease smooth
+  Rotate pip__head from 3 to -4 from 1600ms to 2400ms ease smooth
+  Move pip__head from 0,-32 to 0,-52 from 2400ms to 3200ms ease smooth
+  Rotate pip__head from -4 to 3 from 2400ms to 3200ms ease smooth
+  Move pip__head from 0,-52 to 0,-49 from 3200ms to 4000ms ease smooth
+  Rotate pip__head from 3 to 0 from 3200ms to 4000ms ease smooth
+  Object pip__face group
+    Center: 0,-64
+    Parent: pip__head
+  End
+  Object pip__face__look1 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_surprised
+    Span: 0ms 1700ms
+  End
+  Object pip__face__look2 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_blink
+    Span: 1700ms 1850ms
+  End
+  Object pip__face__look3 image
+    Center: 0,0
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_happy
+    Span: 1850ms 4000ms
+  End
+  Object layer4 text
+    Center: 674,664
+    Text: "A little hello."
+    FontSize: 44px
+    Color: #FFFFFF
+    Opacity: 0
+  End
+  Opacity layer4 from 0 to 1 from 0ms to 600ms ease smooth
+  Opacity layer4 from 1 to 0 from 3600ms to 4000ms ease smooth
+End

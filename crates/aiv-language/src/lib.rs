@@ -108,12 +108,13 @@ fn scalar(name: &str, value: &str) -> Result<f64> {
 fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
     let center = pair(get(&mut p, "center")?)?;
     let layer = p.remove("layer").unwrap_or("0").parse()?;
-    let color = if k == "image" {
+    let color = if matches!(k, "image" | "group") {
         0
     } else {
         color(get(&mut p, "color")?)?
     };
     let shape = match k {
+        "group" => Shape::Group {},
         "circle" => Shape::Circle(px(get(&mut p, "radius")?)?),
         "rect" => Shape::Rect(size(&mut p)?),
         "image" => Shape::Image {
@@ -162,8 +163,8 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
     }
     let gradient = p.remove("gradient").map(crate::color).transpose()?;
     ensure!(
-        gradient.is_none() || k != "image",
-        "Gradient cannot be used on images"
+        gradient.is_none() || !matches!(k, "image" | "group"),
+        "Gradient cannot be used on images or groups"
     );
     let mut tracks = BTreeMap::new();
     for key in ["rotation", "scale", "opacity"] {
@@ -191,6 +192,12 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
     } else {
         None
     };
+    let parent = p.remove("parent").map(id).transpose()?;
+    let pivot = p.remove("pivot").map(pair).transpose()?;
+    ensure!(
+        pivot.is_none() || k != "group",
+        "group origin already defines its joint"
+    );
     ensure!(p.is_empty(), "unexpected properties {:?}", p.keys());
     Ok(Node {
         id: id(name)?,
@@ -199,6 +206,8 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         color,
         layer,
         shape,
+        parent,
+        pivot,
         form,
         gradient,
         span,
@@ -438,6 +447,20 @@ pub fn parse(src: &str) -> Result<Movie> {
                     .all(|n| n.span.as_ref().is_none_or(|s| s.end <= end - start)),
                 "span exceeds scene"
             );
+            for node in &sc.nodes {
+                line = node.line;
+                let mut parent = node.parent.as_deref();
+                let mut depth = 0;
+                while let Some(id) = parent {
+                    ensure!(id != node.id, "parent cycle at {}", node.id);
+                    depth += 1;
+                    ensure!(depth <= 24, "parent cycle or hierarchy deeper than 24");
+                    let idx = *names
+                        .get(id)
+                        .with_context(|| format!("unknown parent {id}"))?;
+                    parent = sc.nodes[idx].parent.as_deref();
+                }
+            }
             sc.nodes.sort_by_key(|n| n.layer);
             scenes.push(sc);
         }

@@ -119,3 +119,18 @@ sets the upper endpoint. The gradient runs between the untransformed
 path bounds and follows the object's transform. Without these properties
 the stored node and feature list are unchanged. The storyboard front
 end expands to regular source before packaging. See [AI authoring](ai.md).
+
+## Hierarchies in desktop RC4
+
+The hierarchy2d required feature covers Object of type group (no paint),
+Parent (another object ID in this scene) and Pivot (two pixel offsets).
+IR nodes may carry parent and pivot. Omission means a scene root and a
+centered pivot. Reject missing parents, cycles and chains over 24 links.
+
+Place the joint at Center in parent space. Subtract Pivot from each
+artwork point relative to its center, apply uniform scale and clockwise
+rotation, then translate to the joint. Descendants inherit that joint
+transform without the artwork offset. Multiply opacity through the chain
+and hide descendants outside ancestor spans. Paint in layer order.
+Camera, expression and component syntax expands into ordinary tracks and
+embedded assets before packaging. Playback requires no storyboard interpreter.

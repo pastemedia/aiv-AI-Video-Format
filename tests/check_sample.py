@@ -1,4 +1,4 @@
-"""Independent structural check of the small, trusted sunrise, orbit, timeline, solar and sync fixtures."""
+"""Independent structural check of the small, trusted example fixtures."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -21,7 +21,8 @@ source = root / "examples" / ("orbit" if orbit else "sync" if sync else "sunrise
 video = sample.name == "timeline.aiv"
 story = sample.name == "solar.aiv"
 flight = sample.name == "flight.aiv"
-if video or story or flight:
+hello = sample.name == "hello.aiv"
+if video or story or flight or hello:
     source = sample.with_suffix(".txt")
 
 
@@ -63,6 +64,13 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
+if hello:
+    schema("story", json.loads((root / "examples/hello.json").read_bytes()))
+    assert "hierarchy2d" in manifest["required_features"]
+    nodes = {n["id"]: n for n in ir["movie"]["scenes"][0]["nodes"]}
+    assert nodes["pip__rightHand"]["parent"] == "pip__rightForearm"
+    assert nodes["pip"]["parent"] == "cameraPan"
+    assert manifest["assets"]["AivBot_blink"]["mime"] == "image/svg+xml"
 if story:
     schema("story", json.loads((root / "examples/story.json").read_bytes()))
     assert "vector-styles" in manifest["required_features"]
@@ -74,7 +82,7 @@ if flight:
         descriptor = manifest["assets"][art["id"]]
         assert descriptor["mime"] == "image/svg+xml"
         assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
-if not sync and not orbit and not video and not story and not flight:
+if not sync and not orbit and not video and not story and not flight and not hello:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -104,6 +112,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story and not flight:
+elif not story and not flight and not hello:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

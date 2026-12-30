@@ -1,4 +1,5 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
+mod rig;
 use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -24,6 +25,8 @@ struct Story {
     fps: Option<u32>,
     scenes: Vec<Scene>,
     #[serde(default)]
+    components: Vec<rig::Component>,
+    #[serde(default)]
     art: Vec<Artwork>,
 }
 #[derive(Deserialize)]
@@ -33,13 +36,23 @@ struct Scene {
     duration: f64,
     background: Option<String>,
     transition: Option<String>,
+    camera: Option<rig::Camera>,
     layers: Vec<Layer>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
     id: Option<String>,
     kind: String,
+    parent: Option<String>,
+    pivot: Option<[f64; 2]>,
+    #[serde(default)]
+    fixed: bool,
+    component: Option<String>,
+    expression: Option<String>,
+    action: Option<String>,
+    #[serde(default)]
+    expressions: Vec<rig::Expression>,
     asset: Option<String>,
     center: Option<[f64; 2]>,
     size: Option<[f64; 2]>,
@@ -60,7 +73,7 @@ struct Layer {
     step: Option<[f64; 2]>,
     delay: Option<f64>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Key {
     at: f64,
@@ -132,6 +145,7 @@ impl Layer {
         };
         let pos = center(self.center.unwrap_or(canvas.map(|v| f64::from(v) / 2.)))?;
         let kind = match self.kind.as_str() {
+            "group" => "group",
             "text" => "text",
             "image" => "image",
             "circle" => "circle",
@@ -142,6 +156,13 @@ impl Layer {
             ),
         };
         writeln!(out, "  Object {id} {kind}\n    Center: {pos}")?;
+        if let Some(parent) = &self.parent {
+            writeln!(out, "    Parent: {}", aiv_language::id(parent)?)?;
+        }
+        if let Some(pivot) = self.pivot {
+            ensure!(kind != "group", "a group has no geometry to offset");
+            writeln!(out, "    Pivot: {}", pair(pivot)?)?;
+        }
         ensure!(
             kind == "text" || (self.text.is_none() && self.font.is_none()),
             "text and font require kind text"
@@ -159,6 +180,10 @@ impl Layer {
             "asset requires kind image"
         );
         match kind {
+            "group" => ensure!(
+                self.color.is_none() && self.gradient.is_none(),
+                "groups have no fill"
+            ),
             "text" => writeln!(
                 out,
                 "    Text: {}\n    FontSize: {}px",
@@ -186,7 +211,7 @@ impl Layer {
                 }
             }
         }
-        if kind != "image" {
+        if !matches!(kind, "image" | "group") {
             writeln!(
                 out,
                 "    Color: {}",
@@ -325,6 +350,10 @@ pub fn compile(
             alias.len() <= 64 && !inline.contains_key(&alias),
             "art[{i}] duplicate or oversized alias {alias}"
         );
+        ensure!(
+            rig::asset(&alias).is_none(),
+            "reserved built-in artwork name {alias}"
+        );
         let bytes = match (art.svg, art.png) {
             (Some(svg), None) => {
                 aiv_assets::svg(svg.as_bytes())
@@ -343,6 +372,9 @@ pub fn compile(
         inline.insert(alias, bytes);
     }
     let assets = super::load_assets(&movie, |alias, _| {
+        if let Some(svg) = rig::asset(alias) {
+            return Ok(svg.into_bytes());
+        }
         let bytes = match inline.remove(alias) {
             Some(b) => b,
             None => load(alias)?,
@@ -373,6 +405,7 @@ fn source(story: &Story) -> Result<String> {
     );
     let mut body = String::new();
     let mut clock = 0;
+    rig::validate_components(&story.components)?;
     let mut scenes = BTreeSet::new();
     let mut count = 0;
     for (index, s) in story.scenes.iter().enumerate() {
@@ -401,32 +434,8 @@ fn source(story: &Story) -> Result<String> {
             );
             writeln!(body, "  Transition: {tr} {}ms", duration.min(500))?;
         }
-        let mut ids = BTreeSet::new();
-        for (j, l) in s.layers.iter().enumerate() {
-            let location = format!("scenes[{index}].layers[{j}]");
-            let base = name(l.id.as_deref(), "layer", j).with_context(|| location.clone())?;
-            let copies = l.count.unwrap_or(1);
-            ensure!(
-                (1..=128).contains(&copies) && l.keys.len() <= 128,
-                "{location} maximum 128 copies or keys"
-            );
-            count += copies;
-            ensure!(count <= 4096, "story exceeds 4096 expanded layers");
-            for i in 0..copies {
-                let id = if i == 0 {
-                    base.clone()
-                } else {
-                    format!("{base}_{}", i + 1)
-                };
-                ensure!(ids.insert(id.clone()), "{location} duplicate layer id {id}");
-                l.emit(&mut body, &id, i, size, duration)
-                    .with_context(|| format!("{location} ({id})"))?;
-                ensure!(
-                    body.len() <= 8 * 1024 * 1024,
-                    "expanded story exceeds 8 MiB"
-                );
-            }
-        }
+        rig::emit(story, s, size, duration, &mut count, &mut body)
+            .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;
         writeln!(body, "End")?;
         clock += duration;
     }

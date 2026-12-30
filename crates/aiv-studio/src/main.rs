@@ -150,6 +150,10 @@ impl Editor {
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
                 ),
+                "hello.json" => (
+                    "application/json",
+                    include_bytes!("../../../examples/hello.json").to_vec(),
+                ),
                 "flight.json" => (
                     "application/json",
                     include_bytes!("../../../examples/flight.json").to_vec(),

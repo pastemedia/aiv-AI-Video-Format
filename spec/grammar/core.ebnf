@@ -5,9 +5,10 @@ scene = "Scene", id, "from", time, "to", time, NL,
         (background | transition | object | move | animate | clip | note)*, "End", NL ;
 transition = "Transition:", ("dissolve" | "wipe"), time, NL ;
 background = "Background:", color, NL ;
-object = "Object", id, ("circle" | "rect" | "text" | "image"), NL,
+object = "Object", id, ("circle" | "rect" | "text" | "image" | "group"), NL,
          property+, "End", NL ;
 property = ("Center:", vec2 | "Radius:", dimension | "Size:", vec2
+          | "Parent:", id | "Pivot:", vec2
           | "Form:", ("rect" | "pill" | "ellipse" | "diamond" | "triangle" | "hexagon" | "star")
           | "Gradient:", color
           | "Color:", color | "Layer:", integer | "Text:", string

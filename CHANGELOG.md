@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.4
+
+Adds parented layers, joint pivots, reusable components and camera motion.
+AI story can animate an articulated SVG character with timed expressions.
+Studio exposes parent and pivot controls and the Hello, Pip! demo.
+
 ## 1.0.0-rc.3
 
 AI story supports inline SVG, embedded PNG and named local artwork.

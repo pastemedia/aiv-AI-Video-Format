@@ -1,0 +1,35 @@
+{
+  "title": "Hello, Pip!",
+  "components": [
+    {"id":"garden","layers":[
+      {"kind":"rect","size":[2400,1500],"color":"#164268","gradient":"#5BCEC3"},
+      {"kind":"circle","center":[325,-92],"radius":222,"color":"#FFE7A0","gradient":"#FF976C"},
+      {"kind":"ellipse","center":[-535,330],"size":[1470,640],"color":"#307A80"},
+      {"kind":"ellipse","center":[604,365],"size":[1500,660],"color":"#155369"},
+      {"kind":"ellipse","center":[0,560],"size":[2600,820],"color":"#143952","gradient":"#0F1E37"},
+      {"kind":"star","center":[-560,-278],"size":[15,15],"count":10,"step":[125,-3],"color":"#FDF3CA"}
+    ]},
+    {"id":"flower","layers":[
+      {"kind":"pill","center":[0,-40],"size":[9,80],"color":"#62CFAB"},
+      {"kind":"ellipse","center":[-20,-32],"size":[48,18],"rotation":25,"color":"#76D7AC"},
+      {"id":"bloom","kind":"star","center":[0,-83],"size":[75,75],"color":"#FF835D","keys":[{"at":2,"rotation":60}]},
+      {"kind":"circle","parent":"bloom","radius":12,"color":"#FFF1AB"}
+    ]}
+  ],
+  "scenes":[
+    {"duration":5,"camera":{"keys":[{"at":5,"center":[737,336],"zoom":1.19}]},"layers":[
+      {"kind":"component","component":"garden"},
+      {"kind":"component","component":"flower","center":[244,603],"count":3,"step":[74,16],"delay":0.18},
+      {"kind":"ellipse","center":[895,570],"size":[262,38],"color":"#0B243D","opacity":0.7},
+      {"kind":"character","id":"pip","center":[895,402],"scale":1.18,"action":"wave","expressions":[{"at":1.2,"name":"blink"},{"at":1.36,"name":"happy"},{"at":2.4,"name":"wink"},{"at":3,"name":"talk"},{"at":3.5,"name":"happy"}]},
+      {"kind":"text","text":"HELLO,","center":[326,255],"font":98,"color":"#FFFAE4","fixed":true,"fade":[0.6,0.4]},
+      {"kind":"text","text":"PIP!","center":[295,404],"font":174,"color":"#FFDB87","fixed":true,"fade":[0.9,0.4]}
+    ]},
+    {"duration":4,"transition":"wipe","camera":{"center":[700,353],"zoom":1.1,"keys":[{"at":4,"center":[832,334],"zoom":1.52,"rotation":-4}]},"layers":[
+      {"kind":"component","component":"garden"},
+      {"kind":"component","component":"flower","center":[475,555],"scale":1.5},
+      {"kind":"character","id":"pip","center":[865,404],"action":"nod","expression":"surprised","expressions":[{"at":1.7,"name":"blink"},{"at":1.85,"name":"happy"}]},
+      {"kind":"text","text":"A little hello.","font":44,"center":[674,664],"fixed":true,"fade":[0.6,0.4]}
+    ]}
+  ]
+}

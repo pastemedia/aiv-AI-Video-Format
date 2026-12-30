@@ -743,3 +743,20 @@ dialog:has(.storyLayout) {
 .storyLayout .row button {
   padding: 4px 6px;
 }
+.hit.joint,
+.pivotDot {
+  border-radius: 50%;
+  outline: 2px solid var(--accent);
+  background: #1e3446aa;
+  z-index: 3;
+}
+.pivotDot {
+  width: 9px;
+  height: 9px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#inspector select {
+  max-width: 100%;
+}

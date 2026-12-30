@@ -1,0 +1,276 @@
+//! Lower actors, reusable local layers and a camera into ordinary parented tracks.
+use super::*;
+mod robot;
+pub(super) use robot::asset;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Component {
+    id: String,
+    layers: Vec<Layer>,
+}
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Expression {
+    at: f64,
+    name: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Camera {
+    center: Option<[f64; 2]>,
+    zoom: Option<f64>,
+    rotation: Option<f64>,
+    #[serde(default)]
+    keys: Vec<CameraKey>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CameraKey {
+    at: f64,
+    center: Option<[f64; 2]>,
+    zoom: Option<f64>,
+    rotation: Option<f64>,
+    ease: Option<String>,
+}
+
+pub(super) fn validate_components(components: &[Component]) -> Result<()> {
+    ensure!(components.len() <= 128, "maximum 128 components");
+    let mut ids = BTreeSet::new();
+    for c in components {
+        aiv_language::id(&c.id)?;
+        ensure!(
+            c.id.len() <= 64 && ids.insert(&c.id) && !c.layers.is_empty(),
+            "duplicate, empty or oversized component {}",
+            c.id
+        );
+    }
+    Ok(())
+}
+struct Writer<'a> {
+    story: &'a Story,
+    canvas: [u32; 2],
+    duration: u64,
+    count: &'a mut usize,
+    body: &'a mut String,
+    ids: BTreeSet<String>,
+}
+#[derive(Clone, Copy)]
+struct Scope<'a> {
+    root: Option<&'a str>,
+    start: u64,
+    end: u64,
+    depth: usize,
+}
+fn seconds(ms: u64) -> f64 {
+    ms as f64 / 1000.
+}
+fn group() -> Layer {
+    Layer {
+        kind: "group".into(),
+        ..Layer::default()
+    }
+}
+fn neg([x, y]: [f64; 2]) -> [f64; 2] {
+    [-x, -y]
+}
+
+impl Writer<'_> {
+    fn write(&mut self, id: &str, l: &Layer, copy: u32) -> Result<()> {
+        *self.count += 1;
+        ensure!(*self.count <= 4096, "story exceeds 4096 expanded layers");
+        ensure!(
+            id.len() <= 512 && self.ids.insert(id.to_owned()),
+            "duplicate layer id or oversized name {id}"
+        );
+        ensure!(l.keys.len() <= 128, "maximum 128 keys");
+        l.emit(self.body, id, copy, self.canvas, self.duration)?;
+        ensure!(
+            self.body.len() <= 8 * 1024 * 1024,
+            "expanded story exceeds 8 MiB"
+        );
+        Ok(())
+    }
+    fn camera(&mut self, c: &Camera) -> Result<()> {
+        let middle = self.canvas.map(|v| f64::from(v) / 2.);
+        let mut view = Layer {
+            center: Some(middle),
+            scale: c.zoom,
+            rotation: c.rotation.map(|v| -v),
+            ..group()
+        };
+        let mut pan = Layer {
+            center: Some(neg(c.center.unwrap_or(middle))),
+            parent: Some("cameraView".into()),
+            ..group()
+        };
+        ensure!(c.keys.len() <= 128, "maximum 128 camera keys");
+        let mut last = 0;
+        for k in &c.keys {
+            let at = ms(k.at)?;
+            ensure!(
+                at > last && at <= self.duration,
+                "camera key times must increase within the scene"
+            );
+            last = at;
+            let key = Key {
+                at: k.at,
+                ease: k.ease.clone(),
+                ..Key::default()
+            };
+            if let Some(center) = k.center {
+                pan.keys.push(Key {
+                    center: Some(neg(center)),
+                    ..key.clone()
+                });
+            }
+            if k.zoom.is_some() || k.rotation.is_some() {
+                view.keys.push(Key {
+                    scale: k.zoom,
+                    rotation: k.rotation.map(|v| -v),
+                    ..key
+                });
+            } else {
+                ensure!(
+                    k.center.is_some(),
+                    "camera key needs center, zoom or rotation"
+                );
+            }
+        }
+        self.write("cameraView", &view, 0)?;
+        self.write("cameraPan", &pan, 0)
+    }
+    fn layers(&mut self, layers: &[Layer], scope: Scope, camera: bool) -> Result<()> {
+        ensure!(
+            scope.depth <= 8,
+            "component cycle or nesting exceeds 8 levels"
+        );
+        for (j, l) in layers.iter().enumerate() {
+            let base = name(l.id.as_deref(), "layer", j)?;
+            let prefix = scope.root.map(|id| format!("{id}__")).unwrap_or_default();
+            let parent = if let Some(p) = &l.parent {
+                ensure!(!l.fixed, "only roots may be fixed");
+                ensure!(p.len() <= 64, "parent name exceeds 64 bytes");
+                Some(format!("{prefix}{}", aiv_language::id(p)?))
+            } else if let Some(root) = scope.root {
+                ensure!(!l.fixed, "set fixed on the component instance");
+                Some(root.to_owned())
+            } else if camera && !l.fixed {
+                Some("cameraPan".into())
+            } else {
+                None
+            };
+            let copies = l.count.unwrap_or(1);
+            ensure!(
+                (1..=128).contains(&copies) && l.keys.len() <= 128,
+                "layers[{j}] maximum 128 copies or keys"
+            );
+            for copy in 0..copies {
+                let suffix = if copy == 0 {
+                    String::new()
+                } else {
+                    format!("_{}", copy + 1)
+                };
+                let id = format!("{prefix}{base}{suffix}");
+                let mut item = l.clone();
+                item.parent = parent.clone();
+                if item.center.is_none() && (scope.root.is_some() || l.parent.is_some()) {
+                    item.center = Some([0., 0.]);
+                }
+                let offset = scope.start + ms(item.start.unwrap_or(0.))?;
+                let start = offset + ms(item.delay.unwrap_or(0.))? * u64::from(copy);
+                let end = scope.start + ms(item.end.unwrap_or(seconds(scope.end - scope.start)))?;
+                ensure!(
+                    start < end && end <= scope.end,
+                    "layers[{j}] {id} exceeds its parent interval"
+                );
+                item.start = Some(seconds(offset));
+                item.end = Some(seconds(end));
+                self.item(
+                    item,
+                    &id,
+                    copy,
+                    Scope {
+                        root: Some(&id),
+                        start,
+                        end,
+                        depth: scope.depth + 1,
+                    },
+                )
+                .with_context(|| format!("layers[{j}] ({id})"))?;
+            }
+        }
+        Ok(())
+    }
+    fn item(&mut self, mut l: Layer, id: &str, copy: u32, scope: Scope) -> Result<()> {
+        ensure!(
+            l.action.is_none() || l.kind == "character",
+            "action requires character"
+        );
+        ensure!(
+            l.component.is_none() || l.kind == "component",
+            "component name requires kind component"
+        );
+        ensure!(
+            (l.expression.is_none() && l.expressions.is_empty())
+                || matches!(l.kind.as_str(), "character" | "face"),
+            "expressions require character or face"
+        );
+        match l.kind.as_str() {
+            "component" => {
+                let key = l.component.as_deref().context("missing component name")?;
+                let story = self.story;
+                let c = story
+                    .components
+                    .iter()
+                    .find(|c| c.id == key)
+                    .with_context(|| format!("unknown component {key}"))?;
+                l.kind = "group".into();
+                self.write(id, &l, copy)?;
+                self.layers(&c.layers, scope, false)
+            }
+            "character" | "face" => {
+                let parts = if l.kind == "character" {
+                    robot::parts(&l, scope.end - scope.start)?
+                } else {
+                    robot::faces(&l, scope.end - scope.start)?
+                };
+                l.kind = "group".into();
+                self.write(id, &l, copy)?;
+                self.layers(&parts, scope, false)
+            }
+            _ => self.write(id, &l, copy),
+        }
+    }
+}
+
+pub(super) fn emit(
+    story: &Story,
+    s: &Scene,
+    canvas: [u32; 2],
+    duration: u64,
+    count: &mut usize,
+    body: &mut String,
+) -> Result<()> {
+    let mut writer = Writer {
+        story,
+        canvas,
+        duration,
+        count,
+        body,
+        ids: BTreeSet::new(),
+    };
+    if let Some(c) = &s.camera {
+        writer.camera(c).context("camera")?;
+    }
+    writer.layers(
+        &s.layers,
+        Scope {
+            root: None,
+            start: 0,
+            end: duration,
+            depth: 0,
+        },
+        s.camera.is_some(),
+    )
+}

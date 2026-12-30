@@ -48,6 +48,7 @@
           "svg-basic",
           "transform2d",
           "mjpeg30",
+          "hierarchy2d",
           "vector-styles",
           "timeline2"
         ]

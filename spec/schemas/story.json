@@ -56,6 +56,13 @@
       "items": {
         "$ref": "#/$defs/artwork"
       }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      },
+      "maxItems": 128
     }
   },
   "$defs": {
@@ -151,7 +158,11 @@
             "star",
             "circle",
             "text",
-            "image"
+            "image",
+            "group",
+            "component",
+            "character",
+            "face"
           ]
         },
         "color": {
@@ -249,6 +260,38 @@
         "asset": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "parent": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "pivot": {
+          "$ref": "#/$defs/point"
+        },
+        "fixed": {
+          "type": "boolean"
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "expression": {
+          "$ref": "#/$defs/mood"
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          },
+          "maxItems": 128
+        },
+        "action": {
+          "enum": [
+            "idle",
+            "wave",
+            "nod",
+            "walk"
+          ]
         }
       },
       "oneOf": [
@@ -262,7 +305,11 @@
             "size": false,
             "text": false,
             "font": false,
-            "asset": false
+            "asset": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false
           },
           "required": [
             "radius"
@@ -277,7 +324,11 @@
             },
             "size": false,
             "radius": false,
-            "asset": false
+            "asset": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false
           },
           "required": [
             "text"
@@ -299,7 +350,11 @@
             "radius": false,
             "text": false,
             "font": false,
-            "asset": false
+            "asset": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false
           },
           "required": [
             "size"
@@ -318,7 +373,84 @@
             "gradient": false,
             "radius": false,
             "text": false,
-            "font": false
+            "font": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "group"
+            },
+            "asset": false,
+            "color": false,
+            "gradient": false,
+            "size": false,
+            "radius": false,
+            "text": false,
+            "font": false,
+            "pivot": false,
+            "component": false,
+            "action": false,
+            "expression": false,
+            "expressions": false
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "component"
+            },
+            "asset": false,
+            "color": false,
+            "gradient": false,
+            "size": false,
+            "radius": false,
+            "text": false,
+            "font": false,
+            "pivot": false,
+            "action": false,
+            "expression": false,
+            "expressions": false
+          },
+          "required": [
+            "component"
+          ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "character"
+            },
+            "asset": false,
+            "color": false,
+            "gradient": false,
+            "size": false,
+            "radius": false,
+            "text": false,
+            "font": false,
+            "pivot": false,
+            "component": false
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "face"
+            },
+            "asset": false,
+            "color": false,
+            "gradient": false,
+            "size": false,
+            "radius": false,
+            "text": false,
+            "font": false,
+            "pivot": false,
+            "component": false,
+            "action": false
           }
         }
       ],
@@ -379,6 +511,32 @@
           },
           "minItems": 0,
           "maxItems": 4096
+        },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "center": {
+              "$ref": "#/$defs/point"
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 100
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "keys": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/cameraKey"
+              },
+              "maxItems": 128
+            }
+          }
         }
       }
     },
@@ -411,6 +569,116 @@
         {
           "required": [
             "png"
+          ]
+        }
+      ]
+    },
+    "mood": {
+      "anyOf": [
+        {
+          "enum": [
+            "neutral",
+            "happy",
+            "blink",
+            "surprised",
+            "sad",
+            "talk",
+            "angry",
+            "wink"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^asset:[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        }
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "name"
+      ],
+      "properties": {
+        "at": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 86400
+        },
+        "name": {
+          "$ref": "#/$defs/mood"
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "layers"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      }
+    },
+    "cameraKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at"
+      ],
+      "properties": {
+        "at": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 86400
+        },
+        "ease": {
+          "enum": [
+            "linear",
+            "smooth"
+          ]
+        },
+        "center": {
+          "$ref": "#/$defs/point"
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 100
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "center"
+          ]
+        },
+        {
+          "required": [
+            "zoom"
+          ]
+        },
+        {
+          "required": [
+            "rotation"
           ]
         }
       ]
