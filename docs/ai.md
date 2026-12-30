@@ -4,6 +4,52 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Connect actions across scenes
+
+Use a scene `sequence` to direct two people over several beats.
+The following example sends a ball to Leo, lets him react, then
+returns it to Ana in the next shot.
+
+```json
+{
+  "title":"Your turn",
+  "scenes":[
+    {"duration":4,"background":"#B0DFDA",
+     "layers":[{"kind":"circle","id":"ball","radius":28,"color":"#EA7056"}],
+     "sequence":{"cast":["Ana","Leo"],"object":"ball","actions":["meet","pass","react"]}},
+    {"duration":3,"background":"#B0DFDA",
+     "sequence":{"continue":true,"actions":["pass","part"]}}
+  ]
+}
+```
+
+The compiler creates the two character layers. It uses matching human
+definitions if supplied. Use one to eight actions per scene. Each gets
+an equal share of the duration and needs at least 0.75 seconds.
+
+| Action | Result |
+| --- | --- |
+| `meet` | Start apart and approach, or close the distance after parting. |
+| `talk` | The actors take turns gesturing. Add scene dialogue separately for words. |
+| `pass` | Approach if necessary and transfer the object to the other person. |
+| `react` | The holder looks surprised and the partner responds with a wink. Without an object the first actor leads. |
+| `handshake` | Approach and shake hands. Omit the object for this sequence. |
+| `part` | Step apart while facing one another. The holder keeps the object. |
+| `wait` | Stay in place for one beat. |
+
+Start with `meet` for a wide entrance. Other opening actions begin
+face to face. Supply one small static shape, prop or image by layer ID
+in `object`. Its position follows the hands. Optional `owner` names
+the initial holder and defaults to the first cast member.
+
+Use `"continue":true` only immediately after another sequence.
+It inherits the pair, floor, spacing, prop and holder. Omit those
+definitions in the continuation. Set backgrounds, camera and dialogue
+per shot. Use a template for recurring scenery, as in
+[Relay](../examples/relay.json). Starting a fresh cast or inserting
+a scene without a sequence ends the chain. Sequences control staging
+and cannot share a scene with ensemble, choreography, layout or carry.
+
 ## Coordinate a cast
 
 Give the scene one `ensemble` and at least one second. The compiler

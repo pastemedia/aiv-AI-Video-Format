@@ -711,3 +711,59 @@ fn reject_ambiguous_ensemble_cues() {
         assert!(compile(v.clone()).is_err());
     }
 }
+
+#[test]
+fn relay_preserves_handoffs_when_reopened_and_scrubbed() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/relay.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    assert_eq!(p.source.matches("Object spark rect").count(), 2);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("relay.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    let frame = |p: &Project, t: f64| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+    for t in [6., 3.75, 8.25, 5.99, 11.9, 0., 6.01, 3.75] {
+        assert_eq!(frame(&p, t).data(), frame(&q, t).data());
+    }
+    assert_ne!(frame(&p, 4.5).data(), frame(&p, 9.).data());
+}
+#[test]
+fn sequence_requires_unambiguous_state() {
+    let v: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-chain.json")).unwrap();
+    assert!(compile(v.clone()).is_ok());
+    for (i, cue) in [
+        (0, json!({"continue":true,"actions":["wait"]})),
+        (0, json!({"cast":["A","A"],"actions":["meet"]})),
+        (
+            0,
+            json!({"cast":["A","B"],"object":"ball","owner":"C","actions":["pass"]}),
+        ),
+        (0, json!({"cast":["A","B"],"actions":["pass"]})),
+        (
+            0,
+            json!({"cast":["A","B"],"object":"ball","actions":["handshake"]}),
+        ),
+        (
+            1,
+            json!({"continue":true,"cast":["Ana","Leo"],"actions":["pass"]}),
+        ),
+        (1, json!({"continue":true,"actions":[]})),
+        (
+            1,
+            json!({"continue":true,"actions":["pass","pass","pass","pass","pass"]}),
+        ),
+    ] {
+        let mut bad = v.clone();
+        bad["scenes"][i]["sequence"] = cue;
+        assert!(compile(bad).is_err());
+    }
+    let mut gap = v;
+    gap["scenes"].as_array_mut().unwrap().insert(
+        1,
+        json!({"duration":1,"layers":[{"kind":"circle","radius":10,"color":"#FFFFFF"}]}),
+    );
+    assert!(compile(gap).is_err());
+}

@@ -93,6 +93,7 @@ struct Story {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    sequence: Option<locomotion::ensemble::sequence::Plan>,
     ensemble: Option<locomotion::ensemble::Plan>,
     lens: Option<lens::Lens>,
     choreography: Option<choreography::Plan>,

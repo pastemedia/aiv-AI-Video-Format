@@ -1,0 +1,288 @@
+//! Lower a connected two-person performance to ordinary seekable tracks.
+use super::*;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::story) struct Plan {
+    cast: Option<[String; 2]>,
+    #[serde(default, rename = "continue")]
+    resume: bool,
+    object: Option<String>,
+    owner: Option<String>,
+    actions: Vec<Beat>,
+}
+#[derive(Deserialize, Copy, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum Beat {
+    Meet,
+    Talk,
+    Pass,
+    React,
+    Handshake,
+    Part,
+    Wait,
+}
+use Beat::*;
+
+// Only retain the clean prop definition. Generated keys are scene-local.
+pub(super) struct Memory {
+    cast: [String; 2],
+    object: Option<Layer>,
+    owner: usize,
+    close: bool,
+    floor: f64,
+}
+
+const TICKS: u64 = 16;
+fn gap(close: bool) -> f64 {
+    if close { 108. } else { 300. }
+}
+fn side(i: usize) -> f64 {
+    if i == 0 { 1. } else { -1. }
+}
+
+impl Plan {
+    pub(super) fn stage(
+        self,
+        characters: &mut Vec<motion::Character>,
+        s: &mut Scene,
+        size: [u32; 2],
+        previous: Option<Memory>,
+    ) -> Result<Memory> {
+        ensure!(
+            s.ensemble.is_none()
+                && s.choreography.is_none()
+                && s.layout.is_none()
+                && s.carry.is_empty(),
+            "sequence controls staging, omit ensemble, choreography, layout and carry"
+        );
+        let duration = ms(s.duration)?;
+        let n = self.actions.len() as u64;
+        ensure!(
+            (1..=8).contains(&n) && duration >= n * 750,
+            "use 1–8 actions and allow at least 0.75s per action"
+        );
+        let [w, h] = size.map(f64::from);
+        let mut memory = if self.resume {
+            ensure!(
+                self.cast.is_none() && self.object.is_none() && self.owner.is_none(),
+                "continue inherits cast, object and owner"
+            );
+            let m = previous.context("continue requires a sequence in the preceding scene")?;
+            ensure!(
+                s.floor.is_none_or(|f| f == m.floor),
+                "continue requires the same floor"
+            );
+            ensure!(
+                m.object
+                    .as_ref()
+                    .is_none_or(|o| !s.layers.iter().any(|l| l.id == o.id)),
+                "continued object already exists"
+            );
+            m
+        } else {
+            let cast = self.cast.context("sequence needs cast or continue")?;
+            let owner = match self.owner {
+                Some(id) => {
+                    ensure!(self.object.is_some(), "owner requires object");
+                    cast.iter()
+                        .position(|c| *c == id)
+                        .context("owner must belong to cast")?
+                }
+                None => 0,
+            };
+            ensure!(
+                self.object.as_ref().is_none_or(|id| !cast.contains(id)),
+                "object cannot be an actor"
+            );
+            let object = self.object.map(|id| take_object(s, &id)).transpose()?;
+            Memory {
+                cast,
+                object,
+                owner,
+                close: self.actions[0] != Meet,
+                floor: s.floor.unwrap_or(h * 0.83),
+            }
+        };
+        register(characters, s, &memory.cast)?;
+        let scale = (w / 880.).min(memory.floor / 450.);
+        scalar(2, scale)?;
+        let mid = w / 2.;
+        let y = memory.floor - 190. * scale;
+        let base = |i, close| [mid - side(i) * gap(close) * scale, y];
+        let mut actors = [0, 1].map(|i| Layer {
+            kind: "character".into(),
+            id: Some(memory.cast[i].clone()),
+            character: Some(memory.cast[i].clone()),
+            center: Some(base(i, memory.close)),
+            scale: Some(scale),
+            facing: Some(if i == 0 { Facing::Right } else { Facing::Left }),
+            expression: Some("happy".into()),
+            look_at: Some(motion::Target::Eyes(memory.cast[1 - i].clone())),
+            ..Default::default()
+        });
+        let mut object = memory.object.clone();
+        for (j, beat) in self.actions.into_iter().enumerate() {
+            ensure!(beat != Pass || object.is_some(), "pass requires an object");
+            ensure!(
+                beat != Handshake || object.is_none(),
+                "handshake needs free hands"
+            );
+            let close = match beat {
+                Meet | Pass | Handshake => true,
+                Part => false,
+                _ => memory.close,
+            };
+            let moving = close != memory.close;
+            let time = |k: u64| duration * (j as u64 * TICKS + k) / (n * TICKS);
+            if beat == React {
+                for (i, l) in actors.iter_mut().enumerate() {
+                    let first = i == memory.owner;
+                    for (k, name) in [
+                        (
+                            if first { 2 } else { 7 },
+                            if first { "surprised" } else { "wink" },
+                        ),
+                        (if first { 9 } else { 12 }, "happy"),
+                    ] {
+                        l.expressions.push(rig::Expression {
+                            at: time(k) as f64 / 1000.,
+                            name: name.into(),
+                        });
+                    }
+                }
+            }
+            // Sample each boundary only once. All beats arrive at a standing
+            // pose, with the holder's wrist at the same local anchor.
+            for k in 0..=TICKS {
+                if j > 0 && k == 0 {
+                    continue;
+                }
+                let t = k as f64 / TICKS as f64;
+                let approach = moving && matches!(beat, Pass | Handshake);
+                let walk = if approach { (2. * t).min(1.) } else { t };
+                let u = if approach { (2. * t - 1.).max(0.) } else { t };
+                let at = time(k);
+                for (i, l) in actors.iter_mut().enumerate() {
+                    let dir = side(i);
+                    let origin = base(i, memory.close);
+                    let mut p = if moving {
+                        step(
+                            Action::Walk,
+                            [dir * (gap(memory.close) - gap(close)), 0.],
+                            4,
+                            walk,
+                            dir,
+                        )
+                    } else {
+                        Sample::default()
+                    };
+                    let holder = i == memory.owner;
+                    let mut hand = [58., 36.];
+                    match beat {
+                        Pass if !approach || walk >= 1. => {
+                            let [x, dy] = parcel(u);
+                            hand = [108. + if holder { x } else { -x }, dy];
+                            let weight = if holder {
+                                1. - smooth((u - 0.56) / 0.18)
+                            } else {
+                                smooth((u - 0.26) / 0.18)
+                            };
+                            reach(&mut p, dir, hand, weight);
+                        }
+                        Handshake => {
+                            let grip = smooth(u * 4.) * smooth((1. - u) * 4.);
+                            reach(&mut p, dir, [108., 22. + 10. * (4. * PI * u).sin()], grip);
+                        }
+                        Talk | React => {
+                            let phase = if beat == Talk {
+                                (2. * t - i as f64).clamp(0., 1.)
+                            } else {
+                                (2. * t - if holder { 0. } else { 0.75 }).clamp(0., 1.)
+                            };
+                            let amount = (PI * phase).sin().powi(2);
+                            p.tilt = dir * amount * if beat == React { -9. } else { 5. };
+                            if holder && object.is_some() {
+                                p.arms[usize::from(dir > 0.)] =
+                                    [-dir * amount * 25., -dir * amount * 65.];
+                            } else {
+                                reach(
+                                    &mut p,
+                                    dir,
+                                    [86., if beat == React { -49. } else { 14. }],
+                                    amount,
+                                );
+                            }
+                        }
+                        _ => {}
+                    }
+                    if holder && let Some(prop) = &mut object {
+                        if beat != Pass || (approach && walk < 1.) {
+                            reach(&mut p, dir, hand, 1.);
+                        }
+                        let center = Some([
+                            origin[0] + (p.root[0] + dir * hand[0]) * scale,
+                            y + (p.root[1] + hand[1]) * scale,
+                        ]);
+                        if at == 0 {
+                            prop.center = center
+                        } else {
+                            prop.keys.push(Key {
+                                center,
+                                at: at as f64 / 1000.,
+                                ease: Some("linear".into()),
+                                ..Default::default()
+                            })
+                        }
+                    }
+                    if at == 0 {
+                        l.stride_frames.push(Frame {
+                            arms: p.arms,
+                            ..Default::default()
+                        })
+                    } else {
+                        p.emit(l, origin, scale, at, dir);
+                    }
+                }
+            }
+            memory.close = close;
+            if beat == Pass {
+                memory.owner = 1 - memory.owner;
+            }
+        }
+        s.layers.extend(actors);
+        s.layers.extend(object);
+        Ok(memory)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn continuation_remembers_spacing_and_the_current_holder() {
+        let mut story:Story=serde_json::from_str(r#"{"title":"Round trip","scenes":[
+ {"duration":3,"floor":520,"layers":[{"id":"ball","kind":"circle","radius":20}],"sequence":{"cast":["A","B"],"object":"ball","owner":"B","actions":["pass","part"]}},
+ {"duration":3,"sequence":{"continue":true,"actions":["wait","pass"]}},
+ {"duration":2,"sequence":{"continue":true,"actions":["react"]}}]}"#).unwrap();
+        templates::expand(&mut story).unwrap();
+        super::super::prepare(&mut story, [1280, 720]).unwrap();
+        for scenes in story.scenes.windows(2) {
+            for (before, after) in scenes[0].layers.iter().zip(&scenes[1].layers) {
+                assert_eq!(before.id, after.id);
+                let a = before.keys.last().unwrap().center.unwrap();
+                let b = after.center.unwrap();
+                assert!((a[0] - b[0]).hypot(a[1] - b[1]) < 1e-8);
+                if before.kind == "character" {
+                    assert_eq!(
+                        before.stride_frames.last().unwrap().arms,
+                        after.stride_frames.first().unwrap().arms
+                    );
+                }
+            }
+        }
+        let ball = |i: usize| story.scenes[i].layers[2].center.unwrap()[0];
+        assert!(ball(0) > 640. && ball(1) < 640. && ball(2) > 640.);
+        assert_eq!(story.scenes[2].layers[1].expressions[0].name, "surprised");
+    }
+}

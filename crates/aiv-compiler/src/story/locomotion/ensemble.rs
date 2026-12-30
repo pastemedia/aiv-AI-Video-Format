@@ -1,5 +1,6 @@
 //! Coordinate a cast on one shared clock in unscaled human rig units.
 use super::*;
+pub(in crate::story) mod sequence;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,9 +28,77 @@ enum Direction {
 
 const SAMPLES: u64 = 64;
 
+fn take_object(s: &mut Scene, id: &str) -> Result<Layer> {
+    let index = s
+        .layers
+        .iter()
+        .position(|l| l.id.as_deref() == Some(id))
+        .context("unknown pass object")?;
+    let mut l = s.layers.remove(index);
+    ensure!(
+        matches!(
+            l.kind.as_str(),
+            "rect"
+                | "circle"
+                | "ellipse"
+                | "image"
+                | "prop"
+                | "star"
+                | "diamond"
+                | "pill"
+                | "hexagon"
+                | "triangle"
+        ) && l.keys.is_empty()
+            && l.body.is_none()
+            && l.parent.is_none()
+            && l.count.unwrap_or(1) == 1
+            && l.start.is_none()
+            && l.end.is_none()
+            && !l.fixed
+            && l.path.is_none()
+            && l.preset.is_none()
+            && l.z.is_none()
+            && l.delay.is_none()
+            && l.beat.is_none()
+            && l.parallax.is_none()
+            && l.surface.is_none(),
+        "pass needs a single static object"
+    );
+    // Keep the parcel in front of both generated characters.
+    l.depth = l.depth.max(0);
+    Ok(l)
+}
+fn register(characters: &mut Vec<motion::Character>, s: &Scene, cast: &[String]) -> Result<()> {
+    let mut seen = BTreeSet::new();
+    for (slot, id) in cast.iter().enumerate() {
+        name(Some(id), "", 0)?;
+        ensure!(
+            seen.insert(id) && !s.layers.iter().any(|l| l.id.as_ref() == Some(id)),
+            "duplicate ensemble actor {id}"
+        );
+        if let Some(c) = characters.iter().find(|c| c.id == *id) {
+            ensure!(c.human.is_some(), "ensemble requires human characters");
+        } else {
+            ensure!(characters.len() < 128, "maximum 128 character definitions");
+            characters.push(motion::Character::performer(id.clone(), slot));
+        }
+    }
+    Ok(())
+}
 pub(in crate::story) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
     let mut total = 0;
+    let mut memory = None;
     for (i, s) in story.scenes.iter_mut().enumerate() {
+        if let Some(plan) = s.sequence.take() {
+            total += 2;
+            ensure!(total <= 256, "maximum 256 ensemble actors");
+            memory = Some(
+                plan.stage(&mut story.characters, s, size, memory.take())
+                    .with_context(|| format!("scenes[{i}].sequence"))?,
+            );
+            continue;
+        }
+        memory = None;
         let Some(plan) = s.ensemble.take() else {
             continue;
         };
@@ -51,25 +120,7 @@ pub(in crate::story) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()>
             plan.action == Cue::Walk || plan.direction.is_none(),
             "ensemble direction requires walk"
         );
-        let mut seen = BTreeSet::new();
-        for (slot, id) in plan.cast.iter().enumerate() {
-            name(Some(id), "", 0)?;
-            ensure!(
-                seen.insert(id) && !s.layers.iter().any(|l| l.id.as_ref() == Some(id)),
-                "duplicate ensemble actor {id}"
-            );
-            if let Some(c) = story.characters.iter().find(|c| c.id == *id) {
-                ensure!(c.human.is_some(), "ensemble requires human characters");
-            } else {
-                ensure!(
-                    story.characters.len() < 128,
-                    "maximum 128 character definitions"
-                );
-                story
-                    .characters
-                    .push(motion::Character::performer(id.clone(), slot));
-            }
-        }
+        register(&mut story.characters, s, &plan.cast)?;
         plan.stage(s, size)
             .with_context(|| format!("scenes[{i}].ensemble"))?;
     }
@@ -119,43 +170,7 @@ impl Plan {
         };
         let time = |k| (duration * k / SAMPLES) as f64 / 1000.;
         let object = if let Some(id) = &self.object {
-            let index = s
-                .layers
-                .iter()
-                .position(|l| l.id.as_ref() == Some(id))
-                .context("unknown pass object")?;
-            let mut l = s.layers.remove(index);
-            ensure!(
-                matches!(
-                    l.kind.as_str(),
-                    "rect"
-                        | "circle"
-                        | "ellipse"
-                        | "image"
-                        | "prop"
-                        | "star"
-                        | "diamond"
-                        | "pill"
-                        | "hexagon"
-                        | "triangle"
-                ) && l.keys.is_empty()
-                    && l.body.is_none()
-                    && l.parent.is_none()
-                    && l.count.unwrap_or(1) == 1
-                    && l.start.is_none()
-                    && l.end.is_none()
-                    && !l.fixed
-                    && l.path.is_none()
-                    && l.preset.is_none()
-                    && l.z.is_none()
-                    && l.delay.is_none()
-                    && l.beat.is_none()
-                    && l.parallax.is_none()
-                    && l.surface.is_none(),
-                "pass needs a single static object"
-            );
-            // Keep the parcel in front of both generated characters.
-            l.depth = l.depth.max(0);
+            let mut l = take_object(s, id)?;
             for k in 0..=SAMPLES {
                 let [x, dy] = parcel(k as f64 / SAMPLES as f64);
                 let center = Some([mid + x * scale, y + dy * scale]);

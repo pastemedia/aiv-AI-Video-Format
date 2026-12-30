@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.35
+
+Adds connected action sequences for two actors, with automatic approaches,
+reactions and object ownership across consecutive scenes. Includes Relay
+in Studio and accepts RC34 projects.
+
 ## 1.0.0-rc.34
 
 Adds scene ensembles with mutual gaze, conversation gestures, handshakes,

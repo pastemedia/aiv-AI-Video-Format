@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Connect actions across scenes
+
+Choose **AI story → Sequence demo → Preview**. Scrub across the cut
+at six seconds. Leo still holds the star. Replace the second `pass`
+with `wait` and preview again. Leo now keeps it when they step apart.
+Apply to inspect the generated tracks. Keep the JSON for editing actions.
+
 ## Coordinate a cast
 
 Choose **AI story → Ensemble demo → Preview**. Scrub to six seconds

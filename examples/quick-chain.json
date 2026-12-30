@@ -1,0 +1,10 @@
+{
+  "title":"Your turn",
+  "scenes":[
+    {"duration":4,"background":"#B0DFDA",
+     "layers":[{"kind":"circle","id":"ball","radius":28,"color":"#EA7056"}],
+     "sequence":{"cast":["Ana","Leo"],"object":"ball","actions":["meet","pass","react"]}},
+    {"duration":3,"background":"#B0DFDA",
+     "sequence":{"continue":true,"actions":["pass","part"]}}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title":"Relay",
+  "fps":24,
+  "templates":[{"id":"lake","background":"#254A69","layers":[
+    {"kind":"rect","center":[640,300],"size":[1280,600],"color":"#544778","gradient":"#FFB894"},
+    {"kind":"circle","center":[975,164],"radius":91,"color":"#FFF0B7"},
+    {"kind":"triangle","center":[220,400],"size":[800,485],"count":3,"step":[450,42],"color":"#926185"},
+    {"kind":"triangle","center":[70,470],"size":[625,456],"count":3,"step":[568,11],"color":"#454472"},
+    {"kind":"rect","center":[640,483],"size":[1280,166],"color":"#FB947B","gradient":"#83557F"},
+    {"kind":"rect","center":[955,424],"size":[156,6],"count":5,"step":[8,18],"color":"#FFD38F"},
+    {"kind":"prop","prop":"pine","center":[54,316],"scale":1.85,"color":"#19354F"},
+    {"kind":"prop","prop":"pine","center":[1226,340],"scale":1.7,"color":"#19354F"},
+    {"kind":"rect","center":[640,636],"size":[1280,168],"color":"#544568","gradient":"#272748"},
+    {"kind":"rect","center":[640,555],"size":[1280,6],"color":"#F79873"}
+  ]}],
+  "scenes":[
+    {"duration":6,"template":"lake",
+     "layers":[{"id":"spark","kind":"star","size":[82,82],"color":"#FFEE72","gradient":"#FFA229"}],
+     "sequence":{"cast":["Ana","Leo"],"object":"spark","actions":["meet","talk","pass","react"]}},
+    {"duration":6,"template":"lake",
+     "sequence":{"continue":true,"actions":["talk","pass","react","part"]}}
+  ]
+}
