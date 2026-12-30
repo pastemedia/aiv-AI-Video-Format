@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 [dependencies]
+svgtypes = "0.15.3"
 base64 = "0.22"
 anyhow.workspace = true
 aiv-language = { path = "../aiv-language" }

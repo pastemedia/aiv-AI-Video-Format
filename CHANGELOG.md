@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.15
+
+Adds vector and texture layers, mirrored vector reflections, reusable looks
+and atmospheric light. Vector animation compiles to embedded SVG frames
+and editable spans. Studio includes Stillwater. The reader accepts RC14
+projects.
+
 ## 1.0.0-rc.14
 
 Adds five screenplay actions for costumes, vehicles and prop handling.

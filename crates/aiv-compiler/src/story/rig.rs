@@ -332,7 +332,37 @@ impl Writer<'_> {
             "natural requires a character"
         );
         ensure!(!l.cloth || l.kind == "rect", "cloth requires a rectangle");
+        ensure!(
+            l.kind == "vector"
+                || (l.d.is_none()
+                    && l.morph.is_none()
+                    && l.draw.is_none()
+                    && l.reflection.is_none()
+                    && l.stroke.is_none()),
+            "d, morph, draw, reflection and stroke need kind vector"
+        );
+        ensure!(
+            l.kind == "texture" || l.material.is_none(),
+            "material needs kind texture"
+        );
         match l.kind.as_str() {
+            "texture" | "vector" => {
+                let parts = visual::expand(
+                    &mut l,
+                    scope.end - scope.start,
+                    self.story.fps.unwrap_or(30),
+                    self.artwork,
+                )?;
+                self.write(id, &l, copy)?;
+                for mut part in parts {
+                    let child = format!("{id}__{}", part.id.as_deref().unwrap());
+                    part.parent = Some(id.into());
+                    part.start = Some(seconds(scope.start + ms(part.start.unwrap_or_default())?));
+                    part.end = Some(seconds(scope.start + ms(part.end.unwrap())?));
+                    self.write(&child, &part, 0)?;
+                }
+                Ok(())
+            }
             "rect" if l.cloth => {
                 let strips = physics::cloth(&mut l, scope.end - scope.start)?;
                 l.kind = "group".into();

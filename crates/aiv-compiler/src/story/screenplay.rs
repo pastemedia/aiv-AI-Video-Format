@@ -14,6 +14,7 @@ pub(super) enum Script {
 pub(super) struct Director {
     cast: Option<Vec<String>>,
     environment: Option<String>,
+    look: Option<String>,
     captions: Option<bool>,
     lines: Vec<Cue>,
     #[serde(default)]
@@ -300,6 +301,7 @@ pub(super) fn plan(
             .direct(cue, i, recorded, story)
             .with_context(|| format!("screenplay shot {}", i + 1))?;
         scene.environment = d.environment.clone();
+        scene.look = d.look.clone();
         scene.captions = d.captions;
         story.scenes.push(scene);
     }

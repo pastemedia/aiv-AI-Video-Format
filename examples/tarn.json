@@ -1,0 +1,23 @@
+{
+  "title":"Stillwater",
+  "fps":24,
+  "looks":[{"id":"dusk","background":"#10142C","atmosphere":"aurora",
+    "grade":{"contrast":1.06,"saturation":1.08,"vignette":0.34,"grain":0.035}}],
+  "scenes":[{"duration":4,"look":"dusk","layers":[
+    {"kind":"rect","size":[1280,450],"center":[640,225],"color":"#161836","gradient":"#FA8073"},
+    {"kind":"circle","radius":127,"center":[884,314],"color":"#FFF5CA","gradient":"#FFC16D","keys":[{"at":4,"center":[884,256]}]},
+    {"kind":"circle","id":"disc","radius":127,"center":[884,314],"keys":[{"at":4,"center":[884,256]}]},
+    {"kind":"texture","material":"linen","color":"#FFE8A8","mask":"disc","size":[265,345],"center":[884,288],"opacity":0.35},
+    {"kind":"rect","center":[640,585],"size":[1280,270],"color":"#EF8066","gradient":"#191B38"},
+    {"kind":"vector","d":"M0 84 L18 65 L24 70 L33 53 L52 74 L69 55 L83 68 L96 41 L100 50 V100 H0 Z","size":[1280,365],"center":[640,267.5],"color":"#A54B66","reflection":0.36},
+    {"kind":"vector","id":"ridge","d":"M0 65 L12 78 L26 68 L33 75 L49 42 L55 52 L60 45 L72 67 L88 56 L100 62 V100 H0 Z","morph":"M0 76 L12 68 L26 72 L33 59 L49 17 L55 38 L60 29 L72 65 L88 48 L100 62 V100 H0 Z","size":[1280,336],"center":[640,282],"color":"#542B52","reflection":0.65},
+    {"kind":"vector","d":"M0 53 L13 72 L21 66 L28 76 L42 80 L57 91 L72 80 L80 72 L87 76 L100 50 V100 H0 Z","size":[1280,338],"center":[640,281],"color":"#171E3D","reflection":0.88},
+    {"kind":"texture","material":"water","color":"#623C62","opacity":0.54,"blend":"overlay","size":[1450,270],"center":[570,585],"keys":[{"at":4,"center":[710,585]}]},
+    {"kind":"vector","size":[270,130],"center":[884,525],"d":"M24 4H70 M12 10H81 M29 17H68 M16 24H55 M60 24H88 M42 32H73 M23 42H52 M37 53H67 M27 66H44 M50 78H60","stroke":1.1,"color":"#FFBF8C","opacity":0.68,"keys":[{"at":2,"center":[897,525]},{"at":4,"center":[884,525]}]},
+    {"kind":"vector","id":"trail","size":[550,180],"center":[907,94],"color":"#FFF3BC","d":"M2 91 Q36 12 96 22","draw":0.62},
+    {"kind":"star","center":[1160,44],"size":[26,26],"color":"#FFF3BC","start":3.85,"fade":[0.09,0]},
+    {"kind":"text","text":"STILLWATER","center":[286,175],"font":66,"color":"#FFF5DE","typography":{"bold":true,"tracking":4,"reveal":"rise","seconds":0.65}},
+    {"kind":"text","text":"A L P I N E    /    0 1","center":[194,110],"font":21,"color":"#FFF7CE","typography":{"bold":true,"tracking":2}},
+    {"kind":"vector","d":"M0 56 Q18 85 34 96 L54 100 L77 89 L100 41 V100 H0 Z","size":[1280,330],"center":[640,555],"color":"#0E142A"}
+  ]}]
+}

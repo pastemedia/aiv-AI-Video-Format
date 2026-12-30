@@ -538,10 +538,82 @@
                   }
                 }
               }
+            },
+            "look": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
             }
           }
         }
       ]
+    },
+    "looks": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "grade": {
+            "type": "object",
+            "properties": {
+              "filter": {
+                "enum": [
+                  "sunset",
+                  "teal",
+                  "noir",
+                  "vintage"
+                ]
+              },
+              "contrast": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "exposure": {
+                "type": "number",
+                "minimum": -3,
+                "maximum": 3
+              },
+              "saturation": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "grain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vignette": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "atmosphere": {
+            "enum": [
+              "mist",
+              "aurora",
+              "dust",
+              "clear"
+            ]
+          },
+          "background": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -643,7 +715,9 @@
             "character",
             "face",
             "particles",
-            "light"
+            "light",
+            "vector",
+            "texture"
           ]
         },
         "color": {
@@ -1115,6 +1189,39 @@
         "routine": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "d": {
+          "type": "string",
+          "maxLength": 4096,
+          "minLength": 1
+        },
+        "morph": {
+          "type": "string",
+          "maxLength": 4096,
+          "minLength": 1
+        },
+        "draw": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "reflection": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "material": {
+          "enum": [
+            "wood",
+            "metal",
+            "linen",
+            "water"
+          ]
         }
       },
       "oneOf": [
@@ -1190,7 +1297,9 @@
                 "triangle",
                 "diamond",
                 "hexagon",
-                "star"
+                "star",
+                "vector",
+                "texture"
               ]
             },
             "radius": false,
@@ -1630,6 +1739,72 @@
             "required": [
               "character"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "vector"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "d",
+              "size"
+            ],
+            "properties": {
+              "gradient": false
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "draw",
+                    "morph"
+                  ]
+                },
+                {
+                  "required": [
+                    "draw",
+                    "stroke"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "d": false,
+              "draw": false,
+              "morph": false,
+              "stroke": false,
+              "reflection": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "texture"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "material",
+              "size"
+            ],
+            "properties": {
+              "gradient": false
+            }
+          },
+          "else": {
+            "properties": {
+              "material": false
+            }
           }
         }
       ]
@@ -2134,6 +2309,18 @@
               "to"
             ]
           }
+        },
+        "look": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "atmosphere": {
+          "enum": [
+            "mist",
+            "aurora",
+            "dust",
+            "clear"
+          ]
         }
       },
       "dependentRequired": {

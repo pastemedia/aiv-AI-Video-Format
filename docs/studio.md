@@ -265,3 +265,14 @@ source contains individual arm rotations and movements for `prop_parcel`.
 To try a different prop, reload the demo and replace every `parcel` value
 with `ball` in the JSON before previewing. Use the same name across pickup,
 handoff and placement. See [screenplay actions](ai.md#screenplay-actions).
+
+## Animate vector artwork
+
+Choose **AI story → Vector demo → Preview** to see Stillwater. Apply the
+storyboard and scrub through the four-second shot. Select the ridge group
+to move the mountain and its reflection together. Each indexed child is
+an embedded SVG with a timed span. The trail starts on the second frame.
+
+Save the storyboard JSON before applying. To revise the shape, edit the
+coordinates in `d` and `morph` in the JSON and preview again. Keep the
+commands in the same order. See [vector animation](ai.md#vector-animation).

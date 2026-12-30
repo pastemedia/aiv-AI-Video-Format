@@ -109,6 +109,68 @@ and explicit hand choices use individual scenes and interactions.
 [Special Delivery](../examples/delivery.json) combines all five actions.
 Run `aiv story examples/delivery.json --out delivery.aiv` to compile it.
 
+## Vector animation
+
+Ask for [a vector layer](../examples/quick-vector.json) to draw a shape
+without a separate artwork file. Use a 100 by 100 coordinate space. The
+top left is 0,0. The layer's size stretches this space to fit its box.
+
+```json
+{
+  "title":"Fold",
+  "scenes":[{"duration":2,"layers":[
+    {"kind":"vector","size":[360,360],"color":"#FFB96A",
+     "d":"M50 5 L95 50 L50 95 L5 50 Z",
+     "morph":"M50 32 L95 5 L50 95 L5 5 Z"}
+  ]}]
+}
+```
+
+- Use SVG path data in `d`. Start with M. Use L for a line, Q or C for a
+  Bézier curve and Z to close. Relative commands, H, V, S and T are also
+  accepted. Keep each path within 4096 bytes and 96 normalized commands.
+  Coordinates must stay within ±1000. Arcs are unsupported.
+- To morph, repeat the same command sequence and point order in `morph`.
+  The coordinates interpolate over the layer span. For an outline set
+  `stroke` to a width from 0.01 to 100 in path units.
+- To reveal a line progressively, use `draw` instead of stroke or morph.
+  For example, `{"kind":"vector","size":[400,160],"d":"M5 85 Q50 5 95 85","draw":2}`.
+  Each drawing segment gets equal time. The first frame is blank.
+- Add `"reflection":0.35` to mirror the vector below its bottom edge at
+  35% opacity. Leave an extra layer height free. The reflection follows
+  the layer's movement and shape in local coordinates.
+- Give a static vector without a reflection an id and use that id as
+  another layer's `mask`. The mask can move using transform keys.
+  Animated vectors can receive a mask and canvas `clip`. Their generated
+  group cannot itself be a mask source.
+- Each draw or morph produces up to 96 timed SVG frames sampled over its
+  span. Short shots keep motion smooth. Repeated identical artwork is
+  stored once. Stay within the project limit of 4096 expanded layers.
+
+### Textures and atmosphere
+
+For a textured surface try `{"kind":"texture","material":"wood","size":[500,190],"color":"#B96839"}`.
+Other materials are water, linen and metal. Animate the layer position for
+a drifting pattern, and use a mask to cut it to a silhouette.
+
+Define up to 32 named looks. Select one with `"look":"dusk"` in a scene
+or structured screenplay. A look can supply a background, a grade and
+an atmosphere. Existing scene values take priority, including the entire
+grade. Use `"atmosphere":"clear"` to suppress atmospheric light.
+
+```json
+{
+  "title":"Afterglow",
+  "looks":[{"id":"dusk","background":"#131630","atmosphere":"mist",
+            "grade":{"filter":"teal","vignette":0.3}}],
+  "screenplay":{"look":"dusk","lines":["Ava: Still here?","Bo: Always."]}
+}
+```
+
+Mist, dust and aurora use animated light layers fixed to the screen.
+See [Stillwater](../examples/tarn.json) for a complete example with
+a moving mask, color grading and reflected mountains.
+
 ## First video
 
 1. In Studio, choose **AI story**. Enter a brief such as “A nine-second

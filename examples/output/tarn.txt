@@ -1,0 +1,1470 @@
+AIV 1.0
+Title: "Stillwater"
+Size: 1280x720
+FPS: 24
+Duration: 4000ms
+Scene scene1 from 0ms to 4000ms
+  Background: #10142C
+  Grade: {"exposure":0.0,"saturation":1.08,"contrast":1.06,"vignette":0.34,"grain":0.035}
+  Object layer1 rect
+    Center: 640,225
+    Size: 1280,450
+    Color: #161836
+    Gradient: #FA8073
+  End
+  Object layer2 circle
+    Center: 884,314
+    Radius: 127px
+    Color: #FFF5CA
+    Gradient: #FFC16D
+  End
+  Move layer2 from 884,314 to 884,256 from 0ms to 4000ms ease smooth
+  Object disc circle
+    Center: 884,314
+    Radius: 127px
+    Color: #FFFFFF
+  End
+  Move disc from 884,314 to 884,256 from 0ms to 4000ms ease smooth
+  Object layer4 image
+    Center: 884,288
+    Mask: disc
+    Size: 265,345
+    Asset: Visual_2b6b6a4db4b37523df55cab720c040e7
+    Opacity: 0.35
+  End
+  Object layer5 rect
+    Center: 640,585
+    Size: 1280,270
+    Color: #EF8066
+    Gradient: #191B38
+  End
+  Object layer6 group
+    Center: 640,267.5
+  End
+  Object layer6__frame0 image
+    Center: 0,182.5
+    Parent: layer6
+    Size: 1280,730
+    Asset: Visual_6810decc2c2de3c30583f73c74665426
+  End
+  Object ridge group
+    Center: 640,282
+  End
+  Object ridge__frame0 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_bbd1ab7f9c546b669bcfb1c3698a8b57
+    Span: 0ms 41ms
+  End
+  Object ridge__frame1 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_6db4fc902c80090ea26477299b9bfffa
+    Span: 41ms 83ms
+  End
+  Object ridge__frame2 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_5943ec04e7a1eb4cbec3777832a8e445
+    Span: 83ms 125ms
+  End
+  Object ridge__frame3 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_bf0f0455b336cea0b5735225bc15d8f8
+    Span: 125ms 166ms
+  End
+  Object ridge__frame4 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_81c12faaf7d615196cf1a239563615bd
+    Span: 166ms 208ms
+  End
+  Object ridge__frame5 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_3c346ffe2995adc45152a59198c61f92
+    Span: 208ms 250ms
+  End
+  Object ridge__frame6 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_f3518464399f1edda10eb48cd23fbcf2
+    Span: 250ms 291ms
+  End
+  Object ridge__frame7 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_bf43fec9b8dbf49b4a3192ba3d280a57
+    Span: 291ms 333ms
+  End
+  Object ridge__frame8 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_bbcd2d6d269d6eaff4bc2a285ce89ab1
+    Span: 333ms 375ms
+  End
+  Object ridge__frame9 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_9c40791f448e80b7a2f87042762aa52f
+    Span: 375ms 416ms
+  End
+  Object ridge__frame10 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_ca634896af7c7dac648518a6c9171ef8
+    Span: 416ms 458ms
+  End
+  Object ridge__frame11 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_826b30d923d300595b4438faf5877ab0
+    Span: 458ms 500ms
+  End
+  Object ridge__frame12 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_bf9d84110cf554473d00bae8c869049e
+    Span: 500ms 541ms
+  End
+  Object ridge__frame13 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_ebbba5eac7761ee508bebe5a3720ddf0
+    Span: 541ms 583ms
+  End
+  Object ridge__frame14 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b65179d73283e574947133783aa89fc5
+    Span: 583ms 625ms
+  End
+  Object ridge__frame15 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_31d6cfac58567d17a0dbf8dc578ffea7
+    Span: 625ms 666ms
+  End
+  Object ridge__frame16 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_dd6ec50af3fb5375bae5a3d4ef8dadb1
+    Span: 666ms 708ms
+  End
+  Object ridge__frame17 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_4a71365244f862b9537c7ff3dfcdbbc7
+    Span: 708ms 750ms
+  End
+  Object ridge__frame18 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_ef04ac4609907c3f6e31a6d6e619c03e
+    Span: 750ms 791ms
+  End
+  Object ridge__frame19 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b02f43ba8af80b3db58a66a3b161c4a9
+    Span: 791ms 833ms
+  End
+  Object ridge__frame20 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_ce69ac0bcfb3abf337c6a2ff3b175f2e
+    Span: 833ms 875ms
+  End
+  Object ridge__frame21 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_12dbd6312734017ee511763d12cf35c7
+    Span: 875ms 916ms
+  End
+  Object ridge__frame22 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_e0c4bd174c0a44a83a57a479709c7e7c
+    Span: 916ms 958ms
+  End
+  Object ridge__frame23 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_266677b9d7b1cee272221f622a1396fb
+    Span: 958ms 1000ms
+  End
+  Object ridge__frame24 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_32b190c73f038d649e929cfe58f2da1e
+    Span: 1000ms 1041ms
+  End
+  Object ridge__frame25 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_cfbba78d7901d76a23474d13060749ac
+    Span: 1041ms 1083ms
+  End
+  Object ridge__frame26 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_f2cf2b266f7d8616d94264aafb593e02
+    Span: 1083ms 1125ms
+  End
+  Object ridge__frame27 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_85f2c9d2adb1413667f8ff9fd2d49cb6
+    Span: 1125ms 1166ms
+  End
+  Object ridge__frame28 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_66389f7d37558211c1039c16c083678f
+    Span: 1166ms 1208ms
+  End
+  Object ridge__frame29 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_439e4cb7ff417bdb36abdcf348fcedca
+    Span: 1208ms 1250ms
+  End
+  Object ridge__frame30 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_a9745c0af3ded128ada423bc5ee596d2
+    Span: 1250ms 1291ms
+  End
+  Object ridge__frame31 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_66a09b110bd9778b8bcdc40510f30465
+    Span: 1291ms 1333ms
+  End
+  Object ridge__frame32 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_d31fda892aa2163e66d293b406bff737
+    Span: 1333ms 1375ms
+  End
+  Object ridge__frame33 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b2f60835f31edfef6c57b511b2bbdcd0
+    Span: 1375ms 1416ms
+  End
+  Object ridge__frame34 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_2d89ab987c8734909d9413a580a3e804
+    Span: 1416ms 1458ms
+  End
+  Object ridge__frame35 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_7be84e024a62868683106b51571f786e
+    Span: 1458ms 1500ms
+  End
+  Object ridge__frame36 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_9bfe7ff93af90b593dc9758ab18d7df7
+    Span: 1500ms 1541ms
+  End
+  Object ridge__frame37 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_ccb7b636689fba1cad502602e64f882a
+    Span: 1541ms 1583ms
+  End
+  Object ridge__frame38 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_14b98d331e1112b764c5687831c1e4d3
+    Span: 1583ms 1625ms
+  End
+  Object ridge__frame39 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_354f0ffd9b5e2eea36554a48a40225cb
+    Span: 1625ms 1666ms
+  End
+  Object ridge__frame40 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_1074729c9464dde6730838cdbd8b8383
+    Span: 1666ms 1708ms
+  End
+  Object ridge__frame41 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_30f83012c87573b8a1def01500dc6225
+    Span: 1708ms 1750ms
+  End
+  Object ridge__frame42 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_adca27873f4d7b2dc5b85b7b8f392b5c
+    Span: 1750ms 1791ms
+  End
+  Object ridge__frame43 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b60686b115541431792570a7e4c0fc86
+    Span: 1791ms 1833ms
+  End
+  Object ridge__frame44 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b73a3a00cb88cb9f2c416767c4b7d72d
+    Span: 1833ms 1875ms
+  End
+  Object ridge__frame45 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_82304565041f69e457e83554d0aa88b5
+    Span: 1875ms 1916ms
+  End
+  Object ridge__frame46 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_94988221a430269605b2b45759d31218
+    Span: 1916ms 1958ms
+  End
+  Object ridge__frame47 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_4887b80ca2113942f9c9a2cba29f01dc
+    Span: 1958ms 2000ms
+  End
+  Object ridge__frame48 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_59d12e8277d1d5d809dbf3251c0d007b
+    Span: 2000ms 2041ms
+  End
+  Object ridge__frame49 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_2a6751823c2d16073bc78659f28804a9
+    Span: 2041ms 2083ms
+  End
+  Object ridge__frame50 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_5664ddc2328eef60f9b4fa9ef8489c70
+    Span: 2083ms 2125ms
+  End
+  Object ridge__frame51 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b9d2ca1d466563c99cce75bce1b642a9
+    Span: 2125ms 2166ms
+  End
+  Object ridge__frame52 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b544c32b911746d2dcf0fef4d0792884
+    Span: 2166ms 2208ms
+  End
+  Object ridge__frame53 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_178ef2151d55e223deeb46f05135c9cb
+    Span: 2208ms 2250ms
+  End
+  Object ridge__frame54 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_77839e0434b401b0ac7bcdf1b6ef4d60
+    Span: 2250ms 2291ms
+  End
+  Object ridge__frame55 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_24df6d51670978ffb0935b8252c6ed7f
+    Span: 2291ms 2333ms
+  End
+  Object ridge__frame56 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_55968b7953c6584d11ea1ae053ca1089
+    Span: 2333ms 2375ms
+  End
+  Object ridge__frame57 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_a9fd963ffaa659f1f186ea8b9935dd92
+    Span: 2375ms 2416ms
+  End
+  Object ridge__frame58 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_a7f9881ea67a2f9d9f3c91951e45c603
+    Span: 2416ms 2458ms
+  End
+  Object ridge__frame59 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_fc268875e78733d69fcd80580332b677
+    Span: 2458ms 2500ms
+  End
+  Object ridge__frame60 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_9108623c05dc83e03375dc2ace585b2c
+    Span: 2500ms 2541ms
+  End
+  Object ridge__frame61 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_d6769f71811d686b1c3f81fd015f908e
+    Span: 2541ms 2583ms
+  End
+  Object ridge__frame62 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_80ecb0be88f125170a6250f7b434a611
+    Span: 2583ms 2625ms
+  End
+  Object ridge__frame63 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b269aea1e205eebdf7debcbfe8706d28
+    Span: 2625ms 2666ms
+  End
+  Object ridge__frame64 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_03fde2efd930c18ac97928dd9d8482a1
+    Span: 2666ms 2708ms
+  End
+  Object ridge__frame65 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_87b763284b14ed4eca84784f6c86a7c3
+    Span: 2708ms 2750ms
+  End
+  Object ridge__frame66 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_c8755c85f37c80b5a3762073fc8d92e9
+    Span: 2750ms 2791ms
+  End
+  Object ridge__frame67 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_63f3894300753537a5d16a2c970844c1
+    Span: 2791ms 2833ms
+  End
+  Object ridge__frame68 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_c5c95d17eff1308b5bde207ce9046521
+    Span: 2833ms 2875ms
+  End
+  Object ridge__frame69 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_d47f3dce1d3f756ed97f2ba31dff5653
+    Span: 2875ms 2916ms
+  End
+  Object ridge__frame70 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_71c565d2853f96721bed5c3ba4c68833
+    Span: 2916ms 2958ms
+  End
+  Object ridge__frame71 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_ef2d7001b023697af93110fe8dc1652e
+    Span: 2958ms 3000ms
+  End
+  Object ridge__frame72 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_6df9d4e4b6b6df5cf11b1b3d1f5a0dd3
+    Span: 3000ms 3041ms
+  End
+  Object ridge__frame73 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_fa380d7f44166ac092402e583a0bbe71
+    Span: 3041ms 3083ms
+  End
+  Object ridge__frame74 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_651bfb86c0f68d181427828b460def9b
+    Span: 3083ms 3125ms
+  End
+  Object ridge__frame75 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_e8880696c55636147e83aaecf70cb32a
+    Span: 3125ms 3166ms
+  End
+  Object ridge__frame76 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_5921c3a44cb1758cbbc63b84b60bda00
+    Span: 3166ms 3208ms
+  End
+  Object ridge__frame77 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_2d746d3c1d9c9d3a436fbdcfb81246bd
+    Span: 3208ms 3250ms
+  End
+  Object ridge__frame78 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_976589a98385a8f983721f0082138731
+    Span: 3250ms 3291ms
+  End
+  Object ridge__frame79 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_cb5c784d7e91ccace913adf59d02aef8
+    Span: 3291ms 3333ms
+  End
+  Object ridge__frame80 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_88b7ea587ce09062b3e08e78c2e2c5bb
+    Span: 3333ms 3375ms
+  End
+  Object ridge__frame81 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_b58ff633186975fa3e2b2dd360f409bc
+    Span: 3375ms 3416ms
+  End
+  Object ridge__frame82 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_78dfc980203cd1b4ac95935a8717cf51
+    Span: 3416ms 3458ms
+  End
+  Object ridge__frame83 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_83861f64c0f0f63672b4996b7aa7a13e
+    Span: 3458ms 3500ms
+  End
+  Object ridge__frame84 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_f61c51b74d81d570ee93a73892ea2063
+    Span: 3500ms 3541ms
+  End
+  Object ridge__frame85 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_5c70796fbee8cb481bbba948167e199a
+    Span: 3541ms 3583ms
+  End
+  Object ridge__frame86 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_7fa5538462478a3b28e07ebc88c25907
+    Span: 3583ms 3625ms
+  End
+  Object ridge__frame87 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_c75a8518303a869b3746b71444f8c576
+    Span: 3625ms 3666ms
+  End
+  Object ridge__frame88 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_79e14b580469031b14be08d25bc53188
+    Span: 3666ms 3708ms
+  End
+  Object ridge__frame89 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_6353887461a07870a02492fd19c91418
+    Span: 3708ms 3750ms
+  End
+  Object ridge__frame90 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_11e712eb195c9b624db13318f9a5b9a6
+    Span: 3750ms 3791ms
+  End
+  Object ridge__frame91 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_40d8e0472431526fa50a42564d7c8ae5
+    Span: 3791ms 3833ms
+  End
+  Object ridge__frame92 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_06bbd57c71cb98088818dc0474d521d0
+    Span: 3833ms 3875ms
+  End
+  Object ridge__frame93 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_f14746a414e8a7f40e2a082c8dae3cd0
+    Span: 3875ms 3916ms
+  End
+  Object ridge__frame94 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_4af0a00388ed187ca19d0c0c06c78488
+    Span: 3916ms 3958ms
+  End
+  Object ridge__frame95 image
+    Center: 0,168
+    Parent: ridge
+    Size: 1280,672
+    Asset: Visual_5ef1f248d6fb55e8b89edb31009a5fd7
+    Span: 3958ms 4000ms
+  End
+  Object layer8 group
+    Center: 640,281
+  End
+  Object layer8__frame0 image
+    Center: 0,169
+    Parent: layer8
+    Size: 1280,676
+    Asset: Visual_b95b10ce49d9d27a9907f2f90497abf6
+  End
+  Object layer9 image
+    Center: 570,585
+    Blend: overlay
+    Size: 1450,270
+    Asset: Visual_5397aaffa8050ba5615932d388f5dec7
+    Opacity: 0.54
+  End
+  Move layer9 from 570,585 to 710,585 from 0ms to 4000ms ease smooth
+  Object layer10 image
+    Center: 884,525
+    Size: 270,130
+    Asset: Visual_a6417a771aae47294eb4de91ec3b6b0a
+    Opacity: 0.68
+  End
+  Move layer10 from 884,525 to 897,525 from 0ms to 2000ms ease smooth
+  Move layer10 from 897,525 to 884,525 from 2000ms to 4000ms ease smooth
+  Object trail group
+    Center: 907,94
+  End
+  Object trail__frame1 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_acfd61acd00e218f10c267c58a6db8c8
+    Span: 41ms 83ms
+  End
+  Object trail__frame2 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_2d0dca15ab51e152b433a73ae9aa4075
+    Span: 83ms 125ms
+  End
+  Object trail__frame3 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_5078f21b358f2d3dfced0ff1d29044ca
+    Span: 125ms 166ms
+  End
+  Object trail__frame4 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_3de71fba47507c91d77fd9b433e77aa7
+    Span: 166ms 208ms
+  End
+  Object trail__frame5 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_bc7853338510486a90f8072c7f1fcb3a
+    Span: 208ms 250ms
+  End
+  Object trail__frame6 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_e86641b6602bad775f81548b776e402e
+    Span: 250ms 291ms
+  End
+  Object trail__frame7 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_11751895c86bdf82c10dffb56eb1bd38
+    Span: 291ms 333ms
+  End
+  Object trail__frame8 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_b822c58023d9b658566e7356fcde7ee4
+    Span: 333ms 375ms
+  End
+  Object trail__frame9 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_4c9d1693745e790084520b8b0aab29e4
+    Span: 375ms 416ms
+  End
+  Object trail__frame10 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_5db302af1d104a97a72a010a5728afc2
+    Span: 416ms 458ms
+  End
+  Object trail__frame11 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_5574382b9f0ee008e21c702d8645d898
+    Span: 458ms 500ms
+  End
+  Object trail__frame12 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_e996938b6b4a0f2b19e6ae147419e712
+    Span: 500ms 541ms
+  End
+  Object trail__frame13 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_a5ac3d963697e086023cc61b05fd5a2e
+    Span: 541ms 583ms
+  End
+  Object trail__frame14 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_2e45eb5d24e41796fd7c0e13e3773766
+    Span: 583ms 625ms
+  End
+  Object trail__frame15 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_c03fd3f87571cc80f261ebe8e1a1b887
+    Span: 625ms 666ms
+  End
+  Object trail__frame16 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_2b53afa4fe39468bbfc43985f7dbd485
+    Span: 666ms 708ms
+  End
+  Object trail__frame17 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_3ee0e2b7f10b5d2ab98cc106b5bc63f6
+    Span: 708ms 750ms
+  End
+  Object trail__frame18 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_5c79e205d76292f17be9c9ec160184b7
+    Span: 750ms 791ms
+  End
+  Object trail__frame19 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_00ff74f511d9cbeabfde6ce898f39de6
+    Span: 791ms 833ms
+  End
+  Object trail__frame20 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_51de8078d91c219c6426523cb164f921
+    Span: 833ms 875ms
+  End
+  Object trail__frame21 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_f605458cf83182d49c15f6cad1fe7924
+    Span: 875ms 916ms
+  End
+  Object trail__frame22 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_28e46457b318d7b0d89d91fbaf6ed2b1
+    Span: 916ms 958ms
+  End
+  Object trail__frame23 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_f68e78c08ced0f7c302df4613af23748
+    Span: 958ms 1000ms
+  End
+  Object trail__frame24 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_f7038f2033991d86dd47f9f2f5af70cc
+    Span: 1000ms 1041ms
+  End
+  Object trail__frame25 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_6dcb2eb80ec9887128f3bdd2872a4e57
+    Span: 1041ms 1083ms
+  End
+  Object trail__frame26 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_4bc1a8739c6bdc463fa170f874d1a609
+    Span: 1083ms 1125ms
+  End
+  Object trail__frame27 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_3471889cbc4887693eb6fd7e626c31c0
+    Span: 1125ms 1166ms
+  End
+  Object trail__frame28 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_a6c5aa639568a375c6e8680204295851
+    Span: 1166ms 1208ms
+  End
+  Object trail__frame29 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_77d77e59195257fcbbab16697b996bb5
+    Span: 1208ms 1250ms
+  End
+  Object trail__frame30 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_4c448a875303a44bf3598c8957e69ff4
+    Span: 1250ms 1291ms
+  End
+  Object trail__frame31 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_d0405e1a1fb9dc929a00f1bd73bb16b9
+    Span: 1291ms 1333ms
+  End
+  Object trail__frame32 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_fd8dabe7b8477eb25de55675fe134416
+    Span: 1333ms 1375ms
+  End
+  Object trail__frame33 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_ce3ba60d7771434e0c6ec3e220564b3d
+    Span: 1375ms 1416ms
+  End
+  Object trail__frame34 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_a7bd828b677bad6e27398461c5c00859
+    Span: 1416ms 1458ms
+  End
+  Object trail__frame35 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_30139afd4dcd8150c0d221c9acf03bed
+    Span: 1458ms 1500ms
+  End
+  Object trail__frame36 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_fb8abc01dcbb923ad3e347ed7989cb45
+    Span: 1500ms 1541ms
+  End
+  Object trail__frame37 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_9665044a8af8ed44afefd09262b4d237
+    Span: 1541ms 1583ms
+  End
+  Object trail__frame38 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_b4cacbbce3cec97970385a5deae159f5
+    Span: 1583ms 1625ms
+  End
+  Object trail__frame39 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_6b62e32c44c90b8921f0cec660caee42
+    Span: 1625ms 1666ms
+  End
+  Object trail__frame40 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_2b067072ad6a998dc964bccbbc001882
+    Span: 1666ms 1708ms
+  End
+  Object trail__frame41 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_c9716192e44d5784df32e7d97029cf97
+    Span: 1708ms 1750ms
+  End
+  Object trail__frame42 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_d6c8550af164ead1e1e9ccb9023e1138
+    Span: 1750ms 1791ms
+  End
+  Object trail__frame43 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_beead8ad77215c3e181b440e84a37b6b
+    Span: 1791ms 1833ms
+  End
+  Object trail__frame44 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_24c17d07493eeda75d6e6b4de77291b9
+    Span: 1833ms 1875ms
+  End
+  Object trail__frame45 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_5b12a5228f2b89a2a7d99bd55b8fa440
+    Span: 1875ms 1916ms
+  End
+  Object trail__frame46 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_afedc81059a1c1a6844e46dc0e59bc49
+    Span: 1916ms 1958ms
+  End
+  Object trail__frame47 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_b853ce6d3502156445253ccceccc8640
+    Span: 1958ms 2000ms
+  End
+  Object trail__frame48 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_9c32f1908322b38d8646e198ff3c61f8
+    Span: 2000ms 2041ms
+  End
+  Object trail__frame49 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_2fdb86728bf6322b26fe66ff3863012a
+    Span: 2041ms 2083ms
+  End
+  Object trail__frame50 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_2eda1300df4049304a47436a42d9ca2d
+    Span: 2083ms 2125ms
+  End
+  Object trail__frame51 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_1f306ea1807d29d5f018258d170a9c41
+    Span: 2125ms 2166ms
+  End
+  Object trail__frame52 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_7dea01158c71c7f8d9778d0c96a53428
+    Span: 2166ms 2208ms
+  End
+  Object trail__frame53 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_662e9ac987d6c8e7dfe2ba1b66e16acf
+    Span: 2208ms 2250ms
+  End
+  Object trail__frame54 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_138dcf7c7d0d79ace7c0bc0b4d924562
+    Span: 2250ms 2291ms
+  End
+  Object trail__frame55 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_9e16e6900ed3913252e41bffe4ee013a
+    Span: 2291ms 2333ms
+  End
+  Object trail__frame56 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_1ec3d433ce0d064f14c62f6392ee558a
+    Span: 2333ms 2375ms
+  End
+  Object trail__frame57 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_8b6f6e56bd5045b0115369e46208c4cc
+    Span: 2375ms 2416ms
+  End
+  Object trail__frame58 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_792af0d8cb29c8605931b5ac89cfc66e
+    Span: 2416ms 2458ms
+  End
+  Object trail__frame59 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_0c1066fa7ce18b019566d55c88a28093
+    Span: 2458ms 2500ms
+  End
+  Object trail__frame60 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_838c0d360b8ecb414d901a63c4c1851a
+    Span: 2500ms 2541ms
+  End
+  Object trail__frame61 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_fc78d319c5767055066ff2af2b845cf6
+    Span: 2541ms 2583ms
+  End
+  Object trail__frame62 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_b7132939ff12fe81ccc99995ae32e57e
+    Span: 2583ms 2625ms
+  End
+  Object trail__frame63 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_45b80d44648fe7616ba75c6f5d49195b
+    Span: 2625ms 2666ms
+  End
+  Object trail__frame64 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_f6489ab24fc94d12be460b04d96a1835
+    Span: 2666ms 2708ms
+  End
+  Object trail__frame65 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_fb4882861212afaa2709ffde8442e3c1
+    Span: 2708ms 2750ms
+  End
+  Object trail__frame66 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_0a4d799466ae27c78154f969994af4de
+    Span: 2750ms 2791ms
+  End
+  Object trail__frame67 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_cbc3130423806100868e6bb8309186c5
+    Span: 2791ms 2833ms
+  End
+  Object trail__frame68 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_32524b019e6a7854dd4cb3daebea681f
+    Span: 2833ms 2875ms
+  End
+  Object trail__frame69 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_74129331c2e6312c4c5c074a131b064f
+    Span: 2875ms 2916ms
+  End
+  Object trail__frame70 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_ae947c7e1c8aeb8b9b4a8d3ed942be60
+    Span: 2916ms 2958ms
+  End
+  Object trail__frame71 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_469e13f195c74997f01375bd6013ba51
+    Span: 2958ms 3000ms
+  End
+  Object trail__frame72 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_15f492b2c28dfb3220c76b3787123e9e
+    Span: 3000ms 3041ms
+  End
+  Object trail__frame73 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_e2dc0cc7eca196b1392f18ca3dba8642
+    Span: 3041ms 3083ms
+  End
+  Object trail__frame74 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_9bc135440ff41b42ece1efa6b9b9152d
+    Span: 3083ms 3125ms
+  End
+  Object trail__frame75 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_270cc4f1f2d2e798bc57943fa0f42ec9
+    Span: 3125ms 3166ms
+  End
+  Object trail__frame76 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_d30ab76306d3a83779b47354e2345517
+    Span: 3166ms 3208ms
+  End
+  Object trail__frame77 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_3c36a8a5720af733a4f5ab760c212e5b
+    Span: 3208ms 3250ms
+  End
+  Object trail__frame78 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_07205070596e1a88a5cb6e0400604041
+    Span: 3250ms 3291ms
+  End
+  Object trail__frame79 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_302af0ec84f36aa8dc143e5e87e904e3
+    Span: 3291ms 3333ms
+  End
+  Object trail__frame80 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_69a5b488815977ee177a051fe145e726
+    Span: 3333ms 3375ms
+  End
+  Object trail__frame81 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_c90aaca683eef0711169567b226aaae8
+    Span: 3375ms 3416ms
+  End
+  Object trail__frame82 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_ae91176b971d2c35a9ec6b3433bbea0c
+    Span: 3416ms 3458ms
+  End
+  Object trail__frame83 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_fd75f7a8af6adfbfc190295789878ee5
+    Span: 3458ms 3500ms
+  End
+  Object trail__frame84 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_e559094e8fecd6e920fe0ba383344447
+    Span: 3500ms 3541ms
+  End
+  Object trail__frame85 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_ebcccfa1f581eb4274db4f420710db75
+    Span: 3541ms 3583ms
+  End
+  Object trail__frame86 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_48dfcd21543ae51b058b195f66e6d69b
+    Span: 3583ms 3625ms
+  End
+  Object trail__frame87 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_01271f7ee03ed1a1be913a93bbc9b5d0
+    Span: 3625ms 3666ms
+  End
+  Object trail__frame88 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_6d96fc21dcdd4b3a97ee5e6acfe83901
+    Span: 3666ms 3708ms
+  End
+  Object trail__frame89 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_b830c29f412f4877f453fab456f95f16
+    Span: 3708ms 3750ms
+  End
+  Object trail__frame90 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_14ef3c578779283d281d0fb8bbdf0373
+    Span: 3750ms 3791ms
+  End
+  Object trail__frame91 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_da2d8a9ffc1bf43dd8a5e0672deeff1a
+    Span: 3791ms 3833ms
+  End
+  Object trail__frame92 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_19cf35831220c51ee837bba71d27571c
+    Span: 3833ms 3875ms
+  End
+  Object trail__frame93 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_6d6a97058705102212d52f411f3acca7
+    Span: 3875ms 3916ms
+  End
+  Object trail__frame94 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_cc9a59b87cd4833dc74d917b6f920889
+    Span: 3916ms 3958ms
+  End
+  Object trail__frame95 image
+    Center: 0,0
+    Parent: trail
+    Size: 550,180
+    Asset: Visual_6bef412f1b2492bb7ed3028f40e6db3a
+    Span: 3958ms 4000ms
+  End
+  Object layer12 rect
+    Center: 1160,44
+    Size: 26,26
+    Form: star
+    Color: #FFF3BC
+    Span: 3850ms 4000ms
+    Opacity: 0
+  End
+  Opacity layer12 from 0 to 1 from 3850ms to 3940ms ease smooth
+  Object layer13 text
+    Center: 286,175
+    Typography: {"tracking":4.0,"bold":true,"italic":false,"reveal":"rise","seconds":0.65}
+    Text: "STILLWATER"
+    FontSize: 66px
+    Color: #FFF5DE
+  End
+  Object layer14 text
+    Center: 194,110
+    Typography: {"tracking":2.0,"bold":true,"italic":false}
+    Text: "A L P I N E    /    0 1"
+    FontSize: 21px
+    Color: #FFF7CE
+  End
+  Object layer15 image
+    Center: 640,555
+    Size: 1280,330
+    Asset: Visual_4816f28521942fef8dc8b9a28ef12589
+  End
+  Object airGlow0 rect
+    Center: 128,216.00000000000003
+    Size: 1075.2,374.40000000000003
+    Form: light
+    Color: #30FFCF
+    Opacity: 0.22
+  End
+  Move airGlow0 from 128,216.00000000000003 to 358.40000000000003,122.4 from 0ms to 4000ms ease smooth
+  Object airGlow1 rect
+    Center: 601.5999999999999,115.2
+    Size: 1075.2,374.40000000000003
+    Form: light
+    Color: #68B7FF
+    Opacity: 0.22
+  End
+  Move airGlow1 from 601.5999999999999,115.2 to 371.2,208.8 from 0ms to 4000ms ease smooth
+  Object airGlow2 rect
+    Center: 1075.2,216.00000000000003
+    Size: 1075.2,374.40000000000003
+    Form: light
+    Color: #B95CFF
+    Opacity: 0.22
+  End
+  Move airGlow2 from 1075.2,216.00000000000003 to 1305.6,122.4 from 0ms to 4000ms ease smooth
+End

@@ -25,6 +25,7 @@ hello = sample.name == "hello.aiv"
 stella = sample.name == "stella.aiv"
 gift = sample.name == "gift.aiv"
 lanterns = sample.name == "lanterns.aiv"
+tarn = sample.name == "tarn.aiv"
 delivery = sample.name == "delivery.aiv"
 reunion = sample.name == "reunion.aiv"
 encore = sample.name == "encore.aiv"
@@ -32,7 +33,7 @@ tide = sample.name == "tide.aiv"
 snowline = sample.name == "snowline.aiv"
 radio = sample.name == "radio.aiv"
 atlas = sample.name == "atlas.aiv"
-if video or story or flight or hello or stella or gift or lanterns or atlas or radio or snowline or tide or encore or reunion or delivery:
+if video or story or flight or hello or stella or gift or lanterns or atlas or radio or snowline or tide or encore or reunion or delivery or tarn:
     source = sample.with_suffix(".txt")
 
 
@@ -74,6 +75,16 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
+if tarn:
+    for name in ["quick-vector", "tarn"]:
+        schema("story", json.loads((root / f"examples/{name}.json").read_bytes()))
+    shot = ir["movie"]["scenes"][0]
+    assert shot["grade"]["saturation"] == 1.08
+    nodes = {n["id"]: n for n in shot["nodes"]}
+    assert nodes["ridge__frame0"]["shape"] != nodes["ridge__frame95"]["shape"]
+    assert nodes["ridge__frame95"]["span"]["end"] == 192000
+    assert nodes["airGlow1"]["moves"]
+    assert any(n.get("mask") == "disc" for n in nodes.values())
 if delivery:
     for name in ["quick-action", "delivery"]:
         schema("story", json.loads((root / f"examples/{name}.json").read_bytes()))
@@ -177,7 +188,7 @@ if flight:
         descriptor = manifest["assets"][art["id"]]
         assert descriptor["mime"] == "image/svg+xml"
         assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
-if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery:
+if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery and not tarn:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -207,6 +218,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery:
+elif not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery and not tarn:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

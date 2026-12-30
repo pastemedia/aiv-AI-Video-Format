@@ -8,6 +8,7 @@ mod rig;
 mod screenplay;
 mod sound;
 mod templates;
+mod visual;
 mod world;
 use aiv_assets::Assets;
 use anyhow::{Context, Result, bail, ensure};
@@ -29,6 +30,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default)]
+    looks: Vec<visual::Look>,
     title: String,
     #[serde(default)]
     environments: Vec<world::Environment>,
@@ -58,6 +61,8 @@ struct Story {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    look: Option<String>,
+    atmosphere: Option<visual::Air>,
     gravity: Option<f64>,
     floor: Option<f64>,
     water: Option<physics::Water>,
@@ -100,6 +105,12 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    d: Option<String>,
+    morph: Option<String>,
+    draw: Option<f64>,
+    stroke: Option<f64>,
+    reflection: Option<f64>,
+    material: Option<visual::Material>,
     body: Option<physics::Body>,
     #[serde(default)]
     cloth: bool,
@@ -550,6 +561,7 @@ fn source(
     templates::expand(story)?;
     sound::timing(story)?;
     world::prepare(story, size)?;
+    visual::prepare(story, size)?;
     effects::prepare(story, size)?;
     acting::prepare(story)?;
     motion::prepare(story, size, voices, load)?;

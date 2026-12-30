@@ -148,6 +148,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.14"
                         | "1.0.0-rc.13"
                         | "1.0.0-rc.12"
                         | "1.0.0-rc.11"
@@ -182,6 +183,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.14"
                         | "1.0.0-rc.13"
                         | "1.0.0-rc.12"
                         | "1.0.0-rc.11"
@@ -206,6 +208,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.14"
                         | "1.0.0-rc.13"
                         | "1.0.0-rc.12"
                         | "1.0.0-rc.11"
@@ -235,6 +238,7 @@ impl Project {
             matches!(
                 version,
                 env!("CARGO_PKG_VERSION")
+                    | "1.0.0-rc.14"
                     | "1.0.0-rc.13"
                     | "1.0.0-rc.12"
                     | "1.0.0-rc.11"
@@ -264,6 +268,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.14"
                         | "1.0.0-rc.13"
                         | "1.0.0-rc.12"
                         | "1.0.0-rc.11"
@@ -289,6 +294,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.14"
                         | "1.0.0-rc.13"
                         | "1.0.0-rc.12"
                         | "1.0.0-rc.11"
@@ -309,6 +315,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.14"
                         | "1.0.0-rc.13"
                         | "1.0.0-rc.12"
                         | "1.0.0-rc.11"
@@ -388,6 +395,7 @@ pub fn open(path: &Path) -> Result<Project> {
         matches!(
             version,
             env!("CARGO_PKG_VERSION")
+                | "1.0.0-rc.14"
                 | "1.0.0-rc.13"
                 | "1.0.0-rc.12"
                 | "1.0.0-rc.11"
