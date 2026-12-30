@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.26
+
+Adds perspective planes, depth-based image blur, animated shadows and
+lighting presets. Includes Ascent in Studio and accepts RC25 projects.
+
 ## 1.0.0-rc.25
 
 Adds screenplay directing presets, emotional poses, expression continuity

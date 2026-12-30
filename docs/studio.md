@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a lens move
+
+Choose **AI story → Lens demo → Preview**. Change `focus` to 1.65
+to sharpen the distant balloon. Try `lighting` set to `moonlight` and
+change the environment time to `night`. Apply the storyboard and inspect
+`lensPlane0` and `lead__shade`. Keep the JSON to regenerate the baked images.
+
 ## Direct dialogue
 
 Open **AI story → Director demo → Preview**. Change the screenplay style

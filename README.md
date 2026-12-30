@@ -154,6 +154,17 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Move through layered scenery
+
+Choose **AI story → Lens demo** in Studio. In Ascent, three balloons share
+one SVG. Watch the foreground pines move past the distant mountain range
+as the camera travels forward.
+
+[Watch Ascent](examples/output/ascent.mp4) · [AIV](examples/output/ascent.aiv) ·
+[Storyboard](examples/ascent.json) · [Lens guide](docs/ai.md#perspective-and-focus)
+
+![Balloons crossing sunlit mountains](examples/output/ascent.png)
+
 ## Direct a conversation from dialogue
 
 Open **AI story → Director demo** in Studio. In *The last ferry*, the camera
@@ -268,7 +279,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 25** is available for testing. The format is
+**Desktop 1.0 release candidate 26** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -408,5 +419,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC25 reads the 0.1 through 0.5 samples and RC1–RC24 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC26 reads the 0.1 through 0.5 samples and RC1–RC25 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

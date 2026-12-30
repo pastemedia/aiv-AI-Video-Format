@@ -7,6 +7,7 @@ mod puppet;
 pub use directions::Plan;
 mod effects;
 mod illustration;
+mod lens;
 mod media;
 mod motion;
 mod physics;
@@ -36,6 +37,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(skip)]
+    processed: BTreeSet<String>,
     #[serde(default)]
     tweens: Vec<visual::Tween>,
     #[serde(default)]
@@ -82,6 +85,7 @@ struct Story {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    lens: Option<lens::Lens>,
     choreography: Option<choreography::Plan>,
     look: Option<String>,
     atmosphere: Option<visual::Air>,
@@ -127,6 +131,11 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    z: Option<f64>,
+    #[serde(default)]
+    cast: bool,
+    #[serde(skip)]
+    shade: Option<Box<Layer>>,
     rig: Option<String>,
     cycles: Option<u32>,
     placement: Option<media::Placement>,
@@ -596,6 +605,9 @@ pub fn compile_with_plan(
     for alias in story.rigs.iter().filter_map(|r| r.image.as_ref()) {
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
+    for alias in &story.processed {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
+    }
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
     Ok((
         super::Project {
@@ -643,6 +655,7 @@ fn source(
     let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;
     puppet::prepare(story, load)?;
+    lens::prepare(story, size)?;
     let mut scenes = BTreeSet::new();
     let mut count = 0;
     for (index, s) in story.scenes.iter().enumerate() {

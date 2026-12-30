@@ -1,0 +1,7 @@
+{
+  "title":"Depth",
+  "scenes":[{"duration":3,"lens":{"travel":[100,0,0.2],"lighting":"studio"},"layers":[
+    {"kind":"circle","center":[860,360],"radius":240,"color":"#67D4EB","z":1},
+    {"kind":"star","center":[590,360],"size":[160,160],"color":"#FFBA44","z":0}
+  ]}]
+}

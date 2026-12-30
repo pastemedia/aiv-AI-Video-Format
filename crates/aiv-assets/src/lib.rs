@@ -12,6 +12,7 @@ fn font(alias: &str) -> Result<&'static [u8]> {
     })
 }
 pub mod footage;
+pub mod optics;
 pub mod puppet;
 pub fn image_size(data: &[u8]) -> Result<[u32; 2]> {
     if footage::is_video(data) {

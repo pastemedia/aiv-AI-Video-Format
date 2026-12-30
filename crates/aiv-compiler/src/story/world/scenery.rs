@@ -241,11 +241,36 @@ pub(super) fn build(
     let crowd = s.crowd.or(env.and_then(|e| e.crowd)).unwrap_or(0);
     let mut layers = Vec::new();
     if let Some(e) = env {
-        landscape(e, size, s.camera.is_some(), &mut layers, palette, artwork);
+        landscape(
+            e,
+            size,
+            s.camera.is_some() || s.lens.is_some(),
+            &mut layers,
+            palette,
+            artwork,
+        );
     }
     for (i, l) in layers.iter_mut().enumerate() {
         l.id = Some(format!("scenery{i}"));
         l.depth = -1000;
+        if s.lens.is_some()
+            && let Some(f) = l.parallax.take()
+        {
+            // Preserve the original composition at the start of the move.
+            let distance = 1. / f;
+            l.z = Some(distance - 1.);
+            l.scale = Some(distance * l.scale.unwrap_or(1.));
+            if let Some(step) = l.step {
+                l.step = Some(step.map(|v| v * distance));
+            }
+            if let Some([x, y]) = l.center {
+                l.center = Some([
+                    w / 2. + (x - w / 2.) * distance,
+                    h / 2. + (y - h / 2.) * distance,
+                ]);
+            }
+            l.depth += i as i32;
+        }
     }
     let mut rng = Random(seed ^ 0x5e428e9);
     for i in 0..crowd {

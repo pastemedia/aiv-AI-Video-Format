@@ -409,6 +409,50 @@ The first command validates without writing a file. The second saves
 Corrections appear on stderr or in the JSON validation result. Keep the
 [compact original](../examples/journey.json) to edit the reusable recipe.
 
+## Perspective and focus
+
+Use a scene `lens` with ordinary flat layers. This [minimal example](../examples/quick-lens.json)
+needs no artwork.
+
+```json
+{
+  "title":"Depth",
+  "scenes":[{"duration":3,"lens":{"travel":[100,0,0.2],"lighting":"studio"},"layers":[
+    {"kind":"circle","center":[860,360],"radius":240,"color":"#67D4EB","z":1},
+    {"kind":"star","center":[590,360],"size":[160,160],"color":"#FFBA44","z":0}
+  ]}]
+}
+```
+
+- Give a root layer a `z` from −0.75 to 10. The camera looks past the
+  canvas center. A layer at 0 starts at normal size, 1 at half size
+  and −0.5 at double size. Higher integer `depth` still draws later.
+  Within a depth, farther planes draw first. Unprojected layers sort
+  alongside z zero. Put overlays at a high depth.
+- Set `travel` to [right, down, forward] for an eased camera move over
+  the scene. The first two values are pixels within ±8192. Forward is
+  within ±4. At each sample the projection scale is
+  `1 / (1 + z - forward)`. Keep the denominator at least 0.2.
+  Each of up to 64 planes uses at most 48 position and scale keys.
+  This is a 2.5D camera with parallel planes and no 3D geometry.
+- A lens replaces `camera`. Avoid `fixed`, `parent` or `parallax` on a
+  projected root. Its children inherit the projection. Built-in forest,
+  city, mountain and harbor scenery automatically separates into planes.
+  The sky stays fixed. Leave extra artwork at the edges during large moves.
+- Set `focus` to a z value and `aperture` from 0 (sharp) to 32.
+  For inline SVG or PNG image layers the compiler uses the difference in
+  initial projection scale to bake a blur of up to 48 source pixels.
+  Focus stays fixed for the shot. Other layer types stay sharp.
+- Use `cast:true` on a projected inline image to animate a soft silhouette
+  behind it. This follows its parent and shifts with the lighting preset.
+  It is a drop shadow without surface or occlusion calculations.
+  Omit shadow, mask, clip and delay on that layer. Padded images use a
+  4,194,304 pixel limit each and 16,777,216 total before deduplication.
+- Choose `golden`, `moonlight` or `studio` for a moving light and default
+  grade. An explicit grade takes precedence. The [Ascent storyboard](../examples/ascent.json)
+  reuses one balloon SVG across three distances. Keep the JSON to change
+  the lens settings after compiling.
+
 ## Direct a conversation
 
 The [two-line example](../examples/quick-director.json) needs no artwork or audio.
@@ -759,7 +803,7 @@ center. Use a color to override the palette. The optional unsigned 32-bit
 seed defaults to 1. Change it to vary the pattern. Each particle becomes
 an editable child. Keep the total under 4096 layers after expansion.
 
-## Direct a conversation
+## Time dialogue in a scene
 
 Open **AI story → Dialogue demo → Preview → Apply storyboard**, then press Play.
 [A star for Pip](../examples/gift.json) embeds two local recordings when compiled.

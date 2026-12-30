@@ -1,0 +1,16 @@
+{
+  "title":"Ascent",
+  "fps":24,
+  "art":[
+    {"id":"balloon","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 360'><g fill='none' stroke='#432535' stroke-width='4'><path d='M96 236L124 312M184 236L156 312M129 249L135 308M151 249L145 308'/></g><path fill='#CD3841' d='M140 6C-6 6 -50 147 108 261H172C330 147 286 6 140 6Z'/><path fill='#FFDB88' d='M140 6C35 6 15 147 118 261H162C265 147 245 6 140 6Z'/><path fill='#FF6541' d='M140 6C79 6 62 147 128 261H152C218 147 201 6 140 6Z'/><path fill='#FFF3CE' d='M140 6C117 8 122 160 135 261H145C158 160 163 8 140 6Z'/><path fill='#702139' opacity='.26' d='M252 59Q224 213 66 218L108 261H172Q310 148 252 59Z'/><path fill='#352039' d='M101 253H179L172 270H108ZM113 302H167L161 345Q139 353 119 345Z'/><path fill='#E68A41' d='M119 310H161L157 338H123Z'/><path fill='#F9C170' d='M115 303H165V311H115Z'/></svg>"},
+    {"id":"pine","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 380'><path fill='#182644' d='M98 5L151 111L134 105L174 198L148 189L197 294L115 285L117 380H82L86 285L4 306L56 185L29 197L74 102L51 113Z'/><path fill='#303653' d='M98 5L93 243L24 287L56 185L29 197L74 102L51 113Z'/></svg>"}
+  ],
+  "environments":[{"id":"ridge","landscape":"mountains","time":"sunset","seed":27}],
+  "scenes":[{"duration":6,"environment":"ridge","lens":{"travel":[146,-24,0.22],"focus":0,"aperture":10,"lighting":"golden"},"layers":[
+    {"kind":"image","id":"lead","asset":"balloon","size":[280,360],"z":0,"cast":true,"center":[640,420],"keys":[{"at":6,"center":[810,286]}]},
+    {"kind":"image","id":"distant","asset":"balloon","size":[280,360],"z":1.65,"center":[-68,-27],"keys":[{"at":6,"center":[30,-226]}]},
+    {"kind":"image","id":"trailing","asset":"balloon","size":[280,360],"z":0.85,"center":[1154,510],"keys":[{"at":6,"center":[1245,423]}]},
+    {"kind":"image","id":"grove","asset":"pine","z":-0.28,"size":[248,466],"center":[315,493],"count":3,"step":[184,132]},
+    {"kind":"image","id":"edge","asset":"pine","z":-0.37,"size":[204,395],"center":[995,444]}
+  ]}]
+}

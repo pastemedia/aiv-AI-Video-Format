@@ -240,7 +240,11 @@ impl Writer<'_> {
             "component cycle or nesting exceeds 8 levels"
         );
         let mut ordered: Vec<_> = layers.iter().enumerate().collect();
-        ordered.sort_by_key(|(_, l)| l.depth);
+        ordered.sort_by(|(_, a), (_, b)| {
+            a.depth
+                .cmp(&b.depth)
+                .then_with(|| b.z.unwrap_or_default().total_cmp(&a.z.unwrap_or_default()))
+        });
         for (j, l) in ordered {
             ensure!(
                 l.beat.is_none(),
@@ -250,9 +254,15 @@ impl Writer<'_> {
                 l.parallax.is_none() || (camera && !l.fixed && l.parent.is_none()),
                 "parallax needs a scene camera and an unparented world layer"
             );
+            ensure!(
+                l.z.is_none() && !l.cast || scope.root.is_none(),
+                "z and cast require scene layers"
+            );
             let base = name(l.id.as_deref(), "layer", j)?;
             let prefix = scope.root.map(|id| format!("{id}__")).unwrap_or_default();
-            let parent = if let Some(p) = &l.parent {
+            let parent = if let Some(z) = l.z {
+                Some(lens::plane_id(z))
+            } else if let Some(p) = &l.parent {
                 ensure!(!l.fixed, "only roots may be fixed");
                 ensure!(p.len() <= 64, "parent name exceeds 64 bytes");
                 Some(format!("{prefix}{}", aiv_language::id(p)?))
@@ -297,6 +307,12 @@ impl Writer<'_> {
                 effects::animate(&mut item, &self.story.presets, [0., 0.], end - start)?;
                 item.start = Some(seconds(offset));
                 item.end = Some(seconds(end));
+                if let Some(mut shade) = item.shade.take() {
+                    shade.parent = Some(id.clone());
+                    shade.start = Some(seconds(start));
+                    shade.end = Some(seconds(end));
+                    self.write(&format!("{id}__shade"), &shade, 0)?;
+                }
                 self.item(
                     item,
                     &id,
@@ -512,6 +528,15 @@ pub(super) fn emit(
         body,
         ids: BTreeSet::new(),
     };
+    if let Some(lens) = &s.lens {
+        let mut planes = BTreeSet::new();
+        for z in s.layers.iter().filter_map(|l| l.z) {
+            if planes.insert(z.to_bits()) {
+                ensure!(planes.len() <= 64, "maximum 64 lens planes");
+                writer.write(&lens::plane_id(z), &lens.plane(z, canvas, duration)?, 0)?;
+            }
+        }
+    }
     if let Some(c) = &s.camera {
         writer.camera(c, &s.layers).context("camera")?;
     }

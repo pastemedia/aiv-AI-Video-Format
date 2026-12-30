@@ -147,3 +147,75 @@ fn tween_validation_and_wind_limits() {
     actor["characters"][0]["human"]["wind"] = json!(1.1);
     assert!(compile(actor).is_err());
 }
+
+#[test]
+fn perspective_tracks_preserve_axis_and_depth_order() {
+    let mut v = scene(json!([
+        {"kind":"circle","id":"near","radius":8,"center":[60,50],"z":0},
+        {"kind":"circle","id":"far","radius":8,"center":[60,50],"z":1},
+        {"kind":"circle","id":"fixed","radius":3,"center":[10,10],"depth":3}
+    ]));
+    v["scenes"][0]["lens"] = json!({"travel":[20,0,0.5]});
+    let p = compile(v).unwrap();
+    let s = &p.movie.scenes[0];
+    let index = |id: &str| s.nodes.iter().position(|n| n.id == id).unwrap();
+    assert!(index("far") < index("near"));
+    for t in [0., 0.5, 1.] {
+        let poses = s.poses(t * 48000.).unwrap();
+        for (id, z) in [("near", 0.), ("far", 1.)] {
+            let pose = poses[index(id)];
+            let scale = 1. / (1. + z - 0.5 * t);
+            assert!((pose.scale - scale).abs() < 0.0001);
+            assert!((pose.joint[0] - (50. + (10. - 20. * t) * scale)).abs() < 0.0001);
+        }
+        assert_eq!(poses[index("fixed")].joint, [10., 10.]);
+    }
+}
+
+#[test]
+fn lens_bakes_share_padded_images_and_reopen_offline() {
+    let mut v = scene(
+        json!([{"kind":"image","asset":"dot","id":"orb","z":1,"size":[60,60],"cast":true,"count":2,"step":[20,0]}]),
+    );
+    v["art"] = json!([{"id":"dot","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='red'/></svg>"}]);
+    v["scenes"][0]["lens"] = json!({"focus":0,"aperture":8,"lighting":"moonlight"});
+    let p = compile(v).unwrap();
+    assert_eq!(p.assets.len(), 2);
+    assert!(p.source.contains("Parent: orb_2") && p.source.contains("Move orb__shade"));
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("lens.aiv");
+    std::fs::write(&file, p.encode().unwrap()).unwrap();
+    let q = open(&file).unwrap();
+    assert_eq!(q.assets, p.assets);
+    assert_eq!(red(&q, 0.5, 50, 50), red(&p, 0.5, 50, 50));
+}
+
+#[test]
+fn lens_rejects_unsafe_travel_and_conflicting_controls() {
+    let mut v = scene(json!([{"kind":"rect","size":[20,20],"z":-0.5}]));
+    assert!(compile(v.clone()).is_err());
+    for lens in [
+        json!({"travel":[0,0,0.4]}),
+        json!({"travel":[0,0]}),
+        json!({"focus":12}),
+        json!({"aperture":33}),
+        json!({"lighting":"unknown"}),
+    ] {
+        v["scenes"][0]["lens"] = lens;
+        assert!(compile(v.clone()).is_err());
+    }
+    v["scenes"][0]["lens"] = json!({});
+    assert!(compile(v.clone()).is_ok());
+    for (field, value) in [
+        ("cast", json!(true)),
+        ("fixed", json!(true)),
+        ("parallax", json!(1)),
+        ("z", json!(11)),
+    ] {
+        let mut bad = v.clone();
+        bad["scenes"][0]["layers"][0][field] = value;
+        assert!(compile(bad).is_err());
+    }
+    v["scenes"][0]["camera"] = json!({});
+    assert!(compile(v).is_err());
+}

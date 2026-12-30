@@ -1697,6 +1697,14 @@
         "tween": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "z": {
+          "type": "number",
+          "minimum": -0.75,
+          "maximum": 10
+        },
+        "cast": {
+          "type": "boolean"
         }
       },
       "oneOf": [
@@ -2412,6 +2420,48 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "z"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parallax": false,
+              "parent": false,
+              "fixed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cast"
+            ],
+            "properties": {
+              "cast": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "z"
+            ],
+            "properties": {
+              "kind": {
+                "const": "image"
+              },
+              "shadow": false,
+              "mask": false,
+              "clip": false,
+              "delay": false
+            }
+          }
         }
       ]
     },
@@ -2972,6 +3022,51 @@
               ]
             }
           }
+        },
+        "lens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "travel": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -8192,
+                  "maximum": 8192
+                },
+                {
+                  "type": "number",
+                  "minimum": -8192,
+                  "maximum": 8192
+                },
+                {
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                }
+              ]
+            },
+            "focus": {
+              "type": "number",
+              "minimum": -0.75,
+              "maximum": 10
+            },
+            "aperture": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 32
+            },
+            "lighting": {
+              "enum": [
+                "golden",
+                "moonlight",
+                "studio"
+              ]
+            }
+          }
         }
       },
       "dependentRequired": {
@@ -3021,7 +3116,17 @@
             ]
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "camera",
+              "lens"
+            ]
+          }
+        }
+      ]
     },
     "artwork": {
       "type": "object",
