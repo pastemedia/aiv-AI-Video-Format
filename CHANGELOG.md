@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.6
+
+Adds scene dialogue with captions and phoneme mouth shapes, timed head turns
+and full-body poses, object handoffs and camera tracking. Includes A star
+for Pip and a compact silent example. RC5 projects remain readable.
+
 ## 1.0.0-rc.5
 
 AI story now supports local voice clips, volume-driven mouth animation,

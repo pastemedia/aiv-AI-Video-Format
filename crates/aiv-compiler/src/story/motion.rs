@@ -42,6 +42,8 @@ pub(super) struct Reach {
 pub(super) struct Drive {
     pub clip: Option<(String, u64)>,
     pub mouth: Vec<Key>,
+    pub speech: Vec<direction::Mouth>,
+    pub grabs: [Vec<direction::Grab>; 2],
     pub gaze: Vec<Point>,
     pub arms: [Vec<Point>; 2],
     pub strides: usize,
@@ -84,7 +86,7 @@ fn path(l: &mut Layer, duration: u64) -> Result<()> {
     Ok(())
 }
 
-fn sample(l: &Layer, t: f64, default: Point) -> Point {
+pub(super) fn sample(l: &Layer, t: f64, default: Point) -> Point {
     let mut a = l.center.unwrap_or(default);
     let mut previous = 0.;
     for k in &l.keys {
@@ -104,7 +106,7 @@ fn sample(l: &Layer, t: f64, default: Point) -> Point {
 }
 
 // Both links point down at angle zero. Clamp to the reachable annulus.
-fn solve([x, y]: Point, sign: f64) -> Point {
+pub(super) fn solve([x, y]: Point, sign: f64) -> Point {
     let (a, b) = (60., 76.);
     let d = x.hypot(y).clamp(16., 136.);
     let elbow = -sign
@@ -261,6 +263,20 @@ pub(super) fn prepare(
         }
     }
     let mut bytes = 0;
+    let mut resolve_voice = |alias: &str, voices: &mut Assets| -> Result<()> {
+        name(Some(alias), "", 0)?;
+        ensure!(
+            !story.art.iter().any(|a| a.id == alias) && rig::asset(alias).is_none(),
+            "voice alias conflicts with artwork"
+        );
+        if !voices.contains_key(alias) {
+            let data = load(alias).with_context(|| format!("missing voice {alias}"))?;
+            bytes += data.len();
+            ensure!(bytes <= 64 * 1024 * 1024, "voice budget exceeded");
+            voices.insert(alias.to_owned(), data);
+        }
+        Ok(())
+    };
     let mut actors = 0;
     for (si, scene) in story.scenes.iter_mut().enumerate() {
         for l in &mut scene.layers {
@@ -284,6 +300,11 @@ pub(super) fn prepare(
             ensure!(len >= 16, "character needs at least 16 ms");
             path(l, len)?;
         }
+        direction::prepare(scene, size, |alias| {
+            resolve_voice(alias, voices)?;
+            direction::envelope(&voices[alias])
+        })
+        .with_context(|| format!("scenes[{si}]"))?;
         for i in 0..scene.layers.len() {
             let l = &scene.layers[i];
             if l.look_at.is_none() && l.reach.is_none() && l.voice.is_none() {
@@ -294,17 +315,7 @@ pub(super) fn prepare(
             let mut drive = tracking(l, scene, size.map(|v| v as f64 / 2.), start, len)
                 .with_context(|| format!("scenes[{si}].layers[{i}]"))?;
             if let Some(alias) = &l.voice {
-                name(Some(alias), "", 0)?;
-                ensure!(
-                    !story.art.iter().any(|a| a.id == *alias) && rig::asset(alias).is_none(),
-                    "voice alias conflicts with artwork"
-                );
-                if !voices.contains_key(alias) {
-                    let data = load(alias).with_context(|| format!("missing voice {alias}"))?;
-                    bytes += data.len();
-                    ensure!(bytes <= 64 * 1024 * 1024, "voice budget exceeded");
-                    voices.insert(alias.clone(), data);
-                }
+                resolve_voice(alias, voices)?;
                 voice(&mut drive, alias.clone(), len, &voices[alias])
                     .with_context(|| format!("voice {alias}"))?;
             }

@@ -62,6 +62,100 @@ the next expression to reopen the eyes after a blink. Talk is an open mouth
 pose without automatic lip sync. Use `"kind":"face"` alone on a custom head
 or name an artwork entry with `"expression":"asset:smile"` (160 × 80).
 
+## Direct a conversation
+
+Open **AI story → Dialogue demo → Preview → Apply storyboard**, then press Play.
+[A star for Pip](../examples/gift.json) embeds two local recordings when compiled.
+The [short version](../examples/quick-dialogue.json) works with text alone.
+Paste it directly into Studio or give it to a model as a starting point.
+
+```json
+{
+  "title":"A gift",
+  "scenes":[{
+    "duration":4,
+    "camera":{"follow":"speaker","offset":[0,-45],"zoom":1.15},
+    "layers":[
+      {"kind":"character","id":"a","center":[470,395],"head":"right"},
+      {"kind":"character","id":"b","center":[810,395],"head":"left",
+       "beats":[{"at":3,"pose":"cheer"}]},
+      {"kind":"star","id":"gift","center":[590,365],"size":[64,64],"color":"#FFDC64"}
+    ],
+    "dialogue":[
+      {"speaker":"a","text":"For you!","duration":2},
+      {"speaker":"b","text":"Wow!","duration":2,"phonemes":"W AW"}
+    ],
+    "interactions":[
+      {"actor":"a","hand":"right","object":"gift","at":0,"until":2,"to":[640,365]},
+      {"actor":"b","hand":"left","object":"gift","at":2,"until":4,"to":[710,328]}
+    ]
+  }]
+}
+```
+
+### Dialogue and mouth shapes
+
+Put up to 32 lines in each scene. Use a single character layer ID as
+`speaker`. Lines play consecutively. Set `at` in scene seconds to leave a
+gap. Each line must fit the scene and its speaker's visible span without
+overlap. Captions stay fixed on screen. Set `"captions":false` on the scene
+to hide them. Keep each caption short and on one line.
+
+Choose one timing method per line.
+
+- Use `duration` for silent dialogue, or omit it for a reading-time estimate.
+- Use `voice` with the alias of an attached 48 kHz PCM16 WAV for sound.
+  The recording determines duration. Use a separate file for each line.
+  Keep layer-level voice off for these speakers.
+
+Lines last 40 ms to 12 seconds. Each line supports up to 256 phonemes.
+AIV estimates English pronunciation from spelling. For control, supply
+space-separated ARPAbet in `phonemes`, for example `"M UW1 V"` for “move”.
+Stress digits are optional. The mouth closes for M, rounds for UW and
+brings teeth to lip for V. Other shapes include open, wide, tongue, teeth
+and partially open. Use SIL for a pause. The compiler distributes phonemes
+across active 40 ms audio windows and closes the mouth in quiet gaps.
+Timing is approximate. AIV does not transcribe or synthesize voices.
+Use built-in expressions so the eyes can move independently of the mouth.
+
+### Direction and framing
+
+Choose an initial `head` (left, front, right) and `pose` (stand, present,
+cheer, bow, crouch, sit). Add up to 64 `beats` in increasing seconds from
+the layer start. Each beat sets the pose or head direction to reach at
+that time. Repeat a value to hold it. Head turns move the neck and face
+in 2D. Poses control the torso, head, arms, legs and feet. Use a separate
+layer for walking or waving. A hand interaction takes priority over pose
+motion on the participating arm.
+
+For `camera.follow`, give a moving world-space root ID or use `speaker` for
+a 400 ms eased pan when the speaker changes. The first speaker is framed
+before dialogue begins. The last stays framed after dialogue ends.
+`offset` shifts the framing point in world pixels. Negative Y frames higher.
+Use zoom and rotation keys alongside tracking. Omit manual center values.
+The camera samples up to 128 intervals, so use short scenes for fast motion.
+
+### Pick up, carry, place and pass
+
+Add up to 32 scene interactions in time order. Put the prop after the
+actors in the layer list to paint it above their hands. Give it a center
+and no timing, parent, fixed placement, repetition or keys. Choose left
+or right as viewed on screen. The actor reaches for the prop at `at`,
+moves it to `to` and releases at `until`. Omit `to` to carry the prop
+with the actor. Chain a second actor at the release time to pass it.
+Leave at least 40 ms between uses of the same hand.
+
+Keep the actor unparented with constant scale, no rotation and no reach
+cue. Place the prop 16–136 pixels from the shoulder throughout the move
+at unit scale. Shoulders are 62 pixels left or right and 26 pixels above
+the chest. AIV rejects out-of-range moves. Tracks are baked into editable
+keyframes. Reapply the JSON after changing blocking or dialogue timing.
+
+```sh
+aiv story examples/gift.json --assets examples --out gift.aiv
+aiv play gift.aiv
+```
+
 ## Walk, watch, reach and speak
 
 In **AI story**, choose **Voice demo**, preview, apply and press Play.

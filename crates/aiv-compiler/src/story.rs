@@ -1,4 +1,5 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
+mod direction;
 mod motion;
 mod rig;
 use aiv_assets::Assets;
@@ -40,6 +41,13 @@ struct Scene {
     background: Option<String>,
     transition: Option<String>,
     camera: Option<rig::Camera>,
+    #[serde(default)]
+    dialogue: Vec<direction::Line>,
+    captions: Option<bool>,
+    #[serde(default)]
+    interactions: Vec<direction::Interaction>,
+    #[serde(skip)]
+    clips: Vec<(String, u64, u64)>,
     layers: Vec<Layer>,
 }
 #[derive(Clone, Default, Deserialize)]
@@ -54,6 +62,10 @@ struct Layer {
     component: Option<String>,
     expression: Option<String>,
     action: Option<String>,
+    pose: Option<direction::Pose>,
+    head: Option<direction::Head>,
+    #[serde(default)]
+    beats: Vec<direction::Beat>,
     character: Option<String>,
     voice: Option<String>,
     #[serde(rename = "walkPath")]
@@ -456,6 +468,9 @@ fn source(
                 "scenes[{index}] transition must be dissolve or wipe after the first scene"
             );
             writeln!(body, "  Transition: {tr} {}ms", duration.min(500))?;
+        }
+        for (alias, start, end) in &s.clips {
+            writeln!(body, "  Clip {alias} from {start}ms to {end}ms")?;
         }
         rig::emit(story, s, size, duration, &mut count, &mut body)
             .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;

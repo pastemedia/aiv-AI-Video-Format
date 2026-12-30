@@ -677,26 +677,44 @@ $("story").onclick = async () => {
     reply.value = await response.text();
     reply.oninput();
   });
-  button(row, "Voice demo", async () => {
-    const [story, audio] = await Promise.all([
-      fetch("stella.json"),
-      fetch("stella.wav"),
-    ]);
-    if (!story.ok || !audio.ok) return message("Example unavailable", true);
-    if (attachments.has("stella") && !attachments.get("stella").demo)
+  async function dialogueDemo(name, voices) {
+    const [story, ...audio] = await Promise.all(
+      [name + ".json", ...voices.map((id) => id + ".wav")].map((path) =>
+        fetch(path),
+      ),
+    );
+    if (!story.ok || audio.some((r) => !r.ok))
+      return message("Example unavailable", true);
+    const pending = new Map(attachments);
+    for (const [id, f] of pending) if (f.demo) pending.delete(id);
+    for (const [i, id] of voices.entries()) {
+      if (pending.has(id))
+        return message(
+          "Remove the " + id + " attachment before loading this demo.",
+          true,
+        );
+      const file = new File([await audio[i].blob()], id + ".wav", {
+        type: "audio/wav",
+      });
+      file.demo = true;
+      pending.set(id, file);
+    }
+    if (
+      pending.size > 32 ||
+      [...pending.values()].reduce((n, f) => n + f.size, 0) > 32 * 1024 * 1024
+    )
       return message(
-        "Remove the stella attachment before loading this demo.",
+        "Remove some attachments to make room for this demo.",
         true,
       );
-    const file = new File([await audio.blob()], "stella.wav", {
-      type: "audio/wav",
-    });
-    file.demo = true;
-    attachments.set("stella", file);
+    attachments.clear();
+    for (const [id, f] of pending) attachments.set(id, f);
     refreshFiles();
     reply.value = await story.text();
     reply.oninput();
-  });
+  }
+  button(row, "Voice demo", () => dialogueDemo("stella", ["stella"]));
+  button(row, "Dialogue demo", () => dialogueDemo("gift", ["gift", "thanks"]));
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();

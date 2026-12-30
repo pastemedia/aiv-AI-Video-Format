@@ -148,6 +148,7 @@ impl Project {
                 matches!(
                     version,
                     env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.5"
                         | "1.0.0-rc.4"
                         | "1.0.0-rc.3"
                         | "1.0.0-rc.2"
@@ -172,7 +173,11 @@ impl Project {
             ensure!(
                 matches!(
                     version,
-                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.4" | "1.0.0-rc.3" | "1.0.0-rc.2"
+                    env!("CARGO_PKG_VERSION")
+                        | "1.0.0-rc.5"
+                        | "1.0.0-rc.4"
+                        | "1.0.0-rc.3"
+                        | "1.0.0-rc.2"
                 ),
                 "unsupported legacy vector styles"
             );
@@ -182,7 +187,10 @@ impl Project {
             n.parent.is_some() || n.pivot.is_some() || matches!(n.shape, aiv_ir::Shape::Group {})
         }) {
             ensure!(
-                matches!(version, env!("CARGO_PKG_VERSION") | "1.0.0-rc.4"),
+                matches!(
+                    version,
+                    env!("CARGO_PKG_VERSION") | "1.0.0-rc.5" | "1.0.0-rc.4"
+                ),
                 "legacy version cannot use parenting"
             );
             features.push("hierarchy2d");
@@ -201,6 +209,7 @@ impl Project {
             matches!(
                 version,
                 env!("CARGO_PKG_VERSION")
+                    | "1.0.0-rc.5"
                     | "1.0.0-rc.4"
                     | "1.0.0-rc.3"
                     | "1.0.0-rc.2"
@@ -275,6 +284,7 @@ pub fn open(path: &Path) -> Result<Project> {
         matches!(
             version,
             env!("CARGO_PKG_VERSION")
+                | "1.0.0-rc.5"
                 | "1.0.0-rc.4"
                 | "1.0.0-rc.3"
                 | "1.0.0-rc.2"

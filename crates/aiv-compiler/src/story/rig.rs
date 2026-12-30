@@ -18,7 +18,11 @@ pub(super) struct Expression {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Camera {
-    center: Option<[f64; 2]>,
+    pub follow: Option<String>,
+    pub offset: Option<[f64; 2]>,
+    #[serde(skip)]
+    pub tracking: Vec<Key>,
+    pub center: Option<[f64; 2]>,
     zoom: Option<f64>,
     rotation: Option<f64>,
     #[serde(default)]
@@ -28,7 +32,7 @@ pub(super) struct Camera {
 #[serde(deny_unknown_fields)]
 struct CameraKey {
     at: f64,
-    center: Option<[f64; 2]>,
+    pub center: Option<[f64; 2]>,
     zoom: Option<f64>,
     rotation: Option<f64>,
     ease: Option<String>,
@@ -137,6 +141,20 @@ impl Writer<'_> {
                 );
             }
         }
+        if let Some((first, rest)) = c.tracking.split_first() {
+            ensure!(
+                c.center.is_none() && pan.keys.is_empty(),
+                "follow replaces camera center and center keys"
+            );
+            pan.center = first.center.map(neg);
+            pan.keys = rest
+                .iter()
+                .map(|k| Key {
+                    center: k.center.map(neg),
+                    ..k.clone()
+                })
+                .collect();
+        }
         self.write("cameraView", &view, 0)?;
         self.write("cameraPan", &pan, 0)
     }
@@ -223,6 +241,10 @@ impl Writer<'_> {
         ensure!(
             l.character.is_none() || l.kind == "character",
             "character definition requires kind character"
+        );
+        ensure!(
+            (l.pose.is_none() && l.head.is_none() && l.beats.is_empty()) || l.kind == "character",
+            "pose, head and beats require character"
         );
         if let Some((alias, len)) = &l.drive.clip {
             writeln!(

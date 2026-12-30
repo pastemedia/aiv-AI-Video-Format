@@ -1,0 +1,36 @@
+{
+  "title":"A star for Pip",
+  "art":[
+    {"id":"novaCoat","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 126'><rect x='1' width='128' height='126' rx='42' fill='#3A8C83'/><rect x='1' width='128' height='114' rx='42' fill='#66DBBA'/><circle cx='65' cy='65' r='36' fill='#163753'/><path d='M65 36 L72 56 L94 64 L72 71 L65 93 L58 71 L36 64 L58 56Z' fill='#FFDB75'/></svg>"}
+  ],
+  "characters":[{"id":"Stella","parts":{"body":"novaCoat"}}],
+  "scenes":[{
+    "duration":6,
+    "camera":{"follow":"speaker","offset":[0,-47],"zoom":1.23,"keys":[{"at":2.6,"zoom":1.13},{"at":5.9,"zoom":1.23}]},
+    "dialogue":[
+      {"at":0.25,"speaker":"stella","text":"Pip, I saved this star for you.","voice":"gift","phonemes":"P IH P AY S EY V D DH IH S S T AA R F AO R Y UW"},
+      {"at":2.95,"speaker":"pip","text":"For me? Wow. Thank you, Stella!","voice":"thanks","phonemes":"F AO R M IY W AW TH AE NG K Y UW S T EH L AH"}
+    ],
+    "interactions":[
+      {"actor":"stella","object":"star","hand":"right","at":0,"until":2.8,"to":[640,370]},
+      {"actor":"pip","object":"star","hand":"left","at":2.8,"until":6,"to":[706,320]}
+    ],
+    "layers":[
+      {"kind":"rect","size":[2350,1400],"color":"#100D39","gradient":"#B4557F"},
+      {"kind":"circle","center":[1010,159],"radius":67,"color":"#FFE9AE","gradient":"#FF946B"},
+      {"kind":"star","size":[10,10],"center":[-30,185],"step":[83,-9],"count":18,"color":"#FFE0BE"},
+      {"kind":"circle","radius":2,"center":[30,85],"step":[53,8],"count":25,"color":"#FFE7D8"},
+      {"kind":"ellipse","size":[1380,590],"center":[90,659],"color":"#5E427D"},
+      {"kind":"ellipse","size":[1440,530],"center":[1130,682],"color":"#3E315C"},
+      {"kind":"ellipse","size":[2350,670],"center":[640,816],"color":"#26284F","gradient":"#131B37"},
+      {"kind":"ellipse","size":[221,30],"center":[470,529],"color":"#151938","count":2,"step":[340,0]},
+      {"kind":"character","id":"stella","character":"Stella","center":[470,395],"lookAt":"pip","head":"front","pose":"stand",
+       "beats":[{"at":0.6,"head":"right"},{"at":1.6,"pose":"present"},{"at":3.5,"pose":"stand"},{"at":5.5,"head":"front"}],
+       "expressions":[{"at":2.7,"name":"blink"},{"at":2.86,"name":"happy"}]},
+      {"kind":"character","id":"pip","center":[810,395],"lookAt":"star","head":"left","pose":"stand",
+       "beats":[{"at":3,"head":"front"},{"at":4,"pose":"cheer"},{"at":5.3,"head":"left","pose":"stand"}],
+       "expressions":[{"at":2.3,"name":"surprised"},{"at":3.8,"name":"happy"}]},
+      {"kind":"star","id":"star","size":[74,74],"color":"#FFFFBC","gradient":"#FFAC39","center":[580,315]}
+    ]
+  }]
+}

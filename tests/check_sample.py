@@ -23,7 +23,8 @@ story = sample.name == "solar.aiv"
 flight = sample.name == "flight.aiv"
 hello = sample.name == "hello.aiv"
 stella = sample.name == "stella.aiv"
-if video or story or flight or hello or stella:
+gift = sample.name == "gift.aiv"
+if video or story or flight or hello or stella or gift:
     source = sample.with_suffix(".txt")
 
 
@@ -65,6 +66,15 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
+if gift:
+    schema("story", json.loads((root / "examples/quick-dialogue.json").read_bytes()))
+    schema("story", json.loads((root / "examples/gift.json").read_bytes()))
+    scene = ir["movie"]["scenes"][0]
+    assert [c["asset"] for c in scene["audio"]] == ["gift", "thanks"]
+    for alias in ("gift", "thanks"):
+        voice = manifest["assets"][alias]
+        assert b"".join(chunks[c] for c in voice["chunks"]) == (root / f"examples/{alias}.wav").read_bytes()
+    assert "AivBot_round" in manifest["assets"]
 if stella:
     schema("story", json.loads((root / "examples/stella.json").read_bytes()))
     scene = ir["movie"]["scenes"][0]
@@ -90,7 +100,7 @@ if flight:
         descriptor = manifest["assets"][art["id"]]
         assert descriptor["mime"] == "image/svg+xml"
         assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
-if not sync and not orbit and not video and not story and not flight and not hello and not stella:
+if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -120,6 +130,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story and not flight and not hello and not stella:
+elif not story and not flight and not hello and not stella and not gift:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

@@ -62,6 +62,34 @@ fn face(name: &str) -> Option<String> {
 }
 pub(in crate::story) fn asset(alias: &str) -> Option<String> {
     let (size, body) = match alias.strip_prefix("AivBot_")? {
+        "open" => (
+            "36 24",
+            "<ellipse cx='18' cy='12' rx='12' ry='10' fill='#081932' stroke='#86FFE2' stroke-width='3'/><ellipse cx='18' cy='17' rx='7' ry='3' fill='#FF9285'/>",
+        ),
+        "round" => (
+            "36 24",
+            "<ellipse cx='18' cy='12' rx='7' ry='9' fill='#081932' stroke='#86FFE2' stroke-width='4'/>",
+        ),
+        "wide" => (
+            "36 24",
+            "<path d='M2 7H34Q18 30 2 7Z' fill='#081932' stroke='#86FFE2' stroke-width='3'/>",
+        ),
+        "teeth" => (
+            "36 24",
+            "<rect x='3' y='7' width='30' height='10' rx='5' fill='#F8FFFF'/><path d='M4 12H32' stroke='#40778C' stroke-width='2'/>",
+        ),
+        "bite" => (
+            "36 24",
+            "<path d='M5 6H31L27 13H9Z' fill='white'/><path d='M6 16Q18 19 30 16' stroke='#86FFE2' fill='none' stroke-width='4'/>",
+        ),
+        "tongue" => (
+            "36 24",
+            "<ellipse cx='18' cy='12' rx='13' ry='7' fill='#081932' stroke='#86FFE2' stroke-width='3'/><ellipse cx='18' cy='15' rx='6' ry='5' fill='#FF9285'/>",
+        ),
+        "mid" => (
+            "36 24",
+            "<ellipse cx='18' cy='12' rx='12' ry='5' fill='#081932' stroke='#86FFE2' stroke-width='3'/>",
+        ),
         "speech" => (
             "32 22",
             r#"<ellipse cx='16' cy='11' rx='15' ry='10' fill='#86FFE2'/><ellipse cx='16' cy='9' rx='11' ry='6' fill='#152841'/>"#,
@@ -118,7 +146,7 @@ pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
     let mut previous = l.expression.as_deref().unwrap_or("happy");
     let mut start = 0;
     let mut result = vec![];
-    let speaking = !l.drive.mouth.is_empty();
+    let speaking = !l.drive.mouth.is_empty() || !l.drive.speech.is_empty();
     let tracking = !l.drive.gaze.is_empty();
     if tracking || speaking {
         let mut eyes = group();
@@ -146,6 +174,24 @@ pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             color: Some("#86FFE2".into()),
             ..Default::default()
         });
+        for (i, m) in l.drive.speech.iter().enumerate() {
+            if m.shape == "closed" {
+                continue;
+            }
+            let mut shape = part(
+                &format!("sound{}", i + 1),
+                None,
+                m.shape,
+                [0., 19.],
+                [36., 24.],
+                0.,
+            );
+            shape.start = Some(seconds(m.start));
+            shape.end = Some(seconds(m.end));
+            result.push(shape);
+        }
+    }
+    if !l.drive.mouth.is_empty() {
         let mut mouth = part("mouth", None, "speech", [0., 19.], [32., 22.], 0.);
         mouth.scale = Some(0.22);
         mouth.keys = l.drive.mouth.clone();
@@ -326,6 +372,7 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
     }
     let mut face_drive = motion::Drive {
         mouth: l.drive.mouth.clone(),
+        speech: l.drive.speech.clone(),
         ..Default::default()
     };
     // Convert the target to head space so a nod or tilt doesn't steer the gaze.
@@ -364,5 +411,6 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             ..Default::default()
         },
     ]);
+    direction::direct(l, &mut parts, duration)?;
     Ok(parts)
 }

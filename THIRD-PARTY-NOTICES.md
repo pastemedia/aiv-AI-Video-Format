@@ -132,3 +132,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 The Stella example uses original dialogue synthesized offline with FFmpeg's
 Flite filter and the CMU US SLT voice. The sample includes rendered speech.
 No voice model or speech synthesizer is distributed with Studio.
+
+A star for Pip uses original dialogue rendered with FFmpeg's Flite filter
+and the CMU US SLT and RMS voices. The two example WAV files contain
+synthesized speech. The speech engines and voice models are not bundled.

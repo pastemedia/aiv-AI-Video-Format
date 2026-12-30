@@ -393,6 +393,70 @@
           "items": {
             "$ref": "#/$defs/point"
           }
+        },
+        "pose": {
+          "enum": [
+            "stand",
+            "present",
+            "cheer",
+            "bow",
+            "crouch",
+            "sit"
+          ]
+        },
+        "head": {
+          "enum": [
+            "front",
+            "left",
+            "right"
+          ]
+        },
+        "beats": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "head": {
+                "enum": [
+                  "front",
+                  "left",
+                  "right"
+                ]
+              },
+              "pose": {
+                "enum": [
+                  "stand",
+                  "present",
+                  "cheer",
+                  "bow",
+                  "crouch",
+                  "sit"
+                ]
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "pose"
+                ]
+              },
+              {
+                "required": [
+                  "head"
+                ]
+              }
+            ]
+          }
         }
       },
       "oneOf": [
@@ -415,7 +479,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           },
           "required": [
             "radius"
@@ -439,7 +506,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           },
           "required": [
             "text"
@@ -470,7 +540,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           },
           "required": [
             "size"
@@ -498,7 +571,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           }
         },
         {
@@ -522,7 +598,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           }
         },
         {
@@ -545,7 +624,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           },
           "required": [
             "component"
@@ -586,7 +668,10 @@
             "voice": false,
             "lookAt": false,
             "reach": false,
-            "walkPath": false
+            "walkPath": false,
+            "head": false,
+            "pose": false,
+            "beats": false
           }
         }
       ],
@@ -687,7 +772,119 @@
                 "$ref": "#/$defs/cameraKey"
               },
               "maxItems": 128
+            },
+            "follow": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "offset": {
+              "$ref": "#/$defs/point"
             }
+          },
+          "dependentRequired": {
+            "offset": [
+              "follow"
+            ]
+          },
+          "not": {
+            "required": [
+              "follow",
+              "center"
+            ]
+          }
+        },
+        "dialogue": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "speaker": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "voice": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "phonemes": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0.04,
+                "maximum": 12
+              }
+            },
+            "required": [
+              "speaker",
+              "text"
+            ],
+            "not": {
+              "required": [
+                "voice",
+                "duration"
+              ]
+            }
+          }
+        },
+        "captions": {
+          "type": "boolean"
+        },
+        "interactions": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "object": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "hand": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "until": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "to": {
+                "$ref": "#/$defs/point"
+              }
+            },
+            "required": [
+              "actor",
+              "object",
+              "hand",
+              "at",
+              "until"
+            ]
           }
         }
       }

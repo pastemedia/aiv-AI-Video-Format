@@ -155,3 +155,12 @@ For your own clip, attach a 48 kHz PCM16 WAV with **Add images or WAV**.
 Use its displayed alias in voice. See the [character guide](ai.md#walk-watch-reach-and-speak)
 for path, eye, hand and artwork controls. Save the WAV beside your JSON
 for revisions. The saved AIV embeds the audio and generated tracks.
+
+## Stage a conversation
+
+Choose **AI story → Dialogue demo** to load both speakers and recordings.
+Preview checks the script and shows the first scene midpoint. Apply the
+storyboard and play to hear the dialogue. The source contains WAV clips,
+caption layers, mouth shapes, hand keyframes and camera tracks. Save AIV
+for offline playback. Keep the JSON and WAVs together for later changes.
+See [Direct a conversation](ai.md#direct-a-conversation) for the timing rules.

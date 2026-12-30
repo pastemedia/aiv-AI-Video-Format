@@ -1,0 +1,1693 @@
+AIV 1.0
+Title: "A star for Pip"
+Size: 1280x720
+FPS: 30
+Duration: 6000ms
+Scene scene1 from 0ms to 6000ms
+  Background: #101B30
+  Clip gift from 250ms to 2635ms
+  Clip thanks from 2950ms to 5595ms
+  Object cameraView group
+    Center: 640,360
+    Scale: 1.23
+  End
+  Scale cameraView from 1.23 to 1.13 from 0ms to 2600ms ease smooth
+  Scale cameraView from 1.13 to 1.23 from 2600ms to 5900ms ease smooth
+  Object cameraPan group
+    Center: -470,-348
+    Parent: cameraView
+  End
+  Move cameraPan from -470,-348 to -470,-348 from 0ms to 50ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 50ms to 100ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 100ms to 150ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 150ms to 200ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 200ms to 250ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 250ms to 300ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 300ms to 350ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 350ms to 400ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 400ms to 450ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 450ms to 500ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 500ms to 550ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 550ms to 600ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 600ms to 650ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 650ms to 700ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 700ms to 750ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 750ms to 800ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 800ms to 850ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 850ms to 900ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 900ms to 950ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 950ms to 1000ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1000ms to 1050ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1050ms to 1100ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1100ms to 1150ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1150ms to 1200ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1200ms to 1250ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1250ms to 1300ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1300ms to 1350ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1350ms to 1400ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1400ms to 1450ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1450ms to 1500ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1500ms to 1550ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1550ms to 1600ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1600ms to 1650ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1650ms to 1700ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1700ms to 1750ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1750ms to 1800ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1800ms to 1850ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1850ms to 1900ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1900ms to 1950ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 1950ms to 2000ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2000ms to 2050ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2050ms to 2100ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2100ms to 2150ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2150ms to 2200ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2200ms to 2250ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2250ms to 2300ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2300ms to 2350ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2350ms to 2400ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2400ms to 2450ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2450ms to 2500ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2500ms to 2550ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2550ms to 2600ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2600ms to 2650ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2650ms to 2700ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2700ms to 2750ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2750ms to 2800ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2800ms to 2850ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2850ms to 2900ms ease linear
+  Move cameraPan from -470,-348 to -470,-348 from 2900ms to 2950ms ease linear
+  Move cameraPan from -470,-348 to -484.609375,-348 from 2950ms to 3000ms ease linear
+  Move cameraPan from -484.609375,-348 to -523.125,-348 from 3000ms to 3050ms ease linear
+  Move cameraPan from -523.125,-348 to -577.578125,-348 from 3050ms to 3100ms ease linear
+  Move cameraPan from -577.578125,-348 to -640,-348 from 3100ms to 3150ms ease linear
+  Move cameraPan from -640,-348 to -702.421875,-348 from 3150ms to 3200ms ease linear
+  Move cameraPan from -702.421875,-348 to -756.875,-348 from 3200ms to 3250ms ease linear
+  Move cameraPan from -756.875,-348 to -795.390625,-348 from 3250ms to 3300ms ease linear
+  Move cameraPan from -795.390625,-348 to -810,-348 from 3300ms to 3350ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3350ms to 3400ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3400ms to 3450ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3450ms to 3500ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3500ms to 3550ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3550ms to 3600ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3600ms to 3650ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3650ms to 3700ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3700ms to 3750ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3750ms to 3800ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3800ms to 3850ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3850ms to 3900ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3900ms to 3950ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 3950ms to 4000ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4000ms to 4050ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4050ms to 4100ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4100ms to 4150ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4150ms to 4200ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4200ms to 4250ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4250ms to 4300ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4300ms to 4350ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4350ms to 4400ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4400ms to 4450ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4450ms to 4500ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4500ms to 4550ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4550ms to 4600ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4600ms to 4650ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4650ms to 4700ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4700ms to 4750ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4750ms to 4800ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4800ms to 4850ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4850ms to 4900ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4900ms to 4950ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 4950ms to 5000ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5000ms to 5050ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5050ms to 5100ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5100ms to 5150ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5150ms to 5200ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5200ms to 5250ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5250ms to 5300ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5300ms to 5350ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5350ms to 5400ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5400ms to 5450ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5450ms to 5500ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5500ms to 5550ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5550ms to 5600ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5600ms to 5650ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5650ms to 5700ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5700ms to 5750ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5750ms to 5800ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5800ms to 5850ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5850ms to 5900ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5900ms to 5950ms ease linear
+  Move cameraPan from -810,-348 to -810,-348 from 5950ms to 6000ms ease linear
+  Object layer1 rect
+    Center: 640,360
+    Parent: cameraPan
+    Size: 2350,1400
+    Color: #100D39
+    Gradient: #B4557F
+  End
+  Object layer2 circle
+    Center: 1010,159
+    Parent: cameraPan
+    Radius: 67px
+    Color: #FFE9AE
+    Gradient: #FF946B
+  End
+  Object layer3 rect
+    Center: -30,185
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_2 rect
+    Center: 53,176
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_3 rect
+    Center: 136,167
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_4 rect
+    Center: 219,158
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_5 rect
+    Center: 302,149
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_6 rect
+    Center: 385,140
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_7 rect
+    Center: 468,131
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_8 rect
+    Center: 551,122
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_9 rect
+    Center: 634,113
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_10 rect
+    Center: 717,104
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_11 rect
+    Center: 800,95
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_12 rect
+    Center: 883,86
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_13 rect
+    Center: 966,77
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_14 rect
+    Center: 1049,68
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_15 rect
+    Center: 1132,59
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_16 rect
+    Center: 1215,50
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_17 rect
+    Center: 1298,41
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer3_18 rect
+    Center: 1381,32
+    Parent: cameraPan
+    Size: 10,10
+    Form: star
+    Color: #FFE0BE
+  End
+  Object layer4 circle
+    Center: 30,85
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_2 circle
+    Center: 83,93
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_3 circle
+    Center: 136,101
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_4 circle
+    Center: 189,109
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_5 circle
+    Center: 242,117
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_6 circle
+    Center: 295,125
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_7 circle
+    Center: 348,133
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_8 circle
+    Center: 401,141
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_9 circle
+    Center: 454,149
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_10 circle
+    Center: 507,157
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_11 circle
+    Center: 560,165
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_12 circle
+    Center: 613,173
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_13 circle
+    Center: 666,181
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_14 circle
+    Center: 719,189
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_15 circle
+    Center: 772,197
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_16 circle
+    Center: 825,205
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_17 circle
+    Center: 878,213
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_18 circle
+    Center: 931,221
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_19 circle
+    Center: 984,229
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_20 circle
+    Center: 1037,237
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_21 circle
+    Center: 1090,245
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_22 circle
+    Center: 1143,253
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_23 circle
+    Center: 1196,261
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_24 circle
+    Center: 1249,269
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer4_25 circle
+    Center: 1302,277
+    Parent: cameraPan
+    Radius: 2px
+    Color: #FFE7D8
+  End
+  Object layer5 rect
+    Center: 90,659
+    Parent: cameraPan
+    Size: 1380,590
+    Form: ellipse
+    Color: #5E427D
+  End
+  Object layer6 rect
+    Center: 1130,682
+    Parent: cameraPan
+    Size: 1440,530
+    Form: ellipse
+    Color: #3E315C
+  End
+  Object layer7 rect
+    Center: 640,816
+    Parent: cameraPan
+    Size: 2350,670
+    Form: ellipse
+    Color: #26284F
+    Gradient: #131B37
+  End
+  Object layer8 rect
+    Center: 470,529
+    Parent: cameraPan
+    Size: 221,30
+    Form: ellipse
+    Color: #151938
+  End
+  Object layer8_2 rect
+    Center: 810,529
+    Parent: cameraPan
+    Size: 221,30
+    Form: ellipse
+    Color: #151938
+  End
+  Object stella group
+    Center: 470,395
+    Parent: cameraPan
+  End
+  Object stella__leftArm image
+    Center: -62,-26
+    Parent: stella
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 20
+  End
+  Move stella__leftArm from -62,-26 to -62,-26 from 0ms to 1600ms ease smooth
+  Rotate stella__leftArm from 20 to 32 from 0ms to 1600ms ease smooth
+  Move stella__leftArm from -62,-26 to -62,-26 from 1600ms to 3500ms ease smooth
+  Rotate stella__leftArm from 32 to 20 from 1600ms to 3500ms ease smooth
+  Object stella__leftForearm image
+    Center: 0,60
+    Parent: stella__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -12
+  End
+  Move stella__leftForearm from 0,60 to 0,60 from 0ms to 1600ms ease smooth
+  Rotate stella__leftForearm from -12 to 65 from 0ms to 1600ms ease smooth
+  Move stella__leftForearm from 0,60 to 0,60 from 1600ms to 3500ms ease smooth
+  Rotate stella__leftForearm from 65 to -12 from 1600ms to 3500ms ease smooth
+  Object stella__leftHand image
+    Center: 0,76
+    Parent: stella__leftForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object stella__leftLeg image
+    Center: -33,49
+    Parent: stella
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -0
+  End
+  Move stella__leftLeg from -33,49 to -33,49 from 0ms to 1600ms ease smooth
+  Rotate stella__leftLeg from -0 to 12 from 0ms to 1600ms ease smooth
+  Move stella__leftLeg from -33,49 to -33,49 from 1600ms to 3500ms ease smooth
+  Rotate stella__leftLeg from 12 to -0 from 1600ms to 3500ms ease smooth
+  Object stella__leftFoot image
+    Center: -6,69
+    Parent: stella__leftLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Move stella__leftFoot from -6,69 to -6,69 from 0ms to 1600ms ease smooth
+  Rotate stella__leftFoot from 0 to -12 from 0ms to 1600ms ease smooth
+  Move stella__leftFoot from -6,69 to -6,69 from 1600ms to 3500ms ease smooth
+  Rotate stella__leftFoot from -12 to 0 from 1600ms to 3500ms ease smooth
+  Object stella__rightArm image
+    Center: 62,-26
+    Parent: stella
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -68.9209389301192
+  End
+  Rotate stella__rightArm from -68.9209389301192 to -68.83791643999234 from 0ms to 58ms ease linear
+  Rotate stella__rightArm from -68.83791643999234 to -68.58853733736444 from 58ms to 117ms ease linear
+  Rotate stella__rightArm from -68.58853733736444 to -68.19009196631274 from 117ms to 175ms ease linear
+  Rotate stella__rightArm from -68.19009196631274 to -67.64944383325748 from 175ms to 233ms ease linear
+  Rotate stella__rightArm from -67.64944383325748 to -66.96456234149564 from 233ms to 292ms ease linear
+  Rotate stella__rightArm from -66.96456234149564 to -66.1703251994507 from 292ms to 350ms ease linear
+  Rotate stella__rightArm from -66.1703251994507 to -65.26849895156259 from 350ms to 408ms ease linear
+  Rotate stella__rightArm from -65.26849895156259 to -64.25412217087899 from 408ms to 467ms ease linear
+  Rotate stella__rightArm from -64.25412217087899 to -63.17535781696277 from 467ms to 525ms ease linear
+  Rotate stella__rightArm from -63.17535781696277 to -62.02987458316018 from 525ms to 583ms ease linear
+  Rotate stella__rightArm from -62.02987458316018 to -60.81110360560832 from 583ms to 642ms ease linear
+  Rotate stella__rightArm from -60.81110360560832 to -59.57523886645084 from 642ms to 700ms ease linear
+  Rotate stella__rightArm from -59.57523886645084 to -58.31673136770114 from 700ms to 758ms ease linear
+  Rotate stella__rightArm from -58.31673136770114 to -57.02828926472816 from 758ms to 817ms ease linear
+  Rotate stella__rightArm from -57.02828926472816 to -55.76794139798701 from 817ms to 875ms ease linear
+  Rotate stella__rightArm from -55.76794139798701 to -54.52742171163951 from 875ms to 933ms ease linear
+  Rotate stella__rightArm from -54.52742171163951 to -53.29899337263784 from 933ms to 992ms ease linear
+  Rotate stella__rightArm from -53.29899337263784 to -52.13618504855751 from 992ms to 1050ms ease linear
+  Rotate stella__rightArm from -52.13618504855751 to -51.02838993984146 from 1050ms to 1108ms ease linear
+  Rotate stella__rightArm from -51.02838993984146 to -49.96744502965753 from 1108ms to 1167ms ease linear
+  Rotate stella__rightArm from -49.96744502965753 to -48.997222496986055 from 1167ms to 1225ms ease linear
+  Rotate stella__rightArm from -48.997222496986055 to -48.10547764969754 from 1225ms to 1283ms ease linear
+  Rotate stella__rightArm from -48.10547764969754 to -47.283858582005 from 1283ms to 1342ms ease linear
+  Rotate stella__rightArm from -47.283858582005 to -46.56362530377274 from 1342ms to 1400ms ease linear
+  Rotate stella__rightArm from -46.56362530377274 to -45.93206051494367 from 1400ms to 1458ms ease linear
+  Rotate stella__rightArm from -45.93206051494367 to -45.38120156836972 from 1458ms to 1517ms ease linear
+  Rotate stella__rightArm from -45.38120156836972 to -44.929069489418296 from 1517ms to 1575ms ease linear
+  Rotate stella__rightArm from -44.929069489418296 to -44.56377078427846 from 1575ms to 1633ms ease linear
+  Rotate stella__rightArm from -44.56377078427846 to -44.27835699477823 from 1633ms to 1692ms ease linear
+  Rotate stella__rightArm from -44.27835699477823 to -44.07870465962264 from 1692ms to 1750ms ease linear
+  Rotate stella__rightArm from -44.07870465962264 to -43.95468806741294 from 1750ms to 1808ms ease linear
+  Rotate stella__rightArm from -43.95468806741294 to -43.900659531532405 from 1808ms to 1867ms ease linear
+  Rotate stella__rightArm from -43.900659531532405 to -43.91240495845574 from 1867ms to 1925ms ease linear
+  Rotate stella__rightArm from -43.91240495845574 to -43.98187663452733 from 1925ms to 1983ms ease linear
+  Rotate stella__rightArm from -43.98187663452733 to -44.104489389593915 from 1983ms to 2042ms ease linear
+  Rotate stella__rightArm from -44.104489389593915 to -44.26845949866841 from 2042ms to 2100ms ease linear
+  Rotate stella__rightArm from -44.26845949866841 to -44.46752383831177 from 2100ms to 2158ms ease linear
+  Rotate stella__rightArm from -44.46752383831177 to -44.69748757691595 from 2158ms to 2217ms ease linear
+  Rotate stella__rightArm from -44.69748757691595 to -44.94186882776236 from 2217ms to 2275ms ease linear
+  Rotate stella__rightArm from -44.94186882776236 to -45.195582402526696 from 2275ms to 2333ms ease linear
+  Rotate stella__rightArm from -45.195582402526696 to -45.45406528576394 from 2333ms to 2392ms ease linear
+  Rotate stella__rightArm from -45.45406528576394 to -45.6995280059831 from 2392ms to 2450ms ease linear
+  Rotate stella__rightArm from -45.6995280059831 to -45.927618968825705 from 2450ms to 2508ms ease linear
+  Rotate stella__rightArm from -45.927618968825705 to -46.13311638147325 from 2508ms to 2567ms ease linear
+  Rotate stella__rightArm from -46.13311638147325 to -46.30103977443741 from 2567ms to 2625ms ease linear
+  Rotate stella__rightArm from -46.30103977443741 to -46.42799613837319 from 2625ms to 2683ms ease linear
+  Rotate stella__rightArm from -46.42799613837319 to -46.50883296060881 from 2683ms to 2742ms ease linear
+  Rotate stella__rightArm from -46.50883296060881 to -46.535979815116846 from 2742ms to 2800ms ease linear
+  Rotate stella__rightArm from -46.535979815116846 to -20 from 2800ms to 3050ms ease smooth
+  Object stella__rightForearm image
+    Center: 0,60
+    Parent: stella__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -117.11009543451391
+  End
+  Rotate stella__rightForearm from -117.11009543451391 to -117.1116328437398 from 0ms to 58ms ease linear
+  Rotate stella__rightForearm from -117.1116328437398 to -117.11535231298838 from 58ms to 117ms ease linear
+  Rotate stella__rightForearm from -117.11535231298838 to -117.11846578296135 from 117ms to 175ms ease linear
+  Rotate stella__rightForearm from -117.11846578296135 to -117.11702104511899 from 175ms to 233ms ease linear
+  Rotate stella__rightForearm from -117.11702104511899 to -117.10556959662141 from 233ms to 292ms ease linear
+  Rotate stella__rightForearm from -117.10556959662141 to -117.07835754184104 from 292ms to 350ms ease linear
+  Rotate stella__rightForearm from -117.07835754184104 to -117.0285375360249 from 350ms to 408ms ease linear
+  Rotate stella__rightForearm from -117.0285375360249 to -116.94719529117602 from 408ms to 467ms ease linear
+  Rotate stella__rightForearm from -116.94719529117602 to -116.82946692416735 from 467ms to 525ms ease linear
+  Rotate stella__rightForearm from -116.82946692416735 to -116.66666367371914 from 525ms to 583ms ease linear
+  Rotate stella__rightForearm from -116.66666367371914 to -116.44709643356904 from 583ms to 642ms ease linear
+  Rotate stella__rightForearm from -116.44709643356904 to -116.17093532427545 from 642ms to 700ms ease linear
+  Rotate stella__rightForearm from -116.17093532427545 to -115.82824018758551 from 700ms to 758ms ease linear
+  Rotate stella__rightForearm from -115.82824018758551 to -115.40511651373406 from 758ms to 817ms ease linear
+  Rotate stella__rightForearm from -115.40511651373406 to -114.91053899568065 from 817ms to 875ms ease linear
+  Rotate stella__rightForearm from -114.91053899568065 to -114.33357691163697 from 875ms to 933ms ease linear
+  Rotate stella__rightForearm from -114.33357691163697 to -113.65860797799075 from 933ms to 992ms ease linear
+  Rotate stella__rightForearm from -113.65860797799075 to -112.90610151460433 from 992ms to 1050ms ease linear
+  Rotate stella__rightForearm from -112.90610151460433 to -112.06408003080968 from 1050ms to 1108ms ease linear
+  Rotate stella__rightForearm from -112.06408003080968 to -111.11550766841728 from 1108ms to 1167ms ease linear
+  Rotate stella__rightForearm from -111.11550766841728 to -110.0934626543638 from 1167ms to 1225ms ease linear
+  Rotate stella__rightForearm from -110.0934626543638 to -108.98462164270795 from 1225ms to 1283ms ease linear
+  Rotate stella__rightForearm from -108.98462164270795 to -107.77071207765671 from 1283ms to 1342ms ease linear
+  Rotate stella__rightForearm from -107.77071207765671 to -106.49692083327498 from 1342ms to 1400ms ease linear
+  Rotate stella__rightForearm from -106.49692083327498 to -105.14828437740051 from 1400ms to 1458ms ease linear
+  Rotate stella__rightForearm from -105.14828437740051 to -103.70554315596023 from 1458ms to 1517ms ease linear
+  Rotate stella__rightForearm from -103.70554315596023 to -102.224255616927 from 1517ms to 1575ms ease linear
+  Rotate stella__rightForearm from -102.224255616927 to -100.68785928988017 from 1575ms to 1633ms ease linear
+  Rotate stella__rightForearm from -100.68785928988017 to -99.07671363942343 from 1633ms to 1692ms ease linear
+  Rotate stella__rightForearm from -99.07671363942343 to -97.45426927709637 from 1692ms to 1750ms ease linear
+  Rotate stella__rightForearm from -97.45426927709637 to -95.80297749304314 from 1750ms to 1808ms ease linear
+  Rotate stella__rightForearm from -95.80297749304314 to -94.10397236098932 from 1808ms to 1867ms ease linear
+  Rotate stella__rightForearm from -94.10397236098932 to -92.4256941284837 from 1867ms to 1925ms ease linear
+  Rotate stella__rightForearm from -92.4256941284837 to -90.75083855248289 from 1925ms to 1983ms ease linear
+  Rotate stella__rightForearm from -90.75083855248289 to -89.06303946065518 from 1983ms to 2042ms ease linear
+  Rotate stella__rightForearm from -89.06303946065518 to -87.43241756019391 from 2042ms to 2100ms ease linear
+  Rotate stella__rightForearm from -87.43241756019391 to -85.84361197457253 from 2100ms to 2158ms ease linear
+  Rotate stella__rightForearm from -85.84361197457253 to -84.28486173317592 from 2158ms to 2217ms ease linear
+  Rotate stella__rightForearm from -84.28486173317592 to -82.82396064338522 from 2217ms to 2275ms ease linear
+  Rotate stella__rightForearm from -82.82396064338522 to -81.44929553948045 from 2275ms to 2333ms ease linear
+  Rotate stella__rightForearm from -81.44929553948045 to -80.15573056995433 from 2333ms to 2392ms ease linear
+  Rotate stella__rightForearm from -80.15573056995433 to -79.0035057399253 from 2392ms to 2450ms ease linear
+  Rotate stella__rightForearm from -79.0035057399253 to -77.98606659728348 from 2450ms to 2508ms ease linear
+  Rotate stella__rightForearm from -77.98606659728348 to -77.10607190585196 from 2508ms to 2567ms ease linear
+  Rotate stella__rightForearm from -77.10607190585196 to -76.40932514456155 from 2567ms to 2625ms ease linear
+  Rotate stella__rightForearm from -76.40932514456155 to -75.89450958554252 from 2625ms to 2683ms ease linear
+  Rotate stella__rightForearm from -75.89450958554252 to -75.57167325306389 from 2683ms to 2742ms ease linear
+  Rotate stella__rightForearm from -75.57167325306389 to -75.4640839077293 from 2742ms to 2800ms ease linear
+  Rotate stella__rightForearm from -75.4640839077293 to 12 from 2800ms to 3050ms ease smooth
+  Object stella__rightHand image
+    Center: 0,76
+    Parent: stella__rightForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object stella__rightLeg image
+    Center: 33,49
+    Parent: stella
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Move stella__rightLeg from 33,49 to 33,49 from 0ms to 1600ms ease smooth
+  Rotate stella__rightLeg from 0 to -12 from 0ms to 1600ms ease smooth
+  Move stella__rightLeg from 33,49 to 33,49 from 1600ms to 3500ms ease smooth
+  Rotate stella__rightLeg from -12 to 0 from 1600ms to 3500ms ease smooth
+  Object stella__rightFoot image
+    Center: 6,69
+    Parent: stella__rightLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+    Rotation: -0
+  End
+  Move stella__rightFoot from 6,69 to 6,69 from 0ms to 1600ms ease smooth
+  Rotate stella__rightFoot from -0 to 12 from 0ms to 1600ms ease smooth
+  Move stella__rightFoot from 6,69 to 6,69 from 1600ms to 3500ms ease smooth
+  Rotate stella__rightFoot from 12 to -0 from 1600ms to 3500ms ease smooth
+  Object stella__body image
+    Center: 0,0
+    Parent: stella
+    Pivot: 0,0
+    Size: 130,126
+    Asset: novaCoat
+  End
+  Move stella__body from 0,0 to 0,0 from 0ms to 1600ms ease smooth
+  Rotate stella__body from 0 to -6 from 0ms to 1600ms ease smooth
+  Move stella__body from 0,0 to 0,0 from 1600ms to 3500ms ease smooth
+  Rotate stella__body from -6 to 0 from 1600ms to 3500ms ease smooth
+  Object stella__head image
+    Center: 0,-49
+    Parent: stella__neck
+    Pivot: 0,77
+    Size: 220,184
+    Asset: AivBot_head
+  End
+  Move stella__head from 0,-49 to 2.7,-49 from 0ms to 1600ms ease smooth
+  Rotate stella__head from 0 to -7 from 0ms to 1600ms ease smooth
+  Move stella__head from 2.7,-49 to 0,-49 from 1600ms to 3500ms ease smooth
+  Rotate stella__head from -7 to 0 from 1600ms to 3500ms ease smooth
+  Object stella__face group
+    Center: 0,-64
+    Parent: stella__head
+  End
+  Move stella__face from 0,-64 to 16,-64 from 0ms to 600ms ease smooth
+  Move stella__face from 16,-64 to 0,-64 from 600ms to 5500ms ease smooth
+  Object stella__face__eyes group
+    Center: 10.182330367774323,2.648385233571799
+    Parent: stella__face
+  End
+  Move stella__face__eyes from 10.182330367774323,2.648385233571799 to 10.182662981499012,2.6478673090635065 from 0ms to 50ms ease linear
+  Move stella__face__eyes from 10.182662981499012,2.6478673090635065 to 10.183645521431192,2.646336670794015 from 50ms to 100ms ease linear
+  Move stella__face__eyes from 10.183645521431192,2.646336670794015 to 10.185254552863842,2.6438278269027617 from 100ms to 150ms ease linear
+  Move stella__face__eyes from 10.185254552863842,2.6438278269027617 to 10.187466058799219,2.640375051214013 from 150ms to 200ms ease linear
+  Move stella__face__eyes from 10.187466058799219,2.640375051214013 to 10.190255514283734,2.63601241410765 from 200ms to 250ms ease linear
+  Move stella__face__eyes from 10.190255514283734,2.63601241410765 to 10.193597957779968,2.630773812382555 from 250ms to 300ms ease linear
+  Move stella__face__eyes from 10.193597957779968,2.630773812382555 to 10.19746805966865,2.6246929980725318 from 300ms to 350ms ease linear
+  Move stella__face__eyes from 10.19746805966865,2.6246929980725318 to 10.201840187963457,2.6178036061790895 from 350ms to 400ms ease linear
+  Move stella__face__eyes from 10.201840187963457,2.6178036061790895 to 10.206688471311711,2.6101391812895347 from 400ms to 450ms ease linear
+  Move stella__face__eyes from 10.206688471311711,2.6101391812895347 to 10.211986859344753,2.6017332030527682 from 450ms to 500ms ease linear
+  Move stella__face__eyes from 10.211986859344753,2.6017332030527682 to 10.217709180432957,2.5926191104888443 from 500ms to 550ms ease linear
+  Move stella__face__eyes from 10.217709180432957,2.5926191104888443 to 10.22382919689173,2.582830325111889 from 550ms to 600ms ease linear
+  Move stella__face__eyes from 10.22382919689173,2.582830325111889 to 10.230320657676891,2.572400272849282 from 600ms to 650ms ease linear
+  Move stella__face__eyes from 10.230320657676891,2.572400272849282 to 10.237157348599995,2.5613624047431913 from 650ms to 700ms ease linear
+  Move stella__face__eyes from 10.237157348599995,2.5613624047431913 to 10.244313140086835,2.549750216423521 from 700ms to 750ms ease linear
+  Move stella__face__eyes from 10.244313140086835,2.549750216423521 to 10.251762032495511,2.5375972663442434 from 750ms to 800ms ease linear
+  Move stella__face__eyes from 10.251762032495511,2.5375972663442434 to 10.259478199003755,2.5249371927777604 from 800ms to 850ms ease linear
+  Move stella__face__eyes from 10.259478199003755,2.5249371927777604 to 10.267436026069054,2.511803729564557 from 850ms to 900ms ease linear
+  Move stella__face__eyes from 10.267436026069054,2.511803729564557 to 10.275610151459302,2.4982307206178596 from 900ms to 950ms ease linear
+  Move stella__face__eyes from 10.275610151459302,2.4982307206178596 to 10.283975499846235,2.4842521331853584 from 950ms to 1000ms ease linear
+  Move stella__face__eyes from 10.283975499846235,2.4842521331853584 to 10.292507315948816,2.469902069872248 from 1000ms to 1050ms ease linear
+  Move stella__face__eyes from 10.292507315948816,2.469902069872248 to 10.301181195209079,2.4552147794319508 from 1050ms to 1100ms ease linear
+  Move stella__face__eyes from 10.301181195209079,2.4552147794319508 to 10.309973111978538,2.440224666332863 from 1100ms to 1150ms ease linear
+  Move stella__face__eyes from 10.309973111978538,2.440224666332863 to 10.318859445189366,2.4249662991112872 from 1150ms to 1200ms ease linear
+  Move stella__face__eyes from 10.318859445189366,2.4249662991112872 to 10.327817001480964,2.409474417522456 from 1200ms to 1250ms ease linear
+  Move stella__face__eyes from 10.327817001480964,2.409474417522456 to 10.33682303574931,2.3937839385031583 from 1250ms to 1300ms ease linear
+  Move stella__face__eyes from 10.33682303574931,2.3937839385031583 to 10.345855269083673,2.377929960960916 from 1300ms to 1350ms ease linear
+  Move stella__face__eyes from 10.345855269083673,2.377929960960916 to 10.354891904052863,2.361947769406007 from 1350ms to 1400ms ease linear
+  Move stella__face__eyes from 10.354891904052863,2.361947769406007 to 10.363911637301072,2.3458728364438066 from 1400ms to 1450ms ease linear
+  Move stella__face__eyes from 10.363911637301072,2.3458728364438066 to 10.372893669411784,2.3297408241459623 from 1450ms to 1500ms ease linear
+  Move stella__face__eyes from 10.372893669411784,2.3297408241459623 to 10.381817711996844,2.313587584319793 from 1500ms to 1550ms ease linear
+  Move stella__face__eyes from 10.381817711996844,2.313587584319793 to 10.390663991967001,2.2974491576960228 from 1550ms to 1600ms ease linear
+  Move stella__face__eyes from 10.390663991967001,2.2974491576960228 to 10.399413252939677,2.281361772055514 from 1600ms to 1650ms ease linear
+  Move stella__face__eyes from 10.399413252939677,2.281361772055514 to 10.408046753739608,2.2653618393160344 from 1650ms to 1700ms ease linear
+  Move stella__face__eyes from 10.408046753739608,2.2653618393160344 to 10.416546263948419,2.2494859516002776 from 1700ms to 1750ms ease linear
+  Move stella__face__eyes from 10.416546263948419,2.2494859516002776 to 10.424894056459708,2.2337708763063397 from 1750ms to 1800ms ease linear
+  Move stella__face__eyes from 10.424894056459708,2.2337708763063397 to 10.43307289699752,2.2182535502016556 from 1800ms to 1850ms ease linear
+  Move stella__face__eyes from 10.43307289699752,2.2182535502016556 to 10.441066030557478,2.202971072560978 from 1850ms to 1900ms ease linear
+  Move stella__face__eyes from 10.441066030557478,2.202971072560978 to 10.448857164731779,2.187960697368305 from 1900ms to 1950ms ease linear
+  Move stella__face__eyes from 10.448857164731779,2.187960697368305 to 10.456430449881614,2.173259824601843 from 1950ms to 2000ms ease linear
+  Move stella__face__eyes from 10.456430449881614,2.173259824601843 to 10.463770456123301,2.1589059906199446 from 2000ms to 2050ms ease linear
+  Move stella__face__eyes from 10.463770456123301,2.1589059906199446 to 10.4708621470975,2.144936857664631 from 2050ms to 2100ms ease linear
+  Move stella__face__eyes from 10.4708621470975,2.144936857664631 to 10.477690850494536,2.131390202497714 from 2100ms to 2150ms ease linear
+  Move stella__face__eyes from 10.477690850494536,2.131390202497714 to 10.484242225312693,2.1183039041826843 from 2150ms to 2200ms ease linear
+  Move stella__face__eyes from 10.484242225312693,2.1183039041826843 to 10.490502225830845,2.105715931023424 from 2200ms to 2250ms ease linear
+  Move stella__face__eyes from 10.490502225830845,2.105715931023424 to 10.496457062281424,2.093664326668424 from 2250ms to 2300ms ease linear
+  Move stella__face__eyes from 10.496457062281424,2.093664326668424 to 10.502093158215049,2.0821871953866 from 2300ms to 2350ms ease linear
+  Move stella__face__eyes from 10.502093158215049,2.0821871953866 to 10.507397104553608,2.0713226865178473 from 2350ms to 2400ms ease linear
+  Move stella__face__eyes from 10.507397104553608,2.0713226865178473 to 10.512355610334735,2.0611089780983787 from 2400ms to 2450ms ease linear
+  Move stella__face__eyes from 10.512355610334735,2.0611089780983787 to 10.516955450156866,2.05158425965744 from 2450ms to 2500ms ease linear
+  Move stella__face__eyes from 10.516955450156866,2.05158425965744 to 10.521183408340999,2.0427867141783516 from 2500ms to 2550ms ease linear
+  Move stella__face__eyes from 10.521183408340999,2.0427867141783516 to 10.525026219832462,2.034754499212892 from 2550ms to 2600ms ease linear
+  Move stella__face__eyes from 10.525026219832462,2.034754499212892 to 10.528470507873577,2.0275257271339147 from 2600ms to 2650ms ease linear
+  Move stella__face__eyes from 10.528470507873577,2.0275257271339147 to 10.531502718486166,2.0211384445066725 from 2650ms to 2700ms ease linear
+  Move stella__face__eyes from 10.531502718486166,2.0211384445066725 to 10.534109051811269,2.0156306105547563 from 2700ms to 2750ms ease linear
+  Move stella__face__eyes from 10.534109051811269,2.0156306105547563 to 10.536275390362187,2.0110400746917483 from 2750ms to 2800ms ease linear
+  Move stella__face__eyes from 10.536275390362187,2.0110400746917483 to 10.537987224256263,2.007404553084724 from 2800ms to 2850ms ease linear
+  Move stella__face__eyes from 10.537987224256263,2.007404553084724 to 10.539229573500318,2.0047616042105894 from 2850ms to 2900ms ease linear
+  Move stella__face__eyes from 10.539229573500318,2.0047616042105894 to 10.539986907414713,2.003148603360985 from 2900ms to 2950ms ease linear
+  Move stella__face__eyes from 10.539986907414713,2.003148603360985 to 10.540243061291283,2.0026027160461086 from 2950ms to 3000ms ease linear
+  Move stella__face__eyes from 10.540243061291283,2.0026027160461086 to 10.539986907414713,2.003148603360985 from 3000ms to 3050ms ease linear
+  Move stella__face__eyes from 10.539986907414713,2.003148603360985 to 10.539229573500318,2.0047616042105894 from 3050ms to 3100ms ease linear
+  Move stella__face__eyes from 10.539229573500318,2.0047616042105894 to 10.537987224256263,2.007404553084724 from 3100ms to 3150ms ease linear
+  Move stella__face__eyes from 10.537987224256263,2.007404553084724 to 10.536275390362187,2.0110400746917483 from 3150ms to 3200ms ease linear
+  Move stella__face__eyes from 10.536275390362187,2.0110400746917483 to 10.534109051811269,2.0156306105547563 from 3200ms to 3250ms ease linear
+  Move stella__face__eyes from 10.534109051811269,2.0156306105547563 to 10.531502718486166,2.0211384445066725 from 3250ms to 3300ms ease linear
+  Move stella__face__eyes from 10.531502718486166,2.0211384445066725 to 10.528470507873577,2.0275257271339147 from 3300ms to 3350ms ease linear
+  Move stella__face__eyes from 10.528470507873577,2.0275257271339147 to 10.525026219832462,2.034754499212892 from 3350ms to 3400ms ease linear
+  Move stella__face__eyes from 10.525026219832462,2.034754499212892 to 10.521183408340999,2.0427867141783516 from 3400ms to 3450ms ease linear
+  Move stella__face__eyes from 10.521183408340999,2.0427867141783516 to 10.516955450156866,2.0515842596574405 from 3450ms to 3500ms ease linear
+  Move stella__face__eyes from 10.516955450156866,2.0515842596574405 to 10.512355610334735,2.0611089780983787 from 3500ms to 3550ms ease linear
+  Move stella__face__eyes from 10.512355610334735,2.0611089780983787 to 10.507397104553608,2.0713226865178473 from 3550ms to 3600ms ease linear
+  Move stella__face__eyes from 10.507397104553608,2.0713226865178473 to 10.502093158215049,2.0821871953866 from 3600ms to 3650ms ease linear
+  Move stella__face__eyes from 10.502093158215049,2.0821871953866 to 10.496457062281424,2.093664326668424 from 3650ms to 3700ms ease linear
+  Move stella__face__eyes from 10.496457062281424,2.093664326668424 to 10.490502225830845,2.105715931023424 from 3700ms to 3750ms ease linear
+  Move stella__face__eyes from 10.490502225830845,2.105715931023424 to 10.484242225312693,2.1183039041826843 from 3750ms to 3800ms ease linear
+  Move stella__face__eyes from 10.484242225312693,2.1183039041826843 to 10.477690850494536,2.131390202497714 from 3800ms to 3850ms ease linear
+  Move stella__face__eyes from 10.477690850494536,2.131390202497714 to 10.4708621470975,2.144936857664631 from 3850ms to 3900ms ease linear
+  Move stella__face__eyes from 10.4708621470975,2.144936857664631 to 10.463770456123301,2.1589059906199446 from 3900ms to 3950ms ease linear
+  Move stella__face__eyes from 10.463770456123301,2.1589059906199446 to 10.456430449881614,2.173259824601843 from 3950ms to 4000ms ease linear
+  Move stella__face__eyes from 10.456430449881614,2.173259824601843 to 10.448857164731779,2.187960697368305 from 4000ms to 4050ms ease linear
+  Move stella__face__eyes from 10.448857164731779,2.187960697368305 to 10.441066030557478,2.202971072560978 from 4050ms to 4100ms ease linear
+  Move stella__face__eyes from 10.441066030557478,2.202971072560978 to 10.43307289699752,2.218253550201656 from 4100ms to 4150ms ease linear
+  Move stella__face__eyes from 10.43307289699752,2.218253550201656 to 10.424894056459708,2.2337708763063397 from 4150ms to 4200ms ease linear
+  Move stella__face__eyes from 10.424894056459708,2.2337708763063397 to 10.416546263948419,2.249485951600278 from 4200ms to 4250ms ease linear
+  Move stella__face__eyes from 10.416546263948419,2.249485951600278 to 10.408046753739608,2.2653618393160344 from 4250ms to 4300ms ease linear
+  Move stella__face__eyes from 10.408046753739608,2.2653618393160344 to 10.399413252939677,2.2813617720555137 from 4300ms to 4350ms ease linear
+  Move stella__face__eyes from 10.399413252939677,2.2813617720555137 to 10.390663991967001,2.2974491576960228 from 4350ms to 4400ms ease linear
+  Move stella__face__eyes from 10.390663991967001,2.2974491576960228 to 10.381817711996844,2.313587584319793 from 4400ms to 4450ms ease linear
+  Move stella__face__eyes from 10.381817711996844,2.313587584319793 to 10.372893669411784,2.3297408241459623 from 4450ms to 4500ms ease linear
+  Move stella__face__eyes from 10.372893669411784,2.3297408241459623 to 10.363911637301072,2.345872836443806 from 4500ms to 4550ms ease linear
+  Move stella__face__eyes from 10.363911637301072,2.345872836443806 to 10.354891904052863,2.361947769406007 from 4550ms to 4600ms ease linear
+  Move stella__face__eyes from 10.354891904052863,2.361947769406007 to 10.345855269083673,2.377929960960916 from 4600ms to 4650ms ease linear
+  Move stella__face__eyes from 10.345855269083673,2.377929960960916 to 10.336823035749308,2.3937839385031583 from 4650ms to 4700ms ease linear
+  Move stella__face__eyes from 10.336823035749308,2.3937839385031583 to 10.327817001480964,2.409474417522456 from 4700ms to 4750ms ease linear
+  Move stella__face__eyes from 10.327817001480964,2.409474417522456 to 10.318859445189366,2.4249662991112872 from 4750ms to 4800ms ease linear
+  Move stella__face__eyes from 10.318859445189366,2.4249662991112872 to 10.309973111978538,2.440224666332863 from 4800ms to 4850ms ease linear
+  Move stella__face__eyes from 10.309973111978538,2.440224666332863 to 10.301181195209079,2.4552147794319508 from 4850ms to 4900ms ease linear
+  Move stella__face__eyes from 10.301181195209079,2.4552147794319508 to 10.292507315948816,2.469902069872248 from 4900ms to 4950ms ease linear
+  Move stella__face__eyes from 10.292507315948816,2.469902069872248 to 10.283975499846235,2.4842521331853584 from 4950ms to 5000ms ease linear
+  Move stella__face__eyes from 10.283975499846235,2.4842521331853584 to 10.275610151459302,2.4982307206178596 from 5000ms to 5050ms ease linear
+  Move stella__face__eyes from 10.275610151459302,2.4982307206178596 to 10.267436026069058,2.5118037295645563 from 5050ms to 5100ms ease linear
+  Move stella__face__eyes from 10.267436026069058,2.5118037295645563 to 10.259478199003755,2.5249371927777604 from 5100ms to 5150ms ease linear
+  Move stella__face__eyes from 10.259478199003755,2.5249371927777604 to 10.251762032495511,2.5375972663442434 from 5150ms to 5200ms ease linear
+  Move stella__face__eyes from 10.251762032495511,2.5375972663442434 to 10.244313140086835,2.549750216423521 from 5200ms to 5250ms ease linear
+  Move stella__face__eyes from 10.244313140086835,2.549750216423521 to 10.237157348599995,2.5613624047431913 from 5250ms to 5300ms ease linear
+  Move stella__face__eyes from 10.237157348599995,2.5613624047431913 to 10.230320657676891,2.572400272849282 from 5300ms to 5350ms ease linear
+  Move stella__face__eyes from 10.230320657676891,2.572400272849282 to 10.22382919689173,2.582830325111889 from 5350ms to 5400ms ease linear
+  Move stella__face__eyes from 10.22382919689173,2.582830325111889 to 10.217709180432957,2.5926191104888443 from 5400ms to 5450ms ease linear
+  Move stella__face__eyes from 10.217709180432957,2.5926191104888443 to 10.211986859344753,2.6017332030527687 from 5450ms to 5500ms ease linear
+  Move stella__face__eyes from 10.211986859344753,2.6017332030527687 to 10.206688471311711,2.6101391812895347 from 5500ms to 5550ms ease linear
+  Move stella__face__eyes from 10.206688471311711,2.6101391812895347 to 10.201840187963457,2.6178036061790886 from 5550ms to 5600ms ease linear
+  Move stella__face__eyes from 10.201840187963457,2.6178036061790886 to 10.19746805966865,2.624692998072532 from 5600ms to 5650ms ease linear
+  Move stella__face__eyes from 10.19746805966865,2.624692998072532 to 10.193597957779968,2.630773812382555 from 5650ms to 5700ms ease linear
+  Move stella__face__eyes from 10.193597957779968,2.630773812382555 to 10.190255514283734,2.63601241410765 from 5700ms to 5750ms ease linear
+  Move stella__face__eyes from 10.190255514283734,2.63601241410765 to 10.187466058799219,2.640375051214013 from 5750ms to 5800ms ease linear
+  Move stella__face__eyes from 10.187466058799219,2.640375051214013 to 10.185254552863842,2.6438278269027617 from 5800ms to 5850ms ease linear
+  Move stella__face__eyes from 10.185254552863842,2.6438278269027617 to 10.183645521431192,2.646336670794015 from 5850ms to 5900ms ease linear
+  Move stella__face__eyes from 10.183645521431192,2.646336670794015 to 10.182662981499012,2.6478673090635065 from 5900ms to 5950ms ease linear
+  Move stella__face__eyes from 10.182662981499012,2.6478673090635065 to 10.182330367774323,2.648385233571799 from 5950ms to 6000ms ease linear
+  Object stella__face__rest rect
+    Center: 0,19
+    Parent: stella__face
+    Size: 23,4
+    Form: pill
+    Color: #86FFE2
+  End
+  Object stella__face__sound1 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 610ms 690ms
+  End
+  Object stella__face__sound2 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 970ms 1050ms
+  End
+  Object stella__face__sound3 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_teeth
+    Span: 1050ms 1130ms
+  End
+  Object stella__face__sound4 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 1130ms 1210ms
+  End
+  Object stella__face__sound5 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_bite
+    Span: 1210ms 1290ms
+  End
+  Object stella__face__sound6 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_mid
+    Span: 1290ms 1370ms
+  End
+  Object stella__face__sound7 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_tongue
+    Span: 1370ms 1450ms
+  End
+  Object stella__face__sound8 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 1450ms 1530ms
+  End
+  Object stella__face__sound9 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_teeth
+    Span: 1530ms 1690ms
+  End
+  Object stella__face__sound10 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_mid
+    Span: 1690ms 1770ms
+  End
+  Object stella__face__sound11 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 1770ms 1810ms
+  End
+  Object stella__face__sound12 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 1850ms 1890ms
+  End
+  Object stella__face__sound13 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 1890ms 1930ms
+  End
+  Object stella__face__sound14 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 2010ms 2050ms
+  End
+  Object stella__face__sound15 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_bite
+    Span: 2050ms 2130ms
+  End
+  Object stella__face__sound16 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 2130ms 2210ms
+  End
+  Object stella__face__sound17 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 2210ms 2290ms
+  End
+  Object stella__face__sound18 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 2290ms 2370ms
+  End
+  Object stella__face__sound19 image
+    Center: 0,19
+    Parent: stella__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 2370ms 2410ms
+  End
+  Object stella__face__look1 image
+    Center: 0,0
+    Parent: stella__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_happy
+    Span: 0ms 2700ms
+  End
+  Object stella__face__look2 image
+    Center: 0,0
+    Parent: stella__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_blink
+    Span: 2700ms 2860ms
+  End
+  Object stella__face__look3 image
+    Center: 0,0
+    Parent: stella__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_happy
+    Span: 2860ms 6000ms
+  End
+  Object stella__neck group
+    Center: 0,0
+    Parent: stella
+  End
+  Move stella__neck from 0,0 to 6,0 from 0ms to 600ms ease smooth
+  Rotate stella__neck from 0 to 2 from 0ms to 600ms ease smooth
+  Move stella__neck from 6,0 to 0,0 from 600ms to 5500ms ease smooth
+  Rotate stella__neck from 2 to 0 from 600ms to 5500ms ease smooth
+  Object pip group
+    Center: 810,395
+    Parent: cameraPan
+  End
+  Object pip__leftArm image
+    Center: -62,-26
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 20
+  End
+  Rotate pip__leftArm from 20 to 20 from 0ms to 2550ms ease smooth
+  Rotate pip__leftArm from 20 to 46.535979815116846 from 2550ms to 2800ms ease smooth
+  Rotate pip__leftArm from 46.535979815116846 to 46.49835484618009 from 2800ms to 2867ms ease linear
+  Rotate pip__leftArm from 46.49835484618009 to 46.39070233859445 from 2867ms to 2933ms ease linear
+  Rotate pip__leftArm from 46.39070233859445 to 46.21554330075712 from 2933ms to 3000ms ease linear
+  Rotate pip__leftArm from 46.21554330075712 to 45.98123938171478 from 3000ms to 3067ms ease linear
+  Rotate pip__leftArm from 45.98123938171478 to 45.70072856419386 from 3067ms to 3133ms ease linear
+  Rotate pip__leftArm from 45.70072856419386 to 45.374541063629806 from 3133ms to 3200ms ease linear
+  Rotate pip__leftArm from 45.374541063629806 to 45.01623590527586 from 3200ms to 3267ms ease linear
+  Rotate pip__leftArm from 45.01623590527586 to 44.64156735898242 from 3267ms to 3333ms ease linear
+  Rotate pip__leftArm from 44.64156735898242 to 44.24912339976284 from 3333ms to 3400ms ease linear
+  Rotate pip__leftArm from 44.24912339976284 to 43.85446288388151 from 3400ms to 3467ms ease linear
+  Rotate pip__leftArm from 43.85446288388151 to 43.47312625593323 from 3467ms to 3533ms ease linear
+  Rotate pip__leftArm from 43.47312625593323 to 43.10307075641585 from 3533ms to 3600ms ease linear
+  Rotate pip__leftArm from 43.10307075641585 to 42.75949423249683 from 3600ms to 3667ms ease linear
+  Rotate pip__leftArm from 42.75949423249683 to 42.45569382922257 from 3667ms to 3733ms ease linear
+  Rotate pip__leftArm from 42.45569382922257 to 42.19099046374839 from 3733ms to 3800ms ease linear
+  Rotate pip__leftArm from 42.19099046374839 to 41.978508618313676 from 3800ms to 3867ms ease linear
+  Rotate pip__leftArm from 41.978508618313676 to 41.827845755475124 from 3867ms to 3933ms ease linear
+  Rotate pip__leftArm from 41.827845755475124 to 41.74167014116716 from 3933ms to 4000ms ease linear
+  Rotate pip__leftArm from 41.74167014116716 to 41.7295265432753 from 4000ms to 4067ms ease linear
+  Rotate pip__leftArm from 41.7295265432753 to 41.79597479012412 from 4067ms to 4133ms ease linear
+  Rotate pip__leftArm from 41.79597479012412 to 41.94846979273551 from 4133ms to 4200ms ease linear
+  Rotate pip__leftArm from 41.94846979273551 to 42.19133976297924 from 4200ms to 4267ms ease linear
+  Rotate pip__leftArm from 42.19133976297924 to 42.522653862213666 from 4267ms to 4333ms ease linear
+  Rotate pip__leftArm from 42.522653862213666 to 42.95518055277623 from 4333ms to 4400ms ease linear
+  Rotate pip__leftArm from 42.95518055277623 to 43.48618292417563 from 4400ms to 4467ms ease linear
+  Rotate pip__leftArm from 43.48618292417563 to 44.10576104227187 from 4467ms to 4533ms ease linear
+  Rotate pip__leftArm from 44.10576104227187 to 44.83143497957343 from 4533ms to 4600ms ease linear
+  Rotate pip__leftArm from 44.83143497957343 to 45.65165563028415 from 4600ms to 4667ms ease linear
+  Rotate pip__leftArm from 45.65165563028415 to 46.54755976208084 from 4667ms to 4733ms ease linear
+  Rotate pip__leftArm from 46.54755976208084 to 47.53991423862998 from 4733ms to 4800ms ease linear
+  Rotate pip__leftArm from 47.53991423862998 to 48.607495544634794 from 4800ms to 4867ms ease linear
+  Rotate pip__leftArm from 48.607495544634794 to 49.72283391560533 from 4867ms to 4933ms ease linear
+  Rotate pip__leftArm from 49.72283391560533 to 50.90799501903481 from 4933ms to 5000ms ease linear
+  Rotate pip__leftArm from 50.90799501903481 to 52.13306439683211 from 5000ms to 5067ms ease linear
+  Rotate pip__leftArm from 52.13306439683211 to 53.364396470562106 from 5067ms to 5133ms ease linear
+  Rotate pip__leftArm from 53.364396470562106 to 54.62347425419175 from 5133ms to 5200ms ease linear
+  Rotate pip__leftArm from 54.62347425419175 to 55.874894183215076 from 5200ms to 5267ms ease linear
+  Rotate pip__leftArm from 55.874894183215076 to 57.08315582408798 from 5267ms to 5333ms ease linear
+  Rotate pip__leftArm from 57.08315582408798 to 58.26735957250172 from 5333ms to 5400ms ease linear
+  Rotate pip__leftArm from 58.26735957250172 to 59.3912607941412 from 5400ms to 5467ms ease linear
+  Rotate pip__leftArm from 59.3912607941412 to 60.42248699359751 from 5467ms to 5533ms ease linear
+  Rotate pip__leftArm from 60.42248699359751 to 61.37561464836983 from 5533ms to 5600ms ease linear
+  Rotate pip__leftArm from 61.37561464836983 to 62.21824847665393 from 5600ms to 5667ms ease linear
+  Rotate pip__leftArm from 62.21824847665393 to 62.925445458811204 from 5667ms to 5733ms ease linear
+  Rotate pip__leftArm from 62.925445458811204 to 63.504626301858856 from 5733ms to 5800ms ease linear
+  Rotate pip__leftArm from 63.504626301858856 to 63.9311026531955 from 5800ms to 5867ms ease linear
+  Rotate pip__leftArm from 63.9311026531955 to 64.19055259758505 from 5867ms to 5933ms ease linear
+  Rotate pip__leftArm from 64.19055259758505 to 64.28076360503712 from 5933ms to 6000ms ease linear
+  Object pip__leftForearm image
+    Center: 0,60
+    Parent: pip__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -12
+  End
+  Rotate pip__leftForearm from -12 to -12 from 0ms to 2550ms ease smooth
+  Rotate pip__leftForearm from -12 to 75.4640839077293 from 2550ms to 2800ms ease smooth
+  Rotate pip__leftForearm from 75.4640839077293 to 75.58480106165472 from 2800ms to 2867ms ease linear
+  Rotate pip__leftForearm from 75.58480106165472 to 75.93193784254406 from 2867ms to 2933ms ease linear
+  Rotate pip__leftForearm from 75.93193784254406 to 76.50246565006415 from 2933ms to 3000ms ease linear
+  Rotate pip__leftForearm from 76.50246565006415 to 77.27735351027927 from 3000ms to 3067ms ease linear
+  Rotate pip__leftForearm from 77.27735351027927 to 78.22416590895101 from 3067ms to 3133ms ease linear
+  Rotate pip__leftForearm from 78.22416590895101 to 79.35421660059025 from 3133ms to 3200ms ease linear
+  Rotate pip__leftForearm from 79.35421660059025 to 80.63652518128976 from 3200ms to 3267ms ease linear
+  Rotate pip__leftForearm from 80.63652518128976 to 82.03101966116672 from 3267ms to 3333ms ease linear
+  Rotate pip__leftForearm from 82.03101966116672 to 83.56240204255688 from 3333ms to 3400ms ease linear
+  Rotate pip__leftForearm from 83.56240204255688 to 85.19319978339165 from 3400ms to 3467ms ease linear
+  Rotate pip__leftForearm from 85.19319978339165 to 86.88063738432892 from 3467ms to 3533ms ease linear
+  Rotate pip__leftForearm from 86.88063738432892 to 88.66010017601329 from 3533ms to 3600ms ease linear
+  Rotate pip__leftForearm from 88.66010017601329 to 90.49142568316745 from 3600ms to 3667ms ease linear
+  Rotate pip__leftForearm from 90.49142568316745 to 92.33213338959874 from 3667ms to 3733ms ease linear
+  Rotate pip__leftForearm from 92.33213338959874 to 94.22456904773014 from 3733ms to 3800ms ease linear
+  Rotate pip__leftForearm from 94.22456904773014 to 96.12823802073413 from 3800ms to 3867ms ease linear
+  Rotate pip__leftForearm from 96.12823802073413 to 98.00267428229154 from 3867ms to 3933ms ease linear
+  Rotate pip__leftForearm from 98.00267428229154 to 99.89337130581569 from 3933ms to 4000ms ease linear
+  Rotate pip__leftForearm from 99.89337130581569 to 101.76109100440597 from 4000ms to 4067ms ease linear
+  Rotate pip__leftForearm from 101.76109100440597 to 103.56856735027793 from 4067ms to 4133ms ease linear
+  Rotate pip__leftForearm from 103.56856735027793 to 105.36112389228545 from 4133ms to 4200ms ease linear
+  Rotate pip__leftForearm from 105.36112389228545 to 107.10214386468655 from 4200ms to 4267ms ease linear
+  Rotate pip__leftForearm from 107.10214386468655 to 108.75868050349264 from 4267ms to 4333ms ease linear
+  Rotate pip__leftForearm from 108.75868050349264 to 110.37334471214723 from 4333ms to 4400ms ease linear
+  Rotate pip__leftForearm from 110.37334471214723 to 111.91358399385409 from 4400ms to 4467ms ease linear
+  Rotate pip__leftForearm from 111.91358399385409 to 113.35200513234483 from 4467ms to 4533ms ease linear
+  Rotate pip__leftForearm from 113.35200513234483 to 114.72685713640827 from 4533ms to 4600ms ease linear
+  Rotate pip__leftForearm from 114.72685713640827 to 116.01122181538484 from 4600ms to 4667ms ease linear
+  Rotate pip__leftForearm from 116.01122181538484 to 117.1845142612755 from 4667ms to 4733ms ease linear
+  Rotate pip__leftForearm from 117.1845142612755 to 118.27985025116918 from 4733ms to 4800ms ease linear
+  Rotate pip__leftForearm from 118.27985025116918 to 119.27739456180802 from 4800ms to 4867ms ease linear
+  Rotate pip__leftForearm from 119.27739456180802 to 120.16426633644443 from 4867ms to 4933ms ease linear
+  Rotate pip__leftForearm from 120.16426633644443 to 120.96835294735078 from 4933ms to 5000ms ease linear
+  Rotate pip__leftForearm from 120.96835294735078 to 121.67770577949614 from 5000ms to 5067ms ease linear
+  Rotate pip__leftForearm from 121.67770577949614 to 122.28713772461636 from 5067ms to 5133ms ease linear
+  Rotate pip__leftForearm from 122.28713772461636 to 122.81953413879351 from 5133ms to 5200ms ease linear
+  Rotate pip__leftForearm from 122.81953413879351 to 123.27044272274571 from 5200ms to 5267ms ease linear
+  Rotate pip__leftForearm from 123.27044272274571 to 123.64107479702379 from 5267ms to 5333ms ease linear
+  Rotate pip__leftForearm from 123.64107479702379 to 123.94954268136512 from 5333ms to 5400ms ease linear
+  Rotate pip__leftForearm from 123.94954268136512 to 124.19712285734978 from 5400ms to 5467ms ease linear
+  Rotate pip__leftForearm from 124.19712285734978 to 124.38895697926581 from 5467ms to 5533ms ease linear
+  Rotate pip__leftForearm from 124.38895697926581 to 124.53846701812694 from 5533ms to 5600ms ease linear
+  Rotate pip__leftForearm from 124.53846701812694 to 124.64983971473661 from 5600ms to 5667ms ease linear
+  Rotate pip__leftForearm from 124.64983971473661 to 124.72905462550634 from 5667ms to 5733ms ease linear
+  Rotate pip__leftForearm from 124.72905462550634 to 124.78466267314431 from 5733ms to 5800ms ease linear
+  Rotate pip__leftForearm from 124.78466267314431 to 124.82045502042908 from 5800ms to 5867ms ease linear
+  Rotate pip__leftForearm from 124.82045502042908 to 124.84014276486788 from 5867ms to 5933ms ease linear
+  Rotate pip__leftForearm from 124.84014276486788 to 124.84662375136057 from 5933ms to 6000ms ease linear
+  Object pip__leftHand image
+    Center: 0,76
+    Parent: pip__leftForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object pip__leftLeg image
+    Center: -33,49
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -0
+  End
+  Move pip__leftLeg from -33,49 to -33,41 from 0ms to 4000ms ease smooth
+  Rotate pip__leftLeg from -0 to 16 from 0ms to 4000ms ease smooth
+  Move pip__leftLeg from -33,41 to -33,49 from 4000ms to 5300ms ease smooth
+  Rotate pip__leftLeg from 16 to -0 from 4000ms to 5300ms ease smooth
+  Object pip__leftFoot image
+    Center: -6,69
+    Parent: pip__leftLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+  End
+  Move pip__leftFoot from -6,69 to -6,69 from 0ms to 4000ms ease smooth
+  Rotate pip__leftFoot from 0 to -16 from 0ms to 4000ms ease smooth
+  Move pip__leftFoot from -6,69 to -6,69 from 4000ms to 5300ms ease smooth
+  Rotate pip__leftFoot from -16 to 0 from 4000ms to 5300ms ease smooth
+  Object pip__rightArm image
+    Center: 62,-26
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: -20
+  End
+  Move pip__rightArm from 62,-26 to 62,-34 from 0ms to 4000ms ease smooth
+  Rotate pip__rightArm from -20 to -125 from 0ms to 4000ms ease smooth
+  Move pip__rightArm from 62,-34 to 62,-26 from 4000ms to 5300ms ease smooth
+  Rotate pip__rightArm from -125 to -20 from 4000ms to 5300ms ease smooth
+  Object pip__rightForearm image
+    Center: 0,60
+    Parent: pip__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+    Rotation: 12
+  End
+  Move pip__rightForearm from 0,60 to 0,60 from 0ms to 4000ms ease smooth
+  Rotate pip__rightForearm from 12 to -35 from 0ms to 4000ms ease smooth
+  Move pip__rightForearm from 0,60 to 0,60 from 4000ms to 5300ms ease smooth
+  Rotate pip__rightForearm from -35 to 12 from 4000ms to 5300ms ease smooth
+  Object pip__rightHand image
+    Center: 0,76
+    Parent: pip__rightForearm
+    Pivot: 0,0
+    Size: 60,56
+    Asset: AivBot_hand
+  End
+  Object pip__rightLeg image
+    Center: 33,49
+    Parent: pip
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: AivBot_link
+  End
+  Move pip__rightLeg from 33,49 to 33,41 from 0ms to 4000ms ease smooth
+  Rotate pip__rightLeg from 0 to -16 from 0ms to 4000ms ease smooth
+  Move pip__rightLeg from 33,41 to 33,49 from 4000ms to 5300ms ease smooth
+  Rotate pip__rightLeg from -16 to 0 from 4000ms to 5300ms ease smooth
+  Object pip__rightFoot image
+    Center: 6,69
+    Parent: pip__rightLeg
+    Pivot: 0,0
+    Size: 72,44
+    Asset: AivBot_shoe
+    Rotation: -0
+  End
+  Move pip__rightFoot from 6,69 to 6,69 from 0ms to 4000ms ease smooth
+  Rotate pip__rightFoot from -0 to 16 from 0ms to 4000ms ease smooth
+  Move pip__rightFoot from 6,69 to 6,69 from 4000ms to 5300ms ease smooth
+  Rotate pip__rightFoot from 16 to -0 from 4000ms to 5300ms ease smooth
+  Object pip__body image
+    Center: 0,0
+    Parent: pip
+    Pivot: 0,0
+    Size: 130,126
+    Asset: AivBot_body
+  End
+  Move pip__body from 0,0 to 0,-8 from 0ms to 4000ms ease smooth
+  Rotate pip__body from 0 to 0 from 0ms to 4000ms ease smooth
+  Move pip__body from 0,-8 to 0,0 from 4000ms to 5300ms ease smooth
+  Rotate pip__body from 0 to 0 from 4000ms to 5300ms ease smooth
+  Object pip__head image
+    Center: 0,-49
+    Parent: pip__neck
+    Pivot: 0,77
+    Size: 220,184
+    Asset: AivBot_head
+  End
+  Move pip__head from 0,-49 to 0,-57 from 0ms to 4000ms ease smooth
+  Rotate pip__head from 0 to -5 from 0ms to 4000ms ease smooth
+  Move pip__head from 0,-57 to 0,-49 from 4000ms to 5300ms ease smooth
+  Rotate pip__head from -5 to 0 from 4000ms to 5300ms ease smooth
+  Object pip__face group
+    Center: -16,-64
+    Parent: pip__head
+  End
+  Move pip__face from -16,-64 to 0,-64 from 0ms to 3000ms ease smooth
+  Move pip__face from 0,-64 to -16,-64 from 3000ms to 5300ms ease smooth
+  Object pip__face__eyes group
+    Center: -10.917992174177007,0.8531657011403141
+    Parent: pip__face
+  End
+  Move pip__face__eyes from -10.917992174177007,0.8531657011403141 to -10.917467522641925,0.8558802037846257 from 0ms to 50ms ease linear
+  Move pip__face__eyes from -10.917467522641925,0.8558802037846257 to -10.916035381816366,0.8632458715462009 from 50ms to 100ms ease linear
+  Move pip__face__eyes from -10.916035381816366,0.8632458715462009 to -10.913718523841885,0.8750284582629548 from 100ms to 150ms ease linear
+  Move pip__face__eyes from -10.913718523841885,0.8750284582629548 to -10.910497572808499,0.8911460397946881 from 150ms to 200ms ease linear
+  Move pip__face__eyes from -10.910497572808499,0.8911460397946881 to -10.906354289029913,0.9114531580869162 from 200ms to 250ms ease linear
+  Move pip__face__eyes from -10.906354289029913,0.9114531580869162 to -10.901271288117266,0.935754130138556 from 250ms to 300ms ease linear
+  Move pip__face__eyes from -10.901271288117266,0.935754130138556 to -10.895195747066841,0.9639826651408289 from 300ms to 350ms ease linear
+  Move pip__face__eyes from -10.895195747066841,0.9639826651408289 to -10.887973980443057,0.9964777118611254 from 350ms to 400ms ease linear
+  Move pip__face__eyes from -10.887973980443057,0.9964777118611254 to -10.879665912336593,1.0325712596669583 from 400ms to 450ms ease linear
+  Move pip__face__eyes from -10.879665912336593,1.0325712596669583 to -10.870228253568955,1.072067393535997 from 450ms to 500ms ease linear
+  Move pip__face__eyes from -10.870228253568955,1.072067393535997 to -10.859587928954193,1.1148811249394832 from 500ms to 550ms ease linear
+  Move pip__face__eyes from -10.859587928954193,1.1148811249394832 to -10.847680584579113,1.1608755274293963 from 550ms to 600ms ease linear
+  Move pip__face__eyes from -10.847680584579113,1.1608755274293963 to -10.834450421538099,1.2098750673103729 from 600ms to 650ms ease linear
+  Move pip__face__eyes from -10.834450421538099,1.2098750673103729 to -10.819816782331225,1.2617928836945067 from 650ms to 700ms ease linear
+  Move pip__face__eyes from -10.819816782331225,1.2617928836945067 to -10.803616404352027,1.3168072983928225 from 700ms to 750ms ease linear
+  Move pip__face__eyes from -10.803616404352027,1.3168072983928225 to -10.785889703348877,1.3743956810310138 from 750ms to 800ms ease linear
+  Move pip__face__eyes from -10.785889703348877,1.3743956810310138 to -10.766588902007518,1.4343703296242116 from 800ms to 850ms ease linear
+  Move pip__face__eyes from -10.766588902007518,1.4343703296242116 to -10.745647097330062,1.496614235401732 from 850ms to 900ms ease linear
+  Move pip__face__eyes from -10.745647097330062,1.496614235401732 to -10.723013093682027,1.5609716179657933 from 900ms to 950ms ease linear
+  Move pip__face__eyes from -10.723013093682027,1.5609716179657933 to -10.698649569228571,1.6272624995804004 from 950ms to 1000ms ease linear
+  Move pip__face__eyes from -10.698649569228571,1.6272624995804004 to -10.672507498172862,1.6953548627063704 from 1000ms to 1050ms ease linear
+  Move pip__face__eyes from -10.672507498172862,1.6953548627063704 to -10.644495043815342,1.7652324966795179 from 1050ms to 1100ms ease linear
+  Move pip__face__eyes from -10.644495043815342,1.7652324966795179 to -10.614675546535844,1.836508745497455 from 1100ms to 1150ms ease linear
+  Move pip__face__eyes from -10.614675546535844,1.836508745497455 to -10.583050278660183,1.9089898093753719 from 1150ms to 1200ms ease linear
+  Move pip__face__eyes from -10.583050278660183,1.9089898093753719 to -10.54961768629744,1.9825119031357232 from 1200ms to 1250ms ease linear
+  Move pip__face__eyes from -10.54961768629744,1.9825119031357232 to -10.514396122564465,2.056889721934684 from 1250ms to 1300ms ease linear
+  Move pip__face__eyes from -10.514396122564465,2.056889721934684 to -10.477418237204564,2.131932827023844 from 1300ms to 1350ms ease linear
+  Move pip__face__eyes from -10.477418237204564,2.131932827023844 to -10.43872597659244,2.2074573071226995 from 1350ms to 1400ms ease linear
+  Move pip__face__eyes from -10.43872597659244,2.2074573071226995 to -10.39839840298018,2.283234297972626 from 1400ms to 1450ms ease linear
+  Move pip__face__eyes from -10.39839840298018,2.283234297972626 to -10.356533272295742,2.3590317218214265 from 1450ms to 1500ms ease linear
+  Move pip__face__eyes from -10.356533272295742,2.3590317218214265 to -10.313222790878386,2.4346573869638655 from 1500ms to 1550ms ease linear
+  Move pip__face__eyes from -10.313222790878386,2.4346573869638655 to -10.268580945602503,2.5099076780243115 from 1550ms to 1600ms ease linear
+  Move pip__face__eyes from -10.268580945602503,2.5099076780243115 to -10.222737551805192,2.584579525882107 from 1600ms to 1650ms ease linear
+  Move pip__face__eyes from -10.222737551805192,2.584579525882107 to -10.175827002272117,2.6584881930324626 from 1650ms to 1700ms ease linear
+  Move pip__face__eyes from -10.175827002272117,2.6584881930324626 to -10.128022536511931,2.7314132440697168 from 1700ms to 1750ms ease linear
+  Move pip__face__eyes from -10.128022536511931,2.7314132440697168 to -10.079662054326679,2.8029208948213733 from 1750ms to 1800ms ease linear
+  Move pip__face__eyes from -10.079662054326679,2.8029208948213733 to -10.03084116917326,2.8729704248392474 from 1800ms to 1850ms ease linear
+  Move pip__face__eyes from -10.03084116917326,2.8729704248392474 to -9.981749097050816,2.9413967042896623 from 1850ms to 1900ms ease linear
+  Move pip__face__eyes from -9.981749097050816,2.9413967042896623 to -9.932628799021307,3.0079802563063347 from 1900ms to 1950ms ease linear
+  Move pip__face__eyes from -9.932628799021307,3.0079802563063347 to -9.883721385237633,3.0725262540093965 from 1950ms to 2000ms ease linear
+  Move pip__face__eyes from -9.883721385237633,3.0725262540093965 to -9.83524892421502,3.1348824583361625 from 2000ms to 2050ms ease linear
+  Move pip__face__eyes from -9.83524892421502,3.1348824583361625 to -9.787508296590083,3.1948168067410374 from 2050ms to 2100ms ease linear
+  Move pip__face__eyes from -9.787508296590083,3.1948168067410374 to -9.741128871070162,3.251712844944171 from 2100ms to 2150ms ease linear
+  Move pip__face__eyes from -9.741128871070162,3.251712844944171 to -9.696110784716037,3.3057504953960426 from 2150ms to 2200ms ease linear
+  Move pip__face__eyes from -9.696110784716037,3.3057504953960426 to -9.65269178509401,3.3568131332478197 from 2200ms to 2250ms ease linear
+  Move pip__face__eyes from -9.65269178509401,3.3568131332478197 to -9.61120047422511,3.4046837534338885 from 2250ms to 2300ms ease linear
+  Move pip__face__eyes from -9.61120047422511,3.4046837534338885 to -9.571932383815621,3.4491913192163244 from 2300ms to 2350ms ease linear
+  Move pip__face__eyes from -9.571932383815621,3.4491913192163244 to -9.535128909071453,3.4902278190367024 from 2350ms to 2400ms ease linear
+  Move pip__face__eyes from -9.535128909071453,3.4902278190367024 to -9.501145538995123,3.5275579065771145 from 2400ms to 2450ms ease linear
+  Move pip__face__eyes from -9.501145538995123,3.5275579065771145 to -9.470855492408008,3.5603903535806967 from 2450ms to 2500ms ease linear
+  Move pip__face__eyes from -9.470855492408008,3.5603903535806967 to -9.444037356108671,3.5891224121358185 from 2500ms to 2550ms ease linear
+  Move pip__face__eyes from -9.444037356108671,3.5891224121358185 to -9.420883470409837,3.6136801337669073 from 2550ms to 2600ms ease linear
+  Move pip__face__eyes from -9.420883470409837,3.6136801337669073 to -9.401715234273759,3.6338397855443567 from 2600ms to 2650ms ease linear
+  Move pip__face__eyes from -9.401715234273759,3.6338397855443567 to -9.386781593940636,3.6494403896551506 from 2650ms to 2700ms ease linear
+  Move pip__face__eyes from -9.386781593940636,3.6494403896551506 to -9.376237800787784,3.660400184113499 from 2700ms to 2750ms ease linear
+  Move pip__face__eyes from -9.376237800787784,3.660400184113499 to -9.370389174076333,3.666460145238497 from 2750ms to 2800ms ease linear
+  Move pip__face__eyes from -9.370389174076333,3.666460145238497 to -9.36804293118073,3.6688872931363052 from 2800ms to 2850ms ease linear
+  Move pip__face__eyes from -9.36804293118073,3.6688872931363052 to -9.366871828826428,3.670097950563697 from 2850ms to 2900ms ease linear
+  Move pip__face__eyes from -9.366871828826428,3.670097950563697 to -9.366910116226583,3.670058378678696 from 2900ms to 2950ms ease linear
+  Move pip__face__eyes from -9.366910116226583,3.670058378678696 to -9.368165619735672,3.6687604287814666 from 2950ms to 3000ms ease linear
+  Move pip__face__eyes from -9.368165619735672,3.6687604287814666 to -9.370853986919293,3.6659790414744253 from 3000ms to 3050ms ease linear
+  Move pip__face__eyes from -9.370853986919293,3.6659790414744253 to -9.37472793042569,3.6619659346537734 from 3050ms to 3100ms ease linear
+  Move pip__face__eyes from -9.37472793042569,3.6619659346537734 to -9.379764156522977,3.6567397234730676 from 3100ms to 3150ms ease linear
+  Move pip__face__eyes from -9.379764156522977,3.6567397234730676 to -9.385916082540254,3.6503417538229628 from 3150ms to 3200ms ease linear
+  Move pip__face__eyes from -9.385916082540254,3.6503417538229628 to -9.393326009053435,3.642614965138509 from 3200ms to 3250ms ease linear
+  Move pip__face__eyes from -9.393326009053435,3.642614965138509 to -9.401763168964576,3.6337895621494676 from 3250ms to 3300ms ease linear
+  Move pip__face__eyes from -9.401763168964576,3.6337895621494676 to -9.411201772787916,3.6238817350690398 from 3300ms to 3350ms ease linear
+  Move pip__face__eyes from -9.411201772787916,3.6238817350690398 to -9.421596034154776,3.6129277524677477 from 3350ms to 3400ms ease linear
+  Move pip__face__eyes from -9.421596034154776,3.6129277524677477 to -9.433060940346012,3.6007927312339794 from 3400ms to 3450ms ease linear
+  Move pip__face__eyes from -9.433060940346012,3.6007927312339794 to -9.445391773559724,3.587678797864872 from 3450ms to 3500ms ease linear
+  Move pip__face__eyes from -9.445391773559724,3.587678797864872 to -9.458560944879734,3.5736011165299937 from 3500ms to 3550ms ease linear
+  Move pip__face__eyes from -9.458560944879734,3.5736011165299937 to -9.472524159388751,3.5585922284331293 from 3550ms to 3600ms ease linear
+  Move pip__face__eyes from -9.472524159388751,3.5585922284331293 to -9.48736879802444,3.5425417303027964 from 3600ms to 3650ms ease linear
+  Move pip__face__eyes from -9.48736879802444,3.5425417303027964 to -9.50291729984911,3.5256247049975764 from 3650ms to 3700ms ease linear
+  Move pip__face__eyes from -9.50291729984911,3.5256247049975764 to -9.519140755260826,3.507856594969139 from 3700ms to 3750ms ease linear
+  Move pip__face__eyes from -9.519140755260826,3.507856594969139 to -9.535996916320297,3.489267343334532 from 3750ms to 3800ms ease linear
+  Move pip__face__eyes from -9.535996916320297,3.489267343334532 to -9.55354428547114,3.4697747892853013 from 3800ms to 3850ms ease linear
+  Move pip__face__eyes from -9.55354428547114,3.4697747892853013 to -9.571634132495234,3.4495264756470183 from 3850ms to 3900ms ease linear
+  Move pip__face__eyes from -9.571634132495234,3.4495264756470183 to -9.59023643381597,3.4285395440657456 from 3900ms to 3950ms ease linear
+  Move pip__face__eyes from -9.59023643381597,3.4285395440657456 to -9.609311350567577,3.406842450061911 from 3950ms to 4000ms ease linear
+  Move pip__face__eyes from -9.609311350567577,3.406842450061911 to -9.62888618703212,3.384386841034567 from 4000ms to 4050ms ease linear
+  Move pip__face__eyes from -9.62888618703212,3.384386841034567 to -9.648843242014623,3.3612908043746548 from 4050ms to 4100ms ease linear
+  Move pip__face__eyes from -9.648843242014623,3.3612908043746548 to -9.66915126551163,3.337574930508836 from 4100ms to 4150ms ease linear
+  Move pip__face__eyes from -9.66915126551163,3.337574930508836 to -9.68977295322021,3.313267476208546 from 4150ms to 4200ms ease linear
+  Move pip__face__eyes from -9.68977295322021,3.313267476208546 to -9.71070098456565,3.2883616873786994 from 4200ms to 4250ms ease linear
+  Move pip__face__eyes from -9.71070098456565,3.2883616873786994 to -9.731851397767382,3.2629428868406705 from 4250ms to 4300ms ease linear
+  Move pip__face__eyes from -9.731851397767382,3.2629428868406705 to -9.753191255800264,3.2370374120664764 from 4300ms to 4350ms ease linear
+  Move pip__face__eyes from -9.753191255800264,3.2370374120664764 to -9.77468565615534,3.210674983543503 from 4350ms to 4400ms ease linear
+  Move pip__face__eyes from -9.77468565615534,3.210674983543503 to -9.796288116165531,3.1839009003181133 from 4400ms to 4450ms ease linear
+  Move pip__face__eyes from -9.796288116165531,3.1839009003181133 to -9.817951645352576,3.1567629735160834 from 4450ms to 4500ms ease linear
+  Move pip__face__eyes from -9.817951645352576,3.1567629735160834 to -9.83964082483178,3.1292963239808467 from 4500ms to 4550ms ease linear
+  Move pip__face__eyes from -9.83964082483178,3.1292963239808467 to -9.861322786742784,3.1015343202305288 from 4550ms to 4600ms ease linear
+  Move pip__face__eyes from -9.861322786742784,3.1015343202305288 to -9.882906363020927,3.0735877347774028 from 4600ms to 4650ms ease linear
+  Move pip__face__eyes from -9.882906363020927,3.0735877347774028 to -9.904385314307218,3.0454605505246617 from 4650ms to 4700ms ease linear
+  Move pip__face__eyes from -9.904385314307218,3.0454605505246617 to -9.925720704737111,3.0172004922823565 from 4700ms to 4750ms ease linear
+  Move pip__face__eyes from -9.925720704737111,3.0172004922823565 to -9.946881202672095,2.9888472620458266 from 4750ms to 4800ms ease linear
+  Move pip__face__eyes from -9.946881202672095,2.9888472620458266 to -9.967724788588813,2.9605933406999894 from 4800ms to 4850ms ease linear
+  Move pip__face__eyes from -9.967724788588813,2.9605933406999894 to -9.988290332445926,2.9323907199997166 from 4850ms to 4900ms ease linear
+  Move pip__face__eyes from -9.988290332445926,2.9323907199997166 to -10.008534316851323,2.904304016984945 from 4900ms to 4950ms ease linear
+  Move pip__face__eyes from -10.008534316851323,2.904304016984945 to -10.028426525679572,2.876382038691379 from 4950ms to 5000ms ease linear
+  Move pip__face__eyes from -10.028426525679572,2.876382038691379 to -10.047767919883857,2.8489169053720715 from 5000ms to 5050ms ease linear
+  Move pip__face__eyes from -10.047767919883857,2.8489169053720715 to -10.066647405395521,2.82179810612109 from 5050ms to 5100ms ease linear
+  Move pip__face__eyes from -10.066647405395521,2.82179810612109 to -10.085016119869412,2.7951109075361456 from 5100ms to 5150ms ease linear
+  Move pip__face__eyes from -10.085016119869412,2.7951109075361456 to -10.10284491690312,2.7689149718256587 from 5150ms to 5200ms ease linear
+  Move pip__face__eyes from -10.10284491690312,2.7689149718256587 to -10.119872506532495,2.74361895609403 from 5200ms to 5250ms ease linear
+  Move pip__face__eyes from -10.119872506532495,2.74361895609403 to -10.136243169666962,2.719036268658032 from 5250ms to 5300ms ease linear
+  Move pip__face__eyes from -10.136243169666962,2.719036268658032 to -10.15190260688434,2.6952741002860616 from 5300ms to 5350ms ease linear
+  Move pip__face__eyes from -10.15190260688434,2.6952741002860616 to -10.166823349661202,2.672401720838493 from 5350ms to 5400ms ease linear
+  Move pip__face__eyes from -10.166823349661202,2.672401720838493 to -10.18067864773065,2.6509554356068925 from 5400ms to 5450ms ease linear
+  Move pip__face__eyes from -10.18067864773065,2.6509554356068925 to -10.193673440185487,2.6306553687230996 from 5450ms to 5500ms ease linear
+  Move pip__face__eyes from -10.193673440185487,2.6306553687230996 to -10.205748802255162,2.6116267022778006 from 5500ms to 5550ms ease linear
+  Move pip__face__eyes from -10.205748802255162,2.6116267022778006 to -10.216880281456673,2.593941619873438 from 5550ms to 5600ms ease linear
+  Move pip__face__eyes from -10.216880281456673,2.593941619873438 to -10.22667542152921,2.5782632076392717 from 5600ms to 5650ms ease linear
+  Move pip__face__eyes from -10.22667542152921,2.5782632076392717 to -10.235404143573586,2.5641981957991864 from 5650ms to 5700ms ease linear
+  Move pip__face__eyes from -10.235404143573586,2.5641981957991864 to -10.243004538031524,2.5518783288882894 from 5700ms to 5750ms ease linear
+  Move pip__face__eyes from -10.243004538031524,2.5518783288882894 to -10.24945698591758,2.541365129342888 from 5750ms to 5800ms ease linear
+  Move pip__face__eyes from -10.24945698591758,2.541365129342888 to -10.25430660078013,2.5334303839072807 from 5800ms to 5850ms ease linear
+  Move pip__face__eyes from -10.25430660078013,2.5334303839072807 to -10.257890425349425,2.5275482470069637 from 5850ms to 5900ms ease linear
+  Move pip__face__eyes from -10.257890425349425,2.5275482470069637 to -10.260145688078463,2.52383859634886 from 5900ms to 5950ms ease linear
+  Move pip__face__eyes from -10.260145688078463,2.52383859634886 to -10.261059440911756,2.522333791350648 from 5950ms to 6000ms ease linear
+  Object pip__face__rest rect
+    Center: 0,19
+    Parent: pip__face
+    Size: 23,4
+    Form: pill
+    Color: #86FFE2
+  End
+  Object pip__face__sound1 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_bite
+    Span: 3110ms 3230ms
+  End
+  Object pip__face__sound2 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 3230ms 3350ms
+  End
+  Object pip__face__sound3 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 3350ms 3470ms
+  End
+  Object pip__face__sound4 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 3550ms 3670ms
+  End
+  Object pip__face__sound5 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 3670ms 3710ms
+  End
+  Object pip__face__sound6 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 3830ms 3910ms
+  End
+  Object pip__face__sound7 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 3910ms 4030ms
+  End
+  Object pip__face__sound8 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_tongue
+    Span: 4030ms 4110ms
+  End
+  Object pip__face__sound9 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 4110ms 4230ms
+  End
+  Object pip__face__sound10 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_mid
+    Span: 4230ms 4310ms
+  End
+  Object pip__face__sound11 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_mid
+    Span: 4430ms 4550ms
+  End
+  Object pip__face__sound12 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 4550ms 4670ms
+  End
+  Object pip__face__sound13 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 4670ms 4710ms
+  End
+  Object pip__face__sound14 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_round
+    Span: 4790ms 4870ms
+  End
+  Object pip__face__sound15 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_teeth
+    Span: 4870ms 4990ms
+  End
+  Object pip__face__sound16 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_mid
+    Span: 4990ms 5070ms
+  End
+  Object pip__face__sound17 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_wide
+    Span: 5070ms 5190ms
+  End
+  Object pip__face__sound18 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_tongue
+    Span: 5190ms 5310ms
+  End
+  Object pip__face__sound19 image
+    Center: 0,19
+    Parent: pip__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: AivBot_open
+    Span: 5310ms 5390ms
+  End
+  Object pip__face__look1 image
+    Center: 0,0
+    Parent: pip__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_happy
+    Span: 0ms 2300ms
+  End
+  Object pip__face__look2 image
+    Center: 0,0
+    Parent: pip__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_surprised
+    Span: 2300ms 3800ms
+  End
+  Object pip__face__look3 image
+    Center: 0,0
+    Parent: pip__face__eyes
+    Pivot: 0,0
+    Size: 160,80
+    Asset: AivBot_eyes_happy
+    Span: 3800ms 6000ms
+  End
+  Object pip__neck group
+    Center: -6,0
+    Parent: pip
+    Rotation: -2
+  End
+  Move pip__neck from -6,0 to 0,0 from 0ms to 3000ms ease smooth
+  Rotate pip__neck from -2 to 0 from 0ms to 3000ms ease smooth
+  Move pip__neck from 0,0 to -6,0 from 3000ms to 5300ms ease smooth
+  Rotate pip__neck from 0 to -2 from 3000ms to 5300ms ease smooth
+  Object star rect
+    Center: 580,315
+    Parent: cameraPan
+    Size: 74,74
+    Form: star
+    Color: #FFFFBC
+    Gradient: #FFAC39
+  End
+  Move star from 580,315 to 580.0761681195336,315.06982077623906 from 0ms to 58ms ease linear
+  Move star from 580.0761681195336,315.06982077623906 to 580.3055330922011,315.2800720011844 from 58ms to 117ms ease linear
+  Move star from 580.3055330922011,315.2800720011844 to 580.673828125,315.61767578125 from 117ms to 175ms ease linear
+  Move star from 580.673828125,315.61767578125 to 581.1772838720846,316.0791768827442 from 175ms to 233ms ease linear
+  Move star from 581.1772838720846,316.0791768827442 to 581.8214925947522,316.6697015451895 from 233ms to 292ms ease linear
+  Move star from 581.8214925947522,316.6697015451895 to 582.578125,317.36328125 from 292ms to 350ms ease linear
+  Move star from 582.578125,317.36328125 to 583.4506094460642,318.16305865889217 from 350ms to 408ms ease linear
+  Move star from 583.4506094460642,318.16305865889217 to 584.4503985258746,319.0795319820517 from 408ms to 467ms ease linear
+  Move star from 584.4503985258746,319.0795319820517 to 585.537109375,320.07568359375 from 467ms to 525ms ease linear
+  Move star from 585.537109375,320.07568359375 to 586.7203635914723,321.16033329218294 from 525ms to 583ms ease linear
+  Move star from 586.7203635914723,321.16033329218294 to 588.0164696355686,322.3484304992711 from 583ms to 642ms ease linear
+  Move star from 588.0164696355686,322.3484304992711 to 589.375,323.59375 from 642ms to 700ms ease linear
+  Move star from 589.375,323.59375 to 590.810765058309,324.9098679701166 from 700ms to 758ms ease linear
+  Move star from 590.810765058309,324.9098679701166 to 592.3439246738338,326.3152642843477 from 758ms to 817ms ease linear
+  Move star from 592.3439246738338,326.3152642843477 to 593.916015625,327.75634765625 from 817ms to 875ms ease linear
+  Move star from 593.916015625,327.75634765625 to 595.5460325965744,329.2505298801932 from 875ms to 933ms ease linear
+  Move star from 595.5460325965744,329.2505298801932 to 597.2569823906706,330.8189005247813 from 933ms to 992ms ease linear
+  Move star from 597.2569823906706,330.8189005247813 to 598.984375,332.40234375 from 992ms to 1050ms ease linear
+  Move star from 598.984375,332.40234375 to 600.7503849562681,334.0211862099125 from 1050ms to 1108ms ease linear
+  Move star from 600.7503849562681,334.0211862099125 to 602.5798615360786,335.69820640807217 from 1108ms to 1167ms ease linear
+  Move star from 602.5798615360786,335.69820640807217 to 604.404296875,337.37060546875 from 1167ms to 1225ms ease linear
+  Move star from 604.404296875,337.37060546875 to 606.2480408873906,339.0607041467748 from 1225ms to 1283ms ease linear
+  Move star from 606.2480408873906,339.0607041467748 to 608.1367808600583,340.79204912172014 from 1283ms to 1342ms ease linear
+  Move star from 608.1367808600583,340.79204912172014 to 610,342.5 from 1342ms to 1400ms ease linear
+  Move star from 610,342.5 to 611.8632191399417,344.20795087827986 from 1400ms to 1458ms ease linear
+  Move star from 611.8632191399417,344.20795087827986 to 613.7519591126093,345.9392958532252 from 1458ms to 1517ms ease linear
+  Move star from 613.7519591126093,345.9392958532252 to 615.595703125,347.62939453125 from 1517ms to 1575ms ease linear
+  Move star from 615.595703125,347.62939453125 to 617.4201384639213,349.30179359192783 from 1575ms to 1633ms ease linear
+  Move star from 617.4201384639213,349.30179359192783 to 619.2496150437318,350.9788137900875 from 1633ms to 1692ms ease linear
+  Move star from 619.2496150437318,350.9788137900875 to 621.015625,352.59765625 from 1692ms to 1750ms ease linear
+  Move star from 621.015625,352.59765625 to 622.7430176093295,354.1810994752187 from 1750ms to 1808ms ease linear
+  Move star from 622.7430176093295,354.1810994752187 to 624.4539674034256,355.74947011980686 from 1808ms to 1867ms ease linear
+  Move star from 624.4539674034256,355.74947011980686 to 626.083984375,357.24365234375 from 1867ms to 1925ms ease linear
+  Move star from 626.083984375,357.24365234375 to 627.6560753261662,358.6847357156523 from 1925ms to 1983ms ease linear
+  Move star from 627.6560753261662,358.6847357156523 to 629.189234941691,360.09013202988336 from 1983ms to 2042ms ease linear
+  Move star from 629.189234941691,360.09013202988336 to 630.625,361.40625 from 2042ms to 2100ms ease linear
+  Move star from 630.625,361.40625 to 631.9835303644315,362.65156950072884 from 2100ms to 2158ms ease linear
+  Move star from 631.9835303644315,362.65156950072884 to 633.2796364085277,363.83966670781706 from 2158ms to 2217ms ease linear
+  Move star from 633.2796364085277,363.83966670781706 to 634.462890625,364.92431640625 from 2217ms to 2275ms ease linear
+  Move star from 634.462890625,364.92431640625 to 635.5496014741253,365.9204680179482 from 2275ms to 2333ms ease linear
+  Move star from 635.5496014741253,365.9204680179482 to 636.5493905539358,366.83694134110783 from 2333ms to 2392ms ease linear
+  Move star from 636.5493905539358,366.83694134110783 to 637.421875,367.63671875 from 2392ms to 2450ms ease linear
+  Move star from 637.421875,367.63671875 to 638.1785074052477,368.3302984548105 from 2450ms to 2508ms ease linear
+  Move star from 638.1785074052477,368.3302984548105 to 638.8227161279154,368.9208231172558 from 2508ms to 2567ms ease linear
+  Move star from 638.8227161279154,368.9208231172558 to 639.326171875,369.38232421875 from 2567ms to 2625ms ease linear
+  Move star from 639.326171875,369.38232421875 to 639.6944669077989,369.7199279988156 from 2625ms to 2683ms ease linear
+  Move star from 639.6944669077989,369.7199279988156 to 639.9238318804664,369.93017922376094 from 2683ms to 2742ms ease linear
+  Move star from 639.9238318804664,369.93017922376094 to 640,370 from 2742ms to 2800ms ease linear
+  Move star from 640,370 to 640.0855874537353,369.93516101989746 from 2800ms to 2867ms ease linear
+  Move star from 640.0855874537353,369.93516101989746 to 640.3325562230225,369.74806346740723 from 2867ms to 2933ms ease linear
+  Move star from 640.3325562230225,369.74806346740723 to 640.7412109375,369.4384765625 from 2933ms to 3000ms ease linear
+  Move star from 640.7412109375,369.4384765625 to 641.3017639429931,369.01381519470215 from 3000ms to 3067ms ease linear
+  Move star from 641.3017639429931,369.01381519470215 to 641.9953928685303,368.4883387359619 from 3067ms to 3133ms ease linear
+  Move star from 641.9953928685303,368.4883387359619 to 642.8359375,367.8515625 from 3133ms to 3200ms ease linear
+  Move star from 642.8359375,367.8515625 to 643.806680666626,367.11615101013183 from 3200ms to 3267ms ease linear
+  Move star from 643.806680666626,367.11615101013183 to 644.8831611546631,366.3006354888916 from 3267ms to 3333ms ease linear
+  Move star from 644.8831611546631,366.3006354888916 to 646.0908203125,365.3857421875 from 3333ms to 3400ms ease linear
+  Move star from 646.0908203125,365.3857421875 to 647.4069782496338,364.3886528411865 from 3400ms to 3467ms ease linear
+  Move star from 647.4069782496338,364.3886528411865 to 648.8025017064209,363.3314381011963 from 3467ms to 3533ms ease linear
+  Move star from 648.8025017064209,363.3314381011963 to 650.3125,362.1875 from 3533ms to 3600ms ease linear
+  Move star from 650.3125,362.1875 to 651.9092973170166,360.9778050628662 from 3600ms to 3667ms ease linear
+  Move star from 651.9092973170166,360.9778050628662 to 653.5600551488037,359.72723094787597 from 3667ms to 3733ms ease linear
+  Move star from 653.5600551488037,359.72723094787597 to 655.3076171875,358.4033203125 from 3733ms to 3800ms ease linear
+  Move star from 655.3076171875,358.4033203125 to 657.1202784937744,357.0300920501709 from 3800ms to 3867ms ease linear
+  Move star from 657.1202784937744,357.0300920501709 to 658.9624621068116,355.63449840393065 from 3867ms to 3933ms ease linear
+  Move star from 658.9624621068116,355.63449840393065 to 660.8828125,354.1796875 from 3933ms to 4000ms ease linear
+  Move star from 660.8828125,354.1796875 to 662.8465624049072,352.6919981781006 from 4000ms to 4067ms ease linear
+  Move star from 662.8465624049072,352.6919981781006 to 664.8163632054443,351.19972484436033 from 4067ms to 4133ms ease linear
+  Move star from 664.8163632054443,351.19972484436033 to 666.8447265625,349.6630859375 from 4133ms to 4200ms ease linear
+  Move star from 666.8447265625,349.6630859375 to 668.894789675415,348.1100078216553 from 4200ms to 4267ms ease linear
+  Move star from 668.894789675415,348.1100078216553 to 670.9283990697022,346.569394644165 from 4267ms to 4333ms ease linear
+  Move star from 670.9283990697022,346.569394644165 to 673,345 from 4333ms to 4400ms ease linear
+  Move star from 673,345 to 675.0716009302978,343.430605355835 from 4400ms to 4467ms ease linear
+  Move star from 675.0716009302978,343.430605355835 to 677.105210324585,341.8899921783447 from 4467ms to 4533ms ease linear
+  Move star from 677.105210324585,341.8899921783447 to 679.1552734375,340.3369140625 from 4533ms to 4600ms ease linear
+  Move star from 679.1552734375,340.3369140625 to 681.1836367945557,338.80027515563967 from 4600ms to 4667ms ease linear
+  Move star from 681.1836367945557,338.80027515563967 to 683.1534375950928,337.30800182189944 from 4667ms to 4733ms ease linear
+  Move star from 683.1534375950928,337.30800182189944 to 685.1171875,335.8203125 from 4733ms to 4800ms ease linear
+  Move star from 685.1171875,335.8203125 to 687.0375378931885,334.36550159606935 from 4800ms to 4867ms ease linear
+  Move star from 687.0375378931885,334.36550159606935 to 688.8797215062257,332.9699079498291 from 4867ms to 4933ms ease linear
+  Move star from 688.8797215062257,332.9699079498291 to 690.6923828125,331.5966796875 from 4933ms to 5000ms ease linear
+  Move star from 690.6923828125,331.5966796875 to 692.4399448511963,330.27276905212403 from 5000ms to 5067ms ease linear
+  Move star from 692.4399448511963,330.27276905212403 to 694.0907026829834,329.0221949371338 from 5067ms to 5133ms ease linear
+  Move star from 694.0907026829834,329.0221949371338 to 695.6875,327.8125 from 5133ms to 5200ms ease linear
+  Move star from 695.6875,327.8125 to 697.1974982935791,326.6685618988037 from 5200ms to 5267ms ease linear
+  Move star from 697.1974982935791,326.6685618988037 to 698.5930217503662,325.6113471588135 from 5267ms to 5333ms ease linear
+  Move star from 698.5930217503662,325.6113471588135 to 699.9091796875,324.6142578125 from 5333ms to 5400ms ease linear
+  Move star from 699.9091796875,324.6142578125 to 701.1168388453369,323.6993645111084 from 5400ms to 5467ms ease linear
+  Move star from 701.1168388453369,323.6993645111084 to 702.193319333374,322.88384898986817 from 5467ms to 5533ms ease linear
+  Move star from 702.193319333374,322.88384898986817 to 703.1640625,322.1484375 from 5533ms to 5600ms ease linear
+  Move star from 703.1640625,322.1484375 to 704.0046071314697,321.511661264038 from 5600ms to 5667ms ease linear
+  Move star from 704.0046071314697,321.511661264038 to 704.6982360570069,320.98618480529785 from 5667ms to 5733ms ease linear
+  Move star from 704.6982360570069,320.98618480529785 to 705.2587890625,320.5615234375 from 5733ms to 5800ms ease linear
+  Move star from 705.2587890625,320.5615234375 to 705.6674437769775,320.25193653259277 from 5800ms to 5867ms ease linear
+  Move star from 705.6674437769775,320.25193653259277 to 705.9144125462647,320.06483898010254 from 5867ms to 5933ms ease linear
+  Move star from 705.9144125462647,320.06483898010254 to 706,320 from 5933ms to 6000ms ease linear
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 903.9974400000001,61.2
+    Form: pill
+    Color: #10182C
+    Span: 250ms 2635ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "Pip, I saved this star for you."
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 250ms 2635ms
+  End
+  Object captionPlate2 rect
+    Center: 640,655.2
+    Size: 903.9974400000001,61.2
+    Form: pill
+    Color: #10182C
+    Span: 2950ms 5595ms
+    Opacity: 0.9
+  End
+  Object caption2 text
+    Center: 640,655.2
+    Text: "For me? Wow. Thank you, Stella!"
+    FontSize: 39.168px
+    Color: #FFFFFF
+    Span: 2950ms 5595ms
+  End
+End

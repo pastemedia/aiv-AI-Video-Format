@@ -1,0 +1,21 @@
+{
+  "title":"A gift",
+  "scenes":[{
+    "duration":4,
+    "camera":{"follow":"speaker","offset":[0,-45],"zoom":1.15},
+    "layers":[
+      {"kind":"character","id":"a","center":[470,395],"head":"right"},
+      {"kind":"character","id":"b","center":[810,395],"head":"left",
+       "beats":[{"at":3,"pose":"cheer"}]},
+      {"kind":"star","id":"gift","center":[590,365],"size":[64,64],"color":"#FFDC64"}
+    ],
+    "dialogue":[
+      {"speaker":"a","text":"For you!","duration":2},
+      {"speaker":"b","text":"Wow!","duration":2,"phonemes":"W AW"}
+    ],
+    "interactions":[
+      {"actor":"a","hand":"right","object":"gift","at":0,"until":2,"to":[640,365]},
+      {"actor":"b","hand":"left","object":"gift","at":2,"until":4,"to":[710,328]}
+    ]
+  }]
+}
