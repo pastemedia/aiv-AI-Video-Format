@@ -172,30 +172,8 @@ fn part(
     }
 }
 
-pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
-    ensure!(l.expressions.len() <= 128, "maximum 128 expression changes");
-    let mut previous = l.expression.as_deref().unwrap_or("happy");
-    let mut start = 0;
-    let mut result = vec![];
+pub(super) fn speech(l: &Layer, result: &mut Vec<Layer>) {
     let speaking = !l.drive.mouth.is_empty() || !l.drive.speech.is_empty();
-    let tracking = !l.drive.gaze.is_empty();
-    if tracking || speaking {
-        let mut eyes = group();
-        eyes.id = Some("eyes".into());
-        for (i, &p) in l.drive.gaze.iter().enumerate() {
-            if i == 0 {
-                eyes.center = Some(p);
-            } else {
-                eyes.keys.push(Key {
-                    at: seconds(duration) * i as f64 / (l.drive.gaze.len() - 1) as f64,
-                    center: Some(p),
-                    ease: Some("linear".into()),
-                    ..Default::default()
-                });
-            }
-        }
-        result.push(eyes);
-    }
     if speaking {
         result.push(Layer {
             id: Some("rest".into()),
@@ -228,6 +206,32 @@ pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
         mouth.keys = l.drive.mouth.clone();
         result.push(mouth);
     }
+}
+pub(super) fn faces(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
+    ensure!(l.expressions.len() <= 128, "maximum 128 expression changes");
+    let mut previous = l.expression.as_deref().unwrap_or("happy");
+    let mut start = 0;
+    let mut result = vec![];
+    let speaking = !l.drive.mouth.is_empty() || !l.drive.speech.is_empty();
+    let tracking = !l.drive.gaze.is_empty();
+    if tracking || speaking {
+        let mut eyes = group();
+        eyes.id = Some("eyes".into());
+        for (i, &p) in l.drive.gaze.iter().enumerate() {
+            if i == 0 {
+                eyes.center = Some(p);
+            } else {
+                eyes.keys.push(Key {
+                    at: seconds(duration) * i as f64 / (l.drive.gaze.len() - 1) as f64,
+                    center: Some(p),
+                    ease: Some("linear".into()),
+                    ..Default::default()
+                });
+            }
+        }
+        result.push(eyes);
+    }
+    speech(l, &mut result);
     for i in 0..=l.expressions.len() {
         let next = l.expressions.get(i);
         let end = match next {
@@ -437,6 +441,7 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
             parent: Some("head".into()),
             center: Some([0., -64.]),
             drive: face_drive,
+            facial: l.facial.clone(),
             expression: l.expression.clone(),
             expressions: l.expressions.clone(),
             ..Default::default()

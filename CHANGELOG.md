@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.30
+
+Adds optional facial features, gaze cues, automatic and timed blinks,
+shared reaction presets and expression crossfades. Includes Glance in
+Studio and accepts RC29 projects.
+
 ## 1.0.0-rc.29
 
 Adds reusable wardrobes, age and build presets, waves, braids, buzz cuts,

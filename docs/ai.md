@@ -4,6 +4,53 @@ Use a chat model that can return JSON, including ChatGPT, Gemini, Claude
 or a local model. Studio sends nothing to any provider. You choose what
 to share. No model is used during compilation or playback.
 
+## Facial animation
+
+For a close-up, put `features` inside a human definition. Each appearance
+of that character keeps the same iris, brow and lip colors. A shot can
+direct its own gaze, blinks and reactions.
+
+```json
+{
+  "title":"Recognition",
+  "characters":[{"id":"Rae","human":{"features":{"iris":"#207D76","freckles":true}}}],
+  "facePresets":[{"id":"aha","mood":"surprised","brows":"raised","mouth":"grin"}],
+  "scenes":[{"duration":3,"layers":[
+    {"kind":"character","character":"Rae","scale":2.5,"center":[640,610],
+     "expression":"curious","expressions":[{"at":1.3,"name":"preset:aha"}],
+     "facial":{"blinks":[0.8],"blend":0.2,"gaze":[{"at":0.6,"x":1,"y":0}]}}
+  ]}]
+}
+```
+
+Any of `human.features`, a `facial` object on a character or face layer,
+or an expression starting with `preset:` activates the detailed face.
+The original face remains the default. Use built-in expressions and
+presets for detailed faces. Custom `asset:` expressions supply a complete
+face and cannot be combined with these controls.
+
+| Field | Values |
+| --- | --- |
+| human.features | Optional iris, brows and lips colors in #RRGGBB or illustration tokens, plus boolean freckles |
+| facial.brows | relaxed, raised, knitted, worried, arched |
+| facial.mouth | rest, smile, grin, frown, round, open, bite, tongue |
+| facial.blend | Brow and lip crossfade in seconds, 0–1, default 0.16. Eye shapes switch together halfway through. Shortened at the next cue or end. |
+| facial.gaze | Up to 128 increasing cues in local seconds. Each needs at, x and y. Both axes run from −1 to 1. Right and down are positive. |
+| facial.blinks | Up to 32 closure times in local seconds. Leave more than 70 ms before the first, over 160 ms between times and at least 90 ms after the last. |
+
+Omit blinks for a first blink at 1.86 seconds and another every 3.4
+seconds, up to 32. Use an empty array to disable automatic blinking.
+A blink closes both eyes and leaves the mouth unchanged. Use either
+gaze cues or a `lookAt` target. Pupils start centered unless a cue sets
+their initial position at zero.
+
+Define up to 64 unique face presets with an ID, a built-in mood and
+optional brows and mouth. Layer controls override preset shapes.
+Speech tracks take over the mouth for the speaking layer, including
+its pauses. Existing audio and phoneme timing still apply. Each mood
+adds up to four image layers, so keep the expanded project within
+4096 layers. See [Glance](../examples/glance.json) for two actors.
+
 ## Wardrobes and character identity
 
 Define a character once and reuse its ID. To change clothes without

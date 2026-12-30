@@ -1,0 +1,21 @@
+{
+  "title":"Glance",
+  "fps":24,
+  "characters":[
+    {"id":"Rae","human":{"hair":"waves","skin":"#EFAC78","hairColor":"#452339","earrings":"#FFC446","outfit":"sweater","shirt":"#C44152","features":{"iris":"#207D76","brows":"#502137","lips":"#882E48","freckles":true}}},
+    {"id":"Sol","human":{"hair":"quiff","skin":"#B96A4C","hairColor":"#291D35","outfit":"hoodie","shirt":"#246C87","features":{"iris":"#A9642D","brows":"#2D1935"}}}
+  ],
+  "facePresets":[
+    {"id":"aha","mood":"surprised","brows":"raised","mouth":"grin"},
+    {"id":"unsure","mood":"neutral","brows":"arched","mouth":"bite"}
+  ],
+  "scenes":[{"duration":6,"background":"#F7D495","layers":[
+    {"kind":"rect","center":[960,360],"size":[640,720],"color":"#86CFCC"},
+    {"kind":"character","id":"rae","character":"Rae","center":[320,624],"scale":2.65,"expression":"curious",
+     "facial":{"blinks":[0.82,3.4],"gaze":[{"at":0,"x":0,"y":0},{"at":0.45,"x":1,"y":0},{"at":4,"x":1,"y":0},{"at":4.5,"x":0,"y":-1}]},
+     "expressions":[{"at":1.1,"name":"preset:unsure"},{"at":2.4,"name":"preset:aha"},{"at":4.1,"name":"laugh"},{"at":5,"name":"happy"}]},
+    {"kind":"character","id":"sol","character":"Sol","center":[960,624],"scale":2.65,"expression":"happy",
+     "facial":{"blinks":[1.7,4.75],"blend":0.2,"gaze":[{"at":0,"x":-1,"y":0},{"at":2.2,"x":-1,"y":0},{"at":2.8,"x":0,"y":-1},{"at":3.6,"x":-1,"y":0}]},
+     "expressions":[{"at":0.6,"name":"wink"},{"at":1,"name":"happy"},{"at":2.2,"name":"surprised"},{"at":3.5,"name":"preset:unsure"},{"at":4.9,"name":"preset:aha"}]}
+  ]}]
+}

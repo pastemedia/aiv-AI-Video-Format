@@ -423,3 +423,78 @@ fn reject_invalid_wardrobes_and_styles() {
     v["scenes"][0]["layers"][0] = json!({"kind":"character","wardrobe":"winter"});
     assert!(compile(v).is_err());
 }
+
+#[test]
+fn closeups_seek_with_independent_lids_and_pupils() {
+    let v: Value = serde_json::from_str(include_str!("../../../examples/glance.json")).unwrap();
+    let p = compile(v.clone()).unwrap();
+    assert!(
+        p.source
+            .contains("Opacity rae__face__blink from 0 to 1 from 750ms to 820ms")
+    );
+    assert!(p.source.contains("Move rae__face__gaze from 0,0 to 5,0"));
+    assert!(
+        p.source
+            .contains("Opacity rae__face__lips2 from 0 to 1 from 1100ms to 1260ms")
+    );
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(v).unwrap().encode().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("glance.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    for t in [4.5, 0.82, 1.17, 0., 0.82] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [240, 135]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+#[test]
+fn facial_speech_tracks_target_and_overrides_mouth() {
+    let mut v = json!({"title":"Speaking","characters":[{"id":"A","human":{"features":{"iris":"#B33F55"}}}],"scenes":[{"duration":3,"layers":[{"id":"ava","kind":"character","character":"A","expression":"happy","lookAt":"dot","facial":{"mouth":"tongue"}},{"kind":"circle","id":"dot","center":[240,300],"radius":20,"color":"#FFBB44"}],"dialogue":[{"speaker":"ava","text":"Move","duration":2,"phonemes":"M UW V"}]}]});
+    let p = compile(v.clone()).unwrap();
+    for s in [
+        "Move ava__face__gaze",
+        "Object ava__face__sound1 image",
+        "Object ava__face__sound2 image",
+        "Opacity ava__face__blink from 0 to 1 from 1790ms to 1860ms",
+    ] {
+        assert!(p.source.contains(s), "{s}");
+    }
+    assert!(!p.source.contains("ava__face__lips"));
+    v["scenes"][0]["layers"][0]["facial"]["gaze"] = json!([{"at":1,"x":0,"y":0}]);
+    assert!(compile(v).is_err());
+}
+#[test]
+fn facial_presets_and_timing_are_bounded() {
+    let mut v = scene(
+        json!([{"kind":"face","id":"pip","expression":"preset:aha","facial":{"blinks":[],"blend":1},"expressions":[{"at":0.1,"name":"happy"},{"at":0.2,"name":"wink"}]}]),
+    );
+    assert!(compile(v.clone()).is_err());
+    v["facePresets"] = json!([{"id":"aha","mood":"surprised","mouth":"open"}]);
+    let p = compile(v.clone()).unwrap();
+    assert!(!p.source.contains("pip__blink"));
+    assert!(!p.source.contains("Opacity pip__pupils"));
+    assert!(!p.source.contains("Opacity pip__sockets"));
+    assert!(
+        p.source
+            .contains("Opacity pip__lips1 from 1 to 0 from 100ms to 200ms")
+    );
+    for c in [
+        json!({"blinks":[0.1,0.2]}),
+        json!({"blinks":[0.99]}),
+        json!({"blend":2}),
+        json!({"gaze":[{"at":1,"x":2,"y":0}]}),
+        json!({"gaze":[{"at":0.7,"x":1,"y":0},{"at":0.5,"x":0,"y":0}]}),
+        json!({"brows":"bad"}),
+    ] {
+        let mut bad = v.clone();
+        bad["scenes"][0]["layers"][0]["facial"] = c;
+        assert!(compile(bad).is_err());
+    }
+    v["facePresets"] = json!([{"id":"aha","mood":"happy"},{"id":"aha","mood":"sad"}]);
+    assert!(compile(v).is_err());
+    let mut bad: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-face.json")).unwrap();
+    bad["characters"][0]["human"]["features"]["iris"] = json!("url(x)");
+    assert!(compile(bad).is_err());
+}

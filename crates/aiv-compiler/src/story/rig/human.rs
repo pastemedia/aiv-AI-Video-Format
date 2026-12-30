@@ -38,6 +38,7 @@ pub(in crate::story) enum Outfit {
 #[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub(in crate::story) struct Style {
+    features: Option<facial::Features>,
     head_scale: Option<f64>,
     torso_width: Option<f64>,
     age: Age,
@@ -65,6 +66,7 @@ pub(in crate::story) struct Style {
 impl Default for Style {
     fn default() -> Self {
         Self {
+            features: None,
             head_scale: None,
             torso_width: None,
             age: Age::Adult,
@@ -110,6 +112,9 @@ impl Style {
     }
     pub(in crate::story) fn apply_palette(&mut self, palette: illustration::Palette) {
         self.palette = Some(palette);
+        if let Some(f) = &mut self.features {
+            f.resolve(palette);
+        }
         for color in [
             &mut self.shirt,
             &mut self.hair_color,
@@ -127,6 +132,9 @@ impl Style {
         }
     }
     pub(in crate::story) fn validate(&self) -> Result<()> {
+        if let Some(f) = &self.features {
+            f.validate()?;
+        }
         ensure!((0.0..=1.).contains(&self.wind), "wind must be 0 to 1");
         ensure!(
             self.hat.is_none() || self.headwear.is_none(),
@@ -169,7 +177,7 @@ impl Style {
         Ok(())
     }
 }
-fn save(svg: String, artwork: &mut Artwork) -> String {
+pub(super) fn save(svg: String, artwork: &mut Artwork) -> String {
     let id = format!("Cast_{}", &aiv_container::hash(svg.as_bytes())[..32]);
     artwork.entry(id.clone()).or_insert(svg);
     id
@@ -230,6 +238,7 @@ pub(super) fn dress(
         match id.as_str() {
             "face" => {
                 p.human_face = true;
+                p.features = style.features.clone();
                 p.scale = Some(0.62);
             }
             "head" => {

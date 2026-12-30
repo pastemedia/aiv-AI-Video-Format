@@ -97,7 +97,7 @@ impl Release {
                 return Ok(Self::Alpha(n));
             }
         }
-        for n in 1..=29 {
+        for n in 1..=30 {
             if version == format!("1.0.0-rc.{n}") {
                 return Ok(Self::Rc(n));
             }
@@ -440,7 +440,7 @@ mod compatibility {
         for v in [
             "1.0.0-rc.0",
             "1.0.0-rc.01",
-            "1.0.0-rc.30",
+            "1.0.0-rc.31",
             "0.6.0-alpha",
             "1.0.0",
         ] {

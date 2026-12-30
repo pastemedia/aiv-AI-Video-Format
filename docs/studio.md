@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Direct a close-up
+
+Choose **AI story → Facial demo → Preview**. Scrub to 0.82 seconds
+to see Rae blink as Sol winks. Change the mouth in the aha preset
+to smile and preview both actors. Apply the storyboard to inspect
+the pupil, brow and lip layers. Keep the JSON to edit shared presets.
+
 ## Try a wardrobe change
 
 Choose **AI story → Wardrobe demo → Preview** and scrub past three seconds.

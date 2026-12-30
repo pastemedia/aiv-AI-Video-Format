@@ -1,0 +1,674 @@
+AIV 1.0
+Title: "Glance"
+Size: 1280x720
+FPS: 24
+Duration: 6000ms
+Scene scene1 from 0ms to 6000ms
+  Background: #F7D495
+  Object layer1 rect
+    Center: 960,360
+    Size: 640,720
+    Color: #86CFCC
+  End
+  Object rae group
+    Center: 320,624
+    Scale: 2.65
+  End
+  Object rae__leftLeg image
+    Center: -33,49
+    Parent: rae
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object rae__rightLeg image
+    Center: 33,49
+    Parent: rae
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object rae__leftShin image
+    Center: 0,60
+    Parent: rae__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object rae__rightShin image
+    Center: 0,60
+    Parent: rae__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object rae__leftFoot image
+    Center: -7,65
+    Parent: rae__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Object rae__rightFoot image
+    Center: 7,65
+    Parent: rae__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Object rae__leftArm image
+    Center: -62,-26
+    Parent: rae
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_5c32f50a41351bf81916612fbd15f629
+    Rotation: 20
+  End
+  Object rae__leftForearm image
+    Center: 0,60
+    Parent: rae__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_5c32f50a41351bf81916612fbd15f629
+    Rotation: -12
+  End
+  Object rae__leftHand image
+    Center: 0,76
+    Parent: rae__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_27ef56e810dbbb9824fca81121fb0aa5
+  End
+  Object rae__rightArm image
+    Center: 62,-26
+    Parent: rae
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_5c32f50a41351bf81916612fbd15f629
+    Rotation: -20
+  End
+  Object rae__rightForearm image
+    Center: 0,60
+    Parent: rae__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_5c32f50a41351bf81916612fbd15f629
+    Rotation: 12
+  End
+  Object rae__rightHand image
+    Center: 0,76
+    Parent: rae__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_6cbcaeed61520d09dd1eee8eb0913a1a
+  End
+  Object rae__body image
+    Center: 0,0
+    Parent: rae
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_3bbfa8c2ffc02ca9f67caeb954829dd8
+  End
+  Object rae__head image
+    Center: 0,-49
+    Parent: rae
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_77e371588eee66ac21b1cff7368267cd
+    Rotation: -3
+  End
+  Rotate rae__head from -3 to 3 from 0ms to 3000ms ease smooth
+  Rotate rae__head from 3 to -3 from 3000ms to 6000ms ease smooth
+  Object rae__face group
+    Center: 0,-64
+    Parent: rae__head
+    Scale: 0.62
+  End
+  Object rae__face__lids group
+    Center: 0,0
+    Parent: rae__face
+  End
+  Opacity rae__face__lids from 1 to 1 from 0ms to 750ms ease smooth
+  Opacity rae__face__lids from 1 to 0 from 750ms to 820ms ease smooth
+  Opacity rae__face__lids from 0 to 0 from 820ms to 850ms ease smooth
+  Opacity rae__face__lids from 0 to 1 from 850ms to 910ms ease smooth
+  Opacity rae__face__lids from 1 to 1 from 910ms to 3330ms ease smooth
+  Opacity rae__face__lids from 1 to 0 from 3330ms to 3400ms ease smooth
+  Opacity rae__face__lids from 0 to 0 from 3400ms to 3430ms ease smooth
+  Opacity rae__face__lids from 0 to 1 from 3430ms to 3490ms ease smooth
+  Object rae__face__gaze group
+    Center: 0,0
+    Parent: rae__face__lids
+  End
+  Move rae__face__gaze from 0,0 to 5,0 from 0ms to 450ms ease smooth
+  Move rae__face__gaze from 5,0 to 5,0 from 450ms to 4000ms ease smooth
+  Move rae__face__gaze from 5,0 to 0,-3 from 4000ms to 4500ms ease smooth
+  Object rae__face__blink image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Opacity: 0
+  End
+  Opacity rae__face__blink from 0 to 0 from 0ms to 750ms ease smooth
+  Opacity rae__face__blink from 0 to 1 from 750ms to 820ms ease smooth
+  Opacity rae__face__blink from 1 to 1 from 820ms to 850ms ease smooth
+  Opacity rae__face__blink from 1 to 0 from 850ms to 910ms ease smooth
+  Opacity rae__face__blink from 0 to 0 from 910ms to 3330ms ease smooth
+  Opacity rae__face__blink from 0 to 1 from 3330ms to 3400ms ease smooth
+  Opacity rae__face__blink from 1 to 1 from 3400ms to 3430ms ease smooth
+  Opacity rae__face__blink from 1 to 0 from 3430ms to 3490ms ease smooth
+  Object rae__face__freckles image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_b63174301dab80086927dd5abeac9af3
+  End
+  Object rae__face__sockets1 image
+    Center: 0,20
+    Parent: rae__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 0ms 1180ms
+  End
+  Object rae__face__pupils1 image
+    Center: 0,20
+    Parent: rae__face__gaze
+    Size: 160,120
+    Asset: Cast_d8d1df0b89bc28b3764aa0407995c823
+    Span: 0ms 1180ms
+  End
+  Object rae__face__brows1 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_d81339284aba5807d5b16117737a258f
+    Span: 0ms 1260ms
+  End
+  Opacity rae__face__brows1 from 1 to 0 from 1100ms to 1260ms ease smooth
+  Object rae__face__lips1 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_b388234b8ac32b6dab1c720921f06354
+    Span: 0ms 1260ms
+  End
+  Opacity rae__face__lips1 from 1 to 0 from 1100ms to 1260ms ease smooth
+  Object rae__face__sockets2 image
+    Center: 0,20
+    Parent: rae__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 1180ms 2480ms
+  End
+  Object rae__face__pupils2 image
+    Center: 0,20
+    Parent: rae__face__gaze
+    Size: 160,120
+    Asset: Cast_d8d1df0b89bc28b3764aa0407995c823
+    Span: 1180ms 2480ms
+  End
+  Object rae__face__brows2 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_d81339284aba5807d5b16117737a258f
+    Span: 1100ms 2560ms
+    Opacity: 0
+  End
+  Opacity rae__face__brows2 from 0 to 1 from 1100ms to 1260ms ease smooth
+  Opacity rae__face__brows2 from 1 to 0 from 2400ms to 2560ms ease smooth
+  Object rae__face__lips2 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_ed75ff1735dff844ed1f31c3a98b148a
+    Span: 1100ms 2560ms
+    Opacity: 0
+  End
+  Opacity rae__face__lips2 from 0 to 1 from 1100ms to 1260ms ease smooth
+  Opacity rae__face__lips2 from 1 to 0 from 2400ms to 2560ms ease smooth
+  Object rae__face__sockets3 image
+    Center: 0,20
+    Parent: rae__face__lids
+    Size: 160,120
+    Asset: Cast_e16f5c9f1c3fcded6fa6f2fb60c34bd6
+    Span: 2480ms 4180ms
+  End
+  Object rae__face__pupils3 image
+    Center: 0,20
+    Parent: rae__face__gaze
+    Size: 160,120
+    Asset: Cast_d8d1df0b89bc28b3764aa0407995c823
+    Span: 2480ms 4180ms
+  End
+  Object rae__face__brows3 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_68bc26ce6d0bfc06335349b2c7d4abfb
+    Span: 2400ms 4260ms
+    Opacity: 0
+  End
+  Opacity rae__face__brows3 from 0 to 1 from 2400ms to 2560ms ease smooth
+  Opacity rae__face__brows3 from 1 to 0 from 4100ms to 4260ms ease smooth
+  Object rae__face__lips3 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_1ce17e3c9a5a3ae2b4917fae21573d9e
+    Span: 2400ms 4260ms
+    Opacity: 0
+  End
+  Opacity rae__face__lips3 from 0 to 1 from 2400ms to 2560ms ease smooth
+  Opacity rae__face__lips3 from 1 to 0 from 4100ms to 4260ms ease smooth
+  Object rae__face__sockets4 image
+    Center: 0,20
+    Parent: rae__face__lids
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Span: 4180ms 5080ms
+  End
+  Object rae__face__brows4 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_68bc26ce6d0bfc06335349b2c7d4abfb
+    Span: 4100ms 5160ms
+    Opacity: 0
+  End
+  Opacity rae__face__brows4 from 0 to 1 from 4100ms to 4260ms ease smooth
+  Opacity rae__face__brows4 from 1 to 0 from 5000ms to 5160ms ease smooth
+  Object rae__face__lips4 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_1ce17e3c9a5a3ae2b4917fae21573d9e
+    Span: 4100ms 5160ms
+    Opacity: 0
+  End
+  Opacity rae__face__lips4 from 0 to 1 from 4100ms to 4260ms ease smooth
+  Opacity rae__face__lips4 from 1 to 0 from 5000ms to 5160ms ease smooth
+  Object rae__face__sockets5 image
+    Center: 0,20
+    Parent: rae__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 5080ms 6000ms
+  End
+  Object rae__face__pupils5 image
+    Center: 0,20
+    Parent: rae__face__gaze
+    Size: 160,120
+    Asset: Cast_d8d1df0b89bc28b3764aa0407995c823
+    Span: 5080ms 6000ms
+  End
+  Object rae__face__brows5 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_3a620bf3b23121077c8ef401559553b6
+    Span: 5000ms 6000ms
+    Opacity: 0
+  End
+  Opacity rae__face__brows5 from 0 to 1 from 5000ms to 5160ms ease smooth
+  Object rae__face__lips5 image
+    Center: 0,20
+    Parent: rae__face
+    Size: 160,120
+    Asset: Cast_45f3f6da4daadf9b9dca304c6b4dfa53
+    Span: 5000ms 6000ms
+    Opacity: 0
+  End
+  Opacity rae__face__lips5 from 0 to 1 from 5000ms to 5160ms ease smooth
+  Object sol group
+    Center: 960,624
+    Scale: 2.65
+  End
+  Object sol__leftLeg image
+    Center: -33,49
+    Parent: sol
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object sol__rightLeg image
+    Center: 33,49
+    Parent: sol
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Object sol__leftShin image
+    Center: 0,60
+    Parent: sol__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object sol__rightShin image
+    Center: 0,60
+    Parent: sol__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Object sol__leftFoot image
+    Center: -7,65
+    Parent: sol__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Object sol__rightFoot image
+    Center: 7,65
+    Parent: sol__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Object sol__leftArm image
+    Center: -62,-26
+    Parent: sol
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_b10d3c3af9e9593e3c0b66501ca4cd17
+    Rotation: 20
+  End
+  Object sol__leftForearm image
+    Center: 0,60
+    Parent: sol__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_b10d3c3af9e9593e3c0b66501ca4cd17
+    Rotation: -12
+  End
+  Object sol__leftHand image
+    Center: 0,76
+    Parent: sol__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_fe1c0c9da3c58ff0e45be2fbe811d92a
+  End
+  Object sol__rightArm image
+    Center: 62,-26
+    Parent: sol
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_b10d3c3af9e9593e3c0b66501ca4cd17
+    Rotation: -20
+  End
+  Object sol__rightForearm image
+    Center: 0,60
+    Parent: sol__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_b10d3c3af9e9593e3c0b66501ca4cd17
+    Rotation: 12
+  End
+  Object sol__rightHand image
+    Center: 0,76
+    Parent: sol__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_828a91c86d49b3c0e1b8da1409daefd7
+  End
+  Object sol__body image
+    Center: 0,0
+    Parent: sol
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_05c5b7a3f5ad1075072164402e8e7151
+  End
+  Object sol__head image
+    Center: 0,-49
+    Parent: sol
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_6193acb3f53d8b583536dee83f88ec01
+    Rotation: -3
+  End
+  Rotate sol__head from -3 to 3 from 0ms to 3000ms ease smooth
+  Rotate sol__head from 3 to -3 from 3000ms to 6000ms ease smooth
+  Object sol__face group
+    Center: 0,-64
+    Parent: sol__head
+    Scale: 0.62
+  End
+  Object sol__face__lids group
+    Center: 0,0
+    Parent: sol__face
+  End
+  Opacity sol__face__lids from 1 to 1 from 0ms to 1630ms ease smooth
+  Opacity sol__face__lids from 1 to 0 from 1630ms to 1700ms ease smooth
+  Opacity sol__face__lids from 0 to 0 from 1700ms to 1730ms ease smooth
+  Opacity sol__face__lids from 0 to 1 from 1730ms to 1790ms ease smooth
+  Opacity sol__face__lids from 1 to 1 from 1790ms to 4680ms ease smooth
+  Opacity sol__face__lids from 1 to 0 from 4680ms to 4750ms ease smooth
+  Opacity sol__face__lids from 0 to 0 from 4750ms to 4780ms ease smooth
+  Opacity sol__face__lids from 0 to 1 from 4780ms to 4840ms ease smooth
+  Object sol__face__gaze group
+    Center: -5,0
+    Parent: sol__face__lids
+  End
+  Move sol__face__gaze from -5,0 to -5,0 from 0ms to 2200ms ease smooth
+  Move sol__face__gaze from -5,0 to 0,-3 from 2200ms to 2800ms ease smooth
+  Move sol__face__gaze from 0,-3 to -5,0 from 2800ms to 3600ms ease smooth
+  Object sol__face__blink image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Opacity: 0
+  End
+  Opacity sol__face__blink from 0 to 0 from 0ms to 1630ms ease smooth
+  Opacity sol__face__blink from 0 to 1 from 1630ms to 1700ms ease smooth
+  Opacity sol__face__blink from 1 to 1 from 1700ms to 1730ms ease smooth
+  Opacity sol__face__blink from 1 to 0 from 1730ms to 1790ms ease smooth
+  Opacity sol__face__blink from 0 to 0 from 1790ms to 4680ms ease smooth
+  Opacity sol__face__blink from 0 to 1 from 4680ms to 4750ms ease smooth
+  Opacity sol__face__blink from 1 to 1 from 4750ms to 4780ms ease smooth
+  Opacity sol__face__blink from 1 to 0 from 4780ms to 4840ms ease smooth
+  Object sol__face__sockets1 image
+    Center: 0,20
+    Parent: sol__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 0ms 700ms
+  End
+  Object sol__face__pupils1 image
+    Center: 0,20
+    Parent: sol__face__gaze
+    Size: 160,120
+    Asset: Cast_df62e8a3514a53e597b54ea3ab332e02
+    Span: 0ms 700ms
+  End
+  Object sol__face__brows1 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_3c93d3452736f10418b470862e722e90
+    Span: 0ms 800ms
+  End
+  Opacity sol__face__brows1 from 1 to 0 from 600ms to 800ms ease smooth
+  Object sol__face__lips1 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 0ms 800ms
+  End
+  Opacity sol__face__lips1 from 1 to 0 from 600ms to 800ms ease smooth
+  Object sol__face__sockets2 image
+    Center: 0,20
+    Parent: sol__face__lids
+    Size: 160,120
+    Asset: Cast_a4cf606b2eaad4574188b15a7fc5b7e6
+    Span: 700ms 1100ms
+  End
+  Object sol__face__pupils2 image
+    Center: 0,20
+    Parent: sol__face__gaze
+    Size: 160,120
+    Asset: Cast_cfcdd4b701404dcbb6ef6abe3f940371
+    Span: 700ms 1100ms
+  End
+  Object sol__face__brows2 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_470ff32da3117882f39d486e42bb12eb
+    Span: 600ms 1200ms
+    Opacity: 0
+  End
+  Opacity sol__face__brows2 from 0 to 1 from 600ms to 800ms ease smooth
+  Opacity sol__face__brows2 from 1 to 0 from 1000ms to 1200ms ease smooth
+  Object sol__face__lips2 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 600ms 1200ms
+    Opacity: 0
+  End
+  Opacity sol__face__lips2 from 0 to 1 from 600ms to 800ms ease smooth
+  Opacity sol__face__lips2 from 1 to 0 from 1000ms to 1200ms ease smooth
+  Object sol__face__sockets3 image
+    Center: 0,20
+    Parent: sol__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 1100ms 2300ms
+  End
+  Object sol__face__pupils3 image
+    Center: 0,20
+    Parent: sol__face__gaze
+    Size: 160,120
+    Asset: Cast_df62e8a3514a53e597b54ea3ab332e02
+    Span: 1100ms 2300ms
+  End
+  Object sol__face__brows3 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_3c93d3452736f10418b470862e722e90
+    Span: 1000ms 2400ms
+    Opacity: 0
+  End
+  Opacity sol__face__brows3 from 0 to 1 from 1000ms to 1200ms ease smooth
+  Opacity sol__face__brows3 from 1 to 0 from 2200ms to 2400ms ease smooth
+  Object sol__face__lips3 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 1000ms 2400ms
+    Opacity: 0
+  End
+  Opacity sol__face__lips3 from 0 to 1 from 1000ms to 1200ms ease smooth
+  Opacity sol__face__lips3 from 1 to 0 from 2200ms to 2400ms ease smooth
+  Object sol__face__sockets4 image
+    Center: 0,20
+    Parent: sol__face__lids
+    Size: 160,120
+    Asset: Cast_e16f5c9f1c3fcded6fa6f2fb60c34bd6
+    Span: 2300ms 3600ms
+  End
+  Object sol__face__pupils4 image
+    Center: 0,20
+    Parent: sol__face__gaze
+    Size: 160,120
+    Asset: Cast_df62e8a3514a53e597b54ea3ab332e02
+    Span: 2300ms 3600ms
+  End
+  Object sol__face__brows4 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_768fdff32bc2157a7d36982e6635008c
+    Span: 2200ms 3700ms
+    Opacity: 0
+  End
+  Opacity sol__face__brows4 from 0 to 1 from 2200ms to 2400ms ease smooth
+  Opacity sol__face__brows4 from 1 to 0 from 3500ms to 3700ms ease smooth
+  Object sol__face__lips4 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_37151b1ec0f43944efb66560393a611c
+    Span: 2200ms 3700ms
+    Opacity: 0
+  End
+  Opacity sol__face__lips4 from 0 to 1 from 2200ms to 2400ms ease smooth
+  Opacity sol__face__lips4 from 1 to 0 from 3500ms to 3700ms ease smooth
+  Object sol__face__sockets5 image
+    Center: 0,20
+    Parent: sol__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 3600ms 5000ms
+  End
+  Object sol__face__pupils5 image
+    Center: 0,20
+    Parent: sol__face__gaze
+    Size: 160,120
+    Asset: Cast_df62e8a3514a53e597b54ea3ab332e02
+    Span: 3600ms 5000ms
+  End
+  Object sol__face__brows5 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_470ff32da3117882f39d486e42bb12eb
+    Span: 3500ms 5100ms
+    Opacity: 0
+  End
+  Opacity sol__face__brows5 from 0 to 1 from 3500ms to 3700ms ease smooth
+  Opacity sol__face__brows5 from 1 to 0 from 4900ms to 5100ms ease smooth
+  Object sol__face__lips5 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_b3dfff2895503e0dc82171b0c75fe0ca
+    Span: 3500ms 5100ms
+    Opacity: 0
+  End
+  Opacity sol__face__lips5 from 0 to 1 from 3500ms to 3700ms ease smooth
+  Opacity sol__face__lips5 from 1 to 0 from 4900ms to 5100ms ease smooth
+  Object sol__face__sockets6 image
+    Center: 0,20
+    Parent: sol__face__lids
+    Size: 160,120
+    Asset: Cast_e16f5c9f1c3fcded6fa6f2fb60c34bd6
+    Span: 5000ms 6000ms
+  End
+  Object sol__face__pupils6 image
+    Center: 0,20
+    Parent: sol__face__gaze
+    Size: 160,120
+    Asset: Cast_df62e8a3514a53e597b54ea3ab332e02
+    Span: 5000ms 6000ms
+  End
+  Object sol__face__brows6 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_768fdff32bc2157a7d36982e6635008c
+    Span: 4900ms 6000ms
+    Opacity: 0
+  End
+  Opacity sol__face__brows6 from 0 to 1 from 4900ms to 5100ms ease smooth
+  Object sol__face__lips6 image
+    Center: 0,20
+    Parent: sol__face
+    Size: 160,120
+    Asset: Cast_7074d7b7f2fc812a40ecff1d660179ad
+    Span: 4900ms 6000ms
+    Opacity: 0
+  End
+  Opacity sol__face__lips6 from 0 to 1 from 4900ms to 5100ms ease smooth
+End

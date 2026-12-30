@@ -38,6 +38,8 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default, rename = "facePresets")]
+    face_presets: Vec<rig::facial::Preset>,
     #[serde(default)]
     wardrobes: Vec<rig::human::Wardrobe>,
     #[serde(default)]
@@ -136,6 +138,9 @@ struct Scene {
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layer {
+    facial: Option<rig::facial::Controls>,
+    #[serde(skip)]
+    features: Option<rig::facial::Features>,
     wardrobe: Option<String>,
     prop: Option<props::Kind>,
     style: Option<String>,
@@ -643,6 +648,7 @@ fn source(
     );
     ensure!((1..=240).contains(&fps), "fps must be 1 to 240");
     rig::human::prepare(story)?;
+    rig::facial::validate(&story.face_presets)?;
     match (story.input_scenes.take(), story.screenplay.take()) {
         (Some(scenes), None) => story.scenes = scenes,
         (None, Some(script)) => screenplay::plan(story, script, size, voices, load)?,

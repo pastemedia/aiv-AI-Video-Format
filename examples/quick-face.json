@@ -1,0 +1,7 @@
+{
+  "title":"A thought",
+  "characters":[{"id":"Mira","human":{"features":{"iris":"#438890","freckles":true}}}],
+  "scenes":[{"duration":3,"background":"#FFCF88","layers":[
+    {"kind":"character","character":"Mira","expression":"curious","facial":{"blinks":[1],"blend":0.25},"expressions":[{"at":1.4,"name":"laugh"}]}
+  ]}]
+}

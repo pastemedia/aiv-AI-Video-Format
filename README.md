@@ -154,6 +154,16 @@ Studio includes the names in the prompt and keeps the actual files local.
 
 ![Solar drift generated from JSON](examples/output/solar.png)
 
+## Animate a close-up
+
+Choose **AI story → Facial demo** in Studio. Glance uses two shared
+reactions, independent pupil movement and timed blinks to tell a silent story.
+
+[Watch Glance](examples/output/glance.mp4) · [AIV](examples/output/glance.aiv) ·
+[Storyboard](examples/glance.json) · [Face guide](docs/ai.md#facial-animation)
+
+![Rae grins as Sol looks up in surprise](examples/output/glance.png)
+
 ## Dress a cast across shots
 
 Choose **AI story → Wardrobe demo** in Studio. Parade follows three
@@ -311,7 +321,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 29** is available for testing. The format is
+**Desktop 1.0 release candidate 30** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -451,5 +461,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC29 reads the 0.1 through 0.5 samples and RC1–RC28 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC30 reads the 0.1 through 0.5 samples and RC1–RC29 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

@@ -221,6 +221,27 @@
               "wardrobe": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "features": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "iris": {
+                    "type": "string",
+                    "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+                  },
+                  "brows": {
+                    "type": "string",
+                    "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+                  },
+                  "lips": {
+                    "type": "string",
+                    "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
+                  },
+                  "freckles": {
+                    "type": "boolean"
+                  }
+                }
               }
             },
             "not": {
@@ -1228,6 +1249,60 @@
           }
         }
       }
+    },
+    "facePresets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "mood": {
+            "enum": [
+              "neutral",
+              "happy",
+              "blink",
+              "surprised",
+              "sad",
+              "talk",
+              "angry",
+              "wink",
+              "laugh",
+              "curious",
+              "sleepy"
+            ]
+          },
+          "brows": {
+            "enum": [
+              "relaxed",
+              "raised",
+              "knitted",
+              "worried",
+              "arched"
+            ]
+          },
+          "mouth": {
+            "enum": [
+              "rest",
+              "smile",
+              "grin",
+              "frown",
+              "round",
+              "open",
+              "bite",
+              "tongue"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mood"
+        ]
+      }
     }
   },
   "$defs": {
@@ -1914,6 +1989,77 @@
         "wardrobe": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "facial": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brows": {
+              "enum": [
+                "relaxed",
+                "raised",
+                "knitted",
+                "worried",
+                "arched"
+              ]
+            },
+            "mouth": {
+              "enum": [
+                "rest",
+                "smile",
+                "grin",
+                "frown",
+                "round",
+                "open",
+                "bite",
+                "tongue"
+              ]
+            },
+            "blend": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "blinks": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0.07,
+                "maximum": 86400
+              }
+            },
+            "gaze": {
+              "type": "array",
+              "maxItems": 128,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 86400
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "at",
+                  "x",
+                  "y"
+                ]
+              }
+            }
+          }
         }
       },
       "oneOf": [
@@ -2801,6 +2947,23 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "facial"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "character",
+                  "face"
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -3564,6 +3727,10 @@
         {
           "type": "string",
           "pattern": "^asset:[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^preset:[A-Za-z][A-Za-z0-9_-]{0,63}$"
         }
       ]
     },

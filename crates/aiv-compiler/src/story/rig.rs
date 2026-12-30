@@ -1,5 +1,6 @@
 //! Lower actors, reusable local layers and a camera into ordinary parented tracks.
 use super::*;
+pub(super) mod facial;
 pub(super) mod human;
 mod robot;
 pub(super) use robot::{FACES, asset};
@@ -350,7 +351,7 @@ impl Writer<'_> {
             "component name requires kind component"
         );
         ensure!(
-            (l.expression.is_none() && l.expressions.is_empty())
+            (l.expression.is_none() && l.expressions.is_empty() && l.facial.is_none())
                 || matches!(l.kind.as_str(), "character" | "face"),
             "expressions require character or face"
         );
@@ -522,6 +523,13 @@ impl Writer<'_> {
                         }
                     }
                     parts
+                } else if facial::enabled(&l) {
+                    facial::draw(
+                        &l,
+                        scope.end - scope.start,
+                        &self.story.face_presets,
+                        self.artwork,
+                    )?
                 } else {
                     let mut face = robot::faces(&l, scope.end - scope.start)?;
                     if l.human_face {
