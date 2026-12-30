@@ -35,3 +35,12 @@ early in the local FFmpeg test. Lossy audio can exhibit pre-echo and padding.
 Run `python tests/check_sample.py examples/output/sync.aiv` to verify the
 packaged data independently. The ten-minute test checks offline sample
 placement, not real-time playback drift.
+
+## Graphics and player checks
+
+Orbit contains 180 frames at 30 fps. The player preview fixture shows frame
+91 at three seconds. Tests cover static and animated properties, malformed
+tracks, rejected SVG capabilities, lossless SVG extraction, seeking and frame
+stepping. The native smoke test uses dummy SDL audio and video drivers.
+Live speaker latency, file dialogs, interactive fullscreen and manual input
+still need physical desktop testing.

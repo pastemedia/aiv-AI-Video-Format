@@ -1,18 +1,13 @@
-Audio preview release of the Omega AIV single-file format. Includes the compiler, CPU renderer, strict validator, metadata inspection, guarded color patch, documentation and the new audio sync demo.
+Omega AIV now includes a native desktop player and the six-second Orbit example.
+Download the archive for your system, extract it and launch aiv-player.exe
+on Windows or ./aiv-player on macOS or Linux. Drop examples/output/orbit.aiv
+into the window. Space pauses, Left and Right step, F toggles fullscreen,
+L loops, M mutes and O opens another file. Drag the timeline to seek.
 
-Import 48 kHz PCM16 mono or stereo WAV files, mix overlapping clips with gain
-and fades, and export a stereo WAV without external dependencies. Use the new
-sync.mp4 to check the click at 1.5 seconds. The included v0.1 sunrise.aiv
-remains readable. New packages require v0.2.
+Author self-contained SVG images and animate rotation, scale and opacity.
+These builds also open 0.1 and 0.2 projects. New files require the 0.3 reader.
 
-On Windows x64, extract the ZIP and run these commands from PowerShell inside the folder.
-
-```powershell
-.\aiv.exe validate examples/output/sync.aiv --strict --json
-.\aiv.exe render examples/output/sync.aiv --out mix.wav
-.\aiv.exe edit examples/output/sunrise.aiv --patch examples/sunrise/red.json --out red.aiv
-```
-
-For Linux x64, use ./aiv instead of .\aiv.exe. Packages are unsigned native builds from GitHub Actions. For macOS, select the matching processor architecture. Verify the downloads against SHA256SUMS.
-
-Use trusted inputs only. This build supports a compiler-specific subset of the draft format. MP4 export requires local FFmpeg with libx264 and AAC for audio. The play command pre-renders a temporary video and launches FFplay. Native desktop transport, Studio, AI and 3D remain future work.
+The packages are unsigned. Use trusted files. Linux needs the SDL2 runtime
+and a file picker such as Zenity for the Open dialog. MP4 export requires
+FFmpeg. Native playback works without FFmpeg. See README for supported
+commands and docs/alpha.md for graphics limits.

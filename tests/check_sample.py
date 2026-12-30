@@ -1,4 +1,4 @@
-"""Independent structural check of the small, trusted sunrise and sync fixtures."""
+"""Independent structural check of the small, trusted sunrise, orbit and sync fixtures."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,8 +13,9 @@ schemas = root / "spec/schemas"
 
 sample = Path(sys.argv[1]) if len(sys.argv)>1 else root / "examples/output/sunrise.aiv"
 data = sample.read_bytes()
+orbit = sample.name == "orbit.aiv"
 sync = sample.name == "sync.aiv"
-source = root / "examples" / ("sync" if sync else "sunrise") / "video.txt"
+source = root / "examples" / ("orbit" if orbit else "sync" if sync else "sunrise") / "video.txt"
 
 
 def schema(name, value):
@@ -55,14 +56,19 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
-if not sync:
+if not sync and not orbit:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
 for asset in manifest["assets"].values():
     blob = b"".join(chunks[c] for c in asset["chunks"])
     assert sha256(blob).hexdigest() == asset["sha256"] and len(blob) == int(asset["bytes"])
-if sync:
+if orbit:
+    assert timeline == [{"id":"orbit","start":"0","end":"288000"}]
+    assert manifest["required_features"] == ["omega-2d-alpha1","svg-basic","transform2d"]
+    iris = manifest["assets"]["iris"]
+    assert chunks[iris["chunks"][0]] == (source.parent / "assets/iris.svg").read_bytes()
+elif sync:
     assert timeline == [{"id":"test", "start":"0", "end":"144000"}]
     assert manifest["required_features"][-1] == "pcm_audio"
     click = manifest["assets"]["click"]

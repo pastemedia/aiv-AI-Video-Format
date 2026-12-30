@@ -1,7 +1,7 @@
 # Alpha developer reference
 
 The CLI joins eight Cargo crates. aiv-language parses UTF-8 into aiv-ir types.
-aiv-assets resolves PNG aliases and selects fonts. aiv-compiler builds the
+aiv-assets resolves SVG and PNG aliases and selects fonts. aiv-compiler builds the
 manifest, time map and scene representation. aiv-container serializes the
 chunks. aiv-render-cpu evaluates arbitrary frame times and rasterizes glyph
 outlines, images and shapes with tiny-skia and linear-light blending.
@@ -33,9 +33,7 @@ reports the source line and column 1. The color patch replaces one RGB
 token by scene and object ID. Changing the source invalidates older patches.
 
 FFmpeg receives raw RGBA frames over stdin with an exact rational rate.
-Preview uses a temporary file and can take as long as export. This build
-does not include live device mixing, general video import, arbitrary SVG, hardware
-acceleration, an incremental cache or a native playback scheduler.
+MP4 export uses an external encoder. The player reads AIV directly.
 
 ## PCM extension in 0.2
 
@@ -57,3 +55,30 @@ channels, sample_rate and duration_ticks. Each PCM frame is exactly one tick.
 WAV output uses a 32-bit RIFF size and a 4096-frame write buffer. MP4 export
 with audio uses a temporary uncompressed stereo WAV and the FFmpeg AAC
 encoder, so reserve about 11 MiB of temporary storage per minute.
+
+## Graphics and native playback in 0.3
+
+The svg-basic feature preserves original UTF-8 SVG in ASST. The root must
+use the SVG namespace. Use groups, paths, polygons, polylines, lines, circles,
+ellipses or rectangles with presentation attributes for solid fill, stroke,
+opacity and transforms. Convert text to paths. External references, scripts,
+style sheets, gradients, filters, images, use and foreignObject are rejected.
+The parser disables image loaders and limits SVG to 1 MiB, 8192 XML nodes,
+32 ancestor levels and the normal image dimensions. The renderer fits the
+SVG viewport to the object's Size and rasterizes directly into the transformed
+tile. PNG and SVG use the same alias namespace.
+
+The transform2d feature supports numeric Rotation (default 0), Scale (default
+1, range 0.001–100) and Opacity (default 1, range 0–1) on all four object
+types. Rotate, Scale and Opacity commands use the scene-relative Move timing
+and easing rules. Each track starts at the declared property, must be ordered
+and continuous and holds the final value. Degrees interpolate literally,
+including full turns. Apply uniform scale, clockwise rotation, translation
+to the animated center, then group opacity during linear-light compositing.
+
+The player renders a fixed 960 by 540 CPU preview with aspect fit and a
+separate transport strip, scaled to the window. It evaluates frames by index
+and can skip display frames under load. For PCM projects the clock counts
+samples removed from SDL's bounded queue. Pausing or seeking clears the queue.
+Silent projects use a monotonic timer. Video export still uses the full canvas.
+Use aiv play FILE --exit-at-end for automated playback.

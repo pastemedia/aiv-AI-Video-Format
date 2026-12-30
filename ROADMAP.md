@@ -2,9 +2,9 @@
 
 - M0–M5 · Alpha foundation, native container, language, renderer, packaging
   and offline demo. Complete two-machine Windows acceptance and parser fuzzing.
-- M6 · PCM mixing and export shipped in 0.2. Remaining work includes device playback, restricted SVG, affine transforms, richer diagnostics,
+- M6 · PCM mixing and export shipped in 0.2. Version 0.3 adds device playback, restricted SVG and centered transforms. Remaining work includes richer diagnostics,
   incremental builds, bounded decoding and complete Core2D conformance.
-- M7 · Native Windows player, audio clock, accessible transport, installer,
+- M7 · Native player and audio clock shipped in 0.3. Remaining work includes accessible transport, installer,
   low-memory mode and independent playback benchmarks.
 - M8 · Studio, synchronized timeline and source, visual patch review and SDK bindings.
 - M9 · Profile-driven media, GPU, 3D and streaming after CPU stability.

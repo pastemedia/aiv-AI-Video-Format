@@ -11,10 +11,46 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Native desktop player
+
+[Orbit demo](examples/output/orbit.mp4) · [Download the AIV](examples/output/orbit.aiv) · [Editable project](examples/orbit/video.txt)
+
+![Native player preview at three seconds](examples/output/player.png)
+
+Extract the [latest alpha](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.3.0-alpha).
+Start **aiv-player.exe** on Windows or **./aiv-player** on Linux and macOS.
+Drop an AIV file onto the window, click Open or pass the file path at launch.
+Linux requires SDL2 (Debian/Ubuntu package libsdl2-2.0-0). Install Zenity
+for a graphical file picker on Linux. Windows and macOS bundle SDL2.
+Playback is offline and does not require FFmpeg.
+
+| Control | Action |
+|---|---|
+| Space or click video | Pause or resume |
+| Drag timeline | Scrub |
+| Left / Right | Step one frame and pause |
+| Home / End | Jump to start or end |
+| L / M | Toggle loop or mute |
+| F / O | Toggle fullscreen or open file |
+| Escape / Q | Quit |
+
+## SVG and motion
+
+Import a self-contained SVG with `aiv import logo.svg --as logo --project morning`.
+Use it as an image with an Asset alias and Size. Objects support Rotation
+in clockwise degrees, uniform Scale and Opacity from zero to one. These
+scene commands animate all three independently around the object's center.
+
+```text
+Rotate badge from 0 to 360 from 0s to 6s ease linear
+Scale badge from 1 to 1.5 from 0s to 3s ease smooth
+Opacity badge from 1 to 0 from 5s to 6s ease smooth
+```
+
 ## Build and try
 
 Install rustup, a C build toolchain (Visual Studio C++ Build Tools on Windows)
-and Git. The toolchain file selects Rust 1.90. Run from the repository root.
+and Git. Install libsdl2-dev on Linux, or CMake on Windows and macOS (for CMake 4, set CMAKE_POLICY_VERSION_MINIMUM=3.5). The toolchain file selects Rust 1.90. Run from the repository root.
 
 ```sh
 cargo build --locked --release
@@ -48,8 +84,7 @@ aiv edit morning.aiv --patch examples/sunrise/red.json --out red.aiv
 aiv render red.aiv --at 5s --out red.png
 ```
 
-MP4 requires a local FFmpeg with libx264. Play pre-renders a temporary MP4,
-then opens FFplay. Space pauses and the arrow keys seek. No external encoder is
+MP4 requires a local FFmpeg with libx264. The play command opens the native player. No external encoder is
 needed for compilation, validation or PNG frames. MP4 output requires even
 dimensions. Use trusted sample files only in this experimental build.
 
@@ -94,5 +129,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Version 0.2 also reads the original silent 0.1 files. The 0.1 reader cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Version 0.3 reads 0.1 and 0.2 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

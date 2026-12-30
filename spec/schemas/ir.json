@@ -182,6 +182,60 @@
                           }
                         }
                       }
+                    },
+                    "tracks": {
+                      "type": "object",
+                      "propertyNames": {
+                        "enum": [
+                          "rotation",
+                          "scale",
+                          "opacity"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "initial",
+                          "keys"
+                        ],
+                        "properties": {
+                          "initial": {
+                            "type": "number"
+                          },
+                          "keys": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "start": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "end": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "from": {
+                                  "type": "number"
+                                },
+                                "to": {
+                                  "type": "number"
+                                },
+                                "smooth": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "start",
+                                "end",
+                                "from",
+                                "to",
+                                "smooth"
+                              ]
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }

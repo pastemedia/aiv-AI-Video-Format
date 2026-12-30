@@ -408,3 +408,42 @@ pub fn play(mut path: Option<PathBuf>, exit_at_end: bool) -> Result<()> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn transport_and_preview() {
+        let project = aiv_compiler::open(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/output/orbit.aiv"),
+        )
+        .unwrap();
+        let m = &project.movie;
+        let mut t = Transport::default();
+        t.toggle(m.duration);
+        assert!(t.playing);
+        t.scrub(480, m.duration);
+        assert_eq!(t.frame(m), 90);
+        t.step(m, -1);
+        assert_eq!(t.frame(m), 89);
+        assert!(!t.playing);
+        t.step(m, 1);
+        assert_eq!(t.frame(m), 90);
+        let mut p = Pixmap::new(W, H).unwrap();
+        let frame = aiv_render_cpu::render(m, &project.assets, m.tick(90), [W, 540]).unwrap();
+        p.data_mut()[..frame.data().len()].copy_from_slice(frame.data());
+        let font = Font::from_bytes(
+            include_bytes!("../../aiv-assets/fonts/NotoSans-Regular.ttf") as &[u8],
+            Default::default(),
+        )
+        .unwrap();
+        toolbar(&mut p, &font, Some(m), &t);
+        if let Ok(path) = std::env::var("AIV_TEST_SCREEN") {
+            p.save_png(path).unwrap();
+        }
+        t.tick = m.duration;
+        t.toggle(m.duration);
+        assert_eq!(t.tick, 0);
+        assert!(t.playing);
+    }
+}

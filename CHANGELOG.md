@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.0-alpha
+
+Native SDL2 player with direct PCM playback, file drop, frame stepping,
+scrubbing, fullscreen, loop and mute. Added restricted SVG import and
+animated rotation, scale and opacity. Includes the six-second Orbit demo.
+Readers retain compatibility with 0.1 and 0.2 files.
+
 ## 0.2.0-alpha
 
 Added embedded PCM16 WAV clips, scene-relative timing, stereo mixing,

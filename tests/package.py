@@ -26,6 +26,9 @@ for package in metadata["packages"]:
         continue
     crate = Path(package["manifest_path"]).parent
     dest = root / "licenses" / crate.name
+    if package["name"] == "sdl2-sys":
+        dest.mkdir(exist_ok=True, parents=True)
+        shutil.copy(crate / "SDL/LICENSE.txt", dest / "SDL-LICENSE.txt")
     for f in crate.iterdir():
         if f.is_file() and f.name.upper().startswith(
                 ("LICENSE", "COPYING", "NOTICE", "COPYRIGHT", "AUTHORS")):

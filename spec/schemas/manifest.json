@@ -41,6 +41,35 @@
         [
           "omega-2d-alpha1",
           "pcm_audio"
+        ],
+        [
+          "omega-2d-alpha1",
+          "svg-basic"
+        ],
+        [
+          "omega-2d-alpha1",
+          "pcm_audio",
+          "svg-basic"
+        ],
+        [
+          "omega-2d-alpha1",
+          "transform2d"
+        ],
+        [
+          "omega-2d-alpha1",
+          "pcm_audio",
+          "transform2d"
+        ],
+        [
+          "omega-2d-alpha1",
+          "svg-basic",
+          "transform2d"
+        ],
+        [
+          "omega-2d-alpha1",
+          "pcm_audio",
+          "svg-basic",
+          "transform2d"
         ]
       ]
     },
@@ -116,7 +145,8 @@
             "enum": [
               "font/ttf",
               "image/png",
-              "audio/wav"
+              "audio/wav",
+              "image/svg+xml"
             ]
           },
           "chunks": {
