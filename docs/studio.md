@@ -36,18 +36,17 @@ projects, launch Studio twice. Save before closing the launcher.
    redo restore previous valid source revisions. History is bounded and
    lives only in the current tab.
 7. Use Save AIV or Ctrl/Cmd+S to download a new verified package. Frame
-   exports a full-resolution PNG without editor controls. Use the CLI for
-   MP4 export. A download request cannot confirm the browser saved the file.
+   exports a full-resolution PNG without editor controls. Export offers MP4, WAV and editable source. A download request cannot confirm the browser saved the file.
 
 ## Projects and media
 
 New starts a six-second scene. The plus sign beside Scenes appends three
-seconds. Edit the source to set duration, resolution, project FPS and scene
-boundaries. Click the scene row to edit the background and project title.
+seconds. Use Project for canvas size, duration and FPS. Select a scene
+and choose Edit scene to change its length. Click the scene row to edit the background and project title.
 Import accepts local PNG, restricted SVG and 48 kHz PCM16 WAV files. It
 places images in the active scene or adds an audio clip starting at scene
-time zero. Click an asset to copy its alias for reuse in Source. Adjust
-audio timing, gain and fades there. Unused assets stay in session memory for
+time zero. Click an asset to inspect it, extract it, add it again or copy its alias.
+Click an audio track name to adjust timing, gain and fades. Unused assets stay in session memory for
 undo and are omitted from the saved file.
 
 Studio previews fit within 960 × 640. Playback may drop display frames.
@@ -97,3 +96,35 @@ Open older copies directly from `~/.omega-aiv/recovery` on macOS and Linux
 or `%LOCALAPPDATA%\.omega-aiv\recovery` on Windows. Set `AIV_RECOVERY_DIR`
 before launching to choose a different folder. Copies include embedded
 media and remain until you delete them. Close Studio before cleanup.
+
+## Desktop release candidate
+
+**Project** edits the title, dimensions, frame rate and total duration.
+Use an integer or a fraction such as 30000/1001. Resizing preserves layer
+coordinates. Project duration can include blank time after the last scene.
+Select a scene in the sidebar for its controls. Edit scene shifts later
+scenes when you change its length. Trim any content that would overrun
+the new length first. Duplicate, Earlier, Later and Delete update the
+timeline and total duration. A scene moved to the beginning or behind a
+gap loses its incoming transition. Undo restores the previous source.
+
+**Audio** controls appear when you click the track name. Set the source
+offset in seconds, gain from 0 to 4 and fades shorter than the clip in
+total or equal to its duration. Duplicate adds an overlapping copy.
+Change its start and end to move it. Add to scene reuses a selected
+asset from the beginning. Video and audio can be reused independently.
+Extract saves embedded bytes, including converted video as .aivmj. For
+folder projects put this file in assets under the alias, or use aiv import.
+
+**Source → Review patch** accepts a local version 1 JSON color patch.
+Try examples/sunrise/red.json with examples/output/sunrise.aiv. Compare
+the original and proposal, then apply or close. Studio rejects patches
+whose source hash no longer matches. Apply creates one undoable edit.
+
+**Export** offers H.264 MP4 with AAC when audio is present, a 48 kHz
+stereo WAV mix or a UTF-8 source file. Install FFmpeg with libx264 for
+MP4. Original uses even project dimensions. Fit presets limit the shorter
+side to 720 or 1080 pixels and round dimensions to even numbers.
+Studio exports up to ten minutes of WAV or MP4 with a 36,000-frame cap
+on MP4. Use the CLI for longer exports. Cancel export stops rendering
+at a frame boundary. A browser download starts after encoding succeeds.

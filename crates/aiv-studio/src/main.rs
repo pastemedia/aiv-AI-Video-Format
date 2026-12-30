@@ -1,4 +1,5 @@
 //! Local, single-document editor. No request can name a file on the host.
+mod export;
 mod recovery;
 mod video;
 use aiv_assets::Assets;
@@ -18,6 +19,7 @@ struct Editor {
     revision: u64,
     recovery: Option<recovery::Recovery>,
     autosave: String,
+    job: Option<export::Job>,
 }
 fn package(bytes: &[u8]) -> Result<Project> {
     let mut tmp = tempfile::NamedTempFile::new()?;
@@ -53,6 +55,7 @@ impl Editor {
             revision: 0,
             recovery: None,
             autosave: String::new(),
+            job: None,
         }
     }
     fn state(&self) -> Result<Vec<u8>> {
@@ -101,6 +104,10 @@ impl Editor {
                     include_bytes!("../ui/index.html").to_vec(),
                 ),
                 "studio.css" => ("text/css", include_bytes!("../ui/studio.css").to_vec()),
+                "workspace.js" => (
+                    "application/javascript",
+                    include_bytes!("../ui/workspace.js").to_vec(),
+                ),
                 "studio.js" => (
                     "application/javascript",
                     include_bytes!("../ui/studio.js").to_vec(),
@@ -145,6 +152,53 @@ impl Editor {
                 }
                 return Ok(("application/octet-stream", frame.take()));
             }
+            "patch" => {
+                let patch: aiv_compiler::ColorPatch =
+                    serde_json::from_slice(&content(req, 64 * 1024)?)?;
+                let scene = patch.scene.clone();
+                let target = patch.object.clone();
+                let next =
+                    aiv_compiler::edit(compile_source(p.source.clone(), &self.pool)?, patch)?;
+                return Ok((
+                    json,
+                    serde_json::to_vec(
+                        &json!({"source":next.source,"scene":scene,"target":target}),
+                    )?,
+                ));
+            }
+            "info" => {
+                let b = self.pool.get(arg).context("Unknown media")?;
+                let info = if b.starts_with(b"RIFF") {
+                    json!({"ticks":aiv_audio::parse(b)?.frames(),"ext":"wav"})
+                } else if aiv_assets::footage::is_video(b) {
+                    let (size, duration) = aiv_assets::footage::inspect(b)?;
+                    json!({"duration":duration,"size":size,"ext":"aivmj"})
+                } else {
+                    json!({"size":aiv_assets::image_size(b)?,"ext":if aiv_assets::is_png(b){"png"}else{"svg"}})
+                };
+                return Ok((json, serde_json::to_vec(&info)?));
+            }
+            "extract" => {
+                return Ok((
+                    "application/octet-stream",
+                    self.pool.get(arg).context("Unknown media")?.clone(),
+                ));
+            }
+            "export" => {
+                ensure!(
+                    !self.job.as_ref().is_some_and(export::Job::running),
+                    "Export already running"
+                );
+                self.job = Some(export::Job::start(p, arg)?);
+                return Ok((json, b"{}".to_vec()));
+            }
+            "progress" => return Ok((json, self.job.as_mut().context("No export")?.status()?)),
+            "cancel" => {
+                if let Some(j) = &self.job {
+                    j.cancel();
+                }
+                return Ok((json, b"{}".to_vec()));
+            }
             "save" => {
                 let data = p.encode()?;
                 package(&data)?;
@@ -162,6 +216,7 @@ impl Editor {
             "edit" => {
                 let text = String::from_utf8(content(req, 16 * MIB)?)?;
                 let next = compile_source(text, &self.pool)?;
+                self.job = None;
                 self.project = next;
                 self.autosave = match &mut self.recovery {
                     Some(recovery) => match recovery.save(&self.project) {
@@ -193,6 +248,7 @@ impl Editor {
                     audio_ticks = aiv_audio::parse(&wav)?.frames();
                     self.pool.insert(sound, wav);
                 }
+                self.job = None;
                 self.pool.insert(name, video);
                 self.revision += 1;
                 return Ok((
@@ -215,6 +271,7 @@ impl Editor {
                 } else {
                     json!({"size":aiv_assets::image_size(&bytes)?})
                 };
+                self.job = None;
                 self.pool.insert(name, bytes);
                 self.revision += 1;
                 return Ok((
@@ -260,7 +317,10 @@ fn main() -> Result<()> {
     let mut launch = true;
     let mut file = None;
     for a in args.by_ref() {
-        if a == "--no-browser" {
+        if a == "--version" {
+            println!("Omega AIV Studio {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        } else if a == "--no-browser" {
             launch = false
         } else {
             file = Some(PathBuf::from(a))
@@ -292,6 +352,20 @@ fn main() -> Result<()> {
         };
         let permitted = get("Host") == Some(host.as_str())
             && (req.method() == &Method::Get || get("Origin") == Some(origin.as_str()));
+        if permitted
+            && req.method() == &Method::Post
+            && req.url() == format!("{base}movie/{}", editor.revision)
+            && let Some(job) = &editor.job
+            && let Ok(file) = job.file()
+        {
+            let response = Response::from_file(file)
+                .with_header(header("Content-Type", "video/mp4"))
+                .with_header(header("Cache-Control", "no-store"));
+            if req.respond(response).is_ok() {
+                editor.job = None;
+            }
+            continue;
+        }
         let (status, (mime, bytes)) = if !permitted {
             (403, ("text/plain", vec![]))
         } else {

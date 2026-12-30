@@ -1,15 +1,10 @@
-use aiv_compiler::{Project, bounded, compile, open};
+use aiv_compiler::{bounded, compile, open};
 use aiv_container::{Document, MIB, save};
 use aiv_render_cpu::render;
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, Parser, Subcommand};
 use serde_json::json;
-use std::{
-    fs,
-    io::Write,
-    path::{Path, PathBuf},
-    process::{Command, Stdio},
-};
+use std::{fs, path::PathBuf};
 #[derive(Parser)]
 #[command(version, about = "Omega AIV offline video compiler")]
 struct Cli {
@@ -92,74 +87,6 @@ enum Action {
         out: PathBuf,
     },
 }
-fn video(p: &Project, size: [u32; 2], out: &Path) -> Result<()> {
-    let [w, h] = size;
-    let [a, b] = p.movie.fps;
-    ensure!(w % 2 == 0 && h % 2 == 0, "MP4 requires even dimensions");
-    let temp = tempfile::Builder::new()
-        .suffix(".mp4")
-        .tempfile_in(out.parent().context("output directory")?)?;
-    let mut ffmpeg = Command::new("ffmpeg");
-    ffmpeg.args([
-        "-v",
-        "error",
-        "-nostdin",
-        "-y",
-        "-f",
-        "rawvideo",
-        "-pix_fmt",
-        "rgba",
-        "-s",
-        &format!("{w}x{h}"),
-        "-r",
-        &format!("{a}/{b}"),
-        "-i",
-        "pipe:0",
-    ]);
-    let mut soundtrack = None;
-    if aiv_audio::has_audio(&p.movie) {
-        let mut audio = tempfile::Builder::new().suffix(".wav").tempfile()?;
-        aiv_audio::write_wav(&p.movie, &p.assets, &mut audio)?;
-        audio.flush()?;
-        ffmpeg.args(["-f", "wav", "-i"]).arg(audio.path()).args([
-            "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k",
-        ]);
-        soundtrack = Some(audio);
-    } else {
-        ffmpeg.arg("-an");
-    }
-    let mut proc = ffmpeg
-        .args([
-            "-c:v",
-            "libx264",
-            "-preset",
-            "veryfast",
-            "-crf",
-            "18",
-            "-pix_fmt",
-            "yuv420p",
-            "-movflags",
-            "+faststart",
-        ])
-        .arg(temp.path())
-        .stdin(Stdio::piped())
-        .spawn()
-        .context("launch ffmpeg")?;
-    let result = (|| -> Result<()> {
-        let mut pipe = proc.stdin.take().context("encoder stdin")?;
-        for i in 0..p.movie.frames() {
-            pipe.write_all(render(&p.movie, &p.assets, p.movie.tick(i), size)?.data())?;
-        }
-        Ok(())
-    })();
-    let status = proc.wait()?;
-    drop(soundtrack);
-    result?;
-    ensure!(status.success(), "ffmpeg failed");
-    temp.as_file().sync_all()?;
-    temp.persist_noclobber(out)?;
-    Ok(())
-}
 fn run(action: Action) -> Result<()> {
     match action {
         Action::Init { project } => {
@@ -182,7 +109,9 @@ fn run(action: Action) -> Result<()> {
                 "wav"
             } else {
                 aiv_assets::image_size(&bytes)?;
-                if aiv_assets::is_png(&bytes) {
+                if aiv_assets::footage::is_video(&bytes) {
+                    "aivmj"
+                } else if aiv_assets::is_png(&bytes) {
                     "png"
                 } else {
                     "svg"
@@ -196,7 +125,7 @@ fn run(action: Action) -> Result<()> {
             );
 
             ensure!(
-                ["png", "svg", "wav"]
+                ["png", "svg", "wav", "aivmj"]
                     .iter()
                     .all(|other| !dir.join(format!("{alias}.{other}")).exists()),
                 "asset alias already in use"
@@ -213,8 +142,19 @@ fn run(action: Action) -> Result<()> {
             render(&p.movie, &p.assets, 0., p.movie.size)?;
             save(&out, &p.encode()?, true)?;
         }
-        Action::Validate { file, json, .. } => {
+        Action::Validate { file, json, strict } => {
             let p = open(&file)?;
+            if strict {
+                for (name, b) in &p.assets {
+                    if aiv_assets::footage::is_video(b) {
+                        let (_, duration) = aiv_assets::footage::inspect(b)?;
+                        for tick in (0..duration).step_by(1600) {
+                            aiv_assets::footage::frame(b, tick)
+                                .with_context(|| format!("Decode {name} at tick {tick}"))?;
+                        }
+                    }
+                }
+            }
             if json {
                 println!(
                     "{}",
@@ -299,7 +239,9 @@ fn run(action: Action) -> Result<()> {
                     wav.as_file().sync_all()?;
                     wav.persist_noclobber(out)?;
                 }
-                Some("mp4") if at.is_none() => video(&p, size, &out).context("render MP4")?,
+                Some("mp4") if at.is_none() => {
+                    aiv_export::video(&p, size, &out, |_| Ok(())).context("render MP4")?
+                }
                 _ => bail!("expected .png, .wav or .mp4 (use --at only for PNG)"),
             }
         }

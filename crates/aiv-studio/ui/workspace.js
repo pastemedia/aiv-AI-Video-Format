@@ -1,0 +1,534 @@
+// Modal edits use the same revision checks, history and compiler as source edits.
+const sheet = $("sheet"),
+  fields = $("fields"),
+  actions = $("actions");
+function message(text, error = false) {
+  $("feedback").textContent = text;
+  $("feedback").classList.toggle("error", error);
+}
+function dialog(title) {
+  pause();
+  fields.replaceChildren();
+  actions.replaceChildren();
+  $("sheetTitle").textContent = title;
+  $("dismiss").disabled = false;
+  $("dismiss").onclick = () => sheet.close();
+  sheet.oncancel = null;
+  message("");
+  sheet.showModal();
+}
+function action(name, fn, primary = false) {
+  const b = button(actions, name, async () => {
+    try {
+      await fn();
+    } catch (e) {
+      message(e.message, true);
+    }
+  });
+  b.classList.toggle("primary", primary);
+  return b;
+}
+function field(parent, label, value, type = "number") {
+  const i = input(parent, label, value, () => {}, type);
+  i.required = true;
+  i.onchange = null;
+  return i;
+}
+function numberValue(i) {
+  if (!i.reportValidity())
+    throw Error("Enter a valid " + i.getAttribute("aria-label"));
+  return i.valueAsNumber;
+}
+async function commit(a, options = {}) {
+  if (guard()) return;
+  actions.inert = fields.inert = true;
+  $("dismiss").disabled = true;
+  sheet.oncancel = (e) => e.preventDefault();
+  try {
+    if (await edit(join(a), options)) sheet.close();
+    else message($("status").textContent, true);
+  } finally {
+    actions.inert = fields.inert = false;
+    $("dismiss").disabled = false;
+    sheet.oncancel = null;
+  }
+}
+function headerValue(a, name, value) {
+  const i = a.findIndex((l) =>
+    new RegExp("^\\s*" + name + "\\s*:", "i").test(l),
+  );
+  a[i] = name + ": " + value + a[i].slice(code(a[i]).trimEnd().length);
+}
+$("project").onclick = () => {
+  if (guard()) return;
+  dialog("Project settings");
+  const title = field(fields, "Project title", m.title, "text");
+  const row = el("div", fields, undefined, "row");
+  const width = field(row, "Width", m.size[0]),
+    height = field(row, "Height", m.size[1]);
+  const fpsInput = field(
+    fields,
+    "Frame rate",
+    m.fps[1] === 1 ? m.fps[0] : m.fps.join("/"),
+    "text",
+  );
+  const length = field(fields, "Project duration (s)", fmt(m.duration / 48000));
+  message(
+    "Canvas size keeps layer coordinates unchanged. Project duration must cover every scene. Change individual scene lengths in Properties.",
+  );
+  action(
+    "Apply settings",
+    () => {
+      const a = lines(),
+        rate = fpsInput.value.trim();
+      if (!/^\d+(?:\/\d+)?$/.test(rate))
+        throw Error("Use a frame rate such as 30 or 30000/1001.");
+      headerValue(a, "Title", JSON.stringify(title.value));
+      headerValue(a, "Size", numberValue(width) + "x" + numberValue(height));
+      headerValue(a, "FPS", rate);
+      headerValue(a, "Duration", ms(Math.round(numberValue(length) * 48000)));
+      const [n, d = 1] = rate.split("/");
+      return commit(a, { frame: Math.floor((tick() * n) / d / 48000) });
+    },
+    true,
+  );
+};
+function sceneTools(p) {
+  const tools = el("div", p, undefined, "row sceneTools");
+  button(tools, "Edit scene", () => sceneSheet(), "scene");
+  button(tools, "Duplicate", () => arrange("copy"), "copy");
+  const row = el("div", p, undefined, "row sceneTools");
+  button(row, "Earlier", () => arrange("earlier"), "up").disabled =
+    scene === m.scenes[0];
+  button(row, "Later", () => arrange("later"), "down").disabled =
+    scene === m.scenes.at(-1);
+  button(
+    row,
+    "Delete",
+    () => {
+      if (confirm("Delete scene " + scene.id + " and its layers?"))
+        arrange("delete");
+    },
+    "trash",
+  ).disabled = m.scenes.length === 1;
+  if (scene.audio?.length) {
+    el("h4", p, "Audio clips");
+    scene.audio.forEach((c, i) =>
+      button(
+        p,
+        c.asset + " · " + fmt((c.end - c.start) / 48000) + "s",
+        () => audioSheet(i),
+        "sound",
+      ),
+    );
+  }
+}
+function sceneSheet() {
+  dialog("Edit scene");
+  const name = field(fields, "Scene name", scene.id, "text");
+  const duration = field(
+    fields,
+    "Scene length (s)",
+    fmt((scene.end - scene.start) / 48000),
+  );
+  message(
+    "Later scenes shift with this edit. Trim layers, motion and audio to fit before shortening.",
+  );
+  action(
+    "Apply scene",
+    () => {
+      if (!/^[a-z][\w-]*$/i.test(name.value))
+        throw Error(
+          "Use a name starting with a letter, followed by letters, digits, _ or -.",
+        );
+      const length = Math.round(numberValue(duration) * 48000);
+      if (length < 1) throw Error("Choose a positive length.");
+      return arrange("edit", name.value, length);
+    },
+    true,
+  );
+}
+// Keep gaps and comments in their original slots. Only scene headers, duration
+// and transitions that no longer have an adjacent predecessor need rewriting.
+function arrange(op, id, length) {
+  const a = lines(),
+    index = m.scenes.indexOf(scene);
+  const slots = m.scenes.map((s, i) => {
+    const [start, end] = range(a, s);
+    return {
+      start,
+      end,
+      gap: s.start - (m.scenes[i - 1]?.end || 0),
+      block: a.slice(start, end + 1),
+      id: s.id,
+      length: s.end - s.start,
+    };
+  });
+  const parts = slots.map((s) => ({ ...s }));
+  let target = index;
+  if (op === "edit") Object.assign(parts[index], { id, length });
+  if (op === "copy") {
+    let i = 1;
+    while (parts.some((s) => s.id === "scene" + i)) i++;
+    parts.splice(++target, 0, { ...parts[index], id: "scene" + i, gap: 0 });
+  }
+  if (op === "delete") {
+    parts.splice(index, 1);
+    target = Math.min(index, parts.length - 1);
+  }
+  if (op === "earlier" || op === "later") {
+    target += op === "earlier" ? -1 : 1;
+    [parts[target], parts[index]] = [parts[index], parts[target]];
+    parts[target].gap = slots[target].gap;
+    parts[index].gap = slots[index].gap;
+  }
+  let clock = 0,
+    focus = 0;
+  const blocks = parts.map((s, i) => {
+    const start = clock + s.gap;
+    if (i === target) focus = start;
+    clock = start + s.length;
+    const b = s.block.slice();
+    b[0] =
+      "Scene " +
+      s.id +
+      " from " +
+      ms(start) +
+      " to " +
+      ms(clock) +
+      b[0].slice(code(b[0]).trimEnd().length);
+    if (!i || s.gap) return b.filter((l) => !/^\s*transition\s*:/i.test(l));
+    return b;
+  });
+  headerValue(a, "Duration", ms(clock + m.duration - m.scenes.at(-1).end));
+  const output = [];
+  let cursor = 0;
+  for (let i = 0; i < slots.length; i++) {
+    const { start, end } = slots[i];
+    const replacement =
+      op === "copy" && i === index
+        ? [...blocks[i], "", ...blocks[i + 1]]
+        : op === "delete" && i === index
+          ? []
+          : blocks[
+              i +
+                (i > index ? (op === "copy" ? 1 : op === "delete" ? -1 : 0) : 0)
+            ];
+    for (; cursor < start; cursor++) output.push(a[cursor]);
+    for (const line of replacement) output.push(line);
+    cursor = end + 1;
+  }
+  const opts = { frame: atTick(focus), selection: "" };
+  const result = output.concat(a.slice(cursor));
+  return sheet.open ? commit(result, opts) : edit(join(result), opts);
+}
+function audioSheet(index) {
+  if (guard()) return;
+  const clip = scene.audio[index],
+    a = lines(),
+    [start, stop] = range(a);
+  let i = start;
+  for (let k = 0; ++i < stop;)
+    if (/^\s*clip\s/i.test(a[i]) && k++ === index) break;
+  if (i === stop)
+    return fail(Error("Audio source changed. Reselect the scene."));
+  dialog("Audio · " + clip.asset);
+  const row = () => el("div", fields, undefined, "row");
+  let r = row();
+  const from = field(r, "Start (s)", fmt(clip.start / 48000)),
+    to = field(r, "End (s)", fmt(clip.end / 48000));
+  r = row();
+  const offset = field(r, "Source offset (s)", fmt((clip.offset || 0) / 48000)),
+    gain = field(r, "Gain", clip.gain);
+  r = row();
+  const fadeIn = field(r, "Fade in (s)", fmt(clip.fade_in / 48000)),
+    fadeOut = field(r, "Fade out (s)", fmt(clip.fade_out / 48000));
+  message(
+    "Source length " +
+      fmt(doc.durations[clip.asset] / 48000) +
+      " s · Gain 0 mutes the clip, 1 is original volume.",
+  );
+  action("Remove", () => {
+    const b = a.slice();
+    b.splice(i, 1);
+    return commit(b);
+  });
+  action("Duplicate", () => {
+    const b = a.slice();
+    b.splice(i, 0, a[i]);
+    return commit(b);
+  });
+  action(
+    "Apply audio",
+    () => {
+      const time = (x) => ms(Math.round(numberValue(x) * 48000)),
+        b = a.slice();
+      b[i] =
+        "  Clip " +
+        clip.asset +
+        " from " +
+        time(from) +
+        " to " +
+        time(to) +
+        " offset " +
+        time(offset) +
+        " gain " +
+        numberValue(gain) +
+        " fade " +
+        time(fadeIn) +
+        " " +
+        time(fadeOut) +
+        a[i].slice(code(a[i]).trimEnd().length);
+      return commit(b, {
+        frame: atTick(scene.start + Math.round(numberValue(from) * 48000)),
+      });
+    },
+    true,
+  );
+}
+function choice(label, options) {
+  const name = el("label", fields, label),
+    select = el("select", name);
+  for (const [value, text] of options) el("option", select, text).value = value;
+  return select;
+}
+$("export").onclick = () => {
+  if (guard()) return;
+  dialog("Export media");
+  const type = choice("Format", [
+    ["mp4", "MP4 · H.264 video"],
+    ["wav", "WAV · Stereo PCM"],
+    ["txt", "TXT · Editable source"],
+  ]);
+  type.options[1].disabled = !doc.audio;
+  const preset = choice("Resolution", [
+    ["full", "Original · " + m.size.join(" × ")],
+    ["1080", "Fit to 1080p"],
+    ["720", "Fit to 720p"],
+  ]);
+  if (m.size.some((v) => v % 2)) preset.value = "1080";
+  const bar = el("progress", fields);
+  bar.hidden = true;
+  bar.setAttribute("aria-label", "Export progress");
+  type.onchange = () => {
+    preset.parentElement.hidden = type.value !== "mp4";
+    message(
+      {
+        mp4:
+          "Uses local FFmpeg. " +
+          frames() +
+          " frames · " +
+          fmt(fps()) +
+          " fps" +
+          (doc.audio ? " · AAC stereo" : " · Silent"),
+        wav: "Full mix at 48 kHz, including fades and scene gaps.",
+        txt: "Source only. Save AIV to include assets.",
+      }[type.value],
+    );
+  };
+  type.onchange();
+  action(
+    "Export file",
+    async () => {
+      const revision = doc.revision;
+      let cancelled = false;
+      const cancel = async () => {
+        if (cancelled) return;
+        cancelled = true;
+        message("Cancelling…");
+        try {
+          await api("cancel/" + revision);
+        } catch (e) {
+          message(e.message, true);
+        }
+      };
+      const mp4 = type.value === "mp4";
+      actions.inert = true;
+      fields.inert = true;
+      $("dismiss").disabled = !mp4;
+      $("dismiss").onclick = cancel;
+      $("dismiss").textContent = mp4 ? "Cancel export" : "×";
+      $("dismiss").setAttribute(
+        "aria-label",
+        mp4 ? "Cancel export" : "Close dialog",
+      );
+      sheet.oncancel = (e) => {
+        e.preventDefault();
+        if (mp4) cancel();
+      };
+      busy = true;
+      flags();
+      try {
+        let blob;
+        if (mp4) {
+          message("Preparing video…");
+          await api("export/" + revision + "/" + preset.value);
+          bar.hidden = false;
+          while (true) {
+            await new Promise((resolve) => setTimeout(resolve, 250));
+            const data = await (await api("progress/" + revision)).json();
+            bar.max = data.total;
+            bar.value = data.frame;
+            if (!cancelled)
+              message(
+                "Rendering " + data.frame + " of " + data.total + " frames",
+              );
+            if (data.ready) break;
+          }
+          if (cancelled) return;
+          $("dismiss").disabled = true;
+          sheet.oncancel = (e) => e.preventDefault();
+          message("Preparing download…");
+          blob = await (await api("movie/" + revision)).blob();
+        } else if (type.value === "wav") {
+          blob = await (await api("audio/" + revision)).blob();
+        } else blob = new Blob([doc.source], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.download =
+          (m.title.replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 60) || "studio") +
+          "." +
+          type.value;
+        a.href = URL.createObjectURL(blob);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        sheet.close();
+        status(type.value.toUpperCase() + " download started");
+      } catch (e) {
+        if (!cancelled) throw e;
+      } finally {
+        if (cancelled) {
+          sheet.close();
+          status("Export cancelled");
+        }
+        busy = false;
+        flags();
+        bar.hidden = true;
+        actions.inert = fields.inert = false;
+        $("dismiss").disabled = false;
+        $("dismiss").textContent = "×";
+        $("dismiss").setAttribute("aria-label", "Close dialog");
+        $("dismiss").onclick = () => sheet.close();
+        sheet.oncancel = null;
+      }
+    },
+    true,
+  );
+};
+async function assetSheet(name) {
+  if (guard()) return;
+  const revision = doc.revision;
+  try {
+    const info = await (await api("info/" + revision + "/" + name)).json();
+    if (guard() || doc.revision !== revision || sheet.open) return;
+    dialog(name);
+    const kind = info.duration ? "Video" : info.ticks ? "Audio" : "Image";
+    const uses = m.scenes.filter(
+      (s) =>
+        s.nodes.some((n) => shape(n)?.asset === name) ||
+        s.audio?.some((c) => c.asset === name),
+    );
+    el(
+      "p",
+      fields,
+      [
+        kind,
+        info.ext.toUpperCase(),
+        info.size?.join(" × "),
+        info.duration || info.ticks
+          ? fmt((info.duration || info.ticks) / 48000) + " s"
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+    message(
+      uses.length
+        ? "Used in " + uses.map((s) => s.id).join(", ")
+        : "Unused. Save AIV includes referenced assets only.",
+    );
+    action("Copy alias", async () => {
+      await navigator.clipboard.writeText(name);
+      sheet.close();
+      status("Copied " + name);
+    });
+    action("Extract", async () => {
+      const blob = await (await api("extract/" + revision + "/" + name)).blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name + "." + info.ext;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    });
+    action(
+      "Add to scene",
+      () => {
+        sheet.close();
+        placeAsset(name, info);
+      },
+      true,
+    ).disabled = !scene;
+  } catch (e) {
+    fail(e);
+  }
+}
+async function reviewPatch(file) {
+  if (guard() || !file) return;
+  try {
+    pause();
+    if (file.size > 65536) throw Error("Patch exceeds 64 KiB");
+    const revision = doc.revision;
+    const patch = await (await api("patch/" + revision, file)).json();
+    if (guard() || revision !== doc.revision || sheet.open) return;
+    const s = m.scenes.find((s) => s.id === patch.scene),
+      n = s.nodes.find((n) => n.id === patch.target);
+    const lo = s.start + (n.span?.start || 0),
+      hi = s.start + (n.span?.end ?? s.end - s.start);
+    const f = Math.min(atTick(hi) - 1, atTick((lo + hi) / 2));
+    if (f < atTick(lo)) throw Error("No visible frame in this layer span.");
+    const [w, h] = doc.preview;
+    const images = [];
+    for (const content of ["", patch.source]) {
+      const path = (content ? "preview/" : "frame/") + revision + "/" + f;
+      const data = await (await api(path, content)).arrayBuffer();
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").putImageData(
+        new ImageData(new Uint8ClampedArray(data), w, h),
+        0,
+        0,
+      );
+      images.push(c);
+    }
+    if (guard() || revision !== doc.revision || sheet.open) return;
+    dialog("Review patch");
+    el("p", fields, s.id + " / " + n.id + " · " + clock((f * 48000) / fps()));
+    const view = el("div", fields, undefined, "comparison");
+    view.append(images[1]);
+    const toggle = action("Show original", () => {
+      const original = view.firstChild === images[0];
+      view.replaceChildren(images[original ? 1 : 0]);
+      toggle.textContent = original ? "Show original" : "Show proposal";
+    });
+    const before = lines(),
+      after = patch.source.split(/\r?\n/),
+      changed = before.findIndex((l, i) => l !== after[i]);
+    message(
+      changed < 0
+        ? "No change"
+        : before[changed].trim() + " → " + after[changed].trim(),
+    );
+    action(
+      "Apply patch",
+      () => commit(after, { selection: n.id, frame: f }),
+      true,
+    ).disabled = changed < 0;
+  } catch (e) {
+    fail(e);
+  }
+}
+$("patch").onclick = () => $("patchFile").click();
+$("patchFile").onchange = (e) => {
+  reviewPatch(e.target.files[0]);
+  e.target.value = "";
+};

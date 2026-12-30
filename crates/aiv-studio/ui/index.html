@@ -7,6 +7,7 @@
     <title>Omega AIV Studio</title>
     <link rel="stylesheet" href="studio.css" />
     <script defer src="studio.js"></script>
+    <script defer src="workspace.js"></script>
   </head>
   <body>
     <header>
@@ -25,7 +26,9 @@
       ><button id="redo" data-i="redo" title="Redo"></button> <b id="title"></b
       ><small id="dirty"></small>
       <div class="grow"></div>
-      <button id="png" data-i="camera">Frame</button
+      <button id="project" data-i="props">Project</button
+      ><button id="png" data-i="camera">Frame</button
+      ><button id="export">Export</button
       ><button class="primary" id="save" data-i="save">Save AIV</button>
       <input hidden type="file" id="file" accept=".aiv" /><input
         hidden
@@ -112,6 +115,8 @@
           <div class="row">
             <small>video.txt</small>
             <div class="grow"></div>
+            <button id="patch">Review patch</button
+            ><input hidden id="patchFile" type="file" accept=".json" />
             <button id="revert">Revert draft</button>
           </div>
           <textarea
@@ -134,6 +139,16 @@
         <div id="tracks"><div id="rail"></div></div>
       </section>
     </main>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="row">
+        <h3 id="sheetTitle"></h3>
+        <div class="grow"></div>
+        <button id="dismiss" aria-label="Close dialog">×</button>
+      </div>
+      <div id="fields"></div>
+      <p id="feedback" role="status"></p>
+      <div class="row" id="actions"></div>
+    </dialog>
     <footer>
       <span id="status" role="status">Opening Studio…</span>
       <div class="grow"></div>

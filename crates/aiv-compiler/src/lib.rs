@@ -61,12 +61,13 @@ pub fn compile(folder: &Path) -> Result<Project> {
     let source = String::from_utf8(bounded(&folder.join("video.txt"), 16 * MIB)?)?;
     let movie = aiv_language::parse(&source)?;
     let assets = load_assets(&movie, |name, ext| {
-        let ext = if ext == "png" && folder.join("assets").join(format!("{name}.svg")).exists() {
-            ensure!(
-                !folder.join("assets").join(format!("{name}.png")).exists(),
-                "ambiguous image alias"
-            );
-            "svg"
+        let ext = if ext == "png" {
+            let mut found = ["png", "svg", "aivmj"]
+                .into_iter()
+                .filter(|e| folder.join("assets").join(format!("{name}.{e}")).exists());
+            let first = found.next().context("missing image or footage")?;
+            ensure!(found.next().is_none(), "ambiguous image alias");
+            first
         } else {
             ext
         };
@@ -143,7 +144,7 @@ impl Project {
             .any(|n| !n.tracks.is_empty());
         if animated || vector {
             ensure!(
-                version == env!("CARGO_PKG_VERSION")
+                matches!(version, env!("CARGO_PKG_VERSION") | "0.5.0-alpha")
                     || version == "0.3.0-alpha"
                     || version == "0.4.0-alpha",
                 "unsupported legacy feature"
@@ -166,7 +167,8 @@ impl Project {
             features.push("timeline2")
         }
         ensure!(
-            version == env!("CARGO_PKG_VERSION") || (!video && !features.contains(&"timeline2")),
+            matches!(version, env!("CARGO_PKG_VERSION") | "0.5.0-alpha")
+                || (!video && !features.contains(&"timeline2")),
             "unsupported legacy timeline"
         );
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
@@ -230,7 +232,7 @@ pub fn open(path: &Path) -> Result<Project> {
         .as_str()
         .context("missing compiler version")?;
     ensure!(
-        version == env!("CARGO_PKG_VERSION")
+        matches!(version, env!("CARGO_PKG_VERSION") | "0.5.0-alpha")
             || version == "0.3.0-alpha"
             || version == "0.4.0-alpha"
             || version == "0.2.0-alpha"

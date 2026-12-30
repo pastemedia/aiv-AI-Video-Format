@@ -7,6 +7,7 @@ rust-version.workspace = true
 name = "aiv"
 path = "src/main.rs"
 [dependencies]
+aiv-export = { path = "../aiv-export" }
 anyhow.workspace = true
 clap.workspace = true
 aiv-compiler = { path = "../aiv-compiler" }

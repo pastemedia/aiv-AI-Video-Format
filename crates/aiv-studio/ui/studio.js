@@ -138,13 +138,23 @@ function flags() {
     : doc?.source !== saved || timer
       ? "Unsaved"
       : "";
-  for (const id of ["save", "png", "add", "import", "play", "addScene"])
+  for (const id of [
+    "project",
+    "export",
+    "save",
+    "png",
+    "add",
+    "import",
+    "play",
+    "addScene",
+  ])
     $(id).disabled = guard();
   $("undo").disabled = guard() || !historyBack.length;
   $("redo").disabled = guard() || !historyAhead.length;
   $("inspector").inert = guard();
   $("left").inert = guard();
   $("hits").inert = guard();
+  $("patch").disabled = guard();
 }
 function track(n, k, def) {
   const t = tick() - scene.start,
@@ -408,6 +418,7 @@ async function edit(source, options = {}) {
     selection = options.selection ?? selection;
     frame = options.frame ?? frame;
     load(next);
+    return true;
   } catch (e) {
     invalid = !!options.draft;
     fail(e);
@@ -472,10 +483,10 @@ function end(a, start) {
   while (i < a.length && code(a[i]).trim().toLowerCase() !== "end") i++;
   return i;
 }
-function range(a) {
+function range(a, target = scene) {
   let start = a.findIndex((l) => {
     let w = code(l).trim().split(/\s+/);
-    return w[0].toLowerCase() === "scene" && w[1] === scene.id;
+    return w[0].toLowerCase() === "scene" && w[1] === target.id;
   });
   let stop = start + 1;
   while (stop < a.length) {
@@ -908,6 +919,7 @@ function inspector() {
     });
   }
   el("h4", p, "Scene");
+  sceneTools(p);
   transitionPanel(p);
   input(
     p,
@@ -958,7 +970,9 @@ function panels() {
       () => {
         pause();
         selection = "";
+        sourceMode(false);
         seek(atTick(s.start), true);
+        $("inspector").scrollTop = 0;
       },
       "scene",
       scene === s,
@@ -974,18 +988,8 @@ function panels() {
   $("up").disabled = !node || node === nodes.at(-1);
   $("down").disabled = !node || node === nodes[0];
   for (const name of doc.assets) {
-    let b = button(
-      assets,
-      name,
-      () => {
-        navigator.clipboard
-          .writeText(name)
-          .then(() => status("Copied alias: " + name))
-          .catch(() => status("Asset alias: " + name));
-      },
-      "folder",
-    );
-    b.title = "Copy asset alias";
+    let b = button(assets, name, () => assetSheet(name), "folder");
+    b.title = "Inspect or reuse asset";
   }
   if (!doc.assets.length) el("small", assets, "No imported files");
   layers.scrollTop = scroll;
@@ -1314,6 +1318,7 @@ function timeline() {
       const lane = row(a.asset, "audio", "sound", () => {
         pause();
         seek(atTick(scene.start + a.start));
+        audioSheet(audioIndex);
       });
       trimHandles(
         clip(lane, scene.start + a.start, scene.start + a.end),
@@ -1421,50 +1426,7 @@ $("asset").onchange = async (e) => {
     doc.assets.push(alias);
     busy = false;
     panels();
-    if (data.info.duration) {
-      const [w, h] = data.info.size,
-        scale = Math.min(m.size[0] / w, m.size[1] / h);
-      const length = Math.min(scene.end - scene.start, data.info.duration);
-      const a = lines(),
-        id = unique("video");
-      const block = [
-        "  Object " + id + " image",
-        "    Asset: " + alias,
-        "    Size: " + fmt(w * scale) + ", " + fmt(h * scale),
-        "    Center: " + m.size.map((v) => v / 2).join(", "),
-        "    Layer: " + ((scene.nodes.at(-1)?.layer || 0) + 1),
-        "    Span: 0s " + ms(length),
-        "  End",
-      ];
-      if (data.info.audio)
-        block.push(
-          "  Clip " +
-            alias +
-            "_audio from 0s to " +
-            ms(Math.min(length, data.info.audio)),
-        );
-      a.splice(range(a)[1], 0, ...block);
-      edit(join(a), { selection: id, frame: atTick(scene.start) });
-    } else if (data.info.size) {
-      let [w, h] = data.info.size,
-        s = Math.min(1, (m.size[0] * 0.6) / w, (m.size[1] * 0.6) / h);
-      insert("Image", alias, [
-        Math.max(1, Math.round(w * s)),
-        Math.max(1, Math.round(h * s)),
-      ]);
-    } else {
-      let a = lines();
-      a.splice(
-        range(a)[1],
-        0,
-        "  Clip " +
-          alias +
-          " from 0s to " +
-          fmt(Math.min(scene.end - scene.start, data.info.ticks) / 48) +
-          "ms",
-      );
-      edit(join(a));
-    }
+    placeAsset(alias, data.info);
   } catch (e) {
     busy = false;
     fail(e);
@@ -1472,6 +1434,52 @@ $("asset").onchange = async (e) => {
     flags();
   }
 };
+function placeAsset(alias, info) {
+  if (info.duration) {
+    const [w, h] = info.size,
+      scale = Math.min(m.size[0] / w, m.size[1] / h);
+    const length = Math.min(scene.end - scene.start, info.duration);
+    const a = lines(),
+      id = unique("video");
+    const block = [
+      "  Object " + id + " image",
+      "    Asset: " + alias,
+      "    Size: " + fmt(w * scale) + ", " + fmt(h * scale),
+      "    Center: " + m.size.map((v) => v / 2).join(", "),
+      "    Layer: " + ((scene.nodes.at(-1)?.layer || 0) + 1),
+      "    Span: 0s " + ms(length),
+      "  End",
+    ];
+    if (info.audio)
+      block.push(
+        "  Clip " +
+          alias +
+          "_audio from 0s to " +
+          ms(Math.min(length, info.audio)),
+      );
+    a.splice(range(a)[1], 0, ...block);
+    edit(join(a), { selection: id, frame: atTick(scene.start) });
+  } else if (info.size) {
+    let [w, h] = info.size,
+      s = Math.min(1, (m.size[0] * 0.6) / w, (m.size[1] * 0.6) / h);
+    insert("Image", alias, [
+      Math.max(1, Math.round(w * s)),
+      Math.max(1, Math.round(h * s)),
+    ]);
+  } else {
+    let a = lines();
+    a.splice(
+      range(a)[1],
+      0,
+      "  Clip " +
+        alias +
+        " from 0s to " +
+        fmt(Math.min(scene.end - scene.start, info.ticks) / 48) +
+        "ms",
+    );
+    edit(join(a));
+  }
+}
 async function download(png) {
   if (guard()) return;
   pause();
@@ -1500,6 +1508,7 @@ async function download(png) {
 $("save").onclick = () => download(false);
 $("png").onclick = () => download(true);
 document.onkeydown = (e) => {
+  if ($("sheet").open) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
     e.preventDefault();
     download(false);
@@ -1510,7 +1519,7 @@ document.onkeydown = (e) => {
     e.preventDefault();
     undo(e.shiftKey ? historyAhead : historyBack);
   }
-  if (e.code === "Space") {
+  if (e.code === "Space" && !e.target.closest("button")) {
     e.preventDefault();
     play();
   }
@@ -1519,7 +1528,7 @@ document.onkeydown = (e) => {
   if (e.key === "Delete") $("delete").click();
 };
 window.onbeforeunload = (e) => {
-  if (doc && (invalid || timer || doc.source !== saved)) {
+  if (doc && (busy || invalid || timer || doc.source !== saved)) {
     e.preventDefault();
     e.returnValue = true;
   }

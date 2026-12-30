@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.0-rc.1
+
+Added visual project, scene and audio controls, asset reuse and extraction,
+color patch review, cancellable Studio MP4 export, WAV and text downloads.
+Strict validation now decodes all embedded footage. The CLI can rebuild
+projects with extracted .aivmj files. Added portable and browser acceptance
+tests and platform archives for development builds.
+
 ## 0.5.0-alpha
 
 Studio adds keyframe splitting and dragging, layer and audio trimming,

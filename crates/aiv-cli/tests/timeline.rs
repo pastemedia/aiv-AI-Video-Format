@@ -69,3 +69,31 @@ fn embedded_video_and_invalid_ranges() {
     assert!(footage::inspect(&bytes).is_err());
     assert!(footage::encode(vec![vec![0; 32]]).is_err());
 }
+
+#[test]
+fn strict_validation_decodes_interior_frames() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/output/timeline.aiv");
+    let mut p = aiv_compiler::open(&path).unwrap();
+    let bytes = p.assets.get_mut("sync").unwrap();
+    let start = u32::from_le_bytes(bytes[16..20].try_into().unwrap()) as usize;
+    let end = u32::from_le_bytes(bytes[20..24].try_into().unwrap()) as usize;
+    // Retain SOF and EOI while breaking the scan structure of the second frame.
+    let scan = bytes[start..end]
+        .windows(2)
+        .position(|w| w == [255, 218])
+        .unwrap()
+        + start;
+    bytes[scan + 2..scan + 4].fill(0);
+    footage::inspect(bytes).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("damaged.aiv");
+    std::fs::write(&file, p.encode().unwrap()).unwrap();
+    let result = std::process::Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .arg("validate")
+        .arg(file)
+        .arg("--strict")
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("Decode sync at tick 1600"));
+}

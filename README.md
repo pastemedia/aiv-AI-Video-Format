@@ -1,7 +1,7 @@
 # Omega AIV
 
 An experimental offline video compiler for editable, single-file motion graphics.
-The alpha packages controlled English instructions, scene data, a timeline and
+The desktop release candidate packages controlled English instructions, scene data, a timeline and
 embedded assets into an indexed binary file. Playback requires no model, API key
 or remote media.
 
@@ -13,7 +13,12 @@ or remote media.
 
 ## Omega AIV Studio
 
-[Download Studio, Player and CLI](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.5.0-alpha) · [Studio guide](docs/studio.md)
+**Desktop 1.0 release candidate 1** is available for testing. The format is
+still a draft. See [release checks](docs/desktop.md) for remaining work.
+In a successful workflow run, download the package for your platform under
+Artifacts and extract both the artifact and the archive inside it.
+
+[Desktop builds](https://github.com/pastemedia/aiv-AI-Video-Format/actions/workflows/ci.yml) · [Studio guide](docs/studio.md)
 
 ![Orbit open in the local Studio editor](examples/output/timeline.png)
 
@@ -21,7 +26,9 @@ Extract the archive and run **aiv-studio.exe** on Windows or **./aiv-studio**
 from a terminal on macOS or Linux. Keep the launcher running while you edit.
 It opens a local browser tab with the Orbit example. Click New or Open to
 start another project. Drag objects, reorder layers, scrub the timeline and
-edit properties or source. Save AIV downloads a validated, self-contained copy.
+edit properties or source. Use Project to configure your canvas and frame
+rate. Export writes MP4, WAV or source text. Save AIV downloads a validated,
+self-contained copy.
 
 Try the [timeline project](examples/output/timeline.aiv) or [watch its MP4](examples/output/timeline.mp4).
 Select the iris to drag keyframes, then scrub into the second scene to see
@@ -34,7 +41,7 @@ edits. Install FFmpeg and ffprobe on PATH to import video.
 
 ![Native player preview at three seconds](examples/output/player.png)
 
-Extract the [latest alpha](https://github.com/pastemedia/aiv-AI-Video-Format/releases/tag/v0.5.0-alpha).
+Extract the matching package from [desktop builds](https://github.com/pastemedia/aiv-AI-Video-Format/actions/workflows/ci.yml).
 Start **aiv-player.exe** on Windows or **./aiv-player** on Linux and macOS.
 Drop an AIV file onto the window, click Open or pass the file path at launch.
 Linux requires SDL2 (Debian/Ubuntu package libsdl2-2.0-0). Install Zenity
@@ -146,5 +153,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Version 0.5 reads 0.1 through 0.4 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC1 reads the 0.1 through 0.5 samples. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

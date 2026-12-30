@@ -1,12 +1,13 @@
-"""Assemble native alpha artifacts after the conformance checks pass."""
+"""Assemble native desktop artifacts after the conformance checks pass."""
 import json
 from pathlib import Path
 import platform
 import shutil
 import subprocess
+import tempfile
 
-root = Path("target/bundle")
-root.mkdir(exist_ok=False)
+staging = tempfile.TemporaryDirectory(dir="target")
+root = Path(staging.name)
 for name in ["examples", "spec", "docs"]:
     shutil.copytree(name, root / name)
 for path in Path(".").glob("*.md"):
@@ -44,3 +45,4 @@ name = f"target/Omega-AIV-{system.replace('Darwin', 'macOS')}-{arch}"
 subprocess.run([str((root / binary).resolve()), "validate", "examples/output/sunrise.aiv",
                 "--strict", "--json"], cwd=root, check=True)
 shutil.make_archive(name, "zip" if system == "Windows" else "gztar", root)
+staging.cleanup()

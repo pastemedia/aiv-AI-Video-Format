@@ -1,16 +1,15 @@
-Studio now supports draggable keyframes, splitting animation segments,
-visual layer and audio trimming, scene dissolves and wipes, local video
-import and automatic recovery of valid edits.
+Omega AIV Desktop 1.0 RC1 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, four editable examples and guides.
+
+Studio adds project settings, scene management, audio controls, reusable
+assets, color patch comparison and MP4, WAV and source export. Drag and
+split keyframes, trim clips, add transitions and recover valid edits.
+Strict validation now decodes every embedded video frame.
 
 Extract the archive and start aiv-studio.exe on Windows or ./aiv-studio
-on macOS and Linux. Keep the launcher running. Open timeline.aiv to try
-the new tools. See docs/studio.md for recovery locations and import limits.
+on macOS and Linux. Keep the launcher running. See docs/studio.md for
+recovery and import limits. Linux CLI and player require SDL2. Video import
+requires FFmpeg and ffprobe. MP4 export needs FFmpeg with libx264.
 
-Video import needs FFmpeg and ffprobe on PATH. Clips up to 30 seconds
-are converted to 30 fps JPEG frames up to 720p with a separate PCM track.
-The original video stays outside the package. Player and Studio can play
-the embedded media offline. MP4 export uses FFmpeg.
-
-Includes Studio, native player, CLI and four examples. Linux player and
-CLI require SDL2. The tools read earlier samples. Use 0.5 to open new
-files. Packages are unsigned. Use trusted projects only.
+Unsigned release candidate. Use trusted files and retain your originals.
+See docs/desktop.md for outstanding manual checks.

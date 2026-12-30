@@ -1,6 +1,6 @@
 # Alpha developer reference
 
-The CLI joins eight Cargo crates. aiv-language parses UTF-8 into aiv-ir types.
+The CLI shares the desktop compiler and export libraries. aiv-language parses UTF-8 into aiv-ir types.
 aiv-assets resolves SVG and PNG aliases and selects fonts. aiv-compiler builds the
 manifest, time map and scene representation. aiv-container serializes the
 chunks. aiv-render-cpu evaluates arbitrary frame times and rasterizes glyph
@@ -22,7 +22,7 @@ compiler preserves original source bytes. IR stores bounded numeric ticks,
 while manifest and time map use decimal strings. The reader checks headers
 and index before retrieving individual payloads. Inspect reads only the
 requested metadata chunk. Validate always performs strict verification,
-including canonical recompilation and comparison. This is deliberately
+including canonical recompilation and comparison. The --strict flag also decodes every embedded video frame. This is deliberately
 version-specific. Files are capped at 256 MiB decoded, assets at 128 MiB,
 and each blob at 64 MiB. Larger data needs future segmentation.
 

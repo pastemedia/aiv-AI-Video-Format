@@ -1,0 +1,12 @@
+[package]
+name = "aiv-export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+tempfile.workspace = true
+aiv-compiler = { path = "../aiv-compiler" }
+aiv-render-cpu = { path = "../aiv-render-cpu" }
+aiv-audio = { path = "../aiv-audio" }
