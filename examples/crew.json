@@ -1,0 +1,10 @@
+{
+  "title":"Crew",
+  "fps":24,
+  "characters":[
+    {"id":"Ivy","human":{"hair":"braids","skin":"#B86A48","shirt":"#B73861","outfit":"sweater","earrings":"#FFC13C"}},
+    {"id":"Kai","human":{"hair":"quiff","skin":"#FFB381","shirt":"#187F8B","outfit":"jacket","glasses":"#20314B"}},
+    {"id":"Zoe","human":{"hair":"bun","skin":"#875038","shirt":"#FC9E3F","outfit":"hoodie","hat":"cap","hatColor":"#723BB8"}}
+  ],
+  "directions":"Cast Ivy, Kai, Zoe\nScene harbor at sunset\nIvy (curious): Did we miss the last boat?\nKai (sad): The dock is empty.\nZoe enters.\nZoe (happy, cheer): Good thing I brought a sail!\nScene harbor at night\nKai (curious): Who knows how to steer?\nIvy (happy): Follow me!\nThey exit."
+}

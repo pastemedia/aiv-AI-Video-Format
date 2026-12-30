@@ -125,6 +125,11 @@ pub(in crate::story) fn prepare(
         }
     }
     ensure!(!actors.is_empty(), "camera.auto needs a character");
+    // Several listeners may react simultaneously. Prioritize the speaking
+    // actor and scheduled wide shots over incidental reaction close-ups.
+    if actors.len() > 2 && !lines.is_empty() {
+        cues.truncate(staged);
+    }
     for (j, &(at, end, i)) in lines.iter().enumerate() {
         let actor = &scene.layers[i];
         let mut mood = actor.expression.as_deref().unwrap_or("neutral");

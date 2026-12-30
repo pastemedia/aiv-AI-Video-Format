@@ -1,10 +1,12 @@
-//! Lower a connected two-person performance to ordinary seekable tracks.
+//! Lower a connected ensemble performance to ordinary seekable tracks.
 use super::*;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::story) struct Plan {
-    cast: Option<[String; 2]>,
+    cast: Option<Vec<String>>,
+    #[serde(skip)]
+    absent: BTreeSet<String>,
     #[serde(default, rename = "continue")]
     resume: bool,
     object: Option<String>,
@@ -18,6 +20,12 @@ pub(in crate::story) struct Plan {
 #[serde(untagged, deny_unknown_fields)]
 enum CueLine {
     Action(Beat),
+    Arrival {
+        enter: String,
+    },
+    Departure {
+        exit: String,
+    },
     Speech {
         speaker: String,
         text: String,
@@ -31,7 +39,7 @@ enum CueLine {
 impl CueLine {
     fn weight(&self) -> u64 {
         match self {
-            Self::Action(_) => 1600,
+            Self::Action(_) | Self::Arrival { .. } | Self::Departure { .. } => 1600,
             Self::Speech { text, clip_ms, .. } => {
                 clip_ms.map_or_else(|| speech_ms(text), |len| (len + 160).max(750))
             }
@@ -44,6 +52,8 @@ pub(in crate::story) fn speech_ms(text: &str) -> u64 {
 #[derive(Deserialize, Copy, Clone, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Beat {
+    Enter,
+    Exit,
     Meet,
     Talk,
     Pass,
@@ -115,20 +125,62 @@ impl Gesture {
 
 // Only retain the clean prop definition. Generated keys are scene-local.
 pub(super) struct Memory {
-    cast: [String; 2],
-    costumes: [Option<String>; 2],
+    cast: Vec<String>,
+    present: Vec<bool>,
+    costumes: Vec<Option<String>>,
     object: Option<Layer>,
     owner: usize,
     close: bool,
     floor: f64,
 }
 
+impl Memory {
+    pub(super) fn len(&self) -> usize {
+        self.cast.len()
+    }
+}
 const TICKS: u64 = 16;
 fn gap(close: bool) -> f64 {
     if close { 108. } else { 300. }
 }
-fn side(i: usize) -> f64 {
-    if i == 0 { 1. } else { -1. }
+// An actor whose first crossing is an entrance starts outside the frame,
+// even when that entrance occurs after a location cut.
+pub(super) fn initial_positions(scenes: &mut [Scene]) {
+    let mut first = std::collections::BTreeMap::new();
+    let mut all = false;
+    for scene in scenes.iter_mut().rev() {
+        let Some(plan) = scene.sequence.as_mut() else {
+            first.clear();
+            all = false;
+            continue;
+        };
+        for cue in plan.actions.iter().rev() {
+            match cue {
+                CueLine::Arrival { enter } => {
+                    first.insert(enter.clone(), true);
+                }
+                CueLine::Departure { exit } => {
+                    first.insert(exit.clone(), false);
+                }
+                CueLine::Action(b @ (Enter | Exit)) => {
+                    first.clear();
+                    all = *b == Enter;
+                }
+                _ => {}
+            }
+        }
+        if !plan.resume {
+            if let Some(cast) = &plan.cast {
+                plan.absent = cast
+                    .iter()
+                    .filter(|id| first.get(*id).copied().unwrap_or(all))
+                    .cloned()
+                    .collect();
+            }
+            first.clear();
+            all = false;
+        }
+    }
 }
 
 // Resolve recordings before any other pass derives keys from scene length.
@@ -221,6 +273,18 @@ impl Plan {
             m
         } else {
             let cast = self.cast.context("sequence needs cast or continue")?;
+            ensure!(
+                (2..=6).contains(&cast.len()),
+                "sequence requires 2–6 actors"
+            );
+            ensure!(
+                cast.len() == 2 || self.object.is_none(),
+                "handoffs require a pair"
+            );
+            ensure!(
+                self.object.is_none() || self.absent.is_empty(),
+                "entrances need free hands"
+            );
             let owner = match self.owner {
                 Some(id) => {
                     ensure!(self.object.is_some(), "owner requires object");
@@ -236,10 +300,11 @@ impl Plan {
             );
             let object = self.object.map(|id| take_object(s, &id)).transpose()?;
             Memory {
+                present: cast.iter().map(|id| !self.absent.contains(id)).collect(),
+                costumes: vec![None; cast.len()],
                 cast,
                 object,
                 owner,
-                costumes: Default::default(),
                 close: !matches!(self.actions[0], CueLine::Action(Meet)),
                 floor: s.floor.unwrap_or(h * 0.83),
             }
@@ -257,23 +322,57 @@ impl Plan {
                 Some(name(Some(&outfit), "", 0)?)
             };
         }
-        let scale = (w / 880.).min(memory.floor / 450.);
+        let count = memory.cast.len();
+        let pair = count == 2;
+        let scale = (w / if pair { 880. } else { count as f64 * 254. }).min(memory.floor / 450.);
         scalar(2, scale)?;
         let mid = w / 2.;
         let y = memory.floor - 190. * scale;
-        let base = |i, close| [mid - side(i) * gap(close) * scale, y];
-        let mut actors = [0, 1].map(|i| Layer {
-            kind: "character".into(),
-            id: Some(memory.cast[i].clone()),
-            character: Some(memory.cast[i].clone()),
-            wardrobe: memory.costumes[i].clone(),
-            center: Some(base(i, memory.close)),
-            scale: Some(scale),
-            facing: Some(if i == 0 { Facing::Right } else { Facing::Left }),
-            expression: Some("happy".into()),
-            look_at: Some(motion::Target::Eyes(memory.cast[1 - i].clone())),
-            ..Default::default()
-        });
+        let side = |i: usize| if 2 * i < count { 1. } else { -1. };
+        let slot = |i: usize, close: bool, present: bool| {
+            let offset = if !present {
+                // Queue the inner actors nearest the edge so paths do not cross.
+                let rank = if side(i) > 0. {
+                    count.div_ceil(2) - 1 - i
+                } else {
+                    i - count.div_ceil(2)
+                };
+                -side(i) * (mid / scale + 145. + rank as f64 * 205.)
+            } else if pair {
+                -side(i) * gap(close)
+            } else {
+                (i as f64 - (count - 1) as f64 / 2.) * if close { 205. } else { 254. }
+            };
+            [mid + offset * scale, y]
+        };
+        let mut actors: Vec<_> = (0..count)
+            .map(|i| Layer {
+                kind: "character".into(),
+                id: Some(memory.cast[i].clone()),
+                character: Some(memory.cast[i].clone()),
+                wardrobe: memory.costumes[i].clone(),
+                center: Some(slot(i, memory.close, memory.present[i])),
+                scale: Some(scale),
+                facing: Some(if i == 0 {
+                    Facing::Right
+                } else if i == count - 1 {
+                    Facing::Left
+                } else if i * 2 + 1 == count {
+                    Facing::Front
+                } else if side(i) > 0. {
+                    Facing::ThreeRight
+                } else {
+                    Facing::ThreeLeft
+                }),
+                expression: Some("happy".into()),
+                look_at: if pair {
+                    Some(motion::Target::Eyes(memory.cast[1 - i].clone()))
+                } else {
+                    None
+                },
+                ..Default::default()
+            })
+            .collect();
         let mut object = memory.object.clone();
         let weighted = self
             .actions
@@ -296,7 +395,16 @@ impl Plan {
                     duration * (j as u64 * TICKS + k) / (n * TICKS)
                 }
             };
+            let mut crossing = None;
             let (beat, speaking) = match cue {
+                CueLine::Arrival { enter } => {
+                    crossing = Some(enter);
+                    (Enter, None)
+                }
+                CueLine::Departure { exit } => {
+                    crossing = Some(exit);
+                    (Exit, None)
+                }
                 CueLine::Action(b) => (b, None),
                 CueLine::Speech {
                     speaker,
@@ -321,15 +429,21 @@ impl Plan {
                         "unknown sequence emotion {mood}"
                     );
                     let pose = gesture.unwrap_or_else(|| Gesture::infer(&mood, &text));
-                    let listener = &mut actors[1 - index];
-                    listener.expressions.push(rig::Expression {
-                        at: time(6) as f64 / 1000.,
-                        name: pose.response().into(),
-                    });
-                    listener.expressions.push(rig::Expression {
-                        at: time(14) as f64 / 1000.,
-                        name: "happy".into(),
-                    });
+                    ensure!(memory.present[index], "{speaker} cannot speak offstage");
+                    for (i, listener) in actors.iter_mut().enumerate() {
+                        if i == index || !memory.present[i] {
+                            continue;
+                        }
+                        let delay = if pair { 0 } else { i as u64 % 4 };
+                        listener.expressions.push(rig::Expression {
+                            at: time(6 + delay) as f64 / 1000.,
+                            name: pose.response().into(),
+                        });
+                        listener.expressions.push(rig::Expression {
+                            at: time(14) as f64 / 1000.,
+                            name: "happy".into(),
+                        });
+                    }
                     let actor = &mut actors[index];
                     if start == 0 {
                         actor.expression = Some(mood)
@@ -354,6 +468,26 @@ impl Plan {
                     (Talk, Some((index, pose)))
                 }
             };
+            let mut next = memory.present.clone();
+            if matches!(beat, Enter | Exit) {
+                ensure!(object.is_none(), "entrances and exits need free hands");
+                let entering = beat == Enter;
+                if let Some(name) = crossing {
+                    let i = memory
+                        .cast
+                        .iter()
+                        .position(|id| id == &name)
+                        .with_context(|| format!("unknown actor {name}"))?;
+                    next[i] = entering;
+                } else {
+                    next.fill(entering);
+                }
+                ensure!(next != memory.present, "duplicate entrance or exit");
+            }
+            ensure!(
+                beat != Handshake || (pair && memory.present.iter().all(|b| *b)),
+                "handshake needs two actors onstage"
+            );
             ensure!(beat != Pass || object.is_some(), "pass requires an object");
             ensure!(
                 beat != Handshake || object.is_none(),
@@ -374,11 +508,14 @@ impl Plan {
                         .push((time(start), Shot::Detail([mid, y + 20. * scale], scale)));
                     s.cuts.push((time(TICKS), Shot::Wide));
                 }
-                Meet | Part => s.cuts.push((time(0), Shot::Wide)),
+                Meet | Part | Enter | Exit => s.cuts.push((time(0), Shot::Wide)),
                 _ => {}
             }
             if beat == React {
                 for (i, l) in actors.iter_mut().enumerate() {
+                    if !memory.present[i] {
+                        continue;
+                    }
                     let first = i == memory.owner;
                     for (k, name) in [
                         (
@@ -407,14 +544,47 @@ impl Plan {
                 let at = time(k);
                 for (i, l) in actors.iter_mut().enumerate() {
                     let dir = side(i);
-                    let origin = base(i, memory.close);
-                    let mut p = if moving {
+                    let origin = slot(i, memory.close, memory.present[i]);
+                    let target = slot(i, close, next[i]);
+                    let dx = (target[0] - origin[0]) / scale;
+                    let crossing = memory.present[i] != next[i];
+                    if crossing && k == 1 {
+                        // Hold the previous view until the exit actually starts.
+                        if !next[i]
+                            && start > 0
+                            && l.turns
+                                .last()
+                                .is_none_or(|turn| turn.at < start as f64 / 1000.)
+                        {
+                            l.turns.push(Turn {
+                                at: start as f64 / 1000.,
+                                facing: l.facing.unwrap(),
+                            });
+                        }
+                        let face = if dx > 0. { Facing::Right } else { Facing::Left };
+                        l.turns.push(Turn {
+                            at: time(3) as f64 / 1000.,
+                            facing: face,
+                        });
+                        if next[i] && i != 0 && i != count - 1 {
+                            l.turns.push(Turn {
+                                at: time(16) as f64 / 1000.,
+                                facing: l.facing.unwrap(),
+                            });
+                        }
+                    }
+                    let mut p = if dx != 0. {
+                        let steps = if crossing {
+                            (dx.abs() / 85.).ceil().clamp(3., 10.) as usize
+                        } else {
+                            4
+                        };
                         step(
                             Action::Walk,
-                            [dir * (gap(memory.close) - gap(close)), 0.],
-                            4,
+                            [dx, 0.],
+                            steps,
                             walk,
-                            dir,
+                            if crossing { dx.signum() } else { dir },
                         )
                     } else {
                         Sample::default()
@@ -442,7 +612,7 @@ impl Plan {
                         }
                         Talk | React => {
                             let phase = if beat == Talk {
-                                (2. * t - i as f64).clamp(0., 1.)
+                                (count as f64 * t - i as f64).clamp(0., 1.)
                             } else {
                                 (2. * t - if holder { 0. } else { 0.75 }).clamp(0., 1.)
                             };
@@ -491,6 +661,7 @@ impl Plan {
                     }
                 }
             }
+            memory.present = next;
             memory.close = close;
             if beat == Pass {
                 memory.owner = 1 - memory.owner;

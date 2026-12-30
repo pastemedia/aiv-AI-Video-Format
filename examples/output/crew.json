@@ -1,0 +1,111 @@
+{
+  "characters": [
+    {
+      "human": {
+        "earrings": "#FFC13C",
+        "hair": "braids",
+        "outfit": "sweater",
+        "shirt": "#B73861",
+        "skin": "#B86A48"
+      },
+      "id": "Ivy"
+    },
+    {
+      "human": {
+        "glasses": "#20314B",
+        "hair": "quiff",
+        "outfit": "jacket",
+        "shirt": "#187F8B",
+        "skin": "#FFB381"
+      },
+      "id": "Kai"
+    },
+    {
+      "human": {
+        "hair": "bun",
+        "hat": "cap",
+        "hatColor": "#723BB8",
+        "outfit": "hoodie",
+        "shirt": "#FC9E3F",
+        "skin": "#875038"
+      },
+      "id": "Zoe"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_harbor_sunset",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_harbor_night",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 8.14,
+      "environment": "setting_harbor_sunset",
+      "sequence": {
+        "actions": [
+          {
+            "emotion": "curious",
+            "speaker": "Ivy",
+            "text": "Did we miss the last boat?"
+          },
+          {
+            "emotion": "sad",
+            "speaker": "Kai",
+            "text": "The dock is empty."
+          },
+          {
+            "enter": "Zoe"
+          },
+          {
+            "emotion": "happy",
+            "gesture": "cheer",
+            "speaker": "Zoe",
+            "text": "Good thing I brought a sail!"
+          }
+        ],
+        "cast": [
+          "Ivy",
+          "Kai",
+          "Zoe"
+        ]
+      }
+    },
+    {
+      "camera": {
+        "auto": "balanced"
+      },
+      "duration": 5.21,
+      "environment": "setting_harbor_night",
+      "sequence": {
+        "actions": [
+          {
+            "emotion": "curious",
+            "speaker": "Kai",
+            "text": "Who knows how to steer?"
+          },
+          {
+            "emotion": "happy",
+            "speaker": "Ivy",
+            "text": "Follow me!"
+          },
+          "exit"
+        ],
+        "continue": true
+      }
+    }
+  ],
+  "title": "Crew"
+}

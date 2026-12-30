@@ -87,15 +87,16 @@ fn register(characters: &mut Vec<motion::Character>, s: &Scene, cast: &[String])
 }
 pub(in crate::story) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
     let mut total = 0;
+    sequence::initial_positions(&mut story.scenes);
     let mut memory = None;
     for (i, s) in story.scenes.iter_mut().enumerate() {
         if let Some(plan) = s.sequence.take() {
-            total += 2;
-            ensure!(total <= 256, "maximum 256 ensemble actors");
             memory = Some(
                 plan.stage(&mut story.characters, s, size, memory.take())
                     .with_context(|| format!("scenes[{i}].sequence"))?,
             );
+            total += memory.as_ref().unwrap().len();
+            ensure!(total <= 256, "maximum 256 ensemble actors");
             continue;
         }
         memory = None;

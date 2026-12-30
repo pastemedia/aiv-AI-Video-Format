@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Direct a group
+
+Choose **AI story → Group demo → Preview** for Crew. Watch Zoe enter
+from the right before her line. Choose **Expand scenes** to inspect the
+three actor IDs, entrance cue and second scene continuation. The
+[group guide](ai.md#direct-a-group-conversation) includes a plain script.
+
 ## Cast recurring characters
 
 Open **AI story → Profile demo → Preview**. Summit changes clothing

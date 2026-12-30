@@ -1,5 +1,7 @@
-Omega AIV Desktop 1.0 RC39 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, forty-two compiled examples and guides.
+Omega AIV Desktop 1.0 RC40 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, forty-three compiled examples and guides.
+Choose Group demo for Crew. Direct up to six actors with named entrances,
+group exits and automatic speaker framing.
 Choose Profile demo for Summit. Reuse human profiles, change costumes
 between scenes and direct speaker gestures and listener reactions.
 Choose Multilingual demo for Chime. Mix scripts in automatic captions
@@ -45,7 +47,7 @@ supported English phrases, review the suggested shots and expand them into
 editable scenes. Dialogue has captions and mouth animation without recorded speech.
 Choose Dance demo for Ripple. Stage up to six characters, stagger a sequence
 of moves, and add a camera sweep or push. Customize human characters with
-glasses, a swinging scarf and an artwork badge. RC39 opens RC38 projects.
+glasses, a swinging scarf and an artwork badge. RC40 opens RC39 projects.
 Use the CLI to check required features, recover damaged compiled instructions
 and time maps, or benchmark frame rendering. Try examples/output/focus.aiv
 for a two-hour timer. See docs/recovery.md for limits and commands.
@@ -88,7 +90,7 @@ mouth shapes and a tracking camera. Text-only lines animate silently.
 Choose Voice demo for a custom character with audio-driven lip sync, walking,
 eye tracking and two-link arm motion. Use a local 48 kHz PCM16 WAV for your own dialogue.
 Choose Character demo in AI story for a rigged SVG character, expressions,
-reusable scenery and two animated camera shots. Use RC39 to open these files.
+reusable scenery and two animated camera shots. Use RC40 to open these files.
 
 Use AI story in Studio to copy instructions into your preferred text model
 and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add media. Edit vector forms

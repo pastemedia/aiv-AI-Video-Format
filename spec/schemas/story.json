@@ -1167,7 +1167,7 @@
     "voices": {
       "type": "object",
       "minProperties": 1,
-      "maxProperties": 2,
+      "maxProperties": 6,
       "propertyNames": {
         "type": "string",
         "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
@@ -3903,7 +3903,7 @@
             "cast": {
               "type": "array",
               "minItems": 2,
-              "maxItems": 2,
+              "maxItems": 6,
               "uniqueItems": true,
               "items": {
                 "type": "string",
@@ -3924,7 +3924,9 @@
                       "react",
                       "handshake",
                       "part",
-                      "wait"
+                      "wait",
+                      "enter",
+                      "exit"
                     ]
                   },
                   {
@@ -3974,6 +3976,32 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "enter": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      }
+                    },
+                    "required": [
+                      "enter"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "exit": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      }
+                    },
+                    "required": [
+                      "exit"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -3991,7 +4019,7 @@
             },
             "costumes": {
               "type": "object",
-              "maxProperties": 2,
+              "maxProperties": 6,
               "propertyNames": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
@@ -4142,7 +4170,10 @@
                 "properties": {
                   "actions": {
                     "contains": {
-                      "type": "object"
+                      "type": "object",
+                      "required": [
+                        "speaker"
+                      ]
                     }
                   }
                 }

@@ -39,7 +39,7 @@ Plain scripts default to the title Screenplay and 30 fps. To specify the
 title, frame rate, canvas or custom human characters, put the script in
 `directions` as in [Keepsake](../examples/keepsake.json).
 
-- Begin with `Cast Nia and Bo`. Use two distinct, case-sensitive AIV IDs.
+- Begin with `Cast Nia and Bo`. Use distinct, case-sensitive AIV IDs. Separate three to six names with commas.
 - A location starts with `Scene forest at sunset`. Use forest, harbor,
   mountains or city and day, sunset or night. The default is forest by day.
 - For dialogue, write `Nia: Hello!` or `Nia (happy): Hello!`. Use up to
@@ -54,13 +54,50 @@ title, frame rate, canvas or custom human characters, put the script in
   per character, clamped to 1.5–9 seconds. The picture, captions,
   mouth movement and gaze use the same clock. Speech audio is not synthesized.
 - Up to 100 beats are accepted, subject to normal project limits.
-  A new location or eight beats starts a new scene. The pair and object
+  A new location or eight beats starts a new scene. The cast and object
   continue across cuts. Use one instruction per line, at most 512 bytes.
 
 The expanded `sequence.actions` array accepts a dialogue object such as
 `{"speaker":"Nia","text":"Hi!","emotion":"happy"}` alongside action
 names. These entries replace separate scene dialogue. Without recordings,
 editing the scene duration rescales all beat lengths proportionally.
+
+## Direct a group conversation
+
+Try [Crew](../examples/crew.json) in Studio or paste this script into
+**Video brief** and choose **Use script**.
+
+```text
+Cast Ivy, Kai, Zoe
+Scene harbor at sunset
+Ivy (curious): Did we miss the last boat?
+Kai (sad): The dock is empty.
+Zoe enters.
+Zoe (happy, cheer): Good thing I brought a sail!
+Scene harbor at night
+Kai (curious): Who knows how to steer?
+Ivy (happy): Follow me!
+They exit.
+```
+
+The cast list fixes the actors' left-to-right order. The compiler reserves
+each person's place, scales the group to fit the canvas and keeps positions
+across scene changes. Write `Zoe exits.` to send one actor offstage and
+`Zoe enters.` to bring her back. Use `They enter.` or `They exit.` for
+the whole group. See [Roll call](../examples/quick-group.json).
+
+An actor whose first entrance or exit is an entrance starts offstage,
+even when it comes after a location change. Other actors start onstage.
+A repeated entrance or exit that changes nobody's position fails, as
+does a speech cue for an absent actor. Keep handshakes and gifts to two
+actors. Use sequences without props for entrances and exits.
+
+Each crossing takes one action beat. In expanded JSON, use
+`{"enter":"Zoe"}`, `{"exit":"Zoe"}`, `"enter"` or `"exit"` inside
+`sequence.actions`. The automatic camera uses wide shots for crossings
+and frames active speakers as shot timing permits. Listeners react in
+staggered order. The same costume, gesture and voice settings work across
+the group.
 
 ## Recurring actors and costume changes
 
@@ -179,7 +216,7 @@ framing or timing. See [Glow](../examples/glow.json) for a complete scene.
 
 ## Connect actions across scenes
 
-Use a scene `sequence` to direct two people over several beats.
+Use a scene `sequence` to direct two to six people over several beats.
 The following example sends a ball to Leo, lets him react, then
 returns it to Ana in the next shot.
 
@@ -196,7 +233,7 @@ returns it to Ana in the next shot.
 }
 ```
 
-The compiler creates the two character layers. It uses matching human
+The compiler creates the character layers. It uses matching human
 definitions if supplied. Use one to eight actions per scene. Each gets
 an equal share of the duration when all actions are strings and needs at least 0.75 seconds.
 
@@ -216,7 +253,7 @@ in `object`. Its position follows the hands. Optional `owner` names
 the initial holder and defaults to the first cast member.
 
 Use `"continue":true` only immediately after another sequence.
-It inherits the pair, floor, spacing, prop and holder. Omit those
+It inherits the cast, stage positions, costumes, floor, spacing, prop and holder. Omit those
 definitions in the continuation. Set backgrounds, camera and dialogue
 per shot. Use a template for recurring scenery, as in
 [Relay](../examples/relay.json). Starting a fresh cast or inserting

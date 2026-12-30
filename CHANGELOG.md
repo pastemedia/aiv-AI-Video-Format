@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.40
+
+Supports Cast conversations with two to six actors, individual and group
+crossings, persistent staging and automatic speaker framing. Includes Crew
+and reads RC39 files.
+
 ## 1.0.0-rc.39
 
 Adds reusable human profiles and persistent Cast costumes. Speech cues

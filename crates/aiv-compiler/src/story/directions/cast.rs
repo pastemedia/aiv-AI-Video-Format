@@ -1,9 +1,9 @@
-//! A line-oriented two-person script. Dialogue after the first colon is inert.
+//! A line-oriented ensemble script. Dialogue after the first colon is inert.
 use super::*;
 use locomotion::ensemble::sequence::speech_ms;
 
 struct Cast<'a> {
-    names: [&'a str; 2],
+    names: Vec<&'a str>,
     prop: Option<(&'static str, usize)>,
     holder: Option<usize>,
     handshake: bool,
@@ -15,8 +15,8 @@ impl Cast<'_> {
             .position(|id| *id == name)
             .with_context(|| {
                 format!(
-                    "unknown actor {name}, expected {} or {}",
-                    self.names[0], self.names[1]
+                    "unknown actor {name}, expected one of {}",
+                    self.names.join(", ")
                 )
             })
     }
@@ -64,20 +64,35 @@ impl Cast<'_> {
         let words: Vec<_> = line.trim_end_matches('.').split_whitespace().collect();
         let lower = line.trim_end_matches('.').to_ascii_lowercase();
         let action = match lower.as_str() {
+            "they enter" => "enter",
+            "they exit" => "exit",
             "they meet" => "meet",
             "they wait" => "wait",
             "they part" => "part",
             "they react" => "react",
             "they shake hands" => {
+                ensure!(self.names.len() == 2, "handshake requires a pair");
                 ensure!(self.prop.is_none(), "handshake needs free hands");
                 self.handshake = true;
                 "handshake"
             }
             _ => match words.as_slice() {
+                [actor, verb]
+                    if verb.eq_ignore_ascii_case("enters")
+                        || verb.eq_ignore_ascii_case("exits") =>
+                {
+                    self.actor(actor)?;
+                    return Ok(if verb.eq_ignore_ascii_case("enters") {
+                        json!({"enter":actor})
+                    } else {
+                        json!({"exit":actor})
+                    });
+                }
                 [from, verb, to, article, kind]
                     if verb.eq_ignore_ascii_case("gives")
                         && matches!(article.to_ascii_lowercase().as_str(), "a" | "the") =>
                 {
+                    ensure!(self.names.len() == 2, "handoffs require a pair");
                     let giver = self.actor(from)?;
                     ensure!(giver != self.actor(to)?, "give to the other actor");
                     ensure!(!self.handshake, "handshake needs free hands");
@@ -129,19 +144,27 @@ pub(super) fn expand(
         .map(|(i, s)| (i + 1, s.trim()))
         .filter(|(_, s)| !s.is_empty());
     let (_, header) = lines.next().context("missing Cast header")?;
-    let words: Vec<_> = header.split_whitespace().collect();
-    let [_, left, and, right] = words.as_slice() else {
-        bail!("try Cast Mira and Jay")
+    let list = header[4..].trim();
+    let names: Vec<_> = if list.contains(',') {
+        list.split(',').map(str::trim).collect()
+    } else {
+        let words: Vec<_> = list.split_whitespace().collect();
+        let [a, and, b] = words.as_slice() else {
+            bail!("try Cast Mira and Jay or Cast Mira, Jay, Lin")
+        };
+        ensure!(and.eq_ignore_ascii_case("and"), "join two names with and");
+        vec![*a, *b]
     };
-    ensure!(
-        and.eq_ignore_ascii_case("and") && left != right,
-        "Cast needs two distinct names joined by and"
-    );
-    for id in [left, right] {
-        name(Some(id), "", 0)?;
+    let mut unique = BTreeSet::new();
+    ensure!((2..=6).contains(&names.len()), "Cast needs 2–6 actors");
+    for id in &names {
+        ensure!(
+            unique.insert(name(Some(id), "", 0)?),
+            "duplicate actor {id}"
+        );
     }
     let mut cast = Cast {
-        names: [left, right],
+        names,
         prop: None,
         holder: None,
         handshake: false,

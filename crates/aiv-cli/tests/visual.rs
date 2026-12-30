@@ -1017,3 +1017,56 @@ fn reject_bad_profiles_costumes_and_gestures() {
         assert!(compile(v).is_err());
     }
 }
+
+#[test]
+fn cast_group_reopens_and_seeks_across_arrivals() {
+    let input = include_str!("../../../examples/crew.json");
+    let (p, plan) = story::compile_with_plan(input, |_| panic!("external asset")).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        board["scenes"][0]["sequence"]["cast"],
+        json!(["Ivy", "Kai", "Zoe"])
+    );
+    assert_eq!(
+        board["scenes"][0]["sequence"]["actions"][2],
+        json!({"enter":"Zoe"})
+    );
+    assert_eq!(board["scenes"][1]["sequence"]["continue"], true);
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(board).unwrap().encode().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("actors.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let reopened = open(&path).unwrap();
+    for t in [11., 0., 5.7, 2.3, 8.5] {
+        let frame = |project: &Project| {
+            render(&project.movie, &project.assets, t * 48000., [320, 180]).unwrap()
+        };
+        assert_eq!(frame(&p).data(), frame(&reopened).data());
+    }
+}
+
+#[test]
+fn cast_group_validates_presence_across_cuts() {
+    for bad in [
+        "Cast A, B, C, D, E, F, G\nThey wait.",
+        "Cast A, B, A\nThey enter.",
+        "Cast A, B, C\nC: Too early.\nScene city at night\nC enters.",
+        "Cast A, B, C\nC exits.\nScene forest at day\nC: Too late.",
+        "Cast A, B, C\nA gives B a star.",
+        "Cast A, B, C\nThey shake hands.",
+        "Cast A, B, C\nD enters.",
+        "Cast A, B, C\nA enters.\nA enters.",
+        "Cast A, B, C\nThey exit.\nB exits.",
+    ] {
+        assert!(story::expand(bad).is_err(), "{bad}");
+    }
+    for script in [
+        "Cast A, B, C, D, E, F\nThey enter.\nF: Welcome!\nThey exit.",
+        "Cast A, B, C\nC exits.\nScene city at night\nC enters.\nC: Back!",
+    ] {
+        story::compile(script, |_| panic!("external file")).unwrap();
+    }
+    let board = serde_json::from_str(include_str!("../../../examples/quick-group.json")).unwrap();
+    compile(board).unwrap();
+}
