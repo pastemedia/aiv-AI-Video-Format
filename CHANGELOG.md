@@ -1,5 +1,12 @@
 # Changes
 
+## 0.4.0-alpha
+
+Added Omega AIV Studio with local visual editing, layer operations, scene
+navigation, timeline playback, animation editing and synchronized source.
+Includes PNG frame export, validated AIV downloads and asset import. Studio
+uses the existing compiler and CPU renderer and opens all earlier samples.
+
 ## 0.3.0-alpha
 
 Native SDL2 player with direct PCM playback, file drop, frame stepping,

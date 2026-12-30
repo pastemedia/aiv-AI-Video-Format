@@ -19,6 +19,8 @@ binary = "aiv.exe" if system == "Windows" else "aiv"
 shutil.copy(Path("target/release") / binary, root)
 player = "aiv-player.exe" if system == "Windows" else "aiv-player"
 shutil.copy(Path("target/release") / player, root)
+studio = "aiv-studio.exe" if system == "Windows" else "aiv-studio"
+shutil.copy(Path("target/release") / studio, root)
 metadata = json.loads(subprocess.check_output(
     ["cargo", "metadata", "--locked", "--format-version", "1"]))
 for package in metadata["packages"]:

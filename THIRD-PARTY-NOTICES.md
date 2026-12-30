@@ -17,6 +17,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - anyhow 1.0.105 — MIT OR Apache-2.0
 - arrayref 0.3.9 — BSD-2-Clause
 - arrayvec 0.7.9 — MIT OR Apache-2.0
+- ascii 1.1.0 — Apache-2.0 OR MIT
 - autocfg 1.5.2 — Apache-2.0 OR MIT
 - base64 0.22.1 — MIT OR Apache-2.0
 - bitflags 1.3.2 — MIT/Apache-2.0
@@ -25,6 +26,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - bytemuck 1.25.2 — Zlib OR Apache-2.0 OR MIT
 - cc 1.16.0 — MIT OR Apache-2.0
 - cfg-if 1.0.5 — MIT OR Apache-2.0
+- chunked_transfer 1.6.0 — MIT OR Apache-2.0
 - clap 4.6.10 — MIT OR Apache-2.0
 - clap_builder 4.6.10 — MIT OR Apache-2.0
 - clap_derive 4.6.9 — MIT OR Apache-2.0
@@ -51,7 +53,10 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - getrandom 0.4.4 — MIT OR Apache-2.0
 - hashbrown 0.15.5 — MIT OR Apache-2.0
 - heck 0.5.0 — MIT OR Apache-2.0
+- httpdate 1.0.4 — MIT OR Apache-2.0
 - imagesize 0.13.0 — MIT
+- is-docker 0.2.0 — MIT
+- is-wsl 0.4.0 — MIT
 - is_terminal_polyfill 1.70.2 — MIT OR Apache-2.0
 - itoa 1.0.19 — MIT OR Apache-2.0
 - jobserver 0.1.36 — MIT OR Apache-2.0
@@ -67,6 +72,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - num-traits 0.2.19 — MIT OR Apache-2.0
 - once_cell 1.21.4 — MIT OR Apache-2.0
 - once_cell_polyfill 1.70.2 — MIT OR Apache-2.0
+- open 5.4.5 — MIT
 - pico-args 0.5.0 — MIT
 - pkg-config 0.3.34 — MIT OR Apache-2.0
 - png 0.17.16 — MIT OR Apache-2.0
@@ -98,6 +104,7 @@ Includes build and platform-specific dependencies. License expressions are upstr
 - tempfile 3.27.0 — MIT OR Apache-2.0
 - tiny-skia 0.11.4 — BSD-3-Clause
 - tiny-skia-path 0.11.4 — BSD-3-Clause
+- tiny_http 0.12.2 — MIT OR Apache-2.0
 - tinyfiledialogs 3.9.1 — zlib-acknowledgement
 - ttf-parser 0.25.1 — MIT OR Apache-2.0
 - typenum 1.20.1 — MIT OR Apache-2.0

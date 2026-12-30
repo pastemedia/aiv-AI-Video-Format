@@ -1,13 +1,12 @@
-Omega AIV now includes a native desktop player and the six-second Orbit example.
-Download the archive for your system, extract it and launch aiv-player.exe
-on Windows or ./aiv-player on macOS or Linux. Drop examples/output/orbit.aiv
-into the window. Space pauses, Left and Right step, F toggles fullscreen,
-L loops, M mutes and O opens another file. Drag the timeline to seek.
+Omega AIV Studio adds visual editing, a layer manager, an interactive timeline,
+property controls and two-way source editing to the offline AIV tools.
 
-Author self-contained SVG images and animate rotation, scale and opacity.
-These builds also open 0.1 and 0.2 projects. New files require the 0.3 reader.
+Extract the archive for your platform. Start aiv-studio.exe on Windows or
+run ./aiv-studio in a terminal on macOS or Linux. The launcher opens a local
+browser tab. Keep the terminal open and use Save AIV before stopping it.
+See docs/studio.md inside the package for the editing guide.
 
-The packages are unsigned. Use trusted files. Linux needs the SDL2 runtime
-and a file picker such as Zenity for the Open dialog. MP4 export requires
-FFmpeg. Native playback works without FFmpeg. See README for supported
-commands and docs/alpha.md for graphics limits.
+The native player, CLI, Studio and three example projects are included.
+Studio accepts all previous AIV samples. Files created with this release
+require the 0.4 tools. Packages are unsigned. Use trusted projects only.
+Linux player and CLI require SDL2. MP4 export uses external FFmpeg.

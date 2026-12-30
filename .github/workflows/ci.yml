@@ -33,6 +33,8 @@ jobs:
           target/release/aiv render examples/output/sync.aiv --out mix.wav
           target/release/aiv validate examples/output/orbit.aiv --strict
           target/release/aiv render examples/output/orbit.aiv --at 3s --out orbit.png
+      - name: Local Studio round trip
+        run: python3 tests/studio_session.py
       - name: Native player smoke test
         shell: bash
         env:
@@ -48,6 +50,8 @@ jobs:
             target/release/aiv.exe
             target/release/aiv-player
             target/release/aiv-player.exe
+            target/release/aiv-studio
+            target/release/aiv-studio.exe
             sunrise.aiv
             frame.png
             crates/aiv-assets/fonts/NOTICE
@@ -62,7 +66,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.3.0-alpha'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.4.0-alpha'
     runs-on: ubuntu-latest
     permissions:
       contents: write

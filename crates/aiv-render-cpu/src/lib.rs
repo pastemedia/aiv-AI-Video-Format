@@ -214,3 +214,10 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pi
     }
     Ok(out)
 }
+
+/// Return the same shaped ink bounds used for centering the rendered text.
+pub fn text_size(font: &[u8], value: &str, size: f32) -> Result<[f32; 2]> {
+    Ok(text(font, value, size)?
+        .map(|p| [p.bounds().width(), p.bounds().height()])
+        .unwrap_or([size, size]))
+}

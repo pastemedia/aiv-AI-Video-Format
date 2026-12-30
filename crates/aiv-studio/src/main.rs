@@ -1,0 +1,298 @@
+//! Local, single-document editor. No request can name a file on the host.
+use aiv_assets::Assets;
+use aiv_compiler::{Project, compile_source};
+use aiv_container::MIB;
+use anyhow::{Context, Result, bail, ensure};
+use serde_json::json;
+use std::{
+    io::{Read, Write},
+    path::PathBuf,
+};
+use tiny_http::{Header, Method, Request, Response, Server};
+
+struct Editor {
+    project: Project,
+    pool: Assets,
+    revision: u64,
+}
+fn package(bytes: &[u8]) -> Result<Project> {
+    let mut tmp = tempfile::NamedTempFile::new()?;
+    tmp.write_all(bytes)?;
+    aiv_compiler::open(tmp.path())
+}
+fn demo() -> Result<Project> {
+    package(include_bytes!("../../../examples/output/orbit.aiv"))
+}
+fn content(req: &mut Request, limit: usize) -> Result<Vec<u8>> {
+    ensure!(
+        req.body_length().is_some_and(|n| n <= limit),
+        "Missing length or file too large"
+    );
+    let mut bytes = vec![];
+    req.as_reader()
+        .take((limit + 1) as u64)
+        .read_to_end(&mut bytes)?;
+    ensure!(bytes.len() <= limit, "Input too large");
+    Ok(bytes)
+}
+fn preview_size([w, h]: [u32; 2]) -> [u32; 2] {
+    let factor = (960. / w as f64).min(640. / h as f64).min(1.);
+    [w, h].map(|n| ((n as f64 * factor).round() as u32).max(1))
+}
+impl Editor {
+    fn new(project: Project) -> Self {
+        let mut pool = project.assets.clone();
+        pool.retain(|k, _| !k.starts_with('@'));
+        Self {
+            project,
+            pool,
+            revision: 0,
+        }
+    }
+    fn state(&self) -> Result<Vec<u8>> {
+        let p = &self.project;
+        let mut sizes = std::collections::BTreeMap::new();
+        for n in p.movie.scenes.iter().flat_map(|s| &s.nodes) {
+            if let aiv_ir::Shape::Text { value, size, font } = &n.shape {
+                sizes.insert(
+                    n.line.to_string(),
+                    aiv_render_cpu::text_size(&p.assets[font], value, *size as f32)?,
+                );
+            }
+        }
+        Ok(serde_json::to_vec(
+            &json!({"revision":self.revision,"movie":p.movie,"source":p.source,"sizes":sizes,"preview":preview_size(p.movie.size),"audio":aiv_audio::has_audio(&p.movie),"assets":self.pool.keys().collect::<Vec<_>>()}),
+        )?)
+    }
+    fn route(&mut self, req: &mut Request, base: &str) -> Result<(&'static str, Vec<u8>)> {
+        let url = req
+            .url()
+            .strip_prefix(base)
+            .context("Unknown session")?
+            .to_owned();
+        if req.method() == &Method::Get {
+            return Ok(match url.as_str() {
+                "" => (
+                    "text/html; charset=utf-8",
+                    include_bytes!("../ui/index.html").to_vec(),
+                ),
+                "studio.css" => ("text/css", include_bytes!("../ui/studio.css").to_vec()),
+                "studio.js" => (
+                    "application/javascript",
+                    include_bytes!("../ui/studio.js").to_vec(),
+                ),
+                _ => bail!("Not found"),
+            });
+        }
+        ensure!(req.method() == &Method::Post, "POST required");
+        let mut path = url.split('/');
+        let op = path.next().unwrap_or("");
+        let json = "application/json";
+        if op == "state" {
+            return Ok((json, self.state()?));
+        }
+        let version = path.next().context("Missing revision")?.parse::<u64>()?;
+        ensure!(
+            version == self.revision,
+            "Studio changed in another tab. Reload to continue."
+        );
+        let arg = path.next().unwrap_or("");
+        let p = &self.project;
+        match op {
+            "frame" | "png" | "preview" => {
+                let draft;
+                let p = if op == "preview" {
+                    draft =
+                        compile_source(String::from_utf8(content(req, 16 * MIB)?)?, &self.pool)?;
+                    &draft
+                } else {
+                    p
+                };
+                let index = arg.parse::<u64>()?;
+                ensure!(index < p.movie.frames(), "Frame out of range");
+                let size = if op == "png" {
+                    p.movie.size
+                } else {
+                    preview_size(p.movie.size)
+                };
+                let frame = aiv_render_cpu::render(&p.movie, &p.assets, p.movie.tick(index), size)?;
+                if op == "png" {
+                    return Ok(("image/png", frame.encode_png()?));
+                }
+                return Ok(("application/octet-stream", frame.take()));
+            }
+            "save" => {
+                let data = p.encode()?;
+                package(&data)?;
+                return Ok(("application/octet-stream", data));
+            }
+            "audio" => {
+                ensure!(
+                    p.movie.duration <= 48000 * 600,
+                    "Audio preview limited to 10 minutes"
+                );
+                let mut b = vec![];
+                aiv_audio::write_wav(&p.movie, &p.assets, &mut b)?;
+                return Ok(("audio/wav", b));
+            }
+            "edit" => {
+                let text = String::from_utf8(content(req, 16 * MIB)?)?;
+                let next = compile_source(text, &self.pool)?;
+                self.project = next;
+            }
+            "asset" => {
+                let name = aiv_language::id(arg)?;
+                ensure!(!self.pool.contains_key(&name), "Alias already exists");
+                let bytes = content(req, 64 * MIB)?;
+                ensure!(
+                    self.pool.values().map(Vec::len).sum::<usize>() + bytes.len() <= 128 * MIB,
+                    "Asset budget exceeded"
+                );
+                let info = if bytes.starts_with(b"RIFF") {
+                    json!({"ticks":aiv_audio::parse(&bytes)?.frames()})
+                } else {
+                    json!({"size":aiv_assets::image_size(&bytes)?})
+                };
+                self.pool.insert(name, bytes);
+                self.revision += 1;
+                return Ok((
+                    json,
+                    serde_json::to_vec(&json!({"revision":self.revision,"info":info}))?,
+                ));
+            }
+            "open" | "demo" | "new" => {
+                let next=match op{
+ "open"=>package(&content(req,300*MIB)?)?,
+ "demo"=>demo()?,
+ _=>compile_source("AIV 1.0\nTitle: \"Untitled\"\nSize: 1280x720\nFPS: 30\nDuration: 6s\nScene main from 0s to 6s\n  Background: #101B30\nEnd\n".to_owned(),&Assets::new())?
+ };
+                let rev = self.revision;
+                *self = Self::new(next);
+                self.revision = rev;
+            }
+            _ => bail!("Unknown operation"),
+        }
+        self.revision += 1;
+        Ok((json, self.state()?))
+    }
+}
+fn header(key: &str, value: &str) -> Header {
+    Header::from_bytes(key, value).unwrap()
+}
+fn main() -> Result<()> {
+    let mut args = std::env::args_os().skip(1);
+    let mut launch = true;
+    let mut file = None;
+    for a in args.by_ref() {
+        if a == "--no-browser" {
+            launch = false
+        } else {
+            file = Some(PathBuf::from(a))
+        }
+    }
+    let mut editor = Editor::new(match file {
+        Some(p) if p.is_dir() => aiv_compiler::compile(&p)?,
+        Some(p) => aiv_compiler::open(&p)?,
+        None => demo()?,
+    });
+    let server = Server::http("127.0.0.1:0").map_err(|e| anyhow::anyhow!("{e}"))?;
+    let host = server.server_addr().to_string();
+    let origin = format!("http://{host}");
+    let mut key = [0; 16];
+    getrandom::fill(&mut key).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let base = format!("/{0:032x}/", u128::from_le_bytes(key));
+    let url = format!("{origin}{base}");
+    println!("Omega AIV Studio  {url}\nKeep this window open. Press Ctrl+C to stop Studio.");
+    if launch && let Err(e) = open::that(&url) {
+        eprintln!("Open the URL above in your browser. {e}")
+    }
+    for mut req in server.incoming_requests() {
+        let get = |s: &'static str| {
+            req.headers()
+                .iter()
+                .find(|h| h.field.equiv(s))
+                .map(|h| h.value.as_str())
+        };
+        let permitted = get("Host") == Some(host.as_str())
+            && (req.method() == &Method::Get || get("Origin") == Some(origin.as_str()));
+        let (status, (mime, bytes)) = if !permitted {
+            (403, ("text/plain", vec![]))
+        } else {
+            match editor.route(&mut req, &base) {
+                Ok(data) => (200, data),
+                Err(e) => (
+                    400,
+                    ("text/plain; charset=utf-8", format!("{e:#}").into_bytes()),
+                ),
+            }
+        };
+        let response=Response::from_data(bytes).with_status_code(status).with_header(header("Content-Type",mime))
+ .with_header(header("Cache-Control","no-store")).with_header(header("Referrer-Policy","no-referrer"))
+ .with_header(header("Content-Security-Policy","default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"));
+        let _ = req.respond(response);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const SAMPLE: &str = include_str!("../../../examples/sunrise/video.txt");
+    fn post(editor: &mut Editor, url: &str, data: &'static str) -> Result<Vec<u8>> {
+        let mut req = tiny_http::TestRequest::new()
+            .with_path(url)
+            .with_method(Method::Post)
+            .with_body(data)
+            .into();
+        Ok(editor.route(&mut req, "/")?.1)
+    }
+    #[test]
+    fn failed_and_conflicting_edits_are_transactional() {
+        let mut e = Editor::new(demo().unwrap());
+        let before = e.state().unwrap();
+        assert!(post(&mut e, "/edit/0", "AIV 1.0").is_err());
+        assert!(post(&mut e, "/edit/2", SAMPLE).is_err());
+        assert_eq!(before, e.state().unwrap());
+        post(&mut e, "/edit/0", SAMPLE).unwrap();
+        assert_eq!(e.project.source, SAMPLE);
+        assert!(post(&mut e, "/save/0", "").is_err());
+    }
+    #[test]
+    fn preview_is_disposable() {
+        let mut e = Editor::new(demo().unwrap());
+        let before = e.state().unwrap();
+        let draft = post(&mut e, "/preview/0/35", SAMPLE).unwrap();
+        assert_ne!(post(&mut e, "/frame/0/35", "").unwrap(), draft);
+        assert_eq!(before, e.state().unwrap());
+        assert!(post(&mut e, "/frame/0/180", "").is_err());
+        assert!(
+            post(&mut e, "/png/0/0", "")
+                .unwrap()
+                .starts_with(b"\x89PNG")
+        );
+    }
+    #[test]
+    fn undo_can_resolve_unreferenced_assets() {
+        let mut e = Editor::new(demo().unwrap());
+        post(&mut e, "/edit/0", SAMPLE).unwrap();
+        let saved = package(&post(&mut e, "/save/1", "").unwrap()).unwrap();
+        assert!(!saved.assets.contains_key("iris"));
+        post(
+            &mut e,
+            "/edit/1",
+            include_str!("../../../examples/orbit/video.txt"),
+        )
+        .unwrap();
+        let restored = package(&post(&mut e, "/save/2", "").unwrap()).unwrap();
+        assert_eq!(restored.assets["iris"], e.pool["iris"]);
+    }
+    #[test]
+    fn invalid_assets_do_not_replace_document() {
+        let mut e = Editor::new(demo().unwrap());
+        assert!(post(&mut e, "/asset/0/iris", "invalid").is_err());
+        assert!(post(&mut e, "/asset/0/sample", "invalid").is_err());
+        assert!(post(&mut e, "/open/0", "invalid").is_err());
+        assert_eq!(e.revision, 0);
+        assert_eq!(e.pool.len(), 1);
+    }
+}

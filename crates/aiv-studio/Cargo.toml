@@ -1,0 +1,20 @@
+[package]
+name = "aiv-studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tiny_http = "0.12"
+getrandom = "0.4"
+open = "5"
+aiv-ir = { path = "../aiv-ir" }
+aiv-assets = { path = "../aiv-assets" }
+aiv-language = { path = "../aiv-language" }
+aiv-compiler = { path = "../aiv-compiler" }
+aiv-container = { path = "../aiv-container" }
+aiv-render-cpu = { path = "../aiv-render-cpu" }
+aiv-audio = { path = "../aiv-audio" }

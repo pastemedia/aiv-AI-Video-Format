@@ -1,0 +1,1277 @@
+"use strict";
+const $ = (id) => document.getElementById(id),
+  canvas = document.querySelector("canvas"),
+  ctx = canvas.getContext("2d");
+const paths = {
+  plus: "M12 4v16M4 12h16",
+  folder: "M2 19V5h8l3 3h9v11zM2 10h20",
+  save: "M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6",
+  camera: "M3 7h5l2-3h4l2 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+  undo: "M9 5 4 10l5 5M4 10h10q7 0 6 9",
+  redo: "m15 5 5 5-5 5m5-5H10q-7 0-6 9",
+  Text: "M4 7V4h16v3M12 4v16M8 20h8",
+  Circle: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
+  Rect: "M4 4h16v16H4z",
+  Image: "M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 6M9 8h.1",
+  up: "m5 15 7-7 7 7",
+  down: "m5 9 7 7 7-7",
+  copy: "M8 8h12v12H8zM4 15V4h11",
+  trash: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+  import: "M4 15v5h16v-5M12 3v12M7 8l5-5 5 5",
+  eye: "M2 12Q12-4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  full: "M3 9V3h6M15 3h6v6m0 6v6h-6M9 21H3v-6",
+  first: "M5 5v14M19 5 8 12l11 7z",
+  prev: "M17 5 6 12l11 7z",
+  next: "M7 5l11 7-11 7z",
+  play: "M7 4l12 8-12 8z",
+  pause: "M8 5v14m8-14v14",
+  loop: "M3 12V7h17l-4-4M21 12v5H4l4 4",
+  sound: "M3 9h4l6-5v16l-6-5H3zM17 9q3 3 0 6M20 6q5 6 0 12",
+  props: "M4 6h5m4 0h7M4 17h10m4 0h2M9 4h4v4H9zM14 15h4v4h-4z",
+  code: "M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16",
+  scene: "M3 5h18v14H3zM10 9l5 3-5 3z",
+};
+function icon(k) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("width", "16");
+  s.setAttribute("height", "16");
+  s.setAttribute("stroke", "currentColor");
+  s.setAttribute("fill", k === "play" ? "currentColor" : "none");
+  s.setAttribute("stroke-width", k === "pause" ? "4" : "1.7");
+  s.setAttribute("stroke-linejoin", "round");
+  s.setAttribute("stroke-linecap", "round");
+  s.innerHTML = '<path d="' + paths[k] + '"/>';
+  return s;
+}
+document.querySelectorAll("[data-i]").forEach((b) => {
+  b.prepend(icon(b.dataset.i));
+  if (b.title) b.setAttribute("aria-label", b.title);
+});
+function el(tag, parent, text, cls) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+function button(parent, text, fn, k, active = false) {
+  let b = el("button", parent);
+  if (k) b.append(icon(k));
+  el("span", b, text);
+  b.onclick = fn;
+  b.classList.toggle("active", active);
+  return b;
+}
+let doc,
+  m,
+  frame = 0,
+  scene,
+  selection = "",
+  historyBack = [],
+  historyAhead = [],
+  saved = "",
+  busy = false,
+  invalid = false,
+  timer,
+  playing = false,
+  loop = false,
+  clean = false,
+  zoom = 1,
+  muted = false,
+  audio = null,
+  playingSince,
+  playFrom,
+  playKey = 0,
+  renderKey = 0,
+  rendering = false;
+const fmt = (v) => String(+Number(v).toFixed(5)),
+  hex = (v) => "#" + v.toString(16).padStart(6, "0"),
+  frames = () => Math.ceil((m.duration * m.fps[0]) / (48000 * m.fps[1])),
+  tick = () => (frame * 48000 * m.fps[1]) / m.fps[0],
+  fps = () => m.fps[0] / m.fps[1],
+  atTick = (t) => Math.ceil((t * fps()) / 48000),
+  selected = () => scene?.nodes.find((n) => n.id === selection),
+  kind = (n) => Object.keys(n.shape)[0],
+  shape = (n) => n.shape[kind(n)];
+function status(msg, error = false) {
+  $("status").textContent = msg;
+  $("status").title = msg;
+  $("status").classList.toggle("error", error);
+}
+function fail(e) {
+  status(e.message || String(e), true);
+}
+async function api(path, body = "") {
+  let r = await fetch(path, { method: "POST", body });
+  if (!r.ok) throw Error(await r.text());
+  return r;
+}
+function sourceMode(on) {
+  document.body.classList.toggle("source", on);
+  $("code").classList.toggle("active", on);
+  $("props").classList.toggle("active", !on);
+  $("sourcePanel").hidden = !on;
+  $("inspector").hidden = on;
+}
+$("code").onclick = () => {
+  sourceMode(true);
+  $("source").focus();
+  const n = selected();
+  if (n) {
+    const start =
+      $("source")
+        .value.split("\n")
+        .slice(0, n.line - 1)
+        .join("\n").length + 1;
+    $("source").setSelectionRange(start, start);
+    $("source").scrollTop = (n.line - 3) * 20;
+  }
+};
+$("props").onclick = () => sourceMode(false);
+function guard() {
+  return !doc || busy || invalid || !!timer;
+}
+function flags() {
+  $("dirty").textContent = invalid
+    ? "Invalid draft"
+    : doc?.source !== saved || timer
+      ? "Unsaved"
+      : "";
+  for (const id of ["save", "png", "add", "import", "play", "addScene"])
+    $(id).disabled = guard();
+  $("undo").disabled = guard() || !historyBack.length;
+  $("redo").disabled = guard() || !historyAhead.length;
+  $("inspector").inert = guard();
+  $("left").inert = guard();
+  $("hits").inert = guard();
+}
+function track(n, k, def) {
+  const t = tick() - scene.start,
+    curve = n.tracks?.[k];
+  let value = curve?.initial ?? def;
+  for (const key of curve?.keys || []) {
+    if (t < key.start) break;
+    let u = Math.min(1, (t - key.start) / (key.end - key.start));
+    if (key.smooth) u = u * u * (3 - 2 * u);
+    value = key.from + u * (key.to - key.from);
+  }
+  return value;
+}
+function center(n) {
+  let v = n.center;
+  for (const key of n.moves) {
+    if (tick() - scene.start < key.start) break;
+    let u = Math.min(
+      1,
+      (tick() - scene.start - key.start) / (key.end - key.start),
+    );
+    if (key.smooth) u = u * u * (3 - 2 * u);
+    v = key.from.map((x, i) => x + u * (key.to[i] - x));
+  }
+  return v;
+}
+function dimensions(n) {
+  const s = shape(n);
+  switch (kind(n)) {
+    case "Circle":
+      return [2 * s, 2 * s];
+    case "Text":
+      return doc.sizes[n.line];
+    case "Image":
+      return s.size;
+    default:
+      return s;
+  }
+}
+function fit() {
+  if (!m) return;
+  const r = $("stage").getBoundingClientRect(),
+    k = Math.min((r.width - 44) / m.size[0], (r.height - 36) / m.size[1]);
+  $("paper").style.width = m.size[0] * k + "px";
+  $("paper").style.height = m.size[1] * k + "px";
+}
+new ResizeObserver(fit).observe($("stage"));
+let transient = "";
+async function paint(draft = "") {
+  transient = draft;
+  renderKey++;
+  if (rendering) return;
+  rendering = true;
+  try {
+    for (;;) {
+      let k = renderKey;
+      const [w, h] = doc.preview;
+      try {
+        const buf = await (
+          await api(
+            (transient ? "preview/" : "frame/") + doc.revision + "/" + frame,
+            transient,
+          )
+        ).arrayBuffer();
+        if (k === renderKey) {
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+          ctx.putImageData(
+            new ImageData(new Uint8ClampedArray(buf), w, h),
+            0,
+            0,
+          );
+        }
+      } catch (e) {
+        if (k === renderKey) fail(e);
+      }
+      if (k === renderKey) break;
+    }
+  } finally {
+    rendering = false;
+  }
+}
+function clock(t) {
+  const s = t / 48000;
+  return [Math.floor(s / 60), Math.floor(s) % 60, Math.floor(s * 100) % 100]
+    .map((x) => String(x).padStart(2, "0"))
+    .join(":");
+}
+function seek(f, force = false) {
+  frame = Math.max(0, Math.min(frames() - 1, Math.round(f)));
+  const now = m.scenes.find((s) => s.start <= tick() && s.end > tick());
+  if (scene !== now || force) {
+    if (scene?.id !== now?.id && !force) selection = "";
+    scene = now;
+    panels();
+  }
+  $("time").textContent = clock(tick());
+  $("counter").textContent = frame + 1 + " / " + frames();
+  $("needle").style.left =
+    "calc(var(--left) + (100% - var(--left)) * " + tick() / m.duration + ")";
+  overlays();
+  paint();
+}
+function pause() {
+  playing = false;
+  playKey++;
+  if (audio) audio.pause();
+  $("play").replaceChildren(icon("play"));
+}
+function clearAudio() {
+  pause();
+  if (audio) {
+    URL.revokeObjectURL(audio.src);
+    audio = null;
+  }
+}
+async function play() {
+  if (playing) {
+    pause();
+    overlays();
+    return;
+  }
+  if (guard()) return;
+  const key = ++playKey;
+  playing = true;
+  $("play").replaceChildren(icon("pause"));
+  if (frame === frames() - 1) seek(0);
+  overlays();
+  if (doc.audio && !muted) {
+    try {
+      if (!audio) {
+        const b = await (await api("audio/" + doc.revision)).blob();
+        if (key !== playKey) return;
+        audio = new Audio(URL.createObjectURL(b));
+      }
+      audio.currentTime = tick() / 48000;
+      await audio.play();
+    } catch (e) {
+      if (key === playKey) {
+        pause();
+        fail(e);
+      }
+      return;
+    }
+  }
+  playingSince = performance.now();
+  playFrom = tick() / 48000;
+  function run() {
+    if (key !== playKey) return;
+    const sec =
+      audio && !muted
+        ? audio.ended
+          ? m.duration / 48000
+          : audio.currentTime
+        : playFrom + (performance.now() - playingSince) / 1000;
+    if (sec * 48000 >= m.duration) {
+      pause();
+      seek(loop ? 0 : frames() - 1);
+      if (loop) play();
+      return;
+    }
+    const f = Math.floor(sec * fps());
+    if (f !== frame) seek(f);
+    requestAnimationFrame(run);
+  }
+  run();
+}
+$("play").onclick = play;
+$("loop").onclick = () => {
+  $("loop").classList.toggle("active", (loop = !loop));
+};
+$("mute").onclick = () => {
+  let p = playing;
+  pause();
+  $("mute").classList.toggle("active", (muted = !muted));
+  if (p) play();
+};
+$("first").onclick = () => {
+  pause();
+  seek(0);
+};
+$("prev").onclick = () => {
+  pause();
+  seek(frame - 1);
+};
+$("next").onclick = () => {
+  pause();
+  seek(frame + 1);
+};
+$("clean").onclick = () => {
+  $("clean").classList.toggle("active", (clean = !clean));
+  overlays();
+};
+$("fullscreen").onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : $("work").requestFullscreen();
+function load(state, reset = false) {
+  clearAudio();
+  doc = state;
+  m = doc.movie;
+  invalid = false;
+  if (reset) {
+    historyBack = [];
+    historyAhead = [];
+    selection =
+      m.scenes[0].nodes.find((n) => n.id === "title")?.id ||
+      m.scenes[0].nodes.at(-1)?.id ||
+      "";
+    saved = doc.source;
+    frame =
+      m.title === "Orbit / Motion study"
+        ? Math.floor(frames() / 2)
+        : atTick(m.scenes[0].start);
+    sourceMode(false);
+  }
+  $("title").textContent = m.title;
+  document.title = m.title + " · Omega AIV Studio";
+  $("size").textContent = m.size.join(" × ") + "   ·   " + fmt(fps()) + " fps";
+  $("frameRate").textContent = fmt(m.duration / 48000) + " s";
+  $("mute").disabled = !doc.audio;
+  if (!timer && $("source").value !== doc.source.replace(/\r\n/g, "\n"))
+    $("source").value = doc.source;
+  fit();
+  seek(frame, true);
+  flags();
+  status("Source synchronized");
+}
+function snapshot() {
+  return { source: doc.source, selection, frame };
+}
+function record(stack, item) {
+  stack.push(item);
+  while (
+    stack.length > 60 ||
+    stack.reduce((v, i) => v + i.source.length, 0) > 32000000
+  )
+    stack.shift();
+}
+async function edit(source, options = {}) {
+  if (busy || !doc) return;
+  clearAudio();
+  busy = true;
+  flags();
+  const prev = snapshot();
+  try {
+    const next = await (await api("edit/" + doc.revision, source)).json();
+    if (options.stack) {
+      options.stack.pop();
+      record(options.stack === historyBack ? historyAhead : historyBack, prev);
+    } else if (source !== prev.source) {
+      record(historyBack, prev);
+      historyAhead = [];
+    }
+    selection = options.selection ?? selection;
+    frame = options.frame ?? frame;
+    load(next);
+  } catch (e) {
+    invalid = !!options.draft;
+    fail(e);
+    seek(frame, true);
+  } finally {
+    busy = false;
+    flags();
+  }
+}
+function undo(stack) {
+  if (guard() || !stack.length) return;
+  const item = stack.at(-1);
+  edit(item.source, { ...item, stack });
+}
+$("undo").onclick = () => undo(historyBack);
+$("redo").onclick = () => undo(historyAhead);
+$("source").oninput = () => {
+  pause();
+  clearTimeout(timer);
+  timer = setTimeout(function apply() {
+    if (busy) {
+      timer = setTimeout(apply, 80);
+      return;
+    }
+    timer = null;
+    let v = $("source").value;
+    if (doc.source.includes("\r\n")) v = v.replaceAll("\n", "\r\n");
+    edit(v, { draft: true });
+  }, 350);
+  flags();
+  status("Checking source…");
+};
+$("revert").onclick = () => {
+  if (busy) return;
+  clearTimeout(timer);
+  timer = null;
+  invalid = false;
+  $("source").value = doc.source;
+  flags();
+  status("Draft reverted");
+};
+
+const lines = () => doc.source.split(/\r?\n/),
+  join = (a) => a.join(doc.source.includes("\r\n") ? "\r\n" : "\n");
+function code(line) {
+  let q = false,
+    escape = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (escape) {
+      escape = false;
+      continue;
+    }
+    if (q && c === "\\") escape = true;
+    else if (c === '"') q = !q;
+    else if (!q && line.startsWith("//", i)) return line.slice(0, i);
+  }
+  return line;
+}
+function end(a, start) {
+  let i = start;
+  while (i < a.length && code(a[i]).trim().toLowerCase() !== "end") i++;
+  return i;
+}
+function range(a) {
+  let start = a.findIndex((l) => {
+    let w = code(l).trim().split(/\s+/);
+    return w[0].toLowerCase() === "scene" && w[1] === scene.id;
+  });
+  let stop = start + 1;
+  while (stop < a.length) {
+    let line = code(a[stop]).trim();
+    if (/^object\s/i.test(line)) stop = end(a, stop + 1);
+    else if (/^end$/i.test(line)) break;
+    stop++;
+  }
+  return [start, stop];
+}
+function setProp(a, n, k, value) {
+  const stop = end(a, n.line);
+  for (let i = n.line; i < stop; i++) {
+    let raw = code(a[i]),
+      sep = raw.indexOf(":");
+    if (sep < 0 || raw.slice(0, sep).trim().toLowerCase() !== k.toLowerCase())
+      continue;
+    const suffix = a[i].slice(raw.trimEnd().length);
+    a[i] = raw.slice(0, sep + 1) + " " + value + suffix;
+    return;
+  }
+  a.splice(stop, 0, "    " + k + ": " + value);
+}
+function commands(a, n, fn) {
+  const [lo, hi] = range(a);
+  for (let i = lo + 1; i < hi; i++) {
+    let raw = code(a[i]),
+      w = raw
+        .trim()
+        .replace(/\s*,\s*/g, ",")
+        .split(/\s+/);
+    if (w[1] === n.id && /^(rotate|scale|opacity|move)$/i.test(w[0])) {
+      const next = fn(w, w[0].toLowerCase(), i);
+      if (next)
+        a[i] =
+          raw.match(/^\s*/)[0] +
+          next.join(" ") +
+          a[i].slice(raw.trimEnd().length);
+    }
+  }
+}
+function prop(n, key, value, preview = false) {
+  let a = lines();
+  const verb = key === "Rotation" ? "rotate" : key.toLowerCase();
+  let done = false;
+  if (["rotate", "scale", "opacity"].includes(verb))
+    commands(a, n, (w, k) => {
+      if (!done && k === verb) {
+        w[3] = value;
+        done = true;
+        return w;
+      }
+    });
+  setProp(a, n, key, value);
+  if (preview) paint(join(a));
+  else edit(join(a));
+}
+function move(n, x, y, preview = false) {
+  let a = lines(),
+    dx = x - n.center[0],
+    dy = y - n.center[1];
+  commands(a, n, (w, k) => {
+    if (k === "move") {
+      for (const i of [3, 5]) {
+        let [u, v] = w[i].split(",").map(Number);
+        w[i] = fmt(u + dx) + "," + fmt(v + dy);
+      }
+      return w;
+    }
+  });
+  setProp(a, n, "Center", fmt(x) + ", " + fmt(y));
+  if (preview) paint(join(a));
+  else edit(join(a));
+}
+function choose(id) {
+  pause();
+  selection = id;
+  panels();
+  overlays();
+}
+function overlays() {
+  const hits = $("hits");
+  hits.replaceChildren();
+  if (!scene || clean || playing) return;
+  for (const n of scene.nodes) {
+    let [x, y] = center(n),
+      [w, h] = dimensions(n),
+      s = track(n, "scale", 1),
+      angle = track(n, "rotation", 0);
+    const hit = el(
+      "div",
+      hits,
+      undefined,
+      "hit" + (n.id === selection ? " selected" : ""),
+    );
+    hit.title = n.id;
+    Object.assign(hit.style, {
+      left: (x / m.size[0]) * 100 + "%",
+      top: (y / m.size[1]) * 100 + "%",
+      width: ((w * s) / m.size[0]) * 100 + "%",
+      height: ((h * s) / m.size[1]) * 100 + "%",
+      transform: "translate(-50%,-50%) rotate(" + angle + "deg)",
+    });
+    if (n.id === selection && !n.tracks?.scale?.keys.length)
+      el("div", hit, undefined, "handle");
+    hit.onpointerdown = (e) => {
+      if (guard() || e.button !== 0) return;
+      let resize = e.target.classList.contains("handle");
+      selection = n.id;
+      panels();
+      hits
+        .querySelectorAll(".hit")
+        .forEach((h) => h.classList.toggle("selected", h === hit));
+      const box = hits.getBoundingClientRect(),
+        ratio = m.size[0] / box.width,
+        dist = (v) =>
+          Math.hypot(
+            v.clientX - box.left - x / ratio,
+            v.clientY - box.top - y / ratio,
+          ),
+        initial = dist(e);
+      hit.setPointerCapture(e.pointerId);
+      let dx = 0,
+        dy = 0,
+        factor = s;
+      hit.onpointermove = (v) => {
+        if (resize) {
+          factor = Math.max(
+            0.01,
+            Math.min(100, (s * dist(v)) / Math.max(1, initial)),
+          );
+          hit.style.transform =
+            "translate(-50%,-50%) rotate(" +
+            angle +
+            "deg) scale(" +
+            factor / s +
+            ")";
+        } else {
+          dx = Math.round((v.clientX - e.clientX) * ratio);
+          dy = Math.round((v.clientY - e.clientY) * ratio);
+          hit.style.marginLeft = dx / ratio + "px";
+          hit.style.marginTop = dy / ratio + "px";
+        }
+        if (resize) prop(n, "Scale", fmt(factor), true);
+        else move(n, n.center[0] + dx, n.center[1] + dy, true);
+        status(
+          resize
+            ? "Scale " + fmt(factor)
+            : "Center " + fmt(x + dx) + ", " + fmt(y + dy),
+        );
+      };
+      hit.onpointerup = () => {
+        hit.onpointermove = null;
+        if (resize && factor !== s) prop(n, "Scale", fmt(factor));
+        else if (dx || dy) move(n, n.center[0] + dx, n.center[1] + dy);
+        else seek(frame);
+      };
+      hit.onpointercancel = () => seek(frame);
+    };
+  }
+}
+function unique(base) {
+  let i = 1;
+  while (scene.nodes.some((n) => n.id === base + i)) i++;
+  return base + i;
+}
+function insert(type, alias, sz) {
+  if (!scene || guard()) return;
+  const a = lines(),
+    stop = range(a)[1],
+    id = unique(type.toLowerCase()),
+    [w, h] = m.size,
+    layer = (scene.nodes.at(-1)?.layer ?? 0) + 1;
+  let props =
+    type === "Circle"
+      ? ["Radius: " + Math.max(1, Math.round(h / 8)) + "px"]
+      : type === "Text"
+        ? [
+            'Text: "New text"',
+            "FontSize: " + Math.max(1, Math.round(h / 12)) + "px",
+          ]
+        : [
+            "Size: " +
+              (
+                sz || [
+                  Math.max(1, Math.round(w / 4)),
+                  Math.max(1, Math.round(h / 4)),
+                ]
+              ).join(", "),
+          ];
+  props.push(type === "Image" ? "Asset: " + alias : "Color: #71E4C5");
+  a.splice(
+    stop,
+    0,
+    "  Object " + id + " " + type.toLowerCase(),
+    "    Center: " + Math.round(w / 2) + ", " + Math.round(h / 2),
+    ...props.map((s) => "    " + s),
+    "    Layer: " + layer,
+    "  End",
+  );
+  edit(join(a), { selection: id });
+}
+$("add").onchange = (e) => {
+  const v = e.target.value;
+  e.target.selectedIndex = 0;
+  if (v === "Image") $("asset").click();
+  else if (v) insert(v);
+};
+$("addScene").onclick = () => {
+  let id = 1;
+  while (m.scenes.some((s) => s.id === "scene" + id)) id++;
+  const a = lines();
+  a[a.findIndex((l) => /^\s*duration\s*:/i.test(l))] = a
+    .find((l) => /^\s*duration\s*:/i.test(l))
+    .replace(/(:\s*)[^\s/]+/, "$1" + fmt(m.duration / 48 + 3000) + "ms");
+  a.push(
+    "Scene scene" +
+      id +
+      " from " +
+      fmt(m.duration / 48) +
+      "ms to " +
+      fmt(m.duration / 48 + 3000) +
+      "ms",
+    "  Background: #101B30",
+    "End",
+    "",
+  );
+  edit(join(a), { frame: atTick(m.duration), selection: "" });
+};
+function reorder(direction) {
+  let a = lines(),
+    n = selected(),
+    order = scene.nodes.slice(),
+    i = order.indexOf(n);
+  if (i < 0 || !order[i + direction]) return;
+  order.splice(i, 1);
+  order.splice(i + direction, 0, n);
+  for (const node of order.slice().sort((x, y) => y.line - x.line))
+    setProp(a, node, "Layer", order.indexOf(node) + 1);
+  edit(join(a));
+}
+$("up").onclick = () => reorder(1);
+$("down").onclick = () => reorder(-1);
+$("delete").onclick = () => {
+  let a = lines(),
+    n = selected();
+  if (!n) return;
+  commands(a, n, (_, k, i) => {
+    a[i] = "";
+  });
+  a.splice(n.line - 1, end(a, n.line) - n.line + 2);
+  edit(join(a), { selection: "" });
+};
+$("copy").onclick = () => {
+  let n = selected(),
+    a = lines(),
+    id = unique(n.id),
+    block = a.slice(n.line - 1, end(a, n.line) + 1);
+  block[0] = block[0].replace(/(object\s+)\S+/i, "$1" + id);
+  commands(a, n, (w) => {
+    w[1] = id;
+    block.push("  " + w.join(" "));
+  });
+  let index = range(a)[1];
+  a.splice(index, 0, ...block);
+  setProp(a, { line: index + 1 }, "Layer", scene.nodes.at(-1).layer + 1);
+  edit(join(a), { selection: id });
+};
+function input(parent, name, value, onchange, type = "number") {
+  let label = el("label", parent, name);
+  let i = el("input", label);
+  i.type = type;
+  i.value = value;
+  i.setAttribute("aria-label", name);
+  if (type === "number") i.step = "any";
+  i.onchange = () => {
+    if (type === "number" && !i.value) {
+      i.value = value;
+      return;
+    }
+    onchange(type === "number" ? Number(i.value) : i.value);
+  };
+  return i;
+}
+function inspector() {
+  let p = $("inspector");
+  p.replaceChildren();
+  let n = selected();
+  if (!scene) {
+    el("h3", p, "Between scenes");
+    return;
+  }
+  const row = () => el("div", p, undefined, "row");
+  el("h3", p, n ? n.id : "Scene · " + scene.id);
+  if (n) {
+    const s = shape(n),
+      k = kind(n);
+    input(
+      p,
+      "Layer name",
+      n.id,
+      (name) => {
+        if (
+          !/^[A-Za-z][A-Za-z0-9_-]*$/.test(name) ||
+          scene.nodes.some((o) => o !== n && o.id === name)
+        ) {
+          fail(Error("Use a unique identifier starting with a letter"));
+          inspector();
+          return;
+        }
+        const b = lines();
+        commands(b, n, (w) => {
+          w[1] = name;
+          return w;
+        });
+        b[n.line - 1] = b[n.line - 1].replace(/(object\s+)\S+/i, "$1" + name);
+        edit(join(b), { selection: name });
+      },
+      "text",
+    );
+    if (k === "Text")
+      input(
+        p,
+        "Text",
+        s.value,
+        (v) => prop(n, "Text", JSON.stringify(v)),
+        "text",
+      );
+    if (k === "Image") el("small", p, "Image  /  " + s.asset);
+    let r = row();
+    input(r, "Center X", n.center[0], (x) => move(n, x, n.center[1]));
+    input(r, "Center Y", n.center[1], (y) => move(n, n.center[0], y));
+    if (n.moves.length)
+      el("small", p, "Center edits shift the entire motion path.");
+    r = row();
+    if (k === "Text")
+      input(r, "Font size", s.size, (v) => prop(n, "FontSize", v + "px"));
+    if (k === "Circle")
+      input(r, "Radius", s, (v) => prop(n, "Radius", v + "px"));
+    if (k === "Rect" || k === "Image") {
+      let [w, h] = dimensions(n);
+      input(r, "Width", w, (v) => prop(n, "Size", v + ", " + h));
+      input(r, "Height", h, (v) => prop(n, "Size", w + ", " + v));
+      r = row();
+    }
+    input(r, "Layer", n.layer, (v) => prop(n, "Layer", v));
+    if (k !== "Image")
+      input(
+        p,
+        "Fill",
+        hex(n.color),
+        (v) => prop(n, "Color", v.toUpperCase()),
+        "color",
+      );
+    el("h4", p, "Transform");
+    r = row();
+    for (const key of ["Rotation", "Scale", "Opacity"]) {
+      const t = n.tracks?.[key.toLowerCase()];
+      let val = t?.initial ?? (key === "Rotation" ? 0 : 1);
+      input(
+        key === "Opacity" ? p : r,
+        key + (t?.keys.length ? " start" : ""),
+        val,
+        (v) => prop(n, key, fmt(v)),
+      );
+    }
+    el("h4", p, "Motion");
+    let motion = row();
+    const choice = el("select", motion);
+    choice.setAttribute("aria-label", "Animation type");
+    for (const name of ["Move", "Rotate", "Scale", "Opacity"])
+      el("option", choice, name);
+    button(motion, "Add animation", () => animate(n, choice.value), "plus");
+    let a = lines();
+    commands(a, n, (w, k, i) => {
+      el("h4", p, w[0] + " · " + w[7] + " – " + w[9]);
+      const change = (idx, value) => {
+        let b = lines();
+        if (idx === 5) {
+          let linked = false;
+          commands(b, n, (next, verb, j) => {
+            if (j > i && !linked && verb === k) {
+              linked = true;
+              next[3] = value;
+              return next;
+            }
+          });
+        }
+        w[idx] = value;
+        const raw = code(b[i]);
+        b[i] =
+          raw.match(/^\s*/)[0] + w.join(" ") + b[i].slice(raw.trimEnd().length);
+        edit(join(b));
+      };
+      const pair = row();
+      input(pair, "Start", w[7], (v) => change(7, v), "text");
+      input(pair, "End", w[9], (v) => change(9, v), "text");
+      input(p, "End value", w[5], (v) => change(5, v), "text");
+      const actions = row(),
+        ease = el("select", actions);
+      ease.setAttribute("aria-label", "Easing");
+      for (const label of ["smooth", "linear"]) el("option", ease, label);
+      ease.value = w[11].toLowerCase();
+      ease.onchange = () => change(11, ease.value);
+      button(
+        actions,
+        "Remove",
+        () => {
+          let b = lines(),
+            linked = false;
+          commands(b, n, (next, verb, j) => {
+            if (j > i && !linked && verb === k) {
+              linked = true;
+              next[3] = w[3];
+              return next;
+            }
+          });
+          b.splice(i, 1);
+          edit(join(b));
+        },
+        "trash",
+      );
+    });
+  }
+  el("h4", p, "Scene");
+  input(
+    p,
+    "Project title",
+    m.title,
+    (value) => {
+      let b = lines(),
+        i = b.findIndex((l) => /^\s*title\s*:/i.test(l));
+      b[i] =
+        "Title: " +
+        JSON.stringify(value) +
+        b[i].slice(code(b[i]).trimEnd().length);
+      edit(join(b));
+    },
+    "text",
+  );
+  input(
+    p,
+    "Background",
+    hex(scene.background),
+    (v) => {
+      let a = lines(),
+        [start, stop] = range(a),
+        i = a.findIndex(
+          (l, j) => j > start && j < stop && /^\s*background\s*:/i.test(l),
+        );
+      if (i < 0) a.splice(start + 1, 0, "  Background: " + v);
+      else a[i] = a[i].replace(/#[a-f0-9]{6}/i, v);
+      edit(join(a));
+    },
+    "color",
+  );
+}
+
+function panels() {
+  const scenes = $("scenes"),
+    layers = $("layers"),
+    assets = $("assets"),
+    node = selected(),
+    scroll = layers.scrollTop;
+  scenes.replaceChildren();
+  layers.replaceChildren();
+  assets.replaceChildren();
+  for (const s of m.scenes) {
+    let b = button(
+      scenes,
+      s.id,
+      () => {
+        pause();
+        selection = "";
+        seek(atTick(s.start), true);
+      },
+      "scene",
+      scene === s,
+    );
+    el("small", b, fmt((s.end - s.start) / 48000) + "s");
+  }
+  const nodes = scene?.nodes || [];
+  for (const n of nodes.slice().reverse()) {
+    let b = button(layers, n.id, () => choose(n.id), kind(n), n === node);
+    el("small", b, n.layer);
+  }
+  for (const id of ["delete", "up", "down", "copy"]) $(id).disabled = !node;
+  $("up").disabled = !node || node === nodes.at(-1);
+  $("down").disabled = !node || node === nodes[0];
+  for (const name of doc.assets) {
+    let b = button(
+      assets,
+      name,
+      () => {
+        navigator.clipboard
+          .writeText(name)
+          .then(() => status("Copied alias: " + name))
+          .catch(() => status("Asset alias: " + name));
+      },
+      "folder",
+    );
+    b.title = "Copy asset alias";
+  }
+  if (!doc.assets.length) el("small", assets, "No imported files");
+  layers.scrollTop = scroll;
+  inspector();
+  timeline();
+}
+function animate(n, verb) {
+  const name = verb === "Rotate" ? "rotation" : verb.toLowerCase();
+  const track = n.tracks?.[name],
+    prev = (verb === "Move" ? n.moves : track?.keys)?.at(-1);
+  const from =
+    prev?.to ??
+    (verb === "Move"
+      ? n.center
+      : (track?.initial ?? (verb === "Rotate" ? 0 : 1)));
+  const length = scene.end - scene.start,
+    start = prev?.end ?? 0;
+  if (start >= length) {
+    fail(Error("Shorten the last " + verb + " animation first."));
+    return;
+  }
+  const cursor = Math.round(tick() - scene.start);
+  const stop = cursor > start ? Math.min(cursor, length) : length;
+  const target =
+    verb === "Move"
+      ? [+fmt(from[0] + m.size[0] * 0.1), from[1]]
+      : verb === "Rotate"
+        ? +fmt(from + 90)
+        : verb === "Scale"
+          ? +fmt(from >= 1.5 ? 1 : from * 1.25)
+          : from > 0.5
+            ? 0
+            : 1;
+  const b = lines();
+  b.splice(
+    range(b)[1],
+    0,
+    "  " +
+      verb +
+      " " +
+      n.id +
+      " from " +
+      from +
+      " to " +
+      target +
+      " from " +
+      fmt(start / 48) +
+      "ms to " +
+      fmt(stop / 48) +
+      "ms ease smooth",
+  );
+  edit(join(b), {
+    frame: Math.min(atTick(scene.start + stop), atTick(scene.end) - 1),
+  });
+}
+function timeline() {
+  const rail = $("rail");
+  rail.replaceChildren();
+  rail.style.width = zoom * 100 + "%";
+  $("sceneLabel").textContent = scene?.id || "";
+  function row(name, cls, k, fn) {
+    let r = el("div", rail, undefined, "track " + cls);
+    button(r, name, fn, k);
+    return el("div", r, undefined, "lane");
+  }
+  let ruler = row("Project time", "ruler", "scene", () => {
+    pause();
+    seek(0);
+  });
+  const percent = (v) => (v / m.duration) * 100 + "%";
+  for (let i = 0; i < 6 * zoom; i++) {
+    let x = el(
+      "small",
+      ruler,
+      +(((m.duration / 48000) * i) / (6 * zoom)).toFixed(2) + "s",
+    );
+    x.style.left = (i / (6 * zoom)) * 100 + "%";
+  }
+  function clip(lane, start, stop) {
+    let c = el("div", lane, undefined, "clip");
+    c.style.left = percent(start);
+    c.style.width = percent(stop - start);
+    return c;
+  }
+  const overview = row("Scenes", "", "scene", () => choose(""));
+  for (let s of m.scenes) {
+    let c = clip(overview, s.start, s.end);
+    c.title = s.id;
+    c.style.background = s === scene ? "#3e6474" : "#30394c";
+  }
+  if (scene) {
+    for (const n of scene.nodes
+      .slice()
+      .reverse()
+      .sort(
+        (a, b) => Number(b.id === selection) - Number(a.id === selection),
+      )) {
+      const lane = row(n.id, n.id === selection ? "active" : "", kind(n), () =>
+        choose(n.id),
+      );
+      lane.dataset.node = n.id;
+      const c = clip(lane, scene.start, scene.end),
+        keys = new Set();
+      for (const k of n.moves.concat(
+        ...Object.values(n.tracks || {}).map((t) => t.keys),
+      ))
+        for (const v of [k.start, k.end]) keys.add(v);
+      for (const v of keys) {
+        let marker = el("em", c);
+        marker.style.left = (v / (scene.end - scene.start)) * 100 + "%";
+        marker.title = clock(v + scene.start);
+        marker.dataset.tick = v + scene.start;
+      }
+    }
+    for (let a of scene.audio || []) {
+      const lane = row(a.asset, "audio", "sound", () => {
+        pause();
+        seek(atTick(scene.start + a.start));
+      });
+      clip(lane, scene.start + a.start, scene.start + a.end);
+    }
+  }
+  const needle = el("div", rail);
+  needle.id = "needle";
+  needle.style.left =
+    "calc(var(--left) + (100% - var(--left)) * " + tick() / m.duration + ")";
+}
+$("rail").onpointerdown = (e) => {
+  const lane = e.target.closest(".lane");
+  if (!lane || guard()) return;
+  pause();
+  const r = lane.getBoundingClientRect(),
+    rail = $("rail");
+  if (lane.dataset.node) selection = lane.dataset.node;
+  const scrub = (v) => seek(((v.clientX - r.left) / r.width) * frames());
+  rail.setPointerCapture(e.pointerId);
+  if (e.target.dataset.tick) seek(atTick(+e.target.dataset.tick));
+  else scrub(e);
+  rail.onpointermove = scrub;
+  rail.onpointerup = rail.onpointercancel = () => {
+    rail.onpointermove = null;
+    panels();
+  };
+};
+$("minus").onclick = () => {
+  zoom = Math.max(1, zoom - 1);
+  timeline();
+};
+$("plus").onclick = () => {
+  zoom = Math.min(8, zoom + 1);
+  timeline();
+};
+async function openDoc(op, body = "") {
+  if (busy || !doc) return;
+  if (
+    doc &&
+    (invalid || timer || doc.source !== saved) &&
+    !confirm("Discard the unsaved changes?")
+  )
+    return;
+  if (timer) invalid = true;
+  clearTimeout(timer);
+  timer = null;
+  pause();
+  busy = true;
+  flags();
+  try {
+    const next = await (await api(op + "/" + doc.revision, body)).json();
+    load(next, true);
+    if (op === "new") {
+      saved = "";
+      flags();
+    }
+  } catch (e) {
+    fail(e);
+  } finally {
+    busy = false;
+    flags();
+  }
+}
+$("open").onclick = () => $("file").click();
+$("file").onchange = (e) => {
+  let f = e.target.files[0];
+  if (f) openDoc("open", f);
+  e.target.value = "";
+};
+$("new").onclick = () => openDoc("new");
+document.ondragover = (e) => e.preventDefault();
+document.ondrop = (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f) openDoc("open", f);
+};
+$("import").onclick = () => $("asset").click();
+$("asset").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f || guard() || !scene) return;
+  const alias = prompt(
+    "Asset alias",
+    f.name.split(".")[0].replace(/[^A-Za-z0-9_-]/g, "_"),
+  );
+  if (!alias) return;
+  if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(alias)) {
+    fail(Error("Use an alias starting with a letter"));
+    return;
+  }
+  pause();
+  busy = true;
+  flags();
+  try {
+    const data = await (
+      await api("asset/" + doc.revision + "/" + alias, f)
+    ).json();
+    doc.revision = data.revision;
+    doc.assets.push(alias);
+    busy = false;
+    panels();
+    if (data.info.size) {
+      let [w, h] = data.info.size,
+        s = Math.min(1, (m.size[0] * 0.6) / w, (m.size[1] * 0.6) / h);
+      insert("Image", alias, [
+        Math.max(1, Math.round(w * s)),
+        Math.max(1, Math.round(h * s)),
+      ]);
+    } else {
+      let a = lines();
+      a.splice(
+        range(a)[1],
+        0,
+        "  Clip " +
+          alias +
+          " from 0s to " +
+          fmt(Math.min(scene.end - scene.start, data.info.ticks) / 48) +
+          "ms",
+      );
+      edit(join(a));
+    }
+  } catch (e) {
+    busy = false;
+    fail(e);
+  } finally {
+    flags();
+  }
+};
+async function download(png) {
+  if (guard()) return;
+  pause();
+  busy = true;
+  flags();
+  try {
+    const response = await api(
+      (png ? "png/" : "save/") + doc.revision + (png ? "/" + frame : ""),
+    );
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(await response.blob());
+    a.download =
+      (m.title.replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 60) || "studio") +
+      (png ? "-" + frame + ".png" : ".aiv");
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    if (!png) saved = doc.source;
+    status(png ? "Frame exported" : "Validated AIV download started");
+  } catch (e) {
+    fail(e);
+  } finally {
+    busy = false;
+    flags();
+  }
+}
+$("save").onclick = () => download(false);
+$("png").onclick = () => download(true);
+document.onkeydown = (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    download(false);
+    return;
+  }
+  if (e.target.closest("input,textarea,select") || guard()) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    undo(e.shiftKey ? historyAhead : historyBack);
+  }
+  if (e.code === "Space") {
+    e.preventDefault();
+    play();
+  }
+  if (e.key === "ArrowLeft") $("prev").click();
+  if (e.key === "ArrowRight") $("next").click();
+  if (e.key === "Delete") $("delete").click();
+};
+window.onbeforeunload = (e) => {
+  if (doc && (invalid || timer || doc.source !== saved)) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+};
+api("state")
+  .then((r) => r.json())
+  .then((v) => load(v, true))
+  .catch(fail);

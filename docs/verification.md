@@ -44,3 +44,12 @@ tracks, rejected SVG capabilities, lossless SVG extraction, seeking and frame
 stepping. The native smoke test uses dummy SDL audio and video drivers.
 Live speaker latency, file dialogs, interactive fullscreen and manual input
 still need physical desktop testing.
+
+## Studio
+
+Run python3 tests/studio_session.py after cargo build --release. The test
+launches the editor on a private ephemeral port, rejects a foreign origin,
+invalid source and stale revisions, then edits Orbit, renders a frame and
+reopens the resulting AIV after CLI validation. Rust tests cover noncommitting
+drag previews and retaining unused assets for undo. Browser interaction checks
+were performed in headless Chromium on Linux.

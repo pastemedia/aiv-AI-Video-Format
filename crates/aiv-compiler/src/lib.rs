@@ -112,7 +112,7 @@ impl Project {
             .any(|n| !n.tracks.is_empty());
         if animated || vector {
             ensure!(
-                version == env!("CARGO_PKG_VERSION"),
+                version == env!("CARGO_PKG_VERSION") || version == "0.3.0-alpha",
                 "unsupported legacy feature"
             );
         }
@@ -177,6 +177,7 @@ pub fn open(path: &Path) -> Result<Project> {
         .context("missing compiler version")?;
     ensure!(
         version == env!("CARGO_PKG_VERSION")
+            || version == "0.3.0-alpha"
             || version == "0.2.0-alpha"
             || (version == "0.1.0-alpha" && !aiv_audio::has_audio(&project.movie)),
         "unsupported compiler version"
@@ -245,4 +246,18 @@ pub fn edit(mut p: Project, patch: ColorPatch) -> Result<Project> {
         offset += line.len();
     }
     anyhow::bail!("missing color property")
+}
+
+/// Build an editable document using only a supplied pool of local, encoded assets.
+/// Unreferenced assets remain available to undo but are omitted from publication.
+pub fn compile_source(source: String, pool: &Assets) -> Result<Project> {
+    let movie = aiv_language::parse(&source)?;
+    let assets = load_assets(&movie, |name, _| {
+        pool.get(name).cloned().context("unresolved asset alias")
+    })?;
+    Ok(Project {
+        source,
+        movie,
+        assets,
+    })
 }
