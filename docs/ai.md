@@ -107,6 +107,52 @@ Keep only one file per alias in the asset folder. For the example above,
 replace ride.aivmj with ride.mp4 in a separate folder when using your own
 footage. Use the folder path after `--assets`.
 
+## Illustration palettes
+
+Use one top-level `illustration` setting to coordinate backgrounds, costume
+details and inline SVG artwork. [The beacon](../examples/beacon.json)
+demonstrates all three. Here is a complete minimal story.
+
+```json
+{"title":"Sailor","illustration":"coastal","characters":[{"id":"Sol","human":{"hair":"quiff","outfit":"sailor","shirt":"{{accent}}"}}],"directions":"In the harbor at sunset, Sol waves."}
+```
+
+| Palette | `{{ink}}` | `{{paper}}` | `{{accent}}` | `{{water}}` |
+| --- | --- | --- | --- | --- |
+| coastal | #113956 | #FFF3D4 | #FC6948 | #319CBA |
+| storybook | #46305E | #FFF1BC | #F48564 | #618E82 |
+| noir | #141B30 | #EEE8D5 | #DA424B | #647D97 |
+
+Use these tokens in inline SVG fill and stroke values or in a human
+character's shirt, pants, shoes, hairColor, scarf or glasses. Keep skin
+as a literal hex color. Literal colors stay fixed. Templates for text use
+their own scene values. External images and PNGs keep their original colors.
+
+The compiler resolves tokens before checking SVG safety. It gives each
+recolored SVG a content-based asset name so several palettes can coexist in
+Studio history. Use the original art ID in JSON. The expanded storyboard
+retains the palette and tokens for later edits. Only ordinary SVG and
+animation tracks are needed for offline playback.
+
+For a custom hat, give a character `"headwear":"cap"` inside `human`.
+Add this item to the project's `art` array.
+
+```json
+{"id":"cap","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 90'><path fill='{{accent}}' d='M20 60Q90 -40 160 60Z'/><rect fill='{{ink}}' x='15' y='58' width='150' height='12'/></svg>"}
+```
+
+The headwear image spans 180 × 90 rig units with its center 129 units above
+the head joint. Leave space above the actor when framing large hats.
+`headScale` scales the whole head, face and attached art about the neck.
+`torsoWidth` changes the shirt silhouette and badge placement. The limb
+anchors and walk length stay fixed.
+
+For an illustrated setting try `Scene harbor at sunset` or a named
+environment with `"landscape":"harbor"`. The shoreline, water and pier
+move at different parallax rates. Use the same seed to keep houses and
+wave positions consistent across cuts. Night adds lit windows, a lighthouse
+beam and reflected light. The beam and ripples are drawn into the scenery.
+
 ## Story mode
 
 Use a single `directions` string beginning with **In**. A model can return
@@ -118,7 +164,7 @@ this complete storyboard. Escape dialogue quotes inside JSON.
 
 The offline parser supports the following controlled English.
 
-- Start a location with `In the forest,`, `In the mountains,` or
+- Start a location with `In the forest,`, `In the mountains,`, `In the harbor,` or
   `In the city,`. Optionally add `at day`, `at sunset` or `at night`
   before the comma. Include the opening action after the comma.
 - Use a period or newline between shots. An optional `Then` can start
@@ -173,7 +219,7 @@ from left to right. Start a new shot for sequential actions.
 
 | Example | Choices |
 | --- | --- |
-| Scene forest at sunset for 3s | forest, mountains or city. Optional time day, sunset or night. Optional duration 1–30 seconds. |
+| Scene forest at sunset for 3s | forest, mountains, harbor or city. Optional time day, sunset or night. Optional duration 1–30 seconds. |
 | Title Welcome home | One title and one Subtitle, each 1–48 characters |
 | Weather snow | snow, rain or clear |
 | Zoom in | in or out |
@@ -293,7 +339,7 @@ infers the cast, including recipients. Actors must be onstage.
 
 | Cue | Result | Default seconds |
 | --- | --- | --- |
-| `{"change":"Ava","outfit":"jacket","shirt":"#1497A1"}` | Cut to a human in a new outfit. Choose tee, jacket or hoodie. Optional shirt color persists with the outfit. | 1.2 |
+| `{"change":"Ava","outfit":"jacket","shirt":"#1497A1"}` | Cut to a human in a new outfit. Choose tee, jacket, hoodie, sailor or overalls. Optional shirt color persists with the outfit. | 1.2 |
 | `{"drive":"Ava","vehicle":"truck"}` | Show an empty-handed driver crossing left to right in a car or truck. | 3 |
 | `{"pick":"Ava","prop":"parcel"}` | Introduce a prop on the actor's stand or pick it up again there. | 1.4 |
 | `{"give":"Ava","prop":"parcel","to":"Bo"}` | Stage the actors within reach. Both wrists meet the object halfway through the shot. | 2 |
@@ -937,7 +983,7 @@ This complete [example](../examples/quick-world.json) uses no attachments.
 }
 ```
 
-**Location.** Define up to 64 named environments. Pick `city`, `forest`
+**Location.** Define up to 64 named environments. Pick `city`, `forest`, `harbor`
 or `mountains` for landscape and `day`, `sunset` or `night` for time.
 Use a seed from 0 to 4294967295, default 0. Reuse the environment id
 to keep the same skyline, mountains or trees. To add a landmark, set
@@ -1095,8 +1141,11 @@ dialogue or carry. The same definition can appear many times.
 
 | Field | Choices |
 |---|---|
-| hair | crop, bob, curls, bun |
-| outfit | tee, jacket, hoodie |
+| hair | crop, bob, curls, bun, puffs, quiff |
+| headScale | 0.8 to 1.25, default 1 |
+| torsoWidth | 0.85 to 1.2, default 1 |
+| headwear | Art ID for a 180 × 90 image |
+| outfit | tee, jacket, hoodie, sailor, overalls |
 | skin, hairColor, shirt, pants, shoes | Six-digit hex colors such as #ED8557 |
 | gesture | Right hand, relaxed, open, fist, point, peace or thumbs |
 | leftGesture | Left hand, same choices |

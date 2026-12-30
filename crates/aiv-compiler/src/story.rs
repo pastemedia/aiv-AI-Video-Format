@@ -5,6 +5,7 @@ mod direction;
 mod directions;
 pub use directions::Plan;
 mod effects;
+mod illustration;
 mod media;
 mod motion;
 mod physics;
@@ -34,6 +35,9 @@ pub const SAMPLE: &str = include_str!("../../../examples/story.json");
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    illustration: Option<illustration::Palette>,
+    #[serde(skip)]
+    painted: std::collections::BTreeMap<String, String>,
     #[serde(default)]
     media: Vec<media::Clip>,
     #[serde(skip)]
@@ -259,6 +263,7 @@ impl Layer {
         i: u32,
         canvas: [u32; 2],
         duration: u64,
+        painted: &std::collections::BTreeMap<String, String>,
     ) -> Result<()> {
         let start = ms(self.start.unwrap_or(0.))? + ms(self.delay.unwrap_or(0.))? * u64::from(i);
         let end = self.end.map(ms).transpose()?.unwrap_or(duration);
@@ -352,6 +357,7 @@ impl Layer {
                         self.color.is_none() && self.gradient.is_none(),
                         "image layers take their colors from the artwork"
                     );
+                    let alias = painted.get(alias).map_or(alias, String::as_str);
                     writeln!(out, "    Asset: {}", aiv_language::id(alias)?)?;
                 } else if self.kind != "rect" {
                     writeln!(out, "    Form: {}", self.kind)?;
@@ -549,7 +555,11 @@ pub fn compile_with_plan(
             }
             _ => bail!("art[{i}] supply exactly one of svg or png"),
         };
-        inline.insert(alias, bytes);
+        let key = story.painted.get(&alias).unwrap_or(&alias);
+        ensure!(
+            inline.insert(key.clone(), bytes).is_none(),
+            "duplicate artwork {alias}"
+        );
     }
     let assets = super::load_assets(&movie, |alias, ext| {
         if ext == "wav" {
@@ -571,7 +581,7 @@ pub fn compile_with_plan(
     })?;
     // Trimming and short spans can legitimately omit some sequence frames.
     for frame in story.media.iter().flat_map(media::Clip::frames) {
-        inline.remove(frame);
+        inline.remove(story.painted.get(frame).unwrap_or(frame));
     }
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
     Ok((
@@ -610,6 +620,7 @@ fn source(
     templates::expand(story)?;
     choreography::prepare(story, size)?;
     sound::timing(story)?;
+    illustration::prepare(story)?;
     world::prepare(story, size)?;
     visual::prepare(story, size)?;
     effects::prepare(story, size)?;

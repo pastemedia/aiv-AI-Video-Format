@@ -11,9 +11,18 @@ pub(super) fn head(s: &Style) -> String {
             "<circle cx='109' cy='25' r='25'/><path d='M90 29Q107 16 130 39' stroke='#F6BB51' stroke-width='7' fill='none'/>"
         }
         Hair::Curls => "<circle cx='31' cy='60' r='26'/><circle cx='131' cy='60' r='23'/>",
-        Hair::Crop => "",
+        Hair::Puffs => {
+            "<circle cx='26' cy='32' r='26'/><circle cx='134' cy='32' r='26'/><path d='M14 53Q24 44 40 49M120 49Q136 44 146 53' fill='none' stroke='#FFB53C' stroke-width='6'/>"
+        }
+        Hair::Crop | Hair::Quiff => "",
     };
     let fringe = match s.hair {
+        Hair::Puffs => {
+            "<path d='M17 81Q7 26 80 17Q150 24 143 81L128 67Q94 60 80 33Q66 60 32 67Z'/>"
+        }
+        Hair::Quiff => {
+            "<path d='M18 84Q6 32 41 24Q79 -2 129 5L114 19L147 14Q146 52 109 53Q56 46 32 58L25 84Z'/><path d='M41 35Q65 17 107 15Q81 32 41 35Z' fill='#FFFFFF' opacity='.18'/>"
+        }
         Hair::Bob => {
             "<path d='M16 85Q9 8 78 8Q145 7 144 86L125 66L118 36L109 59L66 56L60 40L55 56L30 61L29 83Z'/>"
         }
@@ -34,6 +43,12 @@ pub(super) fn head(s: &Style) -> String {
 pub(super) fn body(s: &Style) -> String {
     let (skin, shirt) = (&s.skin, &s.shirt);
     let detail = match s.outfit {
+        Outfit::Sailor => {
+            "<path d='M10 28L43 13L65 39L87 13L120 28L65 65Z' fill='#162539'/><path d='M15 26L65 57L115 26' fill='none' stroke='#FFF1DC' stroke-width='4'/><path d='M65 57L77 77L65 90L53 77Z' fill='#FFB53C'/><path d='M13 103H117V110H13Z' fill='#FFF1DC'/>"
+        }
+        Outfit::Overalls => {
+            "<path fill='#162539' d='M25 19L39 14L45 51H85L91 14L105 19L98 51L116 92V120Q65 132 14 120V92L32 51Z'/><g fill='#FFB53C'><circle cx='39' cy='55' r='5'/><circle cx='91' cy='55' r='5'/></g><path d='M44 73H86V92L65 103L44 92Z' fill='#FFFFFF' opacity='.22'/>"
+        }
         Outfit::Tee => {
             "<path d='M47 22Q65 48 83 22' stroke='#FFF1DC' stroke-width='6' fill='none'/><path d='M83 49H109V67L96 74L83 67Z' fill='#FFFFFF' opacity='.32'/>"
         }
@@ -43,6 +58,18 @@ pub(super) fn body(s: &Style) -> String {
         Outfit::Hoodie => {
             "<path d='M15 28Q-4 2 38 4H92Q134 0 115 28L65 49Z' fill='#162539' opacity='.26'/><path d='M54 38V69M76 38V62' fill='none' stroke='#FFF1D4' stroke-width='4' stroke-linecap='round'/><path d='M37 83H93L107 108H23Z' fill='#162539' opacity='.18'/>"
         }
+    };
+    let themed;
+    let detail = if let Some(palette) = s.palette {
+        let [ink, paper, accent, _] = palette.colors();
+        themed = detail
+            .replace("#162539", ink)
+            .replace("#FFF1DC", paper)
+            .replace("#FFF7DF", paper)
+            .replace("#FFB53C", accent);
+        &themed
+    } else {
+        detail
     };
     format!(
         "<path d='M8 26Q65 -2 122 26L117 120Q65 132 13 120Z' fill='{shirt}'/>

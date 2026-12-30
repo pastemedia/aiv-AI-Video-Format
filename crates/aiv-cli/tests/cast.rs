@@ -224,3 +224,82 @@ fn new_poses_also_work_on_explicit_character_layers() {
         build(v).unwrap();
     }
 }
+
+fn beacon() -> Value {
+    serde_json::from_str(include_str!("../../../examples/beacon.json")).unwrap()
+}
+#[test]
+fn illustration_palettes_share_art_without_alias_conflicts() {
+    let mut ids = std::collections::BTreeSet::new();
+    for (palette, accent) in [
+        ("storybook", "#F48564"),
+        ("coastal", "#FC6948"),
+        ("noir", "#DA424B"),
+    ] {
+        let mut v = beacon();
+        v["illustration"] = json!(palette);
+        let (p, plan) = story::compile_with_plan(&v.to_string(), |_| panic!()).unwrap();
+        let q = build(serde_json::from_str(&plan.unwrap().storyboard).unwrap()).unwrap();
+        assert_eq!(p.encode().unwrap(), q.encode().unwrap());
+        let mut painted = p.assets.iter().filter(|(id, _)| id.starts_with("Paint_"));
+        let (id, data) = painted.next().unwrap();
+        assert!(ids.insert(id.clone()));
+        assert!(painted.next().is_none());
+        let svg = std::str::from_utf8(data).unwrap();
+        assert!(svg.contains(accent) && !svg.contains("{{"));
+        assert_eq!(
+            p.assets
+                .keys()
+                .filter(|id| id.starts_with("Harbor_"))
+                .count(),
+            5
+        );
+        for s in &p.movie.scenes {
+            let hat = s
+                .nodes
+                .iter()
+                .find(|n| n.id.ends_with("__headwear"))
+                .unwrap();
+            assert_eq!(hat.parent.as_deref(), Some("subject1__head"));
+            assert!(matches!(&hat.shape,aiv_ir::Shape::Image{asset,..} if asset==id));
+        }
+        let s = &p.movie.scenes[0];
+        let head = pose(s, "subject0__head", 1.);
+        let body = pose(s, "subject0__body", 1.);
+        assert!((head.scale / body.scale - 1.1).abs() < 0.001);
+        assert!(p.source.contains("Size: 148.2,126"));
+        aiv_render_cpu::render(
+            &p.movie,
+            &p.assets,
+            p.movie.duration as f64 - 1.,
+            [320, 180],
+        )
+        .unwrap();
+    }
+}
+#[test]
+fn illustration_rejects_unresolved_colors_and_invalid_proportions() {
+    for (field, bad) in [
+        ("headScale", json!(0.79)),
+        ("headScale", json!(1.26)),
+        ("torsoWidth", json!(0.84)),
+        ("torsoWidth", json!(1.21)),
+        ("headwear", json!("invalid name")),
+        ("shirt", json!("{{sky}}")),
+        ("hair", json!("custom")),
+    ] {
+        let mut v = beacon();
+        v["characters"][0]["human"][field] = bad;
+        assert!(build(v).is_err(), "{field}");
+    }
+    let mut v = beacon();
+    v["illustration"] = json!("unknown");
+    assert!(build(v).is_err());
+    let mut v = beacon();
+    v["art"][0]["svg"] =
+        json!("<svg xmlns='http://www.w3.org/2000/svg'><circle fill='{{missing}}' r='1'/></svg>");
+    assert!(build(v).is_err());
+    let mut v = beacon();
+    v.as_object_mut().unwrap().remove("illustration");
+    assert!(build(v).is_err());
+}

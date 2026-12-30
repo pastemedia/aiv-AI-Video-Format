@@ -114,44 +114,62 @@
               },
               "hairColor": {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
               },
               "shirt": {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
               },
               "pants": {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
               },
               "shoes": {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
               },
               "hair": {
                 "enum": [
                   "crop",
                   "bob",
                   "curls",
-                  "bun"
+                  "bun",
+                  "puffs",
+                  "quiff"
                 ]
               },
               "outfit": {
                 "enum": [
                   "tee",
                   "jacket",
-                  "hoodie"
+                  "hoodie",
+                  "sailor",
+                  "overalls"
                 ]
               },
               "glasses": {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
               },
               "scarf": {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$"
+                "pattern": "^(#[0-9a-fA-F]{6}|\\{\\{(ink|paper|accent|water)\\}\\})$"
               },
               "badge": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "headScale": {
+                "type": "number",
+                "minimum": 0.8,
+                "maximum": 1.25
+              },
+              "torsoWidth": {
+                "type": "number",
+                "minimum": 0.85,
+                "maximum": 1.2
+              },
+              "headwear": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
               }
@@ -333,7 +351,8 @@
             "enum": [
               "forest",
               "city",
-              "mountains"
+              "mountains",
+              "harbor"
             ]
           },
           "time": {
@@ -716,6 +735,13 @@
           }
         }
       }
+    },
+    "illustration": {
+      "enum": [
+        "coastal",
+        "storybook",
+        "noir"
+      ]
     }
   },
   "$defs": {
@@ -3013,7 +3039,9 @@
               "enum": [
                 "tee",
                 "hoodie",
-                "jacket"
+                "jacket",
+                "sailor",
+                "overalls"
               ]
             },
             "shirt": {

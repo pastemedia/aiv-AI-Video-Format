@@ -1,0 +1,335 @@
+{
+  "art": [
+    {
+      "id": "beaconCap",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 90'><path fill='{{paper}}' d='M22 55Q-5 15 50 11Q123 -8 159 22Q173 38 153 56Z'/><path fill='{{ink}}' d='M22 51Q91 38 155 51L153 64Q98 85 24 64Z'/><path fill='{{accent}}' d='M24 54Q82 44 154 54L154 60Q84 51 24 60Z'/><circle cx='90' cy='34' r='14' fill='{{water}}'/><path stroke='{{paper}}' stroke-width='3' fill='none' d='M90 24V42M82 31H98M80 36Q90 48 100 36'/></svg>"
+    }
+  ],
+  "characters": [
+    {
+      "human": {
+        "hair": "puffs",
+        "headScale": 1.1,
+        "outfit": "overalls",
+        "shirt": "#F9A442",
+        "skin": "#AE6445",
+        "torsoWidth": 0.94
+      },
+      "id": "Nia"
+    },
+    {
+      "human": {
+        "hair": "quiff",
+        "headwear": "beaconCap",
+        "outfit": "sailor",
+        "shirt": "{{accent}}",
+        "shoes": "{{accent}}",
+        "skin": "#EDAF78",
+        "torsoWidth": 1.14
+      },
+      "id": "Sol"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_harbor_sunset",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "sunset"
+    },
+    {
+      "id": "setting_harbor_night",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "illustration": "coastal",
+  "scenes": [
+    {
+      "duration": 2.2,
+      "environment": "setting_harbor_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "action": "wave",
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Nia",
+          "expression": "happy",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Sol",
+          "expression": "neutral",
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "camera": {
+        "center": [
+          358.40000000000003,
+          378.8
+        ],
+        "keys": [
+          {
+            "at": 1.826,
+            "center": [
+              358.40000000000003,
+              378.8
+            ],
+            "zoom": 2.5146268656716417
+          }
+        ],
+        "zoom": 2.417910447761194
+      },
+      "dialogue": [
+        {
+          "at": 0.2,
+          "duration": 1.326,
+          "speaker": "subject0",
+          "text": "Is that our boat?"
+        }
+      ],
+      "duration": 1.826,
+      "environment": "setting_harbor_sunset",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Nia",
+          "expression": "neutral",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "lookAt": "subject1",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Sol",
+          "expression": "neutral",
+          "head": "left",
+          "id": "subject1",
+          "kind": "character",
+          "lookAt": "subject0",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "camera": {
+        "center": [
+          921.6,
+          378.8
+        ],
+        "keys": [
+          {
+            "at": 1.4,
+            "center": [
+              921.6,
+              378.8
+            ],
+            "zoom": 2.5146268656716417
+          }
+        ],
+        "zoom": 2.417910447761194
+      },
+      "duration": 1.4,
+      "environment": "setting_harbor_sunset",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Nia",
+          "expression": "neutral",
+          "head": "right",
+          "id": "subject0",
+          "kind": "character",
+          "lookAt": "subject1",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Sol",
+          "expression": "happy",
+          "head": "left",
+          "id": "subject1",
+          "kind": "character",
+          "lookAt": "subject0",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "duration": 2.2,
+      "environment": "setting_harbor_night",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Nia",
+          "expression": "happy",
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "pose": "cheer",
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            617.0222222222222
+          ],
+          "color": "#141027",
+          "kind": "ellipse",
+          "opacity": 0.33,
+          "size": [
+            191.11111111111111,
+            21.333333333333332
+          ]
+        },
+        {
+          "action": "wave",
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Sol",
+          "expression": "happy",
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ],
+      "transition": "dissolve",
+      "transitionDuration": 0.32
+    }
+  ],
+  "title": "The beacon"
+}

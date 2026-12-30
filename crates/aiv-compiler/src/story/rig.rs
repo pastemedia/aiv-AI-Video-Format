@@ -125,7 +125,14 @@ impl Writer<'_> {
             "duplicate layer id or oversized name {id}"
         );
         ensure!(l.keys.len() <= 128, "maximum 128 keys");
-        l.emit(self.body, id, copy, self.canvas, self.duration)?;
+        l.emit(
+            self.body,
+            id,
+            copy,
+            self.canvas,
+            self.duration,
+            &self.story.painted,
+        )?;
         ensure!(
             self.body.len() <= 8 * 1024 * 1024,
             "expanded story exceeds 8 MiB"

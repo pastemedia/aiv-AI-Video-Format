@@ -286,6 +286,15 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview illustrated characters
+
+Open **AI story → Art demo** and choose **Preview**. Change the top-level
+illustration value from `coastal` to `storybook` or `noir` and preview again.
+Try changing Nia’s headScale or Sol’s torsoWidth. Choose **Expand scenes**
+for camera and timing edits. Save the JSON before applying to keep the
+palette editable. **Apply storyboard** generates ordinary layers and SVG
+assets. See [illustration palettes](ai.md#illustration-palettes).
+
 ## Review automatic shots
 
 Choose **AI story → Story demo → Preview**. Open **6 planned shots** to

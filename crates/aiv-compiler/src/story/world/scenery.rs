@@ -1,4 +1,6 @@
 use super::*;
+mod harbor;
+use illustration::Palette;
 use std::f64::consts::TAU;
 
 struct Random(u32);
@@ -27,24 +29,45 @@ fn dot(x: f64, y: f64, r: f64, color: &str) -> Layer {
     }
 }
 
-fn landscape(e: &Environment, [w, h]: [f64; 2], camera: bool, out: &mut Vec<Layer>) {
+fn landscape(
+    e: &Environment,
+    [w, h]: [f64; 2],
+    camera: bool,
+    out: &mut Vec<Layer>,
+    palette: Option<Palette>,
+    artwork: &mut rig::human::Artwork,
+) {
     let mut rng = Random(e.seed);
-    let [sky, horizon, sun, far, near, ground] = match e.time {
-        Time::Day => [
-            "#73C9E1", "#FFF0C5", "#FFF8CC", "#76ACAB", "#296E73", "#164655",
-        ],
-        Time::Sunset => [
-            "#70528D", "#FFBC76", "#FFE8AD", "#AA596B", "#633B63", "#282742",
-        ],
-        Time::Night => [
-            "#101637", "#48689D", "#DEEDFA", "#354472", "#222E56", "#111932",
-        ],
+    let [sky, horizon, sun, far, near, ground] = if let Some(p) = palette {
+        let [ink, paper, accent, water] = p.colors();
+        match e.time {
+            Time::Day => [water, paper, paper, water, ink, water],
+            Time::Sunset => [accent, paper, paper, accent, water, ink],
+            Time::Night => [ink, water, paper, water, ink, ink],
+        }
+    } else {
+        match e.time {
+            Time::Day => [
+                "#73C9E1", "#FFF0C5", "#FFF8CC", "#76ACAB", "#296E73", "#164655",
+            ],
+            Time::Sunset => [
+                "#70528D", "#FFBC76", "#FFE8AD", "#AA596B", "#633B63", "#282742",
+            ],
+            Time::Night => [
+                "#101637", "#48689D", "#DEEDFA", "#354472", "#222E56", "#111932",
+            ],
+        }
     };
     let mut bg = shape("rect", [w / 2., h / 2.], [w, h], sky);
     bg.gradient = Some(horizon.into());
     bg.fixed = true;
     out.push(bg);
-    let mut orb = dot(w * 0.74, h * 0.29, 0.126 * h.min(w), sun);
+    let sun_x = if matches!(e.landscape, Landscape::Harbor) {
+        0.59
+    } else {
+        0.74
+    };
+    let mut orb = dot(w * sun_x, h * 0.29, 0.126 * h.min(w), sun);
     orb.fixed = true;
     out.push(orb);
     if matches!(e.time, Time::Night) {
@@ -59,79 +82,91 @@ fn landscape(e: &Environment, [w, h]: [f64; 2], camera: bool, out: &mut Vec<Laye
             out.push(star);
         }
     }
-    for (i, color) in [far, near].into_iter().enumerate() {
-        let count = match e.landscape {
-            Landscape::City => 20,
-            Landscape::Mountains => 7,
-            Landscape::Forest => {
-                if i == 0 {
-                    8
-                } else {
-                    24
+    if matches!(e.landscape, Landscape::Harbor) {
+        harbor::draw(
+            [w, h],
+            camera,
+            palette.unwrap_or(Palette::Coastal),
+            e,
+            out,
+            artwork,
+        );
+    } else {
+        for (i, color) in [far, near].into_iter().enumerate() {
+            let count = match e.landscape {
+                Landscape::Harbor => unreachable!(),
+                Landscape::City => 20,
+                Landscape::Mountains => 7,
+                Landscape::Forest => {
+                    if i == 0 {
+                        8
+                    } else {
+                        24
+                    }
                 }
-            }
-        };
-        let dx = w / count as f64;
-        for j in -3..count + 3 {
-            let x = (j as f64 + 0.5) * dx;
-            let top = h * (0.27 + 0.18 * i as f64 + 0.26 * rng.next());
-            let base = h * 0.88;
-            let mut add = |mut l: Layer| {
-                l.parallax = camera.then_some(0.16 + 0.18 * i as f64);
-                out.push(l);
             };
-            if matches!(e.landscape, Landscape::City) {
-                add(shape(
-                    "rect",
-                    [x, (base + top) / 2.],
-                    [dx + 1., base - top],
-                    color,
-                ));
-                if rng.next() > 0.3 {
-                    let mut windows =
-                        shape("rect", [x, top + h * 0.034], [dx * 0.52, h * 0.009], sun);
-                    windows.count = Some(3);
-                    windows.step = Some([0., h * 0.021]);
-                    windows.opacity = Some(0.64);
-                    add(windows);
-                }
-            } else if matches!(e.landscape, Landscape::Forest) && i == 1 {
-                add(shape(
-                    "triangle",
-                    [x, (top + base) / 2.],
-                    [dx * 2.4, base - top],
-                    color,
-                ));
-                add(shape(
-                    "triangle",
-                    [x, top + (base - top) * 0.24],
-                    [dx * 1.6, (base - top) * 0.62],
-                    color,
-                ));
-            } else {
-                add(shape(
-                    "triangle",
-                    [x, (base + top) / 2.],
-                    [dx * 3.6, base - top],
-                    color,
-                ));
-                if i == 0 {
-                    let mut cap = shape(
+            let dx = w / count as f64;
+            for j in -3..count + 3 {
+                let x = (j as f64 + 0.5) * dx;
+                let top = h * (0.27 + 0.18 * i as f64 + 0.26 * rng.next());
+                let base = h * 0.88;
+                let mut add = |mut l: Layer| {
+                    l.parallax = camera.then_some(0.16 + 0.18 * i as f64);
+                    out.push(l);
+                };
+                if matches!(e.landscape, Landscape::City) {
+                    add(shape(
+                        "rect",
+                        [x, (base + top) / 2.],
+                        [dx + 1., base - top],
+                        color,
+                    ));
+                    if rng.next() > 0.3 {
+                        let mut windows =
+                            shape("rect", [x, top + h * 0.034], [dx * 0.52, h * 0.009], sun);
+                        windows.count = Some(3);
+                        windows.step = Some([0., h * 0.021]);
+                        windows.opacity = Some(0.64);
+                        add(windows);
+                    }
+                } else if matches!(e.landscape, Landscape::Forest) && i == 1 {
+                    add(shape(
                         "triangle",
-                        [x, top + (base - top) * 0.09],
-                        [dx * 0.648, (base - top) * 0.18],
-                        sun,
-                    );
-                    cap.opacity = Some(0.67);
-                    add(cap);
+                        [x, (top + base) / 2.],
+                        [dx * 2.4, base - top],
+                        color,
+                    ));
+                    add(shape(
+                        "triangle",
+                        [x, top + (base - top) * 0.24],
+                        [dx * 1.6, (base - top) * 0.62],
+                        color,
+                    ));
+                } else {
+                    add(shape(
+                        "triangle",
+                        [x, (base + top) / 2.],
+                        [dx * 3.6, base - top],
+                        color,
+                    ));
+                    if i == 0 {
+                        let mut cap = shape(
+                            "triangle",
+                            [x, top + (base - top) * 0.09],
+                            [dx * 0.648, (base - top) * 0.18],
+                            sun,
+                        );
+                        cap.opacity = Some(0.67);
+                        add(cap);
+                    }
                 }
             }
         }
+        let mut floor = shape("rect", [w * 0.5, h * 1.175], [w * 2., h], ground);
+        floor.gradient = Some(near.into());
+        floor.parallax = camera.then_some(0.45);
+        out.push(floor);
     }
-    let mut floor = shape("rect", [w * 0.5, h * 1.175], [w * 2., h], ground);
-    floor.gradient = Some(near.into());
-    floor.parallax = camera.then_some(0.45);
-    out.push(floor);
     if let Some(id) = &e.component {
         out.push(Layer {
             kind: "component".into(),
@@ -188,6 +223,8 @@ pub(super) fn build(
     size: [f64; 2],
     clock: u64,
     len: u64,
+    palette: Option<Palette>,
+    artwork: &mut rig::human::Artwork,
 ) -> Result<()> {
     let [w, h] = size;
     let seed = env.map_or(0, |e| e.seed);
@@ -204,7 +241,7 @@ pub(super) fn build(
     let crowd = s.crowd.or(env.and_then(|e| e.crowd)).unwrap_or(0);
     let mut layers = Vec::new();
     if let Some(e) = env {
-        landscape(e, size, s.camera.is_some(), &mut layers);
+        landscape(e, size, s.camera.is_some(), &mut layers, palette, artwork);
     }
     for (i, l) in layers.iter_mut().enumerate() {
         l.id = Some(format!("scenery{i}"));

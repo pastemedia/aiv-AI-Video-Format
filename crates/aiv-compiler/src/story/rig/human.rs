@@ -12,6 +12,8 @@ enum Hair {
     Bob,
     Curls,
     Bun,
+    Puffs,
+    Quiff,
 }
 #[derive(Clone, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -20,10 +22,17 @@ pub(in crate::story) enum Outfit {
     Tee,
     Jacket,
     Hoodie,
+    Sailor,
+    Overalls,
 }
 #[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub(in crate::story) struct Style {
+    head_scale: f64,
+    torso_width: f64,
+    headwear: Option<String>,
+    #[serde(skip)]
+    palette: Option<illustration::Palette>,
     glasses: Option<String>,
     scarf: Option<String>,
     badge: Option<String>,
@@ -38,6 +47,10 @@ pub(in crate::story) struct Style {
 impl Default for Style {
     fn default() -> Self {
         Self {
+            head_scale: 1.,
+            torso_width: 1.,
+            headwear: None,
+            palette: None,
             glasses: None,
             scarf: None,
             badge: None,
@@ -69,11 +82,34 @@ impl Style {
             ..Default::default()
         }
     }
+    pub(in crate::story) fn apply_palette(&mut self, palette: illustration::Palette) {
+        self.palette = Some(palette);
+        for color in [
+            &mut self.shirt,
+            &mut self.hair_color,
+            &mut self.shoes,
+            &mut self.pants,
+        ]
+        .into_iter()
+        .chain(self.glasses.iter_mut())
+        .chain(self.scarf.iter_mut())
+        {
+            palette.resolve(color);
+        }
+    }
     pub(in crate::story) fn validate(&self) -> Result<()> {
         for c in self.glasses.iter().chain(&self.scarf) {
             color(c)?;
         }
-        if let Some(id) = &self.badge {
+        ensure!(
+            (0.8..=1.25).contains(&self.head_scale),
+            "headScale must be 0.8–1.25"
+        );
+        ensure!(
+            (0.85..=1.2).contains(&self.torso_width),
+            "torsoWidth must be 0.85–1.2"
+        );
+        for id in self.badge.iter().chain(&self.headwear) {
             name(Some(id), "", 0)?;
         }
         for v in [
@@ -144,10 +180,16 @@ pub(super) fn dress(
             }
             "head" => {
                 p.size = Some([156., 156.]);
+                if style.head_scale != 1. {
+                    p.scale = Some(style.head_scale);
+                }
                 p.pivot = Some([0., 64.]);
                 paint(p, "160 160", art::head(style), artwork);
             }
-            "body" => paint(p, "130 126", art::body(style), artwork),
+            "body" => {
+                p.size = Some([130. * style.torso_width, 126.]);
+                paint(p, "130 126", art::body(style), artwork)
+            }
             "leftArm" | "rightArm" => paint(p, "48 96", art::limb(&style.shirt, false), artwork),
             "leftForearm" | "rightForearm" => {
                 let bare = matches!(style.outfit, Outfit::Tee);
@@ -336,8 +378,13 @@ fn accessories(style: &Style, duration: u64, extra: &mut Vec<Layer>, artwork: &m
         );
         extra.push(glasses);
     }
+    if let Some(alias) = &style.headwear {
+        let mut hat = item("headwear", "head", [0., -129.], [180., 90.]);
+        hat.asset = Some(alias.clone());
+        extra.push(hat);
+    }
     if let Some(alias) = &style.badge {
-        let mut badge = item("badge", "body", [28., -4.], [28., 28.]);
+        let mut badge = item("badge", "body", [28. * style.torso_width, -4.], [28., 28.]);
         badge.asset = Some(alias.clone());
         extra.push(badge);
     }

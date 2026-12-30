@@ -56,7 +56,7 @@ impl Reader {
         let [place, rest @ ..] = words else {
             bail!("try Scene forest at sunset")
         };
-        let place = self.word(place, &["city", "forest", "mountains"])?;
+        let place = self.word(place, &["city", "forest", "mountains", "harbor"])?;
         let (time, rest) = match rest {
             [at, time, rest @ ..] if at.eq_ignore_ascii_case("at") => {
                 (self.word(time, &["day", "night", "sunset"])?, rest)

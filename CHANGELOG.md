@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.0-rc.21
+
+Adds shared illustration palettes, SVG color tokens, headwear, head and
+torso proportions, two hairstyles and two outfits. New harbor scenery
+supports seeded parallax layers and night lighting. Includes The beacon
+in Studio and accepts files written by RC20.
+
 ## 1.0.0-rc.20
 
 Adds offline story directions with automatic framing, timed dialogue,

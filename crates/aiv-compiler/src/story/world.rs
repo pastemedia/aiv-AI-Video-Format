@@ -22,6 +22,7 @@ enum Landscape {
     Forest,
     Mountains,
     City,
+    Harbor,
 }
 #[derive(Clone, Copy, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -57,6 +58,7 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
         );
         validate(e.crowd, e.wind)?;
     }
+    let mut artwork = std::collections::BTreeMap::new();
     let mut clock = 0;
     let mut total = 0;
     for (i, s) in story.scenes.iter_mut().enumerate() {
@@ -78,12 +80,19 @@ pub(super) fn prepare(story: &mut Story, size: [u32; 2]) -> Result<()> {
             arrange(&mut s.layers, canvas, layout);
         }
         let len = ms(s.duration)?;
-        scenery::build(s, env, canvas, clock, len)
+        scenery::build(s, env, canvas, clock, len, story.illustration, &mut artwork)
             .with_context(|| format!("scenes[{i}].environment"))?;
         clock += len;
         total += s.layers.len() + s.carry.len();
         ensure!(total <= 4096, "story exceeds 4096 expanded layers");
     }
+    story
+        .art
+        .extend(artwork.into_iter().map(|(id, svg)| Artwork {
+            id,
+            svg: Some(svg),
+            png: None,
+        }));
     Ok(())
 }
 fn validate(crowd: Option<u32>, wind: Option<f64>) -> Result<()> {

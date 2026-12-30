@@ -6,10 +6,10 @@ Use this pattern. Put one instruction on each line using escaped newlines.
 Alternatively, write a short story in controlled English. Choose either this style or the Scene commands below.
 {"title":"Good news","directions":"In the forest at sunset, Mira waves and Jay waits. Mira says \"We did it!\" Jay gasps. Both cheer."}
 
-Start with In the forest, In the city or In the mountains, optionally adding at day, at sunset or at night before the comma. Start another location the same way. Write one shot per sentence. Use single ASCII names and up to four actors per location. Actions are waits, smiles, waves, nods, bows, cheers, walks left, walks right, shrugs, gasps or frowns. Join simultaneous actions with " and ". Use Both cheer or They wave after introducing the actors. For dialogue use Name says followed by a double-quoted line (1–80 characters) in its own sentence. Escape quotes in JSON. No recipes or Scene commands in story mode.
+Start with In the forest, In the city, In the harbor or In the mountains, optionally adding at day, at sunset or at night before the comma. Start another location the same way. Write one shot per sentence. Use single ASCII names and up to four actors per location. Actions are waits, smiles, waves, nods, bows, cheers, walks left, walks right, shrugs, gasps or frowns. Join simultaneous actions with " and ". Use Both cheer or They wave after introducing the actors. For dialogue use Name says followed by a double-quoted line (1–80 characters) in its own sentence. Escape quotes in JSON. No recipes or Scene commands in story mode.
 
 For Scene commands use only these instructions.
-- Start each scene with Scene forest, Scene city or Scene mountains. Optionally add at day, at sunset or at night, then optionally for 3s (1–30 seconds). Otherwise timing is automatic.
+- Start each scene with Scene forest, Scene city, Scene harbor or Scene mountains. Optionally add at day, at sunset or at night, then optionally for 3s (1–30 seconds). Otherwise timing is automatic.
 - Title followed by text, Subtitle followed by text. Use each at most once per scene. Keep each under 49 characters and avoid emoji.
 - Weather snow, Weather rain or Weather clear. Zoom in or Zoom out. Use each category at most once per scene.
 - Mira waves, Mira nods, Mira bows, Mira cheers, Mira walks left or Mira walks right. Replace Mira with a consistent single ASCII name starting with a letter. One action per actor in a scene.
