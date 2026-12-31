@@ -99,6 +99,46 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Paired acting
+
+[Kindness](../examples/kindness.json) uses six silent exchanges. A line
+names the person who acts first, the action and the partner. The first
+person starts on the left. Reversing the names gives the other person
+the lead without swapping their positions within the scene.
+
+```json
+{
+  "title": "A question",
+  "recipes": {"exchange":"Mira asks Kai\nAt 2s Kai answers Mira"},
+  "directions":"Scene harbor at sunset for 4s\nUse exchange\nCamera auto"
+}
+```
+
+| Direction | Lead | Partner |
+| --- | --- | --- |
+| Mira asks Kai | Curious shrug | Surprise, then a neutral expression |
+| Kai answers Mira | Points and smiles | Bows and smiles |
+| Mira reassures Kai | Opens a hand | Sadness gives way to a smile |
+| Kai thanks Mira | Bows | Thumbs up and a wink |
+| Mira surprises Kai | Stretches and winks | Shrugs and laughs |
+| Kai congratulates Mira | Cheers | Looks surprised and joins in |
+
+The compiler stages both people and aims their gaze at each other's eyes.
+The partner responds 0.65s after the lead. With `Camera auto`, the camera
+follows the lead and cuts to the partner's reaction. Omit it for a wide
+view or use [explicit cuts](#camera-direction). No speech is synthesized.
+
+Use one stationary pair per Scene, up to 16 turns in chronological order.
+Leave at least 1.4 seconds per turn, including the final one. Without
+an explicit duration the compiler leaves 1.6 seconds after the last cue.
+Use a new scene for movement, named furniture or another pair. Save a
+sequence in `recipes` and call it with `Use` in any suitable scene.
+
+Expanded storyboards use a scene's `performances` array. For example,
+`{"at":0,"actor":"Mira","action":"asks","partner":"Kai"}` addresses
+two named human characters with distinct layer IDs and horizontal
+positions. Keep their pose, hand, gaze and expression tracks free.
+
 ## Camera direction
 
 Use [Spotlight](../examples/spotlight.json) for an event-driven camera.
@@ -114,7 +154,7 @@ a state delay moves its cut too. It shows a held device at its grip or a
 tabletop object at its center. It prefers a reaction over a detail when
 the two fall less than 0.36s apart. Leave at least 0.36s between events to
 show each one. A pause of 1.8s or more allows a return to wide after 1.2s.
-For scenes without these events, direct the camera explicitly.
+Paired acting also supports automatic cuts. For other scenes direct the camera explicitly.
 
 [This short story](../examples/quick-camera.json) follows a walking visitor.
 

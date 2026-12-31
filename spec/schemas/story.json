@@ -3695,6 +3695,15 @@
         "lightsAt":{"type":"number","exclusiveMinimum":0},
         "weatherAt":{"type":"number","exclusiveMinimum":0},
         "weatherFrom":{"enum":["clear","rain","snow"]},
+        "performances":{"type":"array","maxItems":16,"items":{
+          "type":"object","additionalProperties":false,"required":["actor","partner","action","at"],
+          "properties":{
+            "actor":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
+            "partner":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
+            "action":{"enum":["asks","answers","reassures","thanks","surprises","congratulates"]},
+            "at":{"type":"number","minimum":0,"maximum":86400}
+          }
+        }},
         "reactions":{"type":"array","items":{
           "type":"object","additionalProperties":false,"required":["actor","at","name"],
           "properties":{"actor":{"type":"string"},"at":{"type":"number","minimum":0},"name":{"enum":["neutral","happy","blink","surprised","sad","talk","angry","wink","laugh","curious","sleepy"]}}

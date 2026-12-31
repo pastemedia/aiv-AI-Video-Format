@@ -112,12 +112,17 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
     for l in scene.layers.iter().filter(|l| l.crossfade_from.is_some()) {
         events.push((ms(l.crossfade_at.unwrap_or_default())?, detail(scene, l)?));
     }
+    for cue in &scene.performances {
+        let at = ms(cue.at)?;
+        events.push((at, face(scene, &cue.actor, false)?));
+        events.push((at + performance::RESPONSE, face(scene, &cue.partner, true)?));
+    }
     for cue in &scene.reactions {
         events.push((ms(cue.at)?, face(scene, &cue.actor, true)?));
     }
     ensure!(
         !events.is_empty(),
-        "Camera auto needs a device change or reaction"
+        "Camera auto needs a performance, device change or reaction"
     );
     // Prefer reactions over inserts too short to read, and reset after a pause.
     events.sort_by_key(|(at, shot)| (*at, !matches!(shot, Face(..))));

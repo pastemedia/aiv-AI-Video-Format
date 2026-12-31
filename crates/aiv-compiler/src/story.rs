@@ -3,6 +3,7 @@ mod acting;
 mod choreography;
 mod direction;
 mod directions;
+mod performance;
 mod puppet;
 pub use directions::Plan;
 mod effects;
@@ -148,6 +149,8 @@ struct Scene {
     cuts: Vec<(u64, rig::coverage::Shot)>,
     #[serde(default)]
     dialogue: Vec<direction::Line>,
+    #[serde(default)]
+    performances: Vec<performance::Cue>,
     captions: Option<bool>,
     #[serde(default)]
     audio: Vec<sound::Cue>,

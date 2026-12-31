@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.51
+
+Adds paired acting directions, coordinated gestures, eye contact and
+automatic reaction framing. Includes Kindness and reads RC50 files.
+
 ## 1.0.0-rc.50
 
 Adds automatic device and reaction cuts, character tracking, detail

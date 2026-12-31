@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview paired acting
+
+Choose **AI story → Acting demo → Preview**. In Kindness the first scene
+shows both actors. The second uses automatic reaction cuts and the last
+mixes a wide view with a timed close-up. Change `reassures` to `surprises`
+in the support recipe and preview again to see both performances change.
+See [paired acting](ai.md#paired-acting).
+
 ## Preview camera cuts
 
 Choose **AI story → Camera demo → Preview**. In Spotlight, scrub through

@@ -332,6 +332,7 @@ pub(super) fn prepare(
                 });
             }
         }
+        performance::prepare(scene).with_context(|| format!("scenes[{si}].performances"))?;
         physics::simulate(scene, size, &mut work)
             .with_context(|| format!("scenes[{si}].physics"))?;
         let titles = sound::prepare(

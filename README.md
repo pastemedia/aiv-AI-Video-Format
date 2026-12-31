@@ -11,6 +11,15 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Paired acting
+
+[Watch Kindness](examples/output/kindness.mp4) · [Open the AIV](examples/output/kindness.aiv) ·
+[Edit the recipes](examples/kindness.json) · [Acting guide](docs/ai.md#paired-acting)
+
+Write `Mira asks Kai` followed by `At 2s Kai answers Mira` in a four-second
+scene. Both actors appear, face each other and respond through gestures
+and expressions. Try **AI story → Acting demo** in Studio.
+
 ## Camera direction
 
 [Watch Spotlight](examples/output/spotlight.mp4) · [Open the AIV](examples/output/spotlight.aiv) ·
@@ -508,7 +517,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 50** is available for testing. The format is
+**Desktop 1.0 release candidate 51** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -648,5 +657,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC50 reads the 0.1 through 0.5 samples and RC1–RC49 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC51 reads the 0.1 through 0.5 samples and RC1–RC50 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

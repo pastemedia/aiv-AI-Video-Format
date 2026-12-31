@@ -119,17 +119,23 @@ impl Reader {
                 .strip_suffix('s')
                 .context("use seconds like 0.4s")?
                 .parse()?)?;
+            if shot.perform(at, who, action)? {
+                return Ok(());
+            }
             if who.eq_ignore_ascii_case("camera") {
                 return shot.camera(at, action);
             }
             let mut cue = devices::Switch::parse(who, action)?
-                .context("At requires Camera, presses, switches or sets")?;
+                .context("At requires Camera, a performance or a device action")?;
             cue.at = at;
             shot.link.switches.push(cue);
             return Ok(());
         }
         if first.eq_ignore_ascii_case("camera") {
             return shot.camera(0, rest);
+        }
+        if shot.perform(0, first, rest)? {
+            return Ok(());
         }
         if first.eq_ignore_ascii_case("lights") && rest.len() == 1 {
             ensure!(
@@ -268,6 +274,10 @@ impl Reader {
             shot.furniture.is_empty() || shot.subjects.is_empty(),
             "use named destinations for all actors in a custom room"
         );
+        ensure!(
+            shot.performances.is_empty() || shot.subjects.len() == 2,
+            "use a single acting pair per scene"
+        );
         ensure!(shot.subjects.len() <= 4, "maximum four subjects per scene");
         Ok(())
     }
@@ -284,6 +294,7 @@ struct Shot {
     duration: Option<f64>,
     title: Option<String>,
     subtitle: Option<String>,
+    performances: Vec<Value>,
     shots: Vec<Value>,
     automatic: bool,
     zoom: Option<&'static str>,
@@ -303,6 +314,43 @@ fn ensure_actor(cast: &mut Vec<Value>, id: &str) {
     }
 }
 impl Shot {
+    fn perform(&mut self, at: u64, actor: &str, words: &[&str]) -> Result<bool> {
+        let [verb, partner] = words else {
+            return Ok(false);
+        };
+        if ["title", "subtitle", "show", "camera"]
+            .iter()
+            .any(|cmd| actor.eq_ignore_ascii_case(cmd))
+        {
+            return Ok(false);
+        }
+        let action = verb.to_ascii_lowercase();
+        if !performance::VERBS.contains(&action.as_str()) {
+            return Ok(false);
+        }
+        let actor = name(Some(actor), "", 0)?;
+        let partner = name(Some(partner), "", 0)?;
+        ensure!(
+            actor != partner,
+            "a performance requires two different people"
+        );
+        for id in [&actor, &partner] {
+            if !self
+                .subjects
+                .iter()
+                .any(|s| matches!(s,Subject::Actor(a,"perform") if a==id))
+            {
+                self.subjects.push(Subject::Actor(id.clone(), "perform"));
+            }
+        }
+        ensure!(
+            self.subjects.len() == 2,
+            "use a single acting pair per scene"
+        );
+        self.performances
+            .push(json!({"actor":actor,"partner":partner,"action":action,"at":at as f64/1000.}));
+        Ok(true)
+    }
     fn camera(&mut self, at: u64, words: &[&str]) -> Result<()> {
         ensure!(
             !self.automatic && self.zoom.is_none(),
@@ -355,6 +403,13 @@ impl Shot {
         let seconds = self
             .duration
             .unwrap_or_else(|| (1.4 + chars as f64 * 0.065).max(if walking { 3.6 } else { 2.5 }));
+        let seconds = if self.duration.is_none() {
+            self.performances
+                .iter()
+                .fold(seconds, |d, c| d.max(c["at"].as_f64().unwrap() + 1.6))
+        } else {
+            seconds
+        };
         let env = format!("setting_{}_{}", self.place, self.time);
         if !envs.iter().any(|v| v["id"] == env) {
             envs.push(json!({"id":env,"landscape":self.place,"time":self.time,"seed":17}));
@@ -366,6 +421,9 @@ impl Shot {
         }
         if let Some(weather) = self.weather {
             scene["weather"] = json!(weather)
+        }
+        if !self.performances.is_empty() {
+            scene["performances"] = json!(self.performances);
         }
         if self.automatic {
             scene["camera"] = json!({"shots":"auto"});
@@ -413,6 +471,10 @@ impl Shot {
                             shadow["center"] = json!([x - dx, floor]);
                             shadow["keys"] =
                                 json!([{"at":seconds,"center":[x+dx,floor],"ease":"linear"}]);
+                        }
+                        "perform" => {
+                            actor["expression"] = json!("neutral");
+                            actor["facial"] = json!({"blend":0.18});
                         }
                         "bows" | "cheers" => actor["pose"] = json!(act.trim_end_matches('s')),
                         _ => actor["action"] = json!(act.trim_end_matches('s')),

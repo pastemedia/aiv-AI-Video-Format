@@ -1761,3 +1761,55 @@ fn camera_recipes_reject_conflicts_unknown_subjects_and_short_shots() {
     bad["scenes"][0]["camera"] = json!({"shots":[{"view":"wide","at":0}],"zoom":2});
     assert!(compile(bad).is_err());
 }
+
+#[test]
+fn paired_acting_reuses_roles_and_seeks_across_listener_reactions() {
+    let source = include_str!("../../../examples/kindness.json");
+    let (p, plan) = story::compile_with_plan(source, |_| panic!("external media")).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    for shot in board["scenes"].as_array().unwrap() {
+        assert_eq!(shot["performances"][0]["actor"], "Mira");
+        assert_eq!(shot["performances"][1]["partner"], "Mira");
+        assert_eq!(shot["performances"][1]["at"], 2.2);
+    }
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(board.clone()).unwrap().encode().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("pair.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    for at in [10.8, 5.05, 4.99, 1.2, 0., 8.5] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    let mut bad = board;
+    bad["scenes"][0]["performances"][1]["partner"] = json!("Absent");
+    assert!(compile(bad).is_err());
+}
+
+#[test]
+fn paired_acting_defaults_and_boundaries() {
+    let short = json!({"title":"Turns","recipes":{"talk":"Mira asks Kai\nAt 1.4s Kai answers Mira"},"directions":"Scene forest\nUse talk\nScene harbor\nUse talk"});
+    let (_, plan) = story::compile_with_plan(&short.to_string(), |_| panic!()).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    for shot in board["scenes"].as_array().unwrap() {
+        assert_eq!(shot["duration"], 3.);
+    }
+    for script in [
+        "Mira asks Mira",
+        "Mira asks Kai\nAt 1.399s Kai thanks Mira",
+        "Mira asks Kai\nAt 2s Kai surprises Bo",
+        "Mira asks Kai\nMira waves",
+        "At 2.601s Mira asks Kai",
+        "At 2s Kai thanks Mira\nAt 0.5s Mira asks Kai",
+        "At 1s Mira ignores Kai",
+    ] {
+        assert!(
+            compile(
+                json!({"title":"Invalid","directions":format!("Scene forest for 4s\n{script}")})
+            )
+            .is_err(),
+            "{script}"
+        );
+    }
+}
