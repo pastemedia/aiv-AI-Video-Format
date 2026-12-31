@@ -205,6 +205,22 @@ impl Editor {
                     "text/plain; charset=utf-8",
                     aiv_compiler::story::PROMPT.as_bytes().to_vec(),
                 ),
+                "cinema-prompt.txt" => (
+                    "text/plain; charset=utf-8",
+                    aiv_compiler::story::CINEMA_PROMPT.as_bytes().to_vec(),
+                ),
+                "directions-prompt.txt" => (
+                    "text/plain; charset=utf-8",
+                    aiv_compiler::story::DIRECTIONS_PROMPT.as_bytes().to_vec(),
+                ),
+                "story-schema.json" => (
+                    "application/schema+json",
+                    aiv_compiler::story::SCHEMA.as_bytes().to_vec(),
+                ),
+                "cinema_harbor.json" => (
+                    "application/json",
+                    aiv_compiler::story::CINEMA_SAMPLE.as_bytes().to_vec(),
+                ),
                 "replay.json" => (
                     "application/json",
                     include_bytes!("../../../examples/replay.json").to_vec(),
@@ -525,6 +541,49 @@ impl Editor {
                     )?,
                 ));
             }
+            "semantic-patch" => {
+                let patch: aiv_compiler::patch::SemanticPatch =
+                    serde_json::from_slice(&content(req, 256 * 1024)?)?;
+                let (next, outcome) = aiv_compiler::patch::apply(
+                    compile_source(p.source.clone(), &self.pool)?,
+                    &patch,
+                )?;
+                let report = aiv_compiler::lint::lint(&next);
+                return Ok((
+                    json,
+                    serde_json::to_vec(
+                        &json!({"source":next.source,"patch":outcome,"lint":report}),
+                    )?,
+                ));
+            }
+            "lint" => {
+                let report = aiv_compiler::lint::lint(p);
+                return Ok((json, serde_json::to_vec(&report)?));
+            }
+            "layout" => {
+                let sec: f64 = if arg.is_empty() {
+                    0.0
+                } else {
+                    arg.parse().context("expected seconds")?
+                };
+                let layout = aiv_compiler::lint::inspect_frame(p, sec);
+                return Ok((json, serde_json::to_vec(&layout)?));
+            }
+            "sheet" => {
+                let overlay = arg == "overlay";
+                let cs = aiv_render_cpu::sheet::render_contact_sheet(
+                    &p.movie,
+                    &p.assets,
+                    &aiv_render_cpu::sheet::SheetOptions {
+                        samples: 6,
+                        cols: 3,
+                        tile_size: [426, 240],
+                        overlay,
+                        times: Vec::new(),
+                    },
+                )?;
+                return Ok(("image/png", cs.pixmap.encode_png()?));
+            }
             "info" => {
                 let b = self.pool.get(arg).context("Unknown media")?;
                 let info = if b.starts_with(b"RIFF") {
@@ -532,6 +591,9 @@ impl Editor {
                 } else if aiv_assets::footage::is_video(b) {
                     let (size, duration) = aiv_assets::footage::inspect(b)?;
                     json!({"duration":duration,"size":size,"ext":"aivmj"})
+                } else if aiv_assets::cel::is_cel(b) {
+                    let ci = aiv_assets::cel::inspect(b)?;
+                    json!({"duration":ci.duration_ticks,"size":ci.size,"frames":ci.frames,"ext":"aivcel"})
                 } else {
                     json!({"size":aiv_assets::image_size(b)?,"ext":if aiv_assets::is_png(b){"png"}else{"svg"}})
                 };

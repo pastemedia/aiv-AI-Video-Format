@@ -2,6 +2,7 @@
 mod acting;
 mod blocking;
 mod choreography;
+mod cinema;
 mod direction;
 mod directions;
 mod performance;
@@ -46,8 +47,20 @@ struct CelDef {
 use std::{collections::BTreeSet, fmt::Write};
 
 pub const PROMPT: &str = include_str!("../../../docs/model-prompt.txt");
+pub const CINEMA_PROMPT: &str = include_str!("../../../docs/cinema-prompt.txt");
+pub const DIRECTIONS_PROMPT: &str = include_str!("../../../docs/directions-prompt.txt");
 pub const SCHEMA: &str = include_str!("../../../spec/schemas/story.json");
 pub const SAMPLE: &str = include_str!("../../../examples/story.json");
+pub const CINEMA_SAMPLE: &str = include_str!("../../../examples/cinema_harbor.json");
+
+pub fn prompt_for(mode: &str) -> Result<&'static str> {
+    match mode.trim().to_ascii_lowercase().as_str() {
+        "full" | "all" | "default" => Ok(PROMPT),
+        "cinema" | "2d" | "movie" => Ok(CINEMA_PROMPT),
+        "directions" | "cast" | "screenplay" => Ok(DIRECTIONS_PROMPT),
+        other => bail!("unknown prompt mode '{other}'. Use full, cinema, or directions"),
+    }
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
@@ -184,6 +197,10 @@ struct Scene {
     #[serde(skip)]
     clips: Vec<(String, u64, u64)>,
     grade: Option<aiv_ir::Grade>,
+    #[serde(rename = "cinemaStyle")]
+    cinema_style: Option<String>,
+    #[serde(rename = "rackFocus")]
+    rack_focus: Option<cinema::RackFocus>,
     template: Option<String>,
     #[serde(default)]
     values: std::collections::BTreeMap<String, String>,
@@ -318,6 +335,7 @@ struct Layer {
     #[serde(default)]
     composite: bool,
     fx: Option<aiv_ir::Fx>,
+    lighting: Option<String>,
     #[serde(rename = "stepFrames")]
     step_frames: Option<u32>,
     color: Option<String>,
@@ -669,19 +687,8 @@ fn name(id: Option<&str>, prefix: &str, index: usize) -> Result<String> {
 
 fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
     ensure!(input.len() <= 1024 * 1024, "storyboard exceeds 1 MiB");
-    let text = input.trim();
-    let text = if let Some(s) = text.strip_prefix("```") {
-        let (tag, body) = s.split_once('\n').context("expected fenced JSON")?;
-        ensure!(
-            matches!(tag.trim(), "" | "json" | "JSON"),
-            "expected a JSON code block"
-        );
-        body.trim_end()
-            .strip_suffix("```")
-            .context("missing closing fence")?
-    } else {
-        text
-    };
+    let extracted = cinema::extract_input(input)?;
+    let text = extracted.as_str();
     // Plain Cast scripts and JSON directions share the same parser and plan.
     let wrapped;
     let text = if directions::is_cast(text) {
@@ -954,6 +961,7 @@ fn source(
         );
     }
     templates::expand(story)?;
+    cinema::prepare(story)?;
     locomotion::ensemble::prepare(story, size)?;
     choreography::prepare(story, size)?;
     sound::timing(story)?;

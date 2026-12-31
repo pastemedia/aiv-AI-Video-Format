@@ -1,3 +1,4 @@
+mod mcp;
 use aiv_compiler::{bounded, compile, open};
 use aiv_container::{Document, MIB, save};
 use aiv_render_cpu::render;
@@ -22,6 +23,9 @@ struct View {
     scene: Option<String>,
     #[arg(long)]
     provenance: bool,
+    /// Inspect computed world-space bounding boxes, pivots, and audio stats at a timestamp (e.g. 2.0s).
+    #[arg(long)]
+    layout: Option<String>,
 }
 #[derive(Subcommand)]
 enum Action {
@@ -33,18 +37,24 @@ enum Action {
         /// Resolve named images, videos and WAV tracks only inside this user-selected folder.
         #[arg(long,conflicts_with_all=["prompt","schema","example"])]
         assets: Option<PathBuf>,
-        /// Print copyable instructions for a text model.
-        #[arg(long,conflicts_with_all=["file","schema","example","out","json"])]
-        prompt: bool,
+        /// Print copyable instructions for a text model (optional mode: full, cinema, directions).
+        #[arg(long,num_args=0..=1,default_missing_value="full",conflicts_with_all=["file","schema","example","out","json"])]
+        prompt: Option<String>,
         /// Print the storyboard JSON Schema.
         #[arg(long,conflicts_with_all=["file","example","out","json"])]
         schema: bool,
-        /// Print a complete example storyboard.
-        #[arg(long,conflicts_with_all=["file","out","json"])]
-        example: bool,
+        /// Print a complete example storyboard (optional mode: default, cinema).
+        #[arg(long,num_args=0..=1,default_missing_value="default",conflicts_with_all=["file","out","json"])]
+        example: Option<String>,
         /// Write .aiv, editable .txt or expanded .json for directions and Cast scripts.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Embed an optional POST poster PNG rendered at the midpoint frame (for .aiv output).
+        #[arg(long)]
+        poster: bool,
+        /// Embed an optional PROV provenance JSON file (for .aiv output).
+        #[arg(long)]
+        provenance: Option<PathBuf>,
         /// Return a JSON validation result instead of printing source.
         #[arg(long)]
         json: bool,
@@ -161,11 +171,20 @@ enum Action {
         #[arg(long)]
         out: PathBuf,
     },
-    /// Pack transparent PNG or SVG frames into a lossless RGBA .aivcel flipbook sequence.
+    /// Pack transparent PNG/SVG frames or a grid sprite sheet into a lossless RGBA .aivcel flipbook.
     PackCel {
-        /// Ordered input PNG or SVG frame files.
+        /// Ordered input PNG or SVG frame files (or a single sprite-sheet PNG with --sheet).
         #[arg(required = true)]
         frames: Vec<PathBuf>,
+        /// Slice a single sprite-sheet PNG into COLSxROWS ordered frames (e.g. 4x2).
+        #[arg(long)]
+        sheet: Option<String>,
+        /// Optional #RRGGBB chroma-key background color to key out when slicing a sprite sheet.
+        #[arg(long)]
+        chroma_key: Option<String>,
+        /// Color-distance tolerance (1-255) for --chroma-key (default 45).
+        #[arg(long, default_value_t = 45)]
+        tolerance: u8,
         /// Frame rate (integer or num/den, default 12 for classic "on 2s" at 24fps).
         #[arg(long, default_value = "12")]
         fps: String,
@@ -177,6 +196,49 @@ enum Action {
         looping: bool,
         #[arg(long)]
         out: PathBuf,
+    },
+    /// Run deterministic spatial, rig-connectivity, text safe-margin, and audio linting.
+    Lint {
+        file: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Render a timestamped multi-frame contact sheet PNG (with optional layout debug overlays).
+    Sheet {
+        file: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, default_value_t = 6, value_parser = clap::value_parser!(u64).range(1..=24))]
+        samples: u64,
+        #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u64).range(1..=6))]
+        cols: u64,
+        #[arg(long, default_value = "426x240")]
+        tile_size: String,
+        /// Draw bounding boxes, pivot crosshairs, and 5% title-safe margins on each panel.
+        #[arg(long)]
+        overlay: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Apply a hash-guarded semantic patch to an .aiv movie or RFC 6902 patch to a storyboard .json.
+    Patch {
+        file: PathBuf,
+        #[arg(long)]
+        patch: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Start the Model Context Protocol (MCP) JSON-RPC 2.0 stdio server for AI agents.
+    Mcp {
+        /// Workspace root directory allowed for MCP file operations (defaults to CWD).
+        #[arg(long)]
+        root: Option<PathBuf>,
     },
 }
 fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
@@ -227,19 +289,27 @@ fn run(action: Action) -> Result<()> {
             schema,
             example,
             out,
+            poster,
+            provenance,
             json,
         } => {
             use aiv_compiler::story;
             use std::io::Read;
-            if prompt || schema || example {
+            if let Some(mode) = prompt {
+                print!("{}", story::prompt_for(&mode)?);
+                return Ok(());
+            }
+            if schema {
+                print!("{}", story::SCHEMA);
+                return Ok(());
+            }
+            if let Some(mode) = example {
                 print!(
                     "{}",
-                    if prompt {
-                        story::PROMPT
-                    } else if schema {
-                        story::SCHEMA
-                    } else {
-                        story::SAMPLE
+                    match mode.trim().to_ascii_lowercase().as_str() {
+                        "default" | "basic" => story::SAMPLE,
+                        "cinema" | "2d" | "movie" => story::CINEMA_SAMPLE,
+                        other => bail!("unknown example mode '{other}'. Use default or cinema"),
                     }
                 );
                 return Ok(());
@@ -277,7 +347,21 @@ fn run(action: Action) -> Result<()> {
             })?;
             if let Some(dest) = out {
                 match dest.extension().and_then(|x| x.to_str()) {
-                    Some("aiv") => save(&dest, &p.encode()?, true)?,
+                    Some("aiv") => {
+                        let mut optional: Vec<(&str, Vec<u8>)> = Vec::new();
+                        if poster {
+                            optional.push(("POST", render_poster(&p)?));
+                        }
+                        if let Some(prov) = provenance.as_deref() {
+                            optional.push(("PROV", load_provenance(prov)?));
+                        }
+                        let encoded = if optional.is_empty() {
+                            p.encode()?
+                        } else {
+                            p.encode_with_options(3, &optional)?
+                        };
+                        save(&dest, &encoded, true)?;
+                    }
                     Some("txt") => save(&dest, p.source.as_bytes(), false)?,
                     Some("json") => save(
                         &dest,
@@ -292,7 +376,13 @@ fn run(action: Action) -> Result<()> {
             } else if !json {
                 print!("{}", p.source);
             }
-            let mut summary = json!({"valid":true,"frames":p.movie.frames(),"scenes":p.movie.scenes.len(),"title":p.movie.title});
+            let mut summary = json!({
+                "valid": true,
+                "frames": p.movie.frames(),
+                "scenes": p.movie.scenes.len(),
+                "title": p.movie.title,
+                "source_sha256": aiv_container::hash(p.source.as_bytes()),
+            });
             if let Some(plan) = plan {
                 if !json {
                     for fix in &plan.corrections {
@@ -563,6 +653,43 @@ fn run(action: Action) -> Result<()> {
             }
         }
         Action::Inspect { file, view, json } => {
+            if let Some(at) = view.layout {
+                let p = open(&file)?;
+                let ticks = aiv_language::ticks(&at)?;
+                let sec = ticks as f64 / 48_000.0;
+                let layout = aiv_compiler::lint::inspect_frame(&p, sec);
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&layout)?);
+                } else {
+                    println!(
+                        "Scene '{}' @ {:.2}s ({}x{}) | {} nodes | audio peak {:.1} dBFS",
+                        layout.scene_id,
+                        layout.time_sec,
+                        layout.canvas[0],
+                        layout.canvas[1],
+                        layout.nodes.len(),
+                        layout.audio.peak_dbfs
+                    );
+                    for n in &layout.nodes {
+                        if let Some(b) = &n.bounds {
+                            println!(
+                                "  {:<20} {:<6} depth={:<3} op={:.2} pivot=[{:.0},{:.0}] box=[{:.0},{:.0} {:.0}x{:.0}]",
+                                n.id,
+                                n.kind,
+                                n.depth,
+                                n.opacity,
+                                n.pivot_world[0],
+                                n.pivot_world[1],
+                                b.x,
+                                b.y,
+                                b.w,
+                                b.h
+                            );
+                        }
+                    }
+                }
+                return Ok(());
+            }
             let mut doc = Document::open(file)?;
             if view.source {
                 let src = String::from_utf8(doc.kind("SRCE")?)?;
@@ -687,6 +814,9 @@ fn run(action: Action) -> Result<()> {
         Action::Play { file, exit_at_end } => aiv_cli::play(Some(file), exit_at_end)?,
         Action::PackCel {
             frames,
+            sheet,
+            chroma_key,
+            tolerance,
             fps,
             size,
             looping,
@@ -695,19 +825,204 @@ fn run(action: Action) -> Result<()> {
             ensure!(!out.exists(), "output exists");
             let (a, b) = fps.split_once('/').unwrap_or((&fps, "1"));
             let rate = [a.parse()?, b.parse()?];
-            let mut raw = Vec::with_capacity(frames.len());
-            for path in &frames {
-                raw.push(bounded(path, 64 * MIB)?);
-            }
-            let target_size = if let Some(s) = size {
-                dimensions(&s)?
+            let cel = if let Some(grid) = sheet {
+                ensure!(
+                    frames.len() == 1,
+                    "--sheet expects exactly one sprite-sheet PNG file"
+                );
+                let [cols, rows] = dimensions(&grid)?;
+                let chroma = chroma_key
+                    .as_deref()
+                    .map(|c| -> Result<([u8; 3], u8)> {
+                        let hex = c.trim().trim_start_matches('#');
+                        ensure!(
+                            hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()),
+                            "chroma-key must be #RRGGBB"
+                        );
+                        let v = u32::from_str_radix(hex, 16)?;
+                        Ok(([(v >> 16) as u8, (v >> 8) as u8, v as u8], tolerance))
+                    })
+                    .transpose()?;
+                let raw = bounded(&frames[0], 64 * MIB)?;
+                aiv_assets::cel::encode_sprite_sheet(&raw, cols, rows, rate, looping, chroma, None)?
             } else {
-                aiv_assets::image_size(&raw[0])?
+                let mut raw = Vec::with_capacity(frames.len());
+                for path in &frames {
+                    raw.push(bounded(path, 64 * MIB)?);
+                }
+                let target_size = if let Some(s) = size {
+                    dimensions(&s)?
+                } else {
+                    aiv_assets::image_size(&raw[0])?
+                };
+                let refs: Vec<&[u8]> = raw.iter().map(Vec::as_slice).collect();
+                aiv_assets::cel::encode_frames_mixed(&refs, target_size, rate, looping)?
             };
-            let refs: Vec<&[u8]> = raw.iter().map(Vec::as_slice).collect();
-            let cel = aiv_assets::cel::encode_frames_mixed(&refs, target_size, rate, looping)?;
             save(&out, &cel, false)?;
         }
+        Action::Lint { file, json } => {
+            let p = open(&file)?;
+            let report = aiv_compiler::lint::lint(&p);
+            if json {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else if report.issues.is_empty() {
+                println!(
+                    "Clean AIV | {} scenes | {:.2}s | audio peak {:.1} dBFS",
+                    report.scenes, report.duration_sec, report.audio.peak_dbfs
+                );
+            } else {
+                for iss in &report.issues {
+                    println!(
+                        "[{}] {} ({}{}): {} -> {}",
+                        iss.severity,
+                        iss.code,
+                        iss.scene,
+                        iss.object
+                            .as_deref()
+                            .map_or(String::new(), |o| format!(".{o}")),
+                        iss.message,
+                        iss.suggestion
+                    );
+                }
+            }
+        }
+        Action::Sheet {
+            file,
+            out,
+            samples,
+            cols,
+            tile_size,
+            overlay,
+            json,
+        } => {
+            ensure!(!out.exists(), "output exists");
+            let p = open(&file)?;
+            let tile = dimensions(&tile_size)?;
+            let cs = aiv_render_cpu::sheet::render_contact_sheet(
+                &p.movie,
+                &p.assets,
+                &aiv_render_cpu::sheet::SheetOptions {
+                    samples: samples as usize,
+                    cols: cols as usize,
+                    tile_size: tile,
+                    overlay,
+                    times: Vec::new(),
+                },
+            )?;
+            let png = cs.pixmap.encode_png()?;
+            save(&out, &png, false)?;
+            if json {
+                let panels: Vec<_> = cs
+                    .panels
+                    .iter()
+                    .map(|pan| {
+                        json!({
+                            "panel": pan.index,
+                            "time_sec": pan.time_sec,
+                            "scene": pan.scene_id,
+                            "rect": pan.rect,
+                        })
+                    })
+                    .collect();
+                println!(
+                    "{}",
+                    json!({
+                        "valid": true,
+                        "out": out.display().to_string(),
+                        "size": [cs.pixmap.width(), cs.pixmap.height()],
+                        "overlay": overlay,
+                        "panels": panels,
+                    })
+                );
+            }
+        }
+        Action::Patch {
+            file,
+            patch,
+            out,
+            dry_run,
+            force,
+            json,
+        } => {
+            let patch_raw = bounded(&patch, 256 * 1024)?;
+            let dest = out.unwrap_or_else(|| file.clone());
+            if !dry_run && dest.exists() && !force {
+                bail!("output exists (pass --force to overwrite)");
+            }
+            if file.extension().and_then(|e| e.to_str()) == Some("json") {
+                let val: serde_json::Value = serde_json::from_slice(&patch_raw)?;
+                let base = val
+                    .get("base_sha256")
+                    .and_then(|v| v.as_str())
+                    .context("storyboard patch requires base_sha256")?;
+                let ops: Vec<aiv_compiler::patch::JsonPatchOp> =
+                    serde_json::from_value(val.get("ops").context("missing ops")?.clone())?;
+                let raw = fs::read_to_string(&file)?;
+                let (patched, new_hash) = aiv_compiler::patch::patch_storyboard(&raw, base, &ops)?;
+                if !dry_run {
+                    if dest.exists() && force {
+                        fs::remove_file(&dest)?;
+                    }
+                    save(&dest, patched.as_bytes(), true)?;
+                }
+                if json {
+                    println!(
+                        "{}",
+                        json!({
+                            "valid": true,
+                            "dry_run": dry_run,
+                            "base_sha256": base,
+                            "new_sha256": new_hash,
+                            "out": dest.display().to_string(),
+                        })
+                    );
+                } else if dry_run {
+                    print!("{patched}");
+                }
+                return Ok(());
+            }
+
+            let sp: aiv_compiler::patch::SemanticPatch = serde_json::from_slice(&patch_raw)?;
+            let mut optional = aiv_compiler::optional_chunks(&file)?;
+            let (updated, outcome) = aiv_compiler::patch::apply(open(&file)?, &sp)?;
+            if !dry_run {
+                let bytes = if optional.is_empty() {
+                    updated.encode()?
+                } else {
+                    if optional.iter().any(|(kind, _)| kind == "POST") {
+                        let png = render_poster(&updated)?;
+                        for (kind, data) in &mut optional {
+                            if kind == "POST" {
+                                *data = png.clone();
+                            }
+                        }
+                    }
+                    let refs: Vec<(&str, Vec<u8>)> = optional
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v.clone()))
+                        .collect();
+                    updated.encode_with_options(3, &refs)?
+                };
+                if dest.exists() && force {
+                    fs::remove_file(&dest)?;
+                }
+                save(&dest, &bytes, true)?;
+            }
+            if json {
+                println!(
+                    "{}",
+                    json!({
+                        "valid": true,
+                        "dry_run": dry_run,
+                        "out": dest.display().to_string(),
+                        "patch": outcome,
+                    })
+                );
+            } else {
+                print!("{}", outcome.diff);
+            }
+        }
+        Action::Mcp { root } => mcp::serve(root)?,
     }
     Ok(())
 }
@@ -744,6 +1059,9 @@ fn main() {
             | Action::Optimize { json: true, .. }
             | Action::Benchmark { json: true, .. }
             | Action::Inspect { json: true, .. }
+            | Action::Lint { json: true, .. }
+            | Action::Sheet { json: true, .. }
+            | Action::Patch { json: true, .. }
     );
     if let Err(e) = run(cli.action) {
         let msg = format!("{e:#}");

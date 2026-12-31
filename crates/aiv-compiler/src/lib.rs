@@ -1,3 +1,5 @@
+pub mod lint;
+pub mod patch;
 pub mod story;
 use aiv_assets::{Assets, image_size, resolve};
 use aiv_container::{Document, MIB, hash, pack};

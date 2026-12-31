@@ -1,0 +1,72 @@
+Create a movie-grade 2D animated Omega AIV storyboard for the user's brief.
+Return one valid JSON object only (no scripts, URLs, or external image links).
+Omega AIV compiles this JSON offline into an inert, deterministic 24fps film.
+
+Minimal Working Pattern:
+{
+  "title": "Moonlit Pier",
+  "size": [1280, 720],
+  "fps": 24,
+  "audio": [
+    {"sound": "pad", "at": 0, "duration": 6, "gain": 0.6, "fade": [0.6, 1.0], "loop": true, "duck": 0.45, "reverb": 0.45, "lowpass": 3800, "compress": 0.3},
+    {"sound": "ocean", "at": 0, "duration": 6, "gain": 0.25, "fade": [0.5, 0.8], "loop": true, "lowpass": 2200, "highpass": 90}
+  ],
+  "art": [
+    {"id": "sky", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#081026'/><stop offset='100%' stop-color='#E88B63'/></linearGradient></defs><rect width='1280' height='720' fill='url(#g)'/></svg>"},
+    {"id": "heroBody", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'><path d='M60 70 Q100 50 140 70 L155 260 L45 260 Z' fill='#C94B4B'/><rect x='84' y='36' width='32' height='40' rx='10' fill='#F6C6A4'/></svg>"},
+    {"id": "heroHead", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><circle cx='80' cy='80' r='56' fill='#FBD2B2'/></svg>"}
+  ],
+  "cels": [
+    {"id": "sparkCel", "fps": 12, "size": [128, 128], "loop": true, "frames": [
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><circle cx='64' cy='64' r='22' fill='#FFF2A6'/></svg>",
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><circle cx='64' cy='58' r='26' fill='#FFD26A'/></svg>"
+    ]}
+  ],
+  "scenes": [
+    {
+      "id": "opening",
+      "duration": 6,
+      "background": "#081026",
+      "cinemaStyle": "klaus",
+      "audio": [{"sound": "chime", "at": 2.0, "gain": 0.55, "reverb": 0.65, "voice": true}],
+      "rackFocus": {"from": "heroGroup", "to": "spark", "at": 3.0, "duration": 1.2, "blur": 7.0},
+      "layers": [
+        {"id": "bg", "kind": "image", "asset": "sky", "center": [640, 360], "size": [1280, 720], "depth": 0},
+        {"id": "heroGroup", "kind": "group", "composite": true, "center": [460, 460], "stepFrames": 2, "depth": 30, "lighting": "klaus-warm",
+         "keys": [
+           {"at": 1.2, "scaleX": 1.06, "scaleY": 0.94, "ease": "ease-in"},
+           {"at": 1.8, "scaleX": 0.95, "scaleY": 1.06, "ease": "bezier(0.22,1.35,0.36,1.0)"},
+           {"at": 2.5, "scaleX": 1.0, "scaleY": 1.0, "ease": "overshoot"}
+         ]},
+        {"id": "body", "kind": "image", "parent": "heroGroup", "asset": "heroBody", "center": [0, 20], "size": [180, 270], "depth": 30},
+        {"id": "head", "kind": "image", "parent": "heroGroup", "asset": "heroHead", "center": [0, -72], "pivot": [0, 42], "size": [140, 140], "depth": 32,
+         "keys": [{"at": 2.2, "rotation": -14, "ease": "overshoot"}]},
+        {"id": "spark", "kind": "image", "asset": "sparkCel", "center": [860, 260], "size": [120, 120], "depth": 20, "lighting": "glow-warm",
+         "keys": [{"at": 6.0, "center": [900, 180], "ease": "ease-out"}]}
+      ]
+    }
+  ]
+}
+
+Cinema 2D Authoring Rules:
+1. Canvas & Framing: Default size [1280, 720], fps 24. Coordinates start top-left (x right, y down). Keep titles inside safe margins (y between 80 and 660) and clear of character silhouettes.
+2. Rich Inert SVG Art (`art`): Use single quotes inside SVG strings. Include xmlns and viewBox. Use `<defs>` with `<linearGradient>`, `<radialGradient>`, `<stop>`, and `<clipPath>` referenced via local `url(#id)`. No `<script>`, `<style>`, `<text>`, `<image>`, `<use>`, `<foreignObject>`, or external URLs. Every declared `art` ID must be referenced by at least one layer or cel frame.
+3. Lossless RGBA Cel Flipbooks (`cels`): Hand-animated fire, water, sparkles, cape flutters, or character blinks at 12fps (`loop: true`), using transparent SVG frames. Reference a cel ID with `{"kind": "image", "asset": "<celId>", ...}`.
+4. Rig Pivot Alignment (CRITICAL): On any child layer with `pivot: [px, py]`, `center` places the PIVOT JOINT in parent space (not the artwork box center). Example: if a body's collar is at y = -72 in the group and a 140x140 head's neck is 42px below head center (`pivot: [0, 42]`), set the head's `center: [0, -72]` so the head seats cleanly on the neck with zero gap!
+5. Pre-Composition & Lighting: Wrap multi-part characters or prop clusters in `{"kind": "group", "composite": true}` so rim lights, cel shadows, outlines, blur, shadows, and opacity apply to the unified silhouette without limb seams.
+   - Quick `"lighting"` presets (auto-enables composite on groups): `"klaus-warm"`, `"klaus-cool"`, `"golden-rim"`, `"moonlight"`, `"cel-ink"`, `"glow-warm"`, `"glow-cool"`.
+   - Or explicit `"fx"`: `{"rim":{"angle":-25,"width":7,"softness":2.5,"color":"#FFD982","intensity":1.35},"shade":{"angle":-25,"width":16,"softness":5,"color":"#1A214A","opacity":0.62},"outline":{"width":1.8,"color":"#171128","opacity":0.88},"glow":{"radius":22,"intensity":1.15,"threshold":0.28,"color":"#FFBC5E"},"tint":{"color":"#38406E","amount":0.25},"blur":4.0}`.
+6. Scene Look & Rack Focus:
+   - Quick `"cinemaStyle"` on scenes: `"ghibli"`, `"klaus"`, `"cinema"`, `"moonlight"`, `"golden"`, `"anime"`, `"noir"`. (Or explicit `"grade"` with `filter`, `exposure`, `contrast`, `saturation`, `vignette`, `grain`, `bloom`, `bloom_threshold`, `bloom_radius`, `temperature`, `tint` — use one or the other.)
+   - Quick `"rackFocus"`: `{"from":"fgLayerId","to":"bgLayerId","at":1.2,"duration":1.0,"blur":8.0}` pulls focus cleanly between two layers.
+   - Transitions from scene 2 onward: `"transition": "dissolve"|"fade"|"wipe"|"slide"|"iris"|"blinds"`, `"transitionDuration": 0.6`.
+7. Expressive Motion:
+   - `"stepFrames": 2` on character groups for authentic animation "on 2s" while cameras, lights, and cels stay fluid.
+   - Animate `center`, `rotation`, `scale`, `scaleX`, `scaleY`, `shearX`, `shearY`, `opacity`, `blur` in strictly increasing `keys[].at` seconds within visible span.
+   - Curves (`keys[].ease`): `"smooth"`, `"linear"`, `"hold"`, `"ease-in"`, `"ease-out"`, `"ease-in-out"`, `"overshoot"`, `"bounce"`, or `"bezier(x1,y1,x2,y2)"` (`x1,x2` in `0..1`).
+   - Blend modes (`blend`): `"normal"`, `"multiply"`, `"screen"`, `"overlay"`, `"add"`, `"difference"`, `"soft-light"`, `"hard-light"`, `"darken"`, `"lighten"`, `"color-dodge"`.
+8. Movie-Wide Sound & DSP:
+   - Put continuous score/ambience in top-level `"audio"` so it spans cuts seamlessly; put scene-local cues/stings in `scenes[].audio`.
+   - Built-in offline sounds: `"pad"`, `"ocean"`, `"wind"`, `"chime"`, `"whoosh"`, `"pop"`, `"click"`.
+   - DSP & mix fields: `gain` (0–4), `pan` (-1..1), `fade` ([in, out]), `loop` (bool), `duck` (0–1), `voice` (bool, triggers ducking), `reverb` (0–1), `lowpass` (80–20000 Hz), `highpass` (20–12000 Hz, < lowpass), `compress` (0–1).
+9. Depth & Atmosphere: Stack 5+ visual planes with increasing `depth`: sky/moon (0) → drifting clouds (4) → atmospheric-tinted mountains/buildings (8) → water/ground (12) → midground/characters (30) → glowing foreground props/lights (`kind:"light"` or `blend:"screen"`, 45) → soft-blurred foreground bokeh frame element (`blur: 7`, 60) → title card (70).

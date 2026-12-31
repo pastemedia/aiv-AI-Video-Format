@@ -1,5 +1,6 @@
 mod composite;
 mod fx;
+pub mod sheet;
 use aiv_assets::Assets;
 use aiv_ir::*;
 use anyhow::{Context, Result, ensure};

@@ -30,6 +30,18 @@ local SVG gradients and `<clipPath>`, native lossless RGBA `.aivcel` cel
 flipbooks (`aiv pack-cel`), and cross-scene movie-level audio with deterministic
 reverb, filters and compression.
 
+### AI-native authoring (Gemini, Claude, ChatGPT & MCP)
+
+Any general-purpose AI can author movie-grade 2D animation directly—either via
+copy-paste/Structured Outputs using the compact cinema prompt and JSON Schema
+(`aiv story --prompt cinema`, `aiv story --schema`) with high-level macros
+(`cinemaStyle`, `lighting`, `rackFocus`), or in a closed visual-feedback loop
+via the built-in MCP server (`aiv mcp`), deterministic spatial/audio linter
+(`aiv lint`), timestamped contact sheets (`aiv sheet --overlay`), hash-guarded
+semantic patching (`aiv patch`), and sprite-sheet cel matting
+(`aiv pack-cel --sheet 4x2 --chroma-key #00FF00`). See the
+[AI-Native Authoring Guide](docs/ai-authoring.md).
+
 ## Crossing paths
 
 Write `Mira crosses Kai for 3s` to swap two neighbors while they speak.

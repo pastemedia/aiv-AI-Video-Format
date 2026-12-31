@@ -222,3 +222,96 @@ pub fn encode_frames_mixed(
     }
     encode(encoded, fps, looping)
 }
+
+/// Slice a grid sprite sheet PNG (`cols` x `rows`) into lossless RGBA `AIVCEL01` frames,
+/// optionally removing a solid/green-screen background via soft-edge chroma keying.
+pub fn encode_sprite_sheet(
+    sheet_png: &[u8],
+    cols: u32,
+    rows: u32,
+    fps: [u32; 2],
+    looping: bool,
+    chroma_key: Option<([u8; 3], u8)>,
+    frame_limit: Option<usize>,
+) -> Result<Vec<u8>> {
+    ensure!(crate::is_png(sheet_png), "sprite sheet must be a PNG");
+    ensure!(
+        (1..=64).contains(&cols) && (1..=64).contains(&rows),
+        "sprite sheet grid must be 1..=64 per axis"
+    );
+    let src = Pixmap::decode_png(sheet_png).context("decode sprite sheet PNG")?;
+    let sw = src.width();
+    let sh = src.height();
+    ensure!(
+        sw % cols == 0 && sh % rows == 0,
+        "sprite sheet {}x{} is not evenly divisible by {}x{}",
+        sw,
+        sh,
+        cols,
+        rows
+    );
+    let fw = sw / cols;
+    let fh = sh / rows;
+    ensure!(
+        (1..=MAX_WIDTH).contains(&fw) && (1..=MAX_HEIGHT).contains(&fh),
+        "sliced frame {}x{} exceeds 1920x1080",
+        fw,
+        fh
+    );
+    let total = (cols as usize) * (rows as usize);
+    let count = frame_limit.unwrap_or(total).min(total);
+    ensure!(
+        (1..=MAX_FRAMES).contains(&count),
+        "sprite sheet frame count must be 1..={MAX_FRAMES}"
+    );
+
+    let mut frames = Vec::with_capacity(count);
+    let src_data = src.data();
+    for idx in 0..count {
+        let c = (idx as u32) % cols;
+        let r = (idx as u32) / cols;
+        let ox = (c * fw) as usize;
+        let oy = (r * fh) as usize;
+        let mut tile = Pixmap::new(fw, fh).context("allocate cel tile")?;
+        let dst = tile.data_mut();
+        for y in 0..(fh as usize) {
+            let s_off = 4 * ((oy + y) * (sw as usize) + ox);
+            let d_off = 4 * (y * (fw as usize));
+            dst[d_off..d_off + 4 * (fw as usize)]
+                .copy_from_slice(&src_data[s_off..s_off + 4 * (fw as usize)]);
+        }
+        if let Some(([kr, kg, kb], tol)) = chroma_key {
+            let tol_f = f32::from(tol).max(1.0);
+            let soft = tol_f * 0.35;
+            let lo = (tol_f - soft).max(0.0);
+            let hi = tol_f + soft;
+            for px in tile.data_mut().chunks_exact_mut(4) {
+                let a = px[3];
+                if a == 0 {
+                    continue;
+                }
+                let af = f32::from(a);
+                let sr = (f32::from(px[0]) * 255.0 / af).clamp(0.0, 255.0);
+                let sg = (f32::from(px[1]) * 255.0 / af).clamp(0.0, 255.0);
+                let sb = (f32::from(px[2]) * 255.0 / af).clamp(0.0, 255.0);
+                let dr = sr - f32::from(kr);
+                let dg = sg - f32::from(kg);
+                let db = sb - f32::from(kb);
+                let dist = (dr * dr + dg * dg + db * db).sqrt();
+                if dist <= lo {
+                    px.copy_from_slice(&[0, 0, 0, 0]);
+                } else if dist < hi {
+                    let factor = ((dist - lo) / (hi - lo)).clamp(0.0, 1.0);
+                    let new_a = (af * factor).round().clamp(0.0, 255.0) as u8;
+                    let na = f32::from(new_a);
+                    px[0] = ((sr * na + 127.0) / 255.0).round().min(na) as u8;
+                    px[1] = ((sg * na + 127.0) / 255.0).round().min(na) as u8;
+                    px[2] = ((sb * na + 127.0) / 255.0).round().min(na) as u8;
+                    px[3] = new_a;
+                }
+            }
+        }
+        frames.push(tile.encode_png()?);
+    }
+    encode(frames, fps, looping)
+}
