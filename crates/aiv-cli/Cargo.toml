@@ -6,6 +6,13 @@ rust-version.workspace = true
 [[bin]]
 name = "aiv"
 path = "src/main.rs"
+[[bin]]
+name = "aiv-player"
+path = "src/bin/aiv-player.rs"
+required-features = ["player"]
+[features]
+default = ["player"]
+player = ["dep:sdl2", "dep:fontdue", "dep:tinyfiledialogs"]
 [dependencies]
 aiv-export = { path = "../aiv-export" }
 anyhow.workspace = true
@@ -20,9 +27,9 @@ serde_json.workspace = true
 tempfile.workspace = true
 aiv-audio = { path = "../aiv-audio" }
 tiny-skia.workspace = true
-fontdue = "0.9"
-tinyfiledialogs = "3.9"
+fontdue = { version = "0.9", optional = true }
+tinyfiledialogs = { version = "3.9", optional = true }
 [target.'cfg(target_os = "linux")'.dependencies]
-sdl2 = "0.38"
+sdl2 = { version = "0.38", optional = true }
 [target.'cfg(not(target_os = "linux"))'.dependencies]
-sdl2 = {version="0.38",features=["bundled","static-link"]}
+sdl2 = { version = "0.38", optional = true, features = ["bundled", "static-link"] }

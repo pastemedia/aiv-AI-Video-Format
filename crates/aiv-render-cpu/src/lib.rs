@@ -137,15 +137,96 @@ fn over(dst: &mut [u8], src: &[u8], opacity: f32) {
         }
     }
 }
+const MAX_CACHE_BYTES: usize = 128 * 1024 * 1024;
+const MAX_SVG_ENTRIES: usize = 128;
+
+type AssetKey = (String, usize, u64, u64);
+
+fn asset_key(alias: &str, bytes: &[u8]) -> AssetKey {
+    let mut h1 = 0xcbf2_9ce4_8422_2325u64;
+    let mut h2 = 0x8422_2325_cbf2_9ce4u64;
+    for &b in bytes {
+        h1 ^= u64::from(b);
+        h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
+        h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
+        h2 = h2.rotate_left(13);
+    }
+    (alias.to_owned(), bytes.len(), h1, h2)
+}
+
+/// Bounded cross-frame cache for decoded raster images and parsed SVG trees.
+#[derive(Default)]
+pub struct Cache {
+    pngs: std::collections::HashMap<AssetKey, Pixmap>,
+    svgs: std::collections::HashMap<AssetKey, aiv_assets::SvgTree>,
+    png_bytes: usize,
+}
+
+impl Cache {
+    pub fn clear(&mut self) {
+        self.pngs.clear();
+        self.svgs.clear();
+        self.png_bytes = 0;
+    }
+
+    pub fn len(&self) -> usize {
+        self.pngs.len() + self.svgs.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.pngs.is_empty() && self.svgs.is_empty()
+    }
+
+    fn png(&mut self, alias: &str, bytes: &[u8]) -> Result<&Pixmap> {
+        let key = asset_key(alias, bytes);
+        if !self.pngs.contains_key(&key) {
+            aiv_assets::image_size(bytes)?;
+            let img = Pixmap::decode_png(bytes)?;
+            let cost = img.data().len();
+            if self.png_bytes.saturating_add(cost) > MAX_CACHE_BYTES {
+                self.pngs.clear();
+                self.png_bytes = 0;
+            }
+            self.png_bytes = self.png_bytes.saturating_add(cost);
+            self.pngs.insert(key.clone(), img);
+        }
+        Ok(&self.pngs[&key])
+    }
+
+    fn svg(&mut self, alias: &str, bytes: &[u8]) -> Result<&aiv_assets::SvgTree> {
+        let key = asset_key(alias, bytes);
+        if !self.svgs.contains_key(&key) {
+            let tree = aiv_assets::svg(bytes)?;
+            if self.svgs.len() >= MAX_SVG_ENTRIES {
+                self.svgs.clear();
+            }
+            self.svgs.insert(key.clone(), tree);
+        }
+        Ok(&self.svgs[&key])
+    }
+}
+
 /// All frames are evaluated independently. Rasterize only the visible object bounds.
 pub fn render(m: &Movie, assets: &Assets, t: f64, size: [u32; 2]) -> Result<Pixmap> {
-    let mut current = render_at(m, assets, t, size)?;
+    let mut cache = Cache::default();
+    render_cached(m, assets, t, size, &mut cache)
+}
+
+/// Render a frame while reusing decoded PNGs and parsed SVG trees across frames.
+pub fn render_cached(
+    m: &Movie,
+    assets: &Assets,
+    t: f64,
+    size: [u32; 2],
+    cache: &mut Cache,
+) -> Result<Pixmap> {
+    let mut current = render_at(m, assets, t, size, cache)?;
     if let Some(scene) = m.scene_at(t)
         && let Some(tr) = &scene.transition
         && scene.start > 0
         && t < (scene.start + tr.duration) as f64
     {
-        let previous = render_at(m, assets, (scene.start - 1) as f64, size)?;
+        let previous = render_at(m, assets, (scene.start - 1) as f64, size, cache)?;
         let u = ((t - scene.start as f64) / tr.duration as f64).clamp(0., 1.) as f32;
         let width = size[0] as usize;
         if tr.kind == "slide" {
@@ -205,7 +286,13 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, size: [u32; 2]) -> Result<Pixm
     }
     Ok(current)
 }
-fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pixmap> {
+fn render_at(
+    m: &Movie,
+    assets: &Assets,
+    t: f64,
+    [w, h]: [u32; 2],
+    cache: &mut Cache,
+) -> Result<Pixmap> {
     ensure!(t >= 0. && t < m.duration as f64, "time outside movie");
     ensure!(
         w > 0 && h > 0 && w <= 8192 && h <= 8192 && w * h <= 16777216,
@@ -243,8 +330,6 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
         .collect();
     let mut masks = std::collections::BTreeMap::<&str, composite::Matte>::new();
     let mut mask_bytes = 0u64;
-    let mut png_cache = std::collections::HashMap::<&str, Pixmap>::new();
-    let mut svg_cache = std::collections::HashMap::new();
     let mut order: Vec<_> = scene.nodes.iter().zip(poses).collect();
     if !sources.is_empty() {
         order.sort_by_key(|(n, _)| !sources.contains(n.id.as_str()));
@@ -391,11 +476,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             if let Some((alias, bytes)) = image {
                 let transform = local.pre_translate(b.left(), b.top());
                 if aiv_assets::is_png(bytes) {
-                    if !png_cache.contains_key(alias) {
-                        aiv_assets::image_size(bytes)?;
-                        png_cache.insert(alias, Pixmap::decode_png(bytes)?);
-                    }
-                    let img = &png_cache[alias];
+                    let img = cache.png(alias, bytes)?;
                     tile.draw_pixmap(
                         0,
                         0,
@@ -424,15 +505,8 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                         None,
                     );
                 } else {
-                    if !svg_cache.contains_key(alias) {
-                        svg_cache.insert(alias, aiv_assets::svg(bytes)?);
-                    }
-                    aiv_assets::draw_svg_tree(
-                        &svg_cache[alias],
-                        [b.width(), b.height()],
-                        transform,
-                        &mut tile,
-                    );
+                    let tree = cache.svg(alias, bytes)?;
+                    aiv_assets::draw_svg_tree(tree, [b.width(), b.height()], transform, &mut tile);
                 }
             } else {
                 let mut paint = Paint::default();

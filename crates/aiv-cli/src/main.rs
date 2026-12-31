@@ -20,6 +20,8 @@ struct View {
     source: bool,
     #[arg(long)]
     scene: Option<String>,
+    #[arg(long)]
+    provenance: bool,
 }
 #[derive(Subcommand)]
 enum Action {
@@ -63,6 +65,31 @@ enum Action {
         out: PathBuf,
         #[arg(long, default_value = "core2d")]
         profile: String,
+        /// Embed an optional POST poster PNG rendered at the midpoint frame.
+        #[arg(long)]
+        poster: bool,
+        /// Embed an optional PROV provenance JSON object file.
+        #[arg(long)]
+        provenance: Option<PathBuf>,
+        /// Emit machine-readable JSON summary and diagnostics.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Re-compress an existing .aiv container with selectable zstd presets and optional chunks.
+    Optimize {
+        file: PathBuf,
+        #[arg(long, default_value = "balanced")]
+        preset: String,
+        /// Embed or refresh an optional POST poster PNG chunk.
+        #[arg(long)]
+        poster: bool,
+        /// Embed or replace an optional PROV provenance JSON chunk.
+        #[arg(long)]
+        provenance: Option<PathBuf>,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        json: bool,
     },
     /// Rebuild damaged IR or time maps into a new file.
     Repair {
@@ -123,8 +150,11 @@ enum Action {
     },
     Extract {
         file: PathBuf,
-        #[arg(long)]
-        asset: String,
+        #[arg(long, required_unless_present = "poster", conflicts_with = "poster")]
+        asset: Option<String>,
+        /// Extract the optional POST poster PNG chunk.
+        #[arg(long, conflicts_with = "asset")]
+        poster: bool,
         #[arg(long)]
         out: PathBuf,
     },
@@ -141,6 +171,22 @@ fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
     }
 
     Ok(())
+}
+fn render_poster(p: &aiv_compiler::Project) -> Result<Vec<u8>> {
+    let [w, h] = p.movie.size;
+    let factor = (640. / w as f64).min(360. / h as f64).min(1.);
+    let size = [w, h].map(|n| ((n as f64 * factor).round() as u32).max(1));
+    let mid = p.movie.frames() / 2;
+    let png = render(&p.movie, &p.assets, p.movie.tick(mid), size)
+        .and_then(|frame| Ok(frame.encode_png()?))
+        .context("render poster")?;
+    aiv_compiler::validate_optional("POST", &png)?;
+    Ok(png)
+}
+fn load_provenance(path: &std::path::Path) -> Result<Vec<u8>> {
+    let raw = bounded(path, MIB)?;
+    aiv_compiler::validate_optional("PROV", &raw)?;
+    Ok(raw)
 }
 fn dimensions(s: &str) -> Result<[u32; 2]> {
     let (a, b) = s.split_once('x').context("expected WxH")?;
@@ -289,11 +335,94 @@ fn run(action: Action) -> Result<()> {
             project,
             out,
             profile,
+            poster,
+            provenance,
+            json,
         } => {
             ensure!(profile == "core2d", "unsupported profile");
             let p = compile(&project)?;
             render(&p.movie, &p.assets, 0., p.movie.size).context("render frame")?;
-            save(&out, &p.encode()?, true)?;
+            let bytes = if !poster && provenance.is_none() {
+                p.encode()?
+            } else {
+                let mut optional = Vec::new();
+                if poster {
+                    optional.push(("POST", render_poster(&p)?));
+                }
+                if let Some(path) = provenance {
+                    optional.push(("PROV", load_provenance(&path)?));
+                }
+                p.encode_with_options(3, &optional)?
+            };
+            save(&out, &bytes, true)?;
+            if json {
+                println!(
+                    "{}",
+                    json!({
+                        "valid": true,
+                        "frames": p.movie.frames(),
+                        "scenes": p.movie.scenes.len(),
+                        "assets": p.assets.len(),
+                        "bytes": bytes.len(),
+                        "out": out,
+                    })
+                );
+            }
+        }
+        Action::Optimize {
+            file,
+            preset,
+            poster,
+            provenance,
+            out,
+            json,
+        } => {
+            let level = match preset.as_str() {
+                "fast" => 3,
+                "balanced" => 9,
+                "max" => 19,
+                _ => bail!("unsupported preset {preset} (use fast, balanced or max)"),
+            };
+            let input_bytes = fs::metadata(&file)?.len();
+            let checked = aiv_compiler::check(&file, false)?;
+            verify_media(&checked.project)?;
+            let mut optional = aiv_compiler::optional_chunks(&file)?;
+            if poster {
+                optional.retain(|(kind, _)| kind != "POST");
+                optional.push(("POST".into(), render_poster(&checked.project)?));
+            }
+            if let Some(path) = provenance {
+                optional.retain(|(kind, _)| kind != "PROV");
+                optional.push(("PROV".into(), load_provenance(&path)?));
+            }
+            let opt_refs: Vec<(&str, Vec<u8>)> = optional
+                .iter()
+                .map(|(kind, data)| (kind.as_str(), data.clone()))
+                .collect();
+            let bytes = checked.project.encode_with_options(level, &opt_refs)?;
+            save(&out, &bytes, true)?;
+            let output_bytes = bytes.len() as u64;
+            let saved_bytes = input_bytes as i64 - output_bytes as i64;
+            let optional_kinds: Vec<&str> = optional.iter().map(|(k, _)| k.as_str()).collect();
+            if json {
+                println!(
+                    "{}",
+                    json!({
+                        "preset": preset,
+                        "level": level,
+                        "input_bytes": input_bytes,
+                        "output_bytes": output_bytes,
+                        "saved_bytes": saved_bytes,
+                        "optional_chunks": optional_kinds,
+                        "out": out,
+                    })
+                );
+            } else {
+                println!(
+                    "Optimized {} ({preset}) | {input_bytes} -> {output_bytes} bytes (saved {saved_bytes})",
+                    out.display()
+                );
+            }
         }
         Action::Repair { file, out, json } => {
             let checked = aiv_compiler::check(&file, true)?;
@@ -327,10 +456,17 @@ fn run(action: Action) -> Result<()> {
             let frames = p.movie.frames();
             let count = samples.min(frames);
             let mut times = Vec::new();
+            let mut cache = aiv_render_cpu::Cache::default();
             for i in 0..count {
                 let frame = i * (frames - 1) / (count - 1).max(1);
                 let start = Instant::now();
-                let _pixels = render(&p.movie, &p.assets, p.movie.tick(frame), size)?;
+                let _pixels = aiv_render_cpu::render_cached(
+                    &p.movie,
+                    &p.assets,
+                    p.movie.tick(frame),
+                    size,
+                    &mut cache,
+                )?;
                 times.push(start.elapsed().as_secs_f64() * 1000.);
             }
             times.sort_by(f64::total_cmp);
@@ -386,6 +522,12 @@ fn run(action: Action) -> Result<()> {
                     .find(|s| s["id"] == name)
                     .context("scene missing")?;
                 println!("{scene}")
+            } else if view.provenance {
+                let raw = doc
+                    .kind("PROV")
+                    .context("no provenance chunk in container")?;
+                aiv_compiler::validate_optional("PROV", &raw)?;
+                println!("{}", String::from_utf8(raw)?)
             } else {
                 let raw = doc.kind("MANF")?;
                 let _: serde_json::Value = serde_json::from_slice(&raw)?;
@@ -406,11 +548,26 @@ fn run(action: Action) -> Result<()> {
                 save(&out, &p.encode()?, true)?
             }
         }
-        Action::Extract { file, asset, out } => save(
-            &out,
-            open(&file)?.assets.get(&asset).context("unknown asset")?,
-            false,
-        )?,
+        Action::Extract {
+            file,
+            asset,
+            poster,
+            out,
+        } => {
+            if poster {
+                let mut doc = Document::open(file)?;
+                let png = doc.kind("POST").context("no poster chunk in container")?;
+                aiv_compiler::validate_optional("POST", &png)?;
+                save(&out, &png, false)?;
+            } else {
+                let asset = asset.context("expected --asset or --poster")?;
+                save(
+                    &out,
+                    open(&file)?.assets.get(&asset).context("unknown asset")?,
+                    false,
+                )?;
+            }
+        }
         Action::Render {
             file,
             out,
@@ -482,8 +639,10 @@ fn main() {
     let machine = matches!(
         cli.action,
         Action::Story { json: true, .. }
+            | Action::Compile { json: true, .. }
             | Action::Validate { json: true, .. }
             | Action::Repair { json: true, .. }
+            | Action::Optimize { json: true, .. }
             | Action::Benchmark { json: true, .. }
             | Action::Inspect { json: true, .. }
     );
@@ -491,7 +650,14 @@ fn main() {
         let msg = format!("{e:#}");
         let code = exit_code(&e, &msg);
         if machine {
-            println!("{}", json!({"valid":false,"error":msg,"exit_code":code}))
+            let mut payload = json!({"valid":false,"error":msg,"exit_code":code});
+            if let Some(diag) = e
+                .chain()
+                .find_map(|cause| cause.downcast_ref::<aiv_language::Diagnostic>())
+            {
+                payload["diagnostic"] = diag.to_json();
+            }
+            println!("{payload}")
         } else {
             eprintln!("{msg}")
         }

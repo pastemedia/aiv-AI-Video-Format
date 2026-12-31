@@ -2,6 +2,7 @@ use aiv_ir::*;
 use anyhow::{Context, Result, ensure};
 use std::collections::BTreeMap;
 pub type Assets = BTreeMap<String, Vec<u8>>;
+pub type SvgTree = resvg::usvg::Tree;
 fn font(alias: &str) -> Result<&'static [u8]> {
     Ok(match alias {
         "@Latin" => include_bytes!("../fonts/NotoSans-Regular.ttf"),

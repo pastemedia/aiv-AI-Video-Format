@@ -236,17 +236,24 @@ fn padding(f: &mut File, next: u64, len: u64) -> Result<()> {
     ensure!(b == [0; 7], "nonzero padding");
     Ok(())
 }
-fn chunk(out: &mut Vec<u8>, kind: &str, id: u64, data: &[u8]) -> Result<Entry> {
+fn chunk(
+    out: &mut Vec<u8>,
+    kind: &str,
+    id: u64,
+    flags: u16,
+    level: i32,
+    data: &[u8],
+) -> Result<Entry> {
     ensure!(
         kind.len() == 4 && data.len() <= limit(kind),
         "bad type or size"
     );
     let mut b = [0; 64];
     b[..4].copy_from_slice(kind.as_bytes());
-    b[4] = 1;
+    b[4..6].copy_from_slice(&flags.to_le_bytes());
     let compressed;
     let bytes = if !matches!(kind, "MANF" | "INDX") && data.len() > 128 {
-        compressed = zstd::bulk::compress(data, 3)?;
+        compressed = zstd::bulk::compress(data, level)?;
         if compressed.len() < data.len() {
             b[6] = 1;
             &compressed[..]
@@ -267,8 +274,22 @@ fn chunk(out: &mut Vec<u8>, kind: &str, id: u64, data: &[u8]) -> Result<Entry> {
     Ok(e)
 }
 pub fn pack(parts: &[(&str, Vec<u8>)]) -> Result<Vec<u8>> {
+    pack_with_options(parts, &[], 3)
+}
+pub fn pack_with_options(
+    critical: &[(&str, Vec<u8>)],
+    optional: &[(&str, Vec<u8>)],
+    level: i32,
+) -> Result<Vec<u8>> {
+    ensure!((1..=22).contains(&level), "invalid compression level");
+    let count = critical.len().saturating_add(optional.len());
+    let decoded: usize = critical
+        .iter()
+        .chain(optional.iter())
+        .map(|x| x.1.len())
+        .sum();
     ensure!(
-        parts.len() <= 100000 && parts.iter().map(|x| x.1.len()).sum::<usize>() <= 256 * MIB,
+        count <= 100000 && decoded <= 256 * MIB,
         "document budget exceeded"
     );
     let mut out = vec![0; 64];
@@ -277,12 +298,26 @@ pub fn pack(parts: &[(&str, Vec<u8>)]) -> Result<Vec<u8>> {
     out[12] = 64;
     out[32] = 64;
     let mut entries = vec![];
-    for (i, (k, d)) in parts.iter().enumerate() {
-        entries.push(chunk(&mut out, k, 1 + i as u64, d)?);
+    for (i, (k, d)) in critical.iter().enumerate() {
+        entries.push(chunk(&mut out, k, 1 + i as u64, 1, level, d)?);
+    }
+    for (i, (k, d)) in optional.iter().enumerate() {
+        ensure!(
+            !matches!(*k, "MANF" | "SRCE" | "IRJS" | "TMAP" | "ASST" | "INDX"),
+            "reserved chunk type {k}"
+        );
+        entries.push(chunk(
+            &mut out,
+            k,
+            1 + (critical.len() + i) as u64,
+            0,
+            level,
+            d,
+        )?);
     }
     let at = out.len() as u64;
     let index = serde_json::to_vec(&entries)?;
-    chunk(&mut out, "INDX", entries.len() as u64 + 1, &index)?;
+    chunk(&mut out, "INDX", entries.len() as u64 + 1, 1, level, &index)?;
     let size = out.len() as u64 - at;
     let len = at + size + 64;
     let mut footer = [0; 64];
@@ -296,7 +331,11 @@ pub fn pack(parts: &[(&str, Vec<u8>)]) -> Result<Vec<u8>> {
     Ok(out)
 }
 pub fn save(path: &Path, bytes: &[u8], verify: bool) -> Result<()> {
-    let mut temp = tempfile::NamedTempFile::new_in(path.parent().unwrap_or(Path::new(".")))?;
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut temp = tempfile::NamedTempFile::new_in(parent)?;
     temp.write_all(bytes)?;
     temp.as_file().sync_all()?;
     if verify {

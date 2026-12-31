@@ -1,7 +1,6 @@
 //! Shared offline encoder. Publish only after the renderer and FFmpeg succeed.
 pub mod import;
 use aiv_compiler::Project;
-use aiv_render_cpu::render;
 use anyhow::{Context, Result, ensure};
 use std::{
     io::Write,
@@ -85,9 +84,19 @@ pub fn video(
         .context("Install FFmpeg with libx264 on PATH to export MP4")?;
     let result = (|| -> Result<()> {
         let mut pipe = proc.stdin.take().context("encoder stdin")?;
+        let mut cache = aiv_render_cpu::Cache::default();
         for i in 0..p.movie.frames() {
             progress(i)?;
-            pipe.write_all(render(&p.movie, &p.assets, p.movie.tick(i), size)?.data())?;
+            pipe.write_all(
+                aiv_render_cpu::render_cached(
+                    &p.movie,
+                    &p.assets,
+                    p.movie.tick(i),
+                    size,
+                    &mut cache,
+                )?
+                .data(),
+            )?;
         }
         Ok(())
     })();

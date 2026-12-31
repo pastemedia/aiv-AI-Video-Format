@@ -26,11 +26,12 @@ including canonical recompilation and comparison. The --strict flag also decodes
 version-specific. Files are capped at 256 MiB decoded, assets at 128 MiB,
 and each blob at 64 MiB. Larger data needs future segmentation.
 
-JSON output is available for inspect and validate. Exit 0 indicates success.
+JSON output is available for compile, optimize, inspect, repair, benchmark, story and validate. Exit 0 indicates success.
 The CLI groups errors into input (2), validation (3), unsupported features
-(4), I/O (5), encoding (6) and resource limits (7). The current parser
-reports the source line and column 1. The color patch replaces one RGB
-token by scene and object ID. Changing the source invalidates older patches.
+(4), I/O (5), encoding (6) and resource limits (7). The parser reports 1-based
+source lines and columns with typo suggestions and structured JSON diagnostics.
+The color patch replaces one RGB token by scene and object ID. Changing the
+source invalidates older patches.
 
 FFmpeg receives raw RGBA frames over stdin with an exact rational rate.
 MP4 export uses an external encoder. The player reads AIV directly.
@@ -204,3 +205,25 @@ and falling to zero over 8640 samples. The highest simultaneous envelope
 wins. Multiply each receiving clip by one minus its duck value times the
 envelope. A voice cannot duck itself. These functions depend only on the
 local sample index. Seeking requires no prior mixer state.
+
+## Optional chunks, optimization and headless builds
+
+- **Optional `POST` and `PROV` chunks** (`flags = 0`, non-critical): pass
+  `--poster` on `aiv compile` or `aiv optimize` to embed a midpoint poster PNG
+  (scaled to fit within 640×360), and `--provenance FILE` to embed a bounded
+  UTF-8 JSON object (≤ 1 MiB). Inspect provenance with
+  `aiv inspect FILE --provenance` and extract the poster with
+  `aiv extract FILE --poster --out poster.png`. Existing validators ignore
+  unknown optional chunks while checking their SHA-256 digests.
+- **Re-compression presets**: `aiv optimize FILE --preset fast|balanced|max --out OUT`
+  validates the input, preserves optional chunks, and re-packs with zstd levels
+  3, 9, or 19.
+- **Headless CLI build**: the native SDL2 player is gated behind the default-on
+  `player` feature in `aiv-cli`. Build without SDL2 using
+  `cargo build -p aiv-cli --no-default-features --locked`.
+- **Cross-frame renderer cache & fuzzing**: `aiv_render_cpu::Cache` and
+  `render_cached` reuse decoded PNGs and parsed SVG trees across frames with
+  content-fingerprinted invalidation. Standalone `cargo-fuzz` targets live in
+  `fuzz/`, paired with deterministic conformance and seeded mutation tests in
+  `crates/aiv-cli/tests/conformance.rs`.
+

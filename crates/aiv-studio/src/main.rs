@@ -21,6 +21,7 @@ struct Editor {
     recovery: Option<recovery::Recovery>,
     autosave: String,
     job: Option<export::Job>,
+    cache: aiv_render_cpu::Cache,
 }
 fn package(bytes: &[u8]) -> Result<Project> {
     let mut tmp = tempfile::NamedTempFile::new()?;
@@ -57,6 +58,7 @@ impl Editor {
             recovery: None,
             autosave: String::new(),
             job: None,
+            cache: aiv_render_cpu::Cache::default(),
         }
     }
     fn storyboard(
@@ -421,7 +423,7 @@ impl Editor {
                         compile_source(String::from_utf8(content(req, 16 * MIB)?)?, &self.pool)?;
                     &draft
                 } else {
-                    p
+                    &self.project
                 };
                 let index = arg.parse::<u64>()?;
                 ensure!(index < p.movie.frames(), "Frame out of range");
@@ -430,7 +432,13 @@ impl Editor {
                 } else {
                     preview_size(p.movie.size)
                 };
-                let frame = aiv_render_cpu::render(&p.movie, &p.assets, p.movie.tick(index), size)?;
+                let frame = aiv_render_cpu::render_cached(
+                    &p.movie,
+                    &p.assets,
+                    p.movie.tick(index),
+                    size,
+                    &mut self.cache,
+                )?;
                 if op == "png" {
                     return Ok(("image/png", frame.encode_png()?));
                 }
@@ -444,7 +452,13 @@ impl Editor {
                 .min(u128::from(movie.frames().saturating_sub(1)))
                     as u64;
                 let size = preview_size(movie.size);
-                let frame = aiv_render_cpu::render(movie, &story.assets, movie.tick(index), size)?;
+                let frame = aiv_render_cpu::render_cached(
+                    movie,
+                    &story.assets,
+                    movie.tick(index),
+                    size,
+                    &mut self.cache,
+                )?;
                 return Ok((
                     json,
                     serde_json::to_vec(&json!({

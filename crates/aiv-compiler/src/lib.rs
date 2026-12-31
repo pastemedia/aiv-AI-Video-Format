@@ -272,6 +272,44 @@ impl Project {
     pub fn encode(&self) -> Result<Vec<u8>> {
         pack(&self.parts(env!("CARGO_PKG_VERSION"))?)
     }
+    pub fn encode_with_options(&self, level: i32, optional: &[(&str, Vec<u8>)]) -> Result<Vec<u8>> {
+        for (kind, data) in optional {
+            validate_optional(kind, data)?;
+        }
+        aiv_container::pack_with_options(&self.parts(env!("CARGO_PKG_VERSION"))?, optional, level)
+    }
+}
+pub fn validate_optional(kind: &str, data: &[u8]) -> Result<()> {
+    match kind {
+        "POST" => {
+            ensure!(aiv_assets::is_png(data), "POST chunk must be a PNG image");
+            aiv_assets::validate_image(data)?;
+        }
+        "PROV" => {
+            ensure!(data.len() <= MIB, "PROV chunk budget exceeded");
+            let v: Value = serde_json::from_slice(data).context("PROV chunk must be valid JSON")?;
+            ensure!(v.is_object(), "PROV chunk must be a JSON object");
+        }
+        _ => {}
+    }
+    Ok(())
+}
+/// Read all non-critical extension chunks (such as POST or PROV) from a verified container.
+pub fn optional_chunks(path: &Path) -> Result<Vec<(String, Vec<u8>)>> {
+    let mut doc = Document::open(path)?;
+    let ids: Vec<(String, String)> = doc
+        .entries()
+        .iter()
+        .filter(|e| e.flags == 0)
+        .map(|e| (e.kind.clone(), e.id.clone()))
+        .collect();
+    let mut out = Vec::with_capacity(ids.len());
+    for (kind, id) in ids {
+        let data = doc.read(&id)?;
+        validate_optional(&kind, &data)?;
+        out.push((kind, data));
+    }
+    Ok(out)
 }
 /// Alpha accepts the canonical output of this compiler. Rebuild semantic data
 /// from inert source so that stale or forged instructions cannot reach rendering.
@@ -356,7 +394,12 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
         if !(1..=parts.len()).contains(&e.id.parse::<usize>()?) {
             ensure!(e.flags == 0, "unexpected critical chunk");
             ensure!(!recover, "repair would discard extension chunks");
-            doc.read(&e.id.clone())?;
+            let kind = e.kind.clone();
+            let id = e.id.clone();
+            let data = doc.read(&id)?;
+            if matches!(kind.as_str(), "POST" | "PROV") {
+                validate_optional(&kind, &data)?;
+            }
         }
     }
     Ok(CheckedProject {
