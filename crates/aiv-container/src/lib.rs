@@ -91,16 +91,18 @@ fn payload(f: &mut File, e: &Entry) -> Result<Vec<u8>> {
     f.seek(SeekFrom::Start(e.offset.parse::<u64>()? + 64))?;
     let mut data = vec![0; e.encoded_length.parse()?];
     f.read_exact(&mut data)?;
-    let n = e.decoded_length.parse()?;
+    let n: usize = e.decoded_length.parse()?;
     if e.codec == 1 {
         ensure!(
             data.starts_with(&[40, 181, 47, 253])
                 && zstd::zstd_safe::find_frame_compressed_size(&data) == Ok(data.len()),
             "invalid zstd frame"
         );
-        let mut decoder = zstd::bulk::Decompressor::new()?;
-        decoder.set_parameter(zstd::zstd_safe::DParameter::WindowLogMax(26))?;
-        data = decoder.decompress(&data, n)?;
+        let mut decoder = zstd::stream::read::Decoder::new(&data[..])?;
+        decoder.window_log_max(26)?;
+        let mut out = Vec::new();
+        decoder.take(n as u64 + 1).read_to_end(&mut out)?;
+        data = out;
     }
     ensure!(
         data.len() == n && hash(&data) == e.sha256,
@@ -136,6 +138,8 @@ impl Document {
             &t[..8] == b"AIVEND10"
                 && num(&t, 24) == len
                 && at >= 64
+                && at.is_multiple_of(8)
+                && size.is_multiple_of(8)
                 && at.checked_add(size) == Some(len - 64),
             "bad footer"
         );

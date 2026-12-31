@@ -102,12 +102,16 @@ pub fn sources<'a>(
             let bytes = assets.get(&clip.asset).context("missing WAV")?;
             waves.insert(clip.asset.clone(), parse(bytes)?);
         }
+        let offset = clip.offset.unwrap_or(0);
+        let need = clip
+            .end
+            .checked_sub(clip.start)
+            .and_then(|len| len.checked_add(offset));
         ensure!(
             clip.end > clip.start
-                && waves[&clip.asset].frames() > clip.offset.unwrap_or(0)
+                && waves[&clip.asset].frames() > offset
                 && (clip.mix.as_ref().is_some_and(|m| m.looping)
-                    || waves[&clip.asset].frames()
-                        >= clip.end - clip.start + clip.offset.unwrap_or(0)),
+                    || need.is_some_and(|n| waves[&clip.asset].frames() >= n)),
             "clip exceeds WAV duration: {}",
             clip.asset
         );
@@ -157,7 +161,9 @@ pub fn write_wav(
 pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, output: &mut [i16]) {
     let mut scene = movie.scenes.partition_point(|s| s.end <= start);
     for (i, stereo) in output.chunks_exact_mut(2).enumerate() {
-        let tick = start + i as u64;
+        let Some(tick) = start.checked_add(i as u64) else {
+            break;
+        };
         while scene < movie.scenes.len() && movie.scenes[scene].end <= tick {
             scene += 1;
         }
@@ -172,6 +178,9 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
                 if !(clip.start..clip.end).contains(&local) {
                     continue;
                 }
+                let Some(wave) = waves.get(&clip.asset) else {
+                    continue;
+                };
                 let i = local - clip.start;
                 let left = clip.end - local - 1;
                 let mut gain = clip.gain;
@@ -181,7 +190,6 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
                 if left < clip.fade_out {
                     gain *= left as f64 / clip.fade_out as f64
                 }
-                let wave = &waves[&clip.asset];
                 let offset = clip.offset.unwrap_or(0);
                 let mut pos = i;
                 let mut pan = 0.;

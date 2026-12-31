@@ -72,7 +72,7 @@ its visibility while its animations keep their original scene timing.
 Add a scene directly after the first and select it. Choose dissolve, wipe,
 slide, iris, blinds or fade in Transition and set its duration in seconds. The outgoing image
 freezes while the new scene plays. Audio follows its own clips. Use
-audio fades in Source to soften a cut.
+Fade in and Fade out in the Audio dialog (or Source) to soften a cut.
 
 ## Import a video
 

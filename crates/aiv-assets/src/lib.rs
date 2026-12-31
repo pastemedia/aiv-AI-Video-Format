@@ -33,6 +33,13 @@ pub fn image_size(data: &[u8]) -> Result<[u32; 2]> {
     );
     Ok(size)
 }
+pub fn validate_image(data: &[u8]) -> Result<[u32; 2]> {
+    let size = image_size(data)?;
+    if is_png(data) {
+        tiny_skia::Pixmap::decode_png(data).context("invalid PNG")?;
+    }
+    Ok(size)
+}
 pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> Result<Assets> {
     let mut assets = Assets::new();
     let mut total = 0;
@@ -102,6 +109,7 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
         root.has_tag_name(("http://www.w3.org/2000/svg", "svg")),
         "expected SVG root"
     );
+    let mut opacity_groups = 0usize;
     for node in doc.descendants() {
         ensure!(
             !node.is_pi() && (!node.is_text() || node.text().unwrap_or("").trim().is_empty()),
@@ -114,6 +122,18 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
             node.ancestors().count() <= 32,
             "SVG nesting budget exceeded"
         );
+        if node.has_tag_name("g") && node.attribute("opacity").is_some() {
+            opacity_groups += 1;
+            ensure!(
+                opacity_groups <= 32
+                    && node
+                        .ancestors()
+                        .filter(|a| a.has_tag_name("g") && a.attribute("opacity").is_some())
+                        .count()
+                        <= 2,
+                "SVG isolated group budget exceeded"
+            );
+        }
         ensure!(
             node.tag_name().namespace() == root.tag_name().namespace()
                 && (node == root
@@ -177,15 +197,30 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
         ..Options::default()
     };
     let tree = Tree::from_str(source, &opt)?;
-    let size = tree.size();
+    let size = tree.size().to_int_size();
     ensure!(
-        size.width() <= 8192.
-            && size.height() <= 8192.
-            && size.width() * size.height() <= 16777216.,
+        size.width() <= 8192
+            && size.height() <= 8192
+            && u64::from(size.width()) * u64::from(size.height()) <= 16_777_216,
         "SVG dimensions exceed budget"
     );
     ensure!(!tree.root().children().is_empty(), "empty SVG");
     Ok(tree)
+}
+pub fn draw_svg_tree(
+    tree: &resvg::usvg::Tree,
+    size: [f32; 2],
+    transform: tiny_skia::Transform,
+    canvas: &mut tiny_skia::Pixmap,
+) {
+    resvg::render(
+        tree,
+        transform.pre_scale(
+            size[0] / tree.size().width(),
+            size[1] / tree.size().height(),
+        ),
+        &mut canvas.as_mut(),
+    );
 }
 pub fn draw_svg(
     bytes: &[u8],
@@ -194,14 +229,7 @@ pub fn draw_svg(
     canvas: &mut tiny_skia::Pixmap,
 ) -> Result<()> {
     let tree = svg(bytes)?;
-    resvg::render(
-        &tree,
-        transform.pre_scale(
-            size[0] / tree.size().width(),
-            size[1] / tree.size().height(),
-        ),
-        &mut canvas.as_mut(),
-    );
+    draw_svg_tree(&tree, size, transform, canvas);
     Ok(())
 }
 
@@ -218,7 +246,7 @@ pub fn still_image(bytes: Vec<u8>) -> Result<Vec<u8>> {
     let info = decoder.info().context("missing JPEG dimensions")?;
     let (w, h) = (u32::from(info.width), u32::from(info.height));
     ensure!(
-        w <= 8192 && h <= 8192 && w * h <= 16777216,
+        (1..=8192).contains(&w) && (1..=8192).contains(&h) && w * h <= 16_777_216,
         "JPEG dimensions exceed budget"
     );
     let channels = match info.pixel_format {

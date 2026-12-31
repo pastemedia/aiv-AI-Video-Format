@@ -142,18 +142,23 @@ pub fn render(m: &Movie, assets: &Assets, t: f64, size: [u32; 2]) -> Result<Pixm
     let mut current = render_at(m, assets, t, size)?;
     if let Some(scene) = m.scene_at(t)
         && let Some(tr) = &scene.transition
+        && scene.start > 0
         && t < (scene.start + tr.duration) as f64
     {
         let previous = render_at(m, assets, (scene.start - 1) as f64, size)?;
-        let u = ((t - scene.start as f64) / tr.duration as f64) as f32;
+        let u = ((t - scene.start as f64) / tr.duration as f64).clamp(0., 1.) as f32;
         let width = size[0] as usize;
         if tr.kind == "slide" {
-            let margin = ((size[0] as f32 - size[1] as f32 * m.size[0] as f32 / m.size[1] as f32)
+            let margin = (((size[0] as f32 - size[1] as f32 * m.size[0] as f32 / m.size[1] as f32)
                 * 0.5)
                 .max(0.)
-                .round() as usize;
-            let span = width - 2 * margin;
-            let shift = (span as f32 * (1. - u)).round() as usize;
+                .round() as usize)
+                .min(width / 2);
+            let span = width.saturating_sub(2 * margin);
+            if span == 0 {
+                return Ok(current);
+            }
+            let shift = ((span as f32 * (1. - u)).round() as usize).min(span);
             for (row, old) in current
                 .pixels_mut()
                 .chunks_exact_mut(width)
@@ -238,6 +243,8 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
         .collect();
     let mut masks = std::collections::BTreeMap::<&str, composite::Matte>::new();
     let mut mask_bytes = 0u64;
+    let mut png_cache = std::collections::HashMap::<&str, Pixmap>::new();
+    let mut svg_cache = std::collections::HashMap::new();
     let mut order: Vec<_> = scene.nodes.iter().zip(poses).collect();
     if !sources.is_empty() {
         order.sort_by_key(|(n, _)| !sources.contains(n.id.as_str()));
@@ -258,6 +265,12 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
         let source_tick = n.span.as_ref().map_or(local_tick, |s| {
             local_tick - s.start as f64 + s.offset as f64
         });
+        let video_tick = n
+            .span
+            .as_ref()
+            .map_or(local_tick.floor().max(0.) as u64, |s| {
+                (local_tick - s.start as f64).floor().max(0.) as u64 + s.offset
+            });
         let [x, y] = pose.map(n.pivot.unwrap_or_default().map(|v| -v));
         let (x, y) = (dx + x as f32 * scale, dy + y as f32 * scale);
         // A light adds energy to the layers already painted, in linear RGB.
@@ -265,6 +278,9 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             && let Shape::Rect(size) = n.shape
         {
             let [a, b] = size.map(|v| v as f32 * scale * pose.scale as f32 * 0.5);
+            if !(a > 0. && b > 0.) {
+                continue;
+            }
             let (sin, cos) = (pose.angle as f32).to_radians().sin_cos();
             let rx = (a * cos).hypot(b * sin);
             let ry = (b * cos).hypot(a * sin);
@@ -280,7 +296,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                     let (vx, vy) = (i as f32 + 0.5 - x, j as f32 + 0.5 - y);
                     let r2 =
                         ((cos * vx + sin * vy) / a).powi(2) + ((cos * vy - sin * vx) / b).powi(2);
-                    if r2 >= 1. {
+                    if !r2.is_finite() || r2 >= 1. {
                         continue;
                     }
                     let power = (1. - r2).powi(3);
@@ -292,7 +308,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             }
             continue;
         }
-        let mut image = None;
+        let mut image: Option<(&str, &[u8])> = None;
         let path = match &n.shape {
             Shape::Group {} => continue,
             Shape::Circle(radius) => {
@@ -324,7 +340,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             }
             Shape::Image { size, .. } | Shape::Rect(size) => {
                 if let Shape::Image { asset, .. } = &n.shape {
-                    image = Some(assets.get(asset).context("missing image")?);
+                    image = Some((asset.as_str(), assets.get(asset).context("missing image")?));
                 }
                 let [a, b] = size.map(|x| x as f32);
                 silhouette(n.form.as_deref().unwrap_or("rect"), a, b)?
@@ -340,6 +356,7 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
         let opacity = pose.opacity as f32;
         let zoom = scale * pose.scale as f32;
         let (sin, cos) = (pose.angle as f32).to_radians().sin_cos();
+        let mut video_frame: Option<Pixmap> = None;
         // Offset the silhouette before clipping so a caster outside the canvas
         // can still cast a visible shadow. Only allocate a tile for its bounds.
         for shadow in n.shadow.iter().map(Some).chain(std::iter::once(None)) {
@@ -371,14 +388,30 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
             ensure!(work <= 128 * 1024 * 1024, "frame budget exceeded");
             let mut tile = Pixmap::new(wi, hi).context("tile")?;
             let local = world.post_translate(-(l as f32), -(top as f32));
-            if let Some(bytes) = image {
+            if let Some((alias, bytes)) = image {
                 let transform = local.pre_translate(b.left(), b.top());
-                if aiv_assets::is_png(bytes) || aiv_assets::footage::is_video(bytes) {
-                    let img = if aiv_assets::is_png(bytes) {
-                        Pixmap::decode_png(bytes)?
-                    } else {
-                        aiv_assets::footage::frame(bytes, source_tick as u64)?
-                    };
+                if aiv_assets::is_png(bytes) {
+                    if !png_cache.contains_key(alias) {
+                        aiv_assets::image_size(bytes)?;
+                        png_cache.insert(alias, Pixmap::decode_png(bytes)?);
+                    }
+                    let img = &png_cache[alias];
+                    tile.draw_pixmap(
+                        0,
+                        0,
+                        img.as_ref(),
+                        &PixmapPaint::default(),
+                        transform.pre_scale(
+                            b.width() / img.width() as f32,
+                            b.height() / img.height() as f32,
+                        ),
+                        None,
+                    );
+                } else if aiv_assets::footage::is_video(bytes) {
+                    if video_frame.is_none() {
+                        video_frame = Some(aiv_assets::footage::frame(bytes, video_tick)?);
+                    }
+                    let img = video_frame.as_ref().unwrap();
                     tile.draw_pixmap(
                         0,
                         0,
@@ -391,12 +424,22 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                         None,
                     );
                 } else {
-                    aiv_assets::draw_svg(bytes, [b.width(), b.height()], transform, &mut tile)?;
+                    if !svg_cache.contains_key(alias) {
+                        svg_cache.insert(alias, aiv_assets::svg(bytes)?);
+                    }
+                    aiv_assets::draw_svg_tree(
+                        &svg_cache[alias],
+                        [b.width(), b.height()],
+                        transform,
+                        &mut tile,
+                    );
                 }
             } else {
                 let mut paint = Paint::default();
                 let [r, g, blue] = rgb(n.color);
-                if let Some(end) = n.gradient {
+                if let Some(end) = n.gradient
+                    && b.top() != b.bottom()
+                {
                     let [r2, g2, b2] = rgb(end);
                     paint.shader = LinearGradient::new(
                         tiny_skia::Point::from_xy(0., b.top()),
@@ -447,14 +490,6 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                 );
                 break;
             }
-            if let Some(mask) = mask {
-                for (i, px) in tile.data_mut().chunks_exact_mut(4).enumerate() {
-                    let a = u16::from(mask.at(l + i as u32 % wi, top + i as u32 / wi));
-                    for c in px {
-                        *c = ((u16::from(*c) * a + 127) / 255) as u8;
-                    }
-                }
-            }
             if let Some(style) = shadow {
                 let [r, g, b] = rgb(style.color);
                 let mut alpha = tile
@@ -472,6 +507,12 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                         box_pass(&scratch, &mut alpha, hi as usize, radius as usize);
                     }
                 }
+                if let Some(mask) = mask {
+                    for (i, a) in alpha.iter_mut().enumerate() {
+                        let m = u16::from(mask.at(l + i as u32 % wi, top + i as u32 / wi));
+                        *a = ((u16::from(*a) * m + 127) / 255) as u8;
+                    }
+                }
                 let tint = [r, g, b, 255];
                 for (i, row) in alpha.chunks_exact(wi as usize).enumerate() {
                     let offset = 4 * ((top as usize + i) * w as usize + l as usize);
@@ -482,6 +523,14 @@ fn render_at(m: &Movie, assets: &Assets, t: f64, [w, h]: [u32; 2]) -> Result<Pix
                     }
                 }
                 continue;
+            }
+            if let Some(mask) = mask {
+                for (i, px) in tile.data_mut().chunks_exact_mut(4).enumerate() {
+                    let a = u16::from(mask.at(l + i as u32 % wi, top + i as u32 / wi));
+                    for c in px {
+                        *c = ((u16::from(*c) * a + 127) / 255) as u8;
+                    }
+                }
             }
             for (i, row) in tile.data().chunks_exact(wi as usize * 4).enumerate() {
                 let offset = 4 * ((top as usize + i) * w as usize + l as usize);

@@ -14,4 +14,4 @@ Current priority is the [stable desktop release](docs/desktop.md).
   independent interoperability testing and public format review.
 
 See RFC 0001 for intended profiles and acceptance criteria. The complete
-product roadmap extends beyond this alpha.
+product roadmap extends beyond this release candidate.

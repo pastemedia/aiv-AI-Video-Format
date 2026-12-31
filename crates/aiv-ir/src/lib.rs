@@ -145,10 +145,10 @@ impl Track {
             return self.initial;
         }
         let k = &self.keys[i - 1];
-        if t >= k.end as f64 {
+        if t >= k.end as f64 || k.end <= k.start {
             return k.to;
         }
-        let u = (t - k.start as f64) / (k.end - k.start) as f64;
+        let u = ((t - k.start as f64) / (k.end - k.start) as f64).clamp(0., 1.);
         k.from + (k.to - k.from) * if k.smooth { u * u * (3. - 2. * u) } else { u }
     }
 }
@@ -182,11 +182,11 @@ impl Node {
             if t < m.start as f64 {
                 break;
             }
-            if t >= m.end as f64 {
+            if t >= m.end as f64 || m.end <= m.start {
                 p = m.to;
                 continue;
             }
-            let u = (t - m.start as f64) / (m.end - m.start) as f64;
+            let u = ((t - m.start as f64) / (m.end - m.start) as f64).clamp(0., 1.);
             let u = if m.smooth { u * u * (3. - 2. * u) } else { u };
             return std::array::from_fn(|i| m.from[i] + (m.to[i] - m.from[i]) * u);
         }
@@ -201,10 +201,26 @@ impl Movie {
             .filter(|s| s.start as f64 <= t)
     }
     pub fn frames(&self) -> u64 {
-        (self.duration * self.fps[0] as u64).div_ceil(48000 * self.fps[1] as u64)
+        if self.fps[1] == 0 {
+            return 0;
+        }
+        (u128::from(self.duration) * u128::from(self.fps[0]))
+            .div_ceil(48000 * u128::from(self.fps[1])) as u64
     }
     pub fn tick(&self, frame: u64) -> f64 {
-        (frame * 48000 * self.fps[1] as u64) as f64 / self.fps[0] as f64
+        let den = u128::from(self.fps[0]);
+        if den == 0 {
+            return 0.;
+        }
+        let num = u128::from(frame) * 48000 * u128::from(self.fps[1]);
+        let q = num / den;
+        let r = num % den;
+        let t = q as f64 + (r as f64 / den as f64);
+        if q < u128::from(self.duration) && t >= self.duration as f64 {
+            (self.duration as f64).next_down()
+        } else {
+            t
+        }
     }
 }
 

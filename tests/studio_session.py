@@ -22,25 +22,36 @@ try:
     assert address.hostname == "127.0.0.1"
     origin = f"http://{address.netloc}"
 
-    def send(path, data=b"", sender=origin):
-        request = Request(base + path, data, headers={"Origin": sender})
+    def send(path, data=b"", sender=origin, host=None):
+        headers = {}
+        if sender is not None:
+            headers["Origin"] = sender
+        if host is not None:
+            headers["Host"] = host
+        request = Request(base + path, data, headers=headers)
         with client.open(request, timeout=15) as response:
+            assert response.headers.get("X-Content-Type-Options") == "nosniff"
             return response.read()
 
-    for path, data, sender, status in [
-        ("state", b"", "https://example.com", 403),
-        ("edit/0", b"Invalid draft", origin, 400),
-        ("save/9", b"", origin, 400),
+    corrupt_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+    for path, data, sender, host, status in [
+        ("state", b"", "https://example.com", None, 403),
+        ("state", b"", None, None, 403),
+        ("state", b"", origin, "evil.example", 403),
+        ("edit/0", b"Invalid draft", origin, None, 400),
+        ("asset/0/badpng", corrupt_png, origin, None, 400),
+        ("save/9", b"", origin, None, 400),
     ]:
         try:
-            send(path, data, sender)
+            send(path, data, sender, host)
         except HTTPError as error:
-            assert error.code == status
+            assert error.code == status, (path, error.code, status)
         else:
             raise AssertionError(path)
 
     initial = json.loads(send("state"))
     assert initial["revision"] == 0
+    assert "badpng" not in initial["assets"]
     assert not initial["recover"]
     text = initial["source"].replace('"Orbit"', '"Eclipse"').encode()
     assert text != initial["source"].encode()
@@ -63,6 +74,9 @@ try:
     blank = json.loads(send("new/2"))
     recovered = json.loads(send("recover/" + str(blank["revision"])))
     assert recovered["source"].encode() == text
+    clip_rev = recovered["revision"]
+    uploaded = json.loads(send(f"asset/{clip_rev}/rideclip", (root / "examples/ride.aivmj").read_bytes()))
+    assert uploaded["info"]["duration"] > 0 and uploaded["info"]["size"]
 finally:
     process.terminate()
     process.wait(timeout=10)

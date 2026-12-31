@@ -308,6 +308,10 @@ pub(super) fn prepare(
         let (previous, current) = story.scenes.split_at_mut(si);
         let scene = &mut current[0];
         world::carry(scene, previous.last()).with_context(|| format!("scenes[{si}].carry"))?;
+        ensure!(
+            scene.reactions.len() <= 64,
+            "maximum 64 reactions per scene"
+        );
         let mut seen = std::collections::BTreeSet::new();
         for cue in &scene.reactions {
             let at = ms(cue.at)?;

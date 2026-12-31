@@ -42,7 +42,9 @@ function icon(k) {
   s.setAttribute("stroke-width", k === "pause" ? "4" : "1.7");
   s.setAttribute("stroke-linejoin", "round");
   s.setAttribute("stroke-linecap", "round");
-  s.innerHTML = '<path d="' + paths[k] + '"/>';
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", paths[k]);
+  s.append(path);
   return s;
 }
 document.querySelectorAll("[data-i]").forEach((b) => {
@@ -296,6 +298,10 @@ async function play() {
       }
       audio.currentTime = tick() / 48000;
       await audio.play();
+      if (key !== playKey) {
+        audio.pause();
+        return;
+      }
     } catch (e) {
       if (key === playKey) {
         pause();
@@ -680,7 +686,7 @@ function overlays() {
         status(
           resize
             ? "Scale " + fmt(factor)
-            : "Center " + fmt(x + dx) + ", " + fmt(y + dy),
+            : "Center " + fmt(n.center[0] + dx) + ", " + fmt(n.center[1] + dy),
         );
       };
       hit.onpointerup = () => {
@@ -1743,6 +1749,7 @@ async function openDoc(op, body = "") {
   flags();
   try {
     const next = await (await api(op + "/" + doc.revision, body)).json();
+    window.resetStoryDraft?.();
     load(next, true);
     if (op === "new" || op === "recover") {
       saved = "";
@@ -1766,6 +1773,7 @@ $("new").onclick = () => openDoc("new");
 document.ondragover = (e) => e.preventDefault();
 document.ondrop = (e) => {
   e.preventDefault();
+  if ($("sheet").open) return;
   const f = e.dataTransfer.files[0];
   if (f) openDoc("open", f);
 };
@@ -1794,6 +1802,12 @@ $("asset").onchange = async (e) => {
     ).json();
     doc.revision = data.revision;
     doc.assets.push(alias);
+    if (data.info.duration) doc.durations[alias] = data.info.duration;
+    if (data.info.ticks) doc.durations[alias] = data.info.ticks;
+    if (data.info.audio) {
+      doc.assets.push(alias + "_audio");
+      doc.durations[alias + "_audio"] = data.info.audio;
+    }
     busy = false;
     panels();
     placeAsset(alias, data.info);

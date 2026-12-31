@@ -178,6 +178,7 @@ fn run(action: Action) -> Result<()> {
                 std::io::stdin()
                     .take((MIB + 1) as u64)
                     .read_to_end(&mut buf)?;
+                ensure!(buf.len() <= MIB, "file budget exceeded");
                 buf
             } else {
                 bounded(&path, MIB)?
@@ -259,7 +260,7 @@ fn run(action: Action) -> Result<()> {
                 aiv_audio::parse(&bytes)?;
                 "wav"
             } else {
-                aiv_assets::image_size(&bytes)?;
+                aiv_assets::validate_image(&bytes)?;
                 if aiv_assets::footage::is_video(&bytes) {
                     "aivmj"
                 } else if aiv_assets::is_png(&bytes) {
@@ -268,12 +269,13 @@ fn run(action: Action) -> Result<()> {
                     "svg"
                 }
             };
-            let dir = project.join("assets");
+            let root = project.canonicalize()?;
+            let dir = root.join("assets");
+            if let Ok(meta) = fs::symlink_metadata(&dir) {
+                ensure!(!meta.file_type().is_symlink(), "external directory");
+            }
             fs::create_dir_all(&dir)?;
-            ensure!(
-                dir.canonicalize()?.starts_with(project.canonicalize()?),
-                "external directory"
-            );
+            ensure!(dir.canonicalize()?.starts_with(&root), "external directory");
 
             ensure!(
                 ["png", "svg", "wav", "aivmj"]
@@ -290,7 +292,7 @@ fn run(action: Action) -> Result<()> {
         } => {
             ensure!(profile == "core2d", "unsupported profile");
             let p = compile(&project)?;
-            render(&p.movie, &p.assets, 0., p.movie.size)?;
+            render(&p.movie, &p.assets, 0., p.movie.size).context("render frame")?;
             save(&out, &p.encode()?, true)?;
         }
         Action::Repair { file, out, json } => {
@@ -385,7 +387,9 @@ fn run(action: Action) -> Result<()> {
                     .context("scene missing")?;
                 println!("{scene}")
             } else {
-                println!("{}", String::from_utf8(doc.kind("MANF")?)?)
+                let raw = doc.kind("MANF")?;
+                let _: serde_json::Value = serde_json::from_slice(&raw)?;
+                println!("{}", String::from_utf8(raw)?)
             }
         }
         Action::Edit {
@@ -425,14 +429,19 @@ fn run(action: Action) -> Result<()> {
                     let t = aiv_language::ticks(at.as_deref().unwrap_or("0s"))?;
                     save(
                         &out,
-                        &render(&p.movie, &p.assets, t as f64, size)?.encode_png()?,
+                        &render(&p.movie, &p.assets, t as f64, size)
+                            .and_then(|f| Ok(f.encode_png()?))
+                            .context("render PNG")?,
                         false,
                     )?
                 }
                 Some("wav") if at.is_none() => {
-                    let mut wav =
-                        tempfile::NamedTempFile::new_in(out.parent().context("output directory")?)?;
-                    aiv_audio::write_wav(&p.movie, &p.assets, &mut wav)?;
+                    let parent = out
+                        .parent()
+                        .filter(|p| !p.as_os_str().is_empty())
+                        .unwrap_or(std::path::Path::new("."));
+                    let mut wav = tempfile::NamedTempFile::new_in(parent)?;
+                    aiv_audio::write_wav(&p.movie, &p.assets, &mut wav).context("render WAV")?;
                     wav.as_file().sync_all()?;
                     wav.persist_noclobber(out)?;
                 }
@@ -446,6 +455,28 @@ fn run(action: Action) -> Result<()> {
     }
     Ok(())
 }
+fn exit_code(e: &anyhow::Error, msg: &str) -> i32 {
+    if e.chain().any(|cause| cause.is::<std::io::Error>()) && !msg.starts_with("render") {
+        return 5;
+    }
+    if msg.contains("budget exceeded")
+        || msg.contains("exceed budget")
+        || msg.contains("exceeds 64 MiB")
+        || msg.contains("exceeds 128 MiB")
+    {
+        7
+    } else if msg.contains("unsupported") {
+        4
+    } else if msg.starts_with("render") {
+        6
+    } else if msg.contains("AIV-E021") {
+        3
+    } else if msg.contains("AIV-E001") {
+        2
+    } else {
+        3
+    }
+}
 fn main() {
     let cli = Cli::parse();
     let machine = matches!(
@@ -458,19 +489,7 @@ fn main() {
     );
     if let Err(e) = run(cli.action) {
         let msg = format!("{e:#}");
-        let code = if msg.contains("budget exceeded") {
-            7
-        } else if msg.contains("unsupported") {
-            4
-        } else if msg.starts_with("render") {
-            6
-        } else if e.is::<std::io::Error>() {
-            5
-        } else if msg.contains("AIV-E001") {
-            2
-        } else {
-            3
-        };
+        let code = exit_code(&e, &msg);
         if machine {
             println!("{}", json!({"valid":false,"error":msg,"exit_code":code}))
         } else {

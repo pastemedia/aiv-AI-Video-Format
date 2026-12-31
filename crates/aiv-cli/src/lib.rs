@@ -45,7 +45,7 @@ impl Transport {
         self.playing = !self.playing;
     }
     fn scrub(&mut self, x: i32, duration: u64) {
-        self.tick = ((x - 24).clamp(0, 912) as u64 * duration / 912).min(duration - 1);
+        self.tick = (x.saturating_sub(24).clamp(0, 912) as u64 * duration / 912).min(duration - 1);
     }
 }
 struct Clock {
@@ -221,11 +221,15 @@ pub fn play(mut path: Option<PathBuf>, exit_at_end: bool) -> Result<()> {
             None => None,
         };
         let m = project.as_ref().map(|p| &p.movie);
-        canvas.window_mut().set_title(&format!(
-            "Omega AIV  |  {}",
-            m.map_or("Open a file", |v| v.title.as_str())
-                .replace('\0', "")
-        ))?;
+        let safe_title: String = m
+            .map_or("Open a file", |v| v.title.as_str())
+            .chars()
+            .filter(|c| !c.is_control())
+            .take(120)
+            .collect();
+        canvas
+            .window_mut()
+            .set_title(&format!("Omega AIV  |  {safe_title}"))?;
         let waves = if let Some(p) = &project {
             aiv_audio::sources(&p.movie, &p.assets)?
         } else {
@@ -234,19 +238,22 @@ pub fn play(mut path: Option<PathBuf>, exit_at_end: bool) -> Result<()> {
         let device = if waves.is_empty() {
             None
         } else {
-            let audio = sdl.audio().map_err(err)?;
-            Some(
-                audio
-                    .open_queue::<i16, _>(
-                        None,
-                        &AudioSpecDesired {
-                            freq: Some(48000),
-                            channels: Some(2),
-                            samples: Some(512),
-                        },
-                    )
-                    .map_err(err)?,
-            )
+            match sdl.audio().and_then(|audio| {
+                audio.open_queue::<i16, _>(
+                    None,
+                    &AudioSpecDesired {
+                        freq: Some(48000),
+                        channels: Some(2),
+                        samples: Some(512),
+                    },
+                )
+            }) {
+                Ok(queue) => Some(queue),
+                Err(e) => {
+                    eprintln!("Audio device unavailable, continuing silently: {e}");
+                    None
+                }
+            }
         };
         let mut clock = Clock {
             device,

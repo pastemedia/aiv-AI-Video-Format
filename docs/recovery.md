@@ -15,8 +15,8 @@ by 48,000 to get seconds. The result also reports scenes, frames and assets.
 A failed check returns a nonzero exit status. Inspect the JSON error before
 trying recovery. Strict mode additionally decodes every embedded video frame.
 
-RC18 recognizes the five alpha compiler versions from 0.1 through 0.5
-and RC1 through RC18. It checks that features were available to that writer.
+RC55 recognizes the five alpha compiler versions from 0.1 through 0.5
+and RC1 through RC55. It checks that features were available to that writer.
 Newer compiler versions and unknown required features need a compatible reader.
 Changing a version string invalidates the project. Payload hashes detect
 damage but do not authenticate the publisher.
@@ -30,7 +30,7 @@ damage but do not authenticate the publisher.
 
 The compiler reconstructs the instructions (`IRJS`) and scene time map
 (`TMAP`) from embedded source. If either payload is damaged or stale, the
-command reports the rebuilt chunks and writes a new RC18 file. It verifies
+command reports the rebuilt chunks and writes a new RC55 file. It verifies
 embedded assets, including fonts, and decodes footage before saving.
 The original source bytes stay intact. Existing files are never overwritten.
 

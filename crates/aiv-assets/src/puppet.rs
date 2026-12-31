@@ -28,6 +28,7 @@ pub fn split_svg(source: &str) -> Result<([f64; 2], Vec<Group>)> {
         .rfind("</")
         .context("missing closing svg")?..root.range().end];
     let mut groups = vec![];
+    let mut seen = std::collections::BTreeSet::new();
     let mut bytes = 0;
     for n in nodes {
         ensure!(
@@ -35,6 +36,7 @@ pub fn split_svg(source: &str) -> Result<([f64; 2], Vec<Group>)> {
             "use up to 32 named top-level g elements"
         );
         let id = n.attribute("id").context("rig group needs id")?.to_owned();
+        ensure!(seen.insert(id.clone()), "duplicate rig group {id}");
         let part = &source[n.range()];
         bytes += prefix.len() + part.len() + suffix.len();
         ensure!(bytes <= 4 * 1024 * 1024, "split SVG budget exceeded");
@@ -54,6 +56,7 @@ pub fn split_svg(source: &str) -> Result<([f64; 2], Vec<Group>)> {
 /// at the top and side edges. The tent profile keeps every row monotone.
 pub fn bend_frames(data: &[u8], bend: f64, budget: &mut u32) -> Result<([u32; 2], Vec<Vec<u8>>)> {
     ensure!(bend > 0. && bend <= 0.3, "bend must be in (0, 0.3]");
+    ensure!(!footage::is_video(data), "expected a still image");
     let [w, h] = image_size(data)?;
     let cost = w * h * 8;
     ensure!(

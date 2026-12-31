@@ -157,6 +157,7 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
         "Gradient cannot be used on images or groups"
     );
     let shadow = if let Some(s) = p.remove("shadow") {
+        let s = compact_commas(s);
         let args: Vec<_> = s.split_whitespace().collect();
         ensure!(
             args.len() == 4 && k != "group",
@@ -288,8 +289,18 @@ fn object(line: usize, name: &str, k: &str, mut p: Fields) -> Result<Node> {
 fn kw(a: &str, b: &str) -> bool {
     a.eq_ignore_ascii_case(b)
 }
+fn compact_commas(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for part in s.split(',') {
+        if !out.is_empty() {
+            out.push(',');
+        }
+        out.push_str(part.trim_matches([' ', '\t']));
+    }
+    out
+}
 fn motion(s: &str) -> Result<(String, Motion)> {
-    let s = s.replace(" ,", ",").replace(", ", ",");
+    let s = compact_commas(s);
     let v: Vec<_> = s.split_whitespace().collect();
     ensure!(
         v.len() == 12
@@ -326,13 +337,18 @@ pub fn parse(src: &str) -> Result<Movie> {
     let result = (|| -> Result<Movie> {
         let (i, first) = lines.next().context("empty source")?;
         line = i;
-        ensure!(kw(first, "AIV 1.0"), "expected AIV 1.0");
+        let header_tokens: Vec<_> = first.split_whitespace().collect();
+        ensure!(
+            header_tokens.len() == 2 && kw(header_tokens[0], "AIV") && header_tokens[1] == "1.0",
+            "expected AIV 1.0"
+        );
         let mut h = Fields::new();
         while let Some((i, s)) = lines.next_if(|(_, s)| s.contains(':')) {
             line = i;
             add(&mut h, s)?;
         }
-        let title = serde_json::from_str(get(&mut h, "title")?)?;
+        let title: String = serde_json::from_str(get(&mut h, "title")?)?;
+        ensure!(title.len() <= 4096, "title budget exceeded");
         let (w, hgt) = get(&mut h, "size")?
             .split_once(['x', 'X'])
             .context("expected WxH")?;
@@ -486,7 +502,11 @@ pub fn parse(src: &str) -> Result<Movie> {
                             sc.background = color(val)?;
                             bg = true
                         }
-                        "describe" => sc.notes.push(serde_json::from_str(val)?),
+                        "describe" => {
+                            let note: String = serde_json::from_str(val)?;
+                            ensure!(note.len() <= 65536, "describe budget exceeded");
+                            sc.notes.push(note);
+                        }
                         _ => bail!("unexpected {k}"),
                     }
                 }

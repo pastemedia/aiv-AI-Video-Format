@@ -500,7 +500,9 @@ impl Plan {
                         voice: voice.clone(),
                         phonemes: None,
                         at: Some(start as f64 / 1000.),
-                        duration: voice.is_none().then_some((time(15) - start) as f64 / 1000.),
+                        duration: voice
+                            .is_none()
+                            .then_some((time(15) - start).clamp(40, 12000) as f64 / 1000.),
                     });
                     (Talk, Some((index, pose)))
                 }

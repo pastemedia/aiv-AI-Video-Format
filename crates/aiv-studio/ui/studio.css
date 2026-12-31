@@ -739,6 +739,8 @@ dialog:has(.storyLayout) {
 .storyLayout .row {
   flex-wrap: wrap;
   gap: 3px;
+  max-height: 150px;
+  overflow-y: auto;
 }
 .storyLayout .row button {
   padding: 4px 6px;

@@ -2130,7 +2130,7 @@
         "passTo": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "heldBy": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "exchange": { "enum": ["put", "take", "eat", "drink", "unlock"] },
-        "crossfadeAt":{"type":"number","minimum":0},
+        "crossfadeAt":{"type":"number","minimum":0,"maximum":86400},
         "crossfadeFrom": {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
         "changeFrom": {"enum":["book","openbook","box","openbox","lockeddoor"]},
         "openDoor": { "type": "boolean" },
@@ -3384,6 +3384,27 @@
                   "follow": false,
                   "offset": false,
                   "frame": false,
+                  "padding": false,
+                  "shots": false
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "shots"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "auto": false,
+                  "center": false,
+                  "zoom": false,
+                  "rotation": false,
+                  "keys": false,
+                  "follow": false,
+                  "offset": false,
+                  "frame": false,
                   "padding": false
                 }
               }
@@ -3692,8 +3713,8 @@
           "minimum": 0,
           "maximum": 5000
         },
-        "lightsAt":{"type":"number","exclusiveMinimum":0},
-        "weatherAt":{"type":"number","exclusiveMinimum":0},
+        "lightsAt":{"type":"number","exclusiveMinimum":0,"maximum":86400},
+        "weatherAt":{"type":"number","exclusiveMinimum":0,"maximum":86400},
         "weatherFrom":{"enum":["clear","rain","snow"]},
         "blocking":{"type":"array","maxItems":12,"items":{
           "type":"object","additionalProperties":false,"required":["kind","at","duration","value"],
@@ -3713,7 +3734,7 @@
         }},
         "actingGroup":{
           "type":"array","minItems":3,"maxItems":4,"uniqueItems":true,
-          "items":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$","not":{"const":"everyone"}}
+          "items":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$","not":{"pattern":"^[Ee][Vv][Ee][Rr][Yy][Oo][Nn][Ee]$"}}
         },
         "fitDialogue":{"type":"boolean"},
         "performances":{"type":"array","maxItems":16,"items":{
@@ -3729,9 +3750,9 @@
             "at":{"type":"number","minimum":0,"maximum":86400}
           }
         }},
-        "reactions":{"type":"array","items":{
+        "reactions":{"type":"array","maxItems":64,"items":{
           "type":"object","additionalProperties":false,"required":["actor","at","name"],
-          "properties":{"actor":{"type":"string"},"at":{"type":"number","minimum":0},"name":{"enum":["neutral","happy","blink","surprised","sad","talk","angry","wink","laugh","curious","sleepy"]}}
+          "properties":{"actor":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},"at":{"type":"number","minimum":0,"maximum":86400},"name":{"enum":["neutral","happy","blink","surprised","sad","talk","angry","wink","laugh","curious","sleepy"]}}
         }},
         "lightsOff": { "type": "boolean" },
         "customFurniture": { "type": "boolean" },
@@ -4225,6 +4246,19 @@
         ],
         "values": [
           "template"
+        ],
+        "blocking": [
+          "performances"
+        ],
+        "actingGroup": [
+          "performances"
+        ],
+        "fitDialogue": [
+          "performances"
+        ],
+        "weatherAt": [
+          "weatherFrom",
+          "weather"
         ]
       },
       "anyOf": [

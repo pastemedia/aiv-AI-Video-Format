@@ -257,12 +257,9 @@ function audioSheet(index) {
   role.value = clip.mix?.voice ? "on" : "off";
   loop.value = clip.mix?.loop ? "on" : "off";
   message(
-    "Pan −1 left to 1 right. Duck 0–1 lowers this track during voice clips.",
-  );
-  message(
     "Source length " +
       fmt(doc.durations[clip.asset] / 48000) +
-      " s · Gain 0 mutes the clip, 1 is original volume.",
+      " s · Gain 0–4 (0 mutes, 1 original) · Pan −1 left to 1 right · Duck 0–1 lowers this track during voice clips.",
   );
   action("Remove", () => {
     const b = a.slice();
@@ -566,6 +563,11 @@ $("patchFile").onchange = (e) => {
 const attachments = new Map();
 let storyDraft = "",
   storyBrief = "";
+window.resetStoryDraft = () => {
+  attachments.clear();
+  storyDraft = "";
+  storyBrief = "";
+};
 $("story").onclick = async () => {
   if (guard()) return;
   dialog("AI storyboard");
@@ -708,24 +710,9 @@ $("story").onclick = async () => {
     file.value = "";
   };
   button(row, "Open JSON", () => file.click(), "folder");
-  button(row, "Try example", async () => {
-    const r = await fetch("story.json");
-    if (!r.ok) return message("Example unavailable", true);
-    reply.value = await r.text();
-    reply.oninput();
-  });
-  button(row, "SVG demo", async () => {
-    const response = await fetch("flight.json");
-    if (!response.ok) return message("Example unavailable", true);
-    reply.value = await response.text();
-    reply.oninput();
-  });
-  button(row, "Character demo", async () => {
-    const response = await fetch("hello.json");
-    if (!response.ok) return message("Example unavailable", true);
-    reply.value = await response.text();
-    reply.oninput();
-  });
+  button(row, "Try example", () => loadStoryDemo("story", []));
+  button(row, "SVG demo", () => loadStoryDemo("flight", []));
+  button(row, "Character demo", () => loadStoryDemo("hello", []));
   async function loadStoryDemo(name, voices, videos = []) {
     const assets = [
       ...voices.map((id) => [id, ".wav", "audio/wav"]),
@@ -837,9 +824,11 @@ $("story").onclick = async () => {
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();
-    const raw = r.startsWith("```")
-      ? r.slice(r.indexOf("\n") + 1, -3).trim()
-      : r;
+    const nl = r.indexOf("\n");
+    const raw =
+      r.startsWith("```") && r.endsWith("```") && nl !== -1
+        ? r.slice(nl + 1, -3).trim()
+        : r;
     a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
     a.download = "story.json";
     a.click();
@@ -863,6 +852,7 @@ $("story").onclick = async () => {
     const active = () =>
       token === generation && layout.isConnected && sheet.open;
     message("Checking storyboard…");
+    check.disabled = true;
     apply.disabled = true;
     try {
       const files = Object.create(null);
@@ -889,11 +879,7 @@ $("story").onclick = async () => {
       [image.width, image.height] = data.preview;
       image
         .getContext("2d")
-        .putImageData(
-          new ImageData(new Uint8ClampedArray(bytes), ...data.preview),
-          0,
-          0,
-        );
+        .putImageData(new ImageData(bytes, ...data.preview), 0, 0);
       if (data.plan?.corrections.length) {
         const fixes = el("details", preview);
         el(
@@ -930,6 +916,8 @@ $("story").onclick = async () => {
       diagnostic = e.message;
       repair.hidden = false;
       message(diagnostic, true);
+    } finally {
+      if (active()) check.disabled = false;
     }
   });
   const apply = action(

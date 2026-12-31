@@ -634,11 +634,15 @@ pub(super) fn compose(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
             "frame needs distinct world-space subjects"
         );
         let mut extent = world::extent(l);
-        let scale = l
-            .keys
-            .iter()
-            .filter_map(|k| k.scale)
-            .fold(l.scale.unwrap_or(1.), f64::max);
+        let init_scale = l.scale.unwrap_or(1.);
+        scalar(2, init_scale)?;
+        let mut scale = init_scale;
+        for k in &l.keys {
+            if let Some(s) = k.scale {
+                scalar(2, s)?;
+                scale = scale.max(s);
+            }
+        }
         if l.rotation.unwrap_or(0.) != 0. || l.keys.iter().any(|k| k.rotation.is_some()) {
             extent = [extent[0].hypot(extent[1]); 2];
         }
@@ -661,7 +665,9 @@ pub(super) fn compose(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
                 hi[j] = hi[j].max(p[j] + r[j]);
             }
         }
-        let zoom = ((1. - 2. * pad) * (w / (hi[0] - lo[0])).min(h / (hi[1] - lo[1]))).min(3.);
+        let span_x = (hi[0] - lo[0]).max(1.);
+        let span_y = (hi[1] - lo[1]).max(1.);
+        let zoom = ((1. - 2. * pad) * (w / span_x).min(h / span_y)).clamp(0.001, 3.);
         let center = Some(std::array::from_fn(|j| (lo[j] + hi[j]) / 2.));
         if step == 0 {
             camera.center = center;

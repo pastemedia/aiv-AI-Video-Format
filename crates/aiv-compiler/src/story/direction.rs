@@ -510,7 +510,7 @@ fn yaw(head: Head) -> f64 {
     }
 }
 pub(super) fn direct(l: &Layer, parts: &mut Vec<Layer>, duration: u64) -> Result<()> {
-    ensure!(l.beats.len() <= 64, "maximum 64 beats");
+    ensure!(l.beats.len() <= 96, "maximum 96 beats");
     let mut poses = vec![];
     let mut heads = vec![];
     let mut prev = 0;

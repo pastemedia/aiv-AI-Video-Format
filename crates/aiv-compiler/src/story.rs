@@ -628,6 +628,10 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
             "voices requires Cast or paired dialogue directions"
         );
         ensure!(story.objects.is_none(), "objects require Scene directions");
+        ensure!(
+            story.devices.is_empty() || story.screenplay.is_none(),
+            "devices require Scene directions"
+        );
         ensure!(story.recipes.is_none(), "recipes require directions");
         Ok((story, None))
     }
@@ -798,6 +802,12 @@ fn source(
     let mut body = String::new();
     let mut clock = 0;
     locomotion::ensemble::sequence::time_voices(story, voices, load)?;
+    for (index, s) in story.scenes.iter().enumerate() {
+        ensure!(
+            ms(s.duration).with_context(|| format!("scenes[{index}].duration"))? > 0,
+            "scenes[{index}] duration must be positive"
+        );
+    }
     templates::expand(story)?;
     locomotion::ensemble::prepare(story, size)?;
     choreography::prepare(story, size)?;

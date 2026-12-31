@@ -142,15 +142,7 @@ Choose **AI story → Seating demo**. Use `They sit.` for automatic chairs,
 then `They stand.` before a handoff. With `Cast Ari, Bea, Max`, the line
 `Ari gives Max a star.` sends the star through Bea's hands.
 
-## Walking conversations
-
-[Watch Promenade](examples/output/promenade.mp4) · [Open the AIV](examples/output/promenade.aiv) ·
-[Edit the recipes](examples/promenade.json) · [Movement guide](docs/ai.md#walking-conversations)
-
-Add `Walk right for 4s` and `Camera group` to an acting scene to track
-the cast as they speak. Try **AI story → Walk demo** in Studio.
-
-## Group conversations
+## Cast group conversations
 
 [Watch Crew](examples/output/crew.mp4) · [Open the AIV](examples/output/crew.aiv) ·
 [Edit the JSON](examples/crew.json) · [Group guide](docs/ai.md#direct-a-group-conversation)

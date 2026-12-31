@@ -227,6 +227,11 @@ pub(super) fn prepare(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
         );
         order.push(index);
     }
+    if !group {
+        order.sort_by(|&a, &b| {
+            scene.layers[a].center.unwrap()[0].total_cmp(&scene.layers[b].center.unwrap()[0])
+        });
+    }
     blocking::stage(scene, &order, size)?;
     let mut focus = vec![Vec::new(); order.len()];
     let mut next = 0;
@@ -239,15 +244,17 @@ pub(super) fn prepare(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
         let i = *cast.get(&cue.actor).context("unknown speaker")?;
         let everyone = group && cue.partner == "everyone";
         let j = if everyone {
-            // Address the far side of the group without turning away from it.
+            // Address the far side of the group at cue time without turning away from it.
+            let pos = |k: usize| {
+                motion::sample(&scene.layers[k], at as f64, scene.layers[k].center.unwrap())[0]
+            };
+            let speaker_x = pos(i);
             *order
                 .iter()
                 .max_by(|&&a, &&b| {
-                    let distance = |k: usize| {
-                        (scene.layers[k].center.unwrap()[0] - scene.layers[i].center.unwrap()[0])
-                            .abs()
-                    };
-                    distance(a).total_cmp(&distance(b))
+                    (pos(a) - speaker_x)
+                        .abs()
+                        .total_cmp(&(pos(b) - speaker_x).abs())
                 })
                 .unwrap()
         } else {
@@ -343,7 +350,7 @@ fn direct_attention(
             .saturating_sub(1);
         let target = &scene.layers[targets[n].1];
         let [px, py] = motion::sample(actor, t as f64, [x, y]);
-        let [tx, ty] = motion::sample(target, t as f64, [x, y]);
+        let [tx, ty] = motion::sample(target, t as f64, target.center.unwrap());
         if crossing
             && (points.is_empty()
                 || ((tx - px).abs() > 1.
@@ -360,13 +367,20 @@ fn direct_attention(
     l.drive.gaze = gaze;
     let facing = |dx: f64| if dx > 0. { Head::Right } else { Head::Left };
     l.head = Some(facing(points[0].1[0]));
-    for pair in points.windows(2) {
+    for (idx, pair) in points.windows(2).enumerate() {
         let (at, p) = pair[1];
         let old = pair[0].1[0];
-        if old.signum() == p[0].signum() {
+        if old.signum() == p[0].signum() || at >= duration {
             continue;
         }
-        for (t, dx) in [(at, old), ((at + 160).min(duration), p[0])] {
+        let limit = points.get(idx + 2).map_or(duration, |&(next_at, _)| {
+            next_at.saturating_sub(1).min(duration)
+        });
+        let end_t = (at + 160).min(limit);
+        if end_t <= at {
+            continue;
+        }
+        for (t, dx) in [(at, old), (end_t, p[0])] {
             let head = Some(facing(dx));
             let time = t as f64 / 1000.;
             match l.beats.binary_search_by(|b| b.at.total_cmp(&time)) {

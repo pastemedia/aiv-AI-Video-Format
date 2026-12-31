@@ -134,7 +134,7 @@ impl Reader {
                 bail!("use At 0.4s Mira presses remote")
             };
             let at = ms(time
-                .strip_suffix('s')
+                .strip_suffix(['s', 'S'])
                 .context("use seconds like 0.4s")?
                 .parse()?)?;
             if shot.movement(at, who, action)? {
@@ -156,15 +156,15 @@ impl Reader {
             return shot.camera(0, rest);
         }
         if first.eq_ignore_ascii_case("prop") && rest.len() == 3 {
-            let id = rest[0];
+            let id = rest[0].to_ascii_lowercase();
             ensure!(
-                matches!(id, "gift" | "box" | "cup" | "apple" | "book")
+                matches!(id.as_str(), "gift" | "box" | "cup" | "apple" | "book")
                     && rest[1].eq_ignore_ascii_case("at"),
                 "use Prop gift at 85%"
             );
             let x = blocking::percent(rest[2])?;
             ensure!(
-                shot.landmarks.insert(id.into(), x).is_none(),
+                shot.landmarks.insert(id.clone(), x).is_none(),
                 "duplicate prop {id}"
             );
             return Ok(());
@@ -399,7 +399,7 @@ impl Shot {
             "use for before the movement length"
         );
         let duration = ms(duration
-            .strip_suffix('s')
+            .strip_suffix(['s', 'S'])
             .context("use seconds like 2s")?
             .parse()?)?;
         let value = if matches!(kind.as_str(), "approaches" | "crosses") {
@@ -868,6 +868,10 @@ pub(super) fn plan(
                 shot.group.is_empty()
                     || (!shot.performances.is_empty() && shot.furniture.is_empty()),
                 "Group needs a performance and no named furniture"
+            );
+            ensure!(
+                shot.landmarks.is_empty() || shot.furniture.is_empty(),
+                "Prop cannot be combined with custom furniture or Continue"
             );
             let link = std::mem::take(&mut shot.link);
             let mut scene = shot.emit(i + 1, size.map(f64::from), &mut cast, &mut envs);

@@ -67,6 +67,7 @@ pub fn expose(data: &[u8], effect: Exposure, budget: &mut u32) -> Result<(Vec<u8
         radius <= 48 && trail.iter().all(|n| n.unsigned_abs() <= 20),
         "invalid exposure"
     );
+    ensure!(!footage::is_video(data), "expected a still image");
     let pad = effect.padding();
     let [w, h] = image_size(data)?;
     let (pw, ph) = (w + 2 * pad, h * if mirror > 0 { 2 } else { 1 } + 2 * pad);

@@ -439,7 +439,10 @@ impl Editor {
             "story" => {
                 let (story, plan) = self.storyboard(req, arg == "files")?;
                 let movie = &story.movie;
-                let index = (movie.scenes[0].end * movie.fps[0] as u64) / 96000;
+                let index = ((u128::from(movie.scenes[0].end) * u128::from(movie.fps[0]))
+                    / (96000 * u128::from(movie.fps[1])))
+                .min(u128::from(movie.frames().saturating_sub(1)))
+                    as u64;
                 let size = preview_size(movie.size);
                 let frame = aiv_render_cpu::render(movie, &story.assets, movie.tick(index), size)?;
                 return Ok((
@@ -584,8 +587,11 @@ impl Editor {
                 );
                 let info = if bytes.starts_with(b"RIFF") {
                     json!({"ticks":aiv_audio::parse(&bytes)?.frames()})
+                } else if aiv_assets::footage::is_video(&bytes) {
+                    let (size, duration) = aiv_assets::footage::inspect(&bytes)?;
+                    json!({"size":size,"duration":duration})
                 } else {
-                    json!({"size":aiv_assets::image_size(&bytes)?})
+                    json!({"size":aiv_assets::validate_image(&bytes)?})
                 };
                 self.job = None;
                 self.pool.insert(name, bytes);
@@ -628,6 +634,16 @@ impl Editor {
 fn header(key: &str, value: &str) -> Header {
     Header::from_bytes(key, value).unwrap()
 }
+const CSP: &str = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
+fn single_header<'a>(req: &'a Request, name: &'static str) -> Option<&'a str> {
+    let mut matches = req
+        .headers()
+        .iter()
+        .filter(|h| h.field.equiv(name))
+        .map(|h| h.value.as_str());
+    let first = matches.next()?;
+    matches.next().is_none().then_some(first)
+}
 fn main() -> Result<()> {
     let mut args = std::env::args_os().skip(1);
     let mut launch = true;
@@ -636,8 +652,13 @@ fn main() -> Result<()> {
         if a == "--version" {
             println!("Omega AIV Studio {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
+        } else if a == "--help" || a == "-h" {
+            println!("Usage: aiv-studio [--no-browser] [--version] [FILE_OR_DIR]");
+            return Ok(());
         } else if a == "--no-browser" {
             launch = false
+        } else if a.to_string_lossy().starts_with('-') {
+            bail!("Unknown option {}", a.to_string_lossy());
         } else {
             file = Some(PathBuf::from(a))
         }
@@ -660,14 +681,9 @@ fn main() -> Result<()> {
         eprintln!("Open the URL above in your browser. {e}")
     }
     for mut req in server.incoming_requests() {
-        let get = |s: &'static str| {
-            req.headers()
-                .iter()
-                .find(|h| h.field.equiv(s))
-                .map(|h| h.value.as_str())
-        };
-        let permitted = get("Host") == Some(host.as_str())
-            && (req.method() == &Method::Get || get("Origin") == Some(origin.as_str()));
+        let permitted = single_header(&req, "Host") == Some(host.as_str())
+            && (req.method() == &Method::Get
+                || single_header(&req, "Origin") == Some(origin.as_str()));
         if permitted
             && req.method() == &Method::Post
             && req.url() == format!("{base}movie/{}", editor.revision)
@@ -676,7 +692,10 @@ fn main() -> Result<()> {
         {
             let response = Response::from_file(file)
                 .with_header(header("Content-Type", "video/mp4"))
-                .with_header(header("Cache-Control", "no-store"));
+                .with_header(header("Cache-Control", "no-store"))
+                .with_header(header("X-Content-Type-Options", "nosniff"))
+                .with_header(header("Referrer-Policy", "no-referrer"))
+                .with_header(header("Content-Security-Policy", CSP));
             if req.respond(response).is_ok() {
                 editor.job = None;
             }
@@ -693,9 +712,13 @@ fn main() -> Result<()> {
                 ),
             }
         };
-        let response=Response::from_data(bytes).with_status_code(status).with_header(header("Content-Type",mime))
- .with_header(header("Cache-Control","no-store")).with_header(header("Referrer-Policy","no-referrer"))
- .with_header(header("Content-Security-Policy","default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"));
+        let response = Response::from_data(bytes)
+            .with_status_code(status)
+            .with_header(header("Content-Type", mime))
+            .with_header(header("Cache-Control", "no-store"))
+            .with_header(header("X-Content-Type-Options", "nosniff"))
+            .with_header(header("Referrer-Policy", "no-referrer"))
+            .with_header(header("Content-Security-Policy", CSP));
         let _ = req.respond(response);
     }
     Ok(())
@@ -759,6 +782,8 @@ mod tests {
         assert!(post(&mut e, "/asset/0/iris", "invalid").is_err());
         assert!(post(&mut e, "/asset/0/sample", "invalid").is_err());
         assert!(post(&mut e, "/open/0", "invalid").is_err());
+        let deep_svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><g opacity='0.5'><g opacity='0.5'><g opacity='0.5'><rect width='10' height='10'/></g></g></g></svg>";
+        assert!(post(&mut e, "/asset/0/deep", deep_svg).is_err());
         assert_eq!(e.revision, 0);
         assert_eq!(e.pool.len(), 1);
     }

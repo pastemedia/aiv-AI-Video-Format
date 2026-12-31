@@ -18,15 +18,30 @@ pub fn video(
     progress(0)?;
     let [w, h] = size;
     let [a, b] = p.movie.fps;
+    ensure!(
+        w > 0 && h > 0 && w <= 8192 && h <= 8192 && w * h <= 16_777_216,
+        "canvas budget exceeded"
+    );
     ensure!(w % 2 == 0 && h % 2 == 0, "MP4 requires even dimensions");
+    let parent = out
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
     let temp = tempfile::Builder::new()
         .suffix(".mp4")
-        .tempfile_in(out.parent().context("output directory")?)?;
+        .tempfile_in(parent)?;
+    let temp_arg = if temp.path().to_string_lossy().starts_with('-') {
+        Path::new(".").join(temp.path())
+    } else {
+        temp.path().to_path_buf()
+    };
     let mut ffmpeg = Command::new("ffmpeg");
     ffmpeg.args([
         "-v",
         "error",
         "-nostdin",
+        "-protocol_whitelist",
+        "file,pipe",
         "-y",
         "-f",
         "rawvideo",
@@ -64,7 +79,7 @@ pub fn video(
             "-movflags",
             "+faststart",
         ])
-        .arg(temp.path())
+        .arg(&temp_arg)
         .stdin(Stdio::piped())
         .spawn()
         .context("Install FFmpeg with libx264 on PATH to export MP4")?;
