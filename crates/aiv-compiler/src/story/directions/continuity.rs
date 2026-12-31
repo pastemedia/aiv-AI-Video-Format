@@ -6,6 +6,7 @@ mod objects;
 #[derive(Default)]
 pub(super) struct Link {
     commands: Vec<objects::Command>,
+    switches: Vec<devices::Switch>,
     pub dark: Option<bool>,
     locks: BTreeMap<String, String>,
     pub keep: bool,
@@ -17,6 +18,7 @@ pub(super) struct Link {
 pub(super) struct Room {
     objects: BTreeMap<String, objects::Location>,
     states: BTreeMap<String, String>,
+    modes: BTreeMap<String, String>,
     locks: BTreeMap<String, String>,
     dark: bool,
     props: BTreeMap<String, Value>,
@@ -31,7 +33,7 @@ impl Room {
         scene: &mut Value,
         link: Link,
         size: [f64; 2],
-        objects: &BTreeMap<String, String>,
+        catalog: &devices::Catalog,
     ) -> Result<()> {
         if link.keep || !link.entries.is_empty() {
             let obj = scene.as_object_mut().unwrap();
@@ -39,13 +41,14 @@ impl Room {
             obj.remove("transitionDuration");
         }
         let mut previous = std::mem::take(self);
+        let explicit_weather = scene.get("weather").cloned();
         self.dark = link.dark.unwrap_or(link.keep && previous.dark);
         if self.dark {
             scene["lightsOff"] = json!(true);
         }
         if scene.get("customFurniture").is_none() {
             ensure!(
-                link.commands.is_empty() && link.locks.is_empty(),
+                link.commands.is_empty() && link.locks.is_empty() && link.switches.is_empty(),
                 "objects require named furniture"
             );
             return Ok(());
@@ -156,7 +159,12 @@ impl Room {
             scene["carry"] = json!(carry);
         }
         self.states = previous.states;
-        self.stage_objects(scene, &link, previous.objects, size, objects)?;
+        self.modes = previous.modes;
+        self.stage_objects(scene, &link, previous.objects, size, catalog)?;
+        ensure!(
+            explicit_weather.is_none() || explicit_weather == self.weather,
+            "conflicting weather trigger and Weather command"
+        );
         self.exits = link.exits;
         Ok(())
     }

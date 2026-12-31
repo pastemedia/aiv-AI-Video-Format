@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.48
+
+Adds reusable devices with custom artwork, animated state changes and
+triggers for lighting, weather and other devices. Includes Firefly and reads RC47 files.
+
 ## 1.0.0-rc.47
 
 Adds lighting switches, named door locks, opening and closing books and

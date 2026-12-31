@@ -178,6 +178,39 @@ pub(super) fn apply_changes(story: &mut Story) -> Result<()> {
     for scene in &mut story.scenes {
         let mut before = Vec::new();
         for layer in &mut scene.layers {
+            if let Some(asset) = layer.crossfade_from.take() {
+                ensure!(
+                    layer.kind == "image"
+                        && layer.previous_art.is_none()
+                        && layer.keys.is_empty()
+                        && layer.start.is_none()
+                        && layer.end.is_none()
+                        && layer.fade.is_none()
+                        && layer.opacity.is_none(),
+                    "crossfadeFrom needs one stationary full-shot image"
+                );
+                ensure!(
+                    story.art.iter().any(|a| a.id == asset),
+                    "unknown crossfade artwork {asset}"
+                );
+                let mut old = layer.clone();
+                old.id = Some(format!("prior{}", before.len()));
+                old.asset = Some(asset);
+                let end = ms(scene.duration)?.min(480);
+                ensure!(end >= 120, "allow 0.12s for a device change");
+                let end = end as f64 / 1000.;
+                let fade = |alpha| Key {
+                    at: end,
+                    opacity: Some(alpha),
+                    ease: Some("linear".into()),
+                    ..Default::default()
+                };
+                old.keys.push(fade(0.));
+                layer.opacity = Some(0.);
+                layer.keys.push(fade(1.));
+                before.push(old);
+                continue;
+            }
             let Some(asset) = layer.previous_art.take() else {
                 continue;
             };

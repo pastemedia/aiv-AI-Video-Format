@@ -64,6 +64,8 @@ struct Story {
     #[serde(skip)]
     generated: Assets,
     directions: Option<String>,
+    #[serde(default)]
+    devices: directions::Devices,
     objects: Option<std::collections::BTreeMap<String, String>>,
     recipes: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
@@ -163,6 +165,8 @@ struct Layer {
     change_from: Option<props::Kind>,
     #[serde(skip)]
     previous_art: Option<String>,
+    #[serde(rename = "crossfadeFrom")]
+    crossfade_from: Option<String>,
     #[serde(rename = "heldBy")]
     held_by: Option<String>,
     #[serde(rename = "passTo")]
@@ -575,6 +579,7 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
         text
     };
     let mut story: Story = serde_json::from_str(text).context("storyboard JSON")?;
+    directions::validate_devices(&story)?;
     if let Some(lines) = story.directions.take() {
         ensure!(
             story.screenplay.is_none() && story.input_scenes.is_none(),
@@ -584,6 +589,7 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
             text,
             &lines,
             story.recipes.take().unwrap_or_default(),
+            &story.devices,
             story.size.unwrap_or([1280, 720]),
         )?;
         let expanded = serde_json::from_str(&plan.storyboard)?;
@@ -692,6 +698,9 @@ pub fn compile_with_plan(
         inline.remove(story.painted.get(frame).unwrap_or(frame));
     }
     for alias in story.rigs.iter().filter_map(|r| r.image.as_ref()) {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
+    }
+    for alias in directions::device_art(&story.devices) {
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
     for alias in &story.processed {

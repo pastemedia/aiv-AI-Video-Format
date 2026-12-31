@@ -44,6 +44,10 @@ impl Link {
             ensure!(s.len() <= 57, "object name exceeds 57 bytes");
             name(Some(s), "", 0)
         };
+        if let Some(switch) = devices::Switch::parse(first, words)? {
+            self.switches.push(switch);
+            return Ok(true);
+        }
         let command = match words {
             [door, with, key]
                 if first.eq_ignore_ascii_case("lock") && with.eq_ignore_ascii_case("with") =>
@@ -125,14 +129,16 @@ impl Room {
         link: &Link,
         previous: BTreeMap<String, Location>,
         [w, h]: [f64; 2],
-        catalog: &BTreeMap<String, String>,
+        definitions: &devices::Catalog,
     ) -> Result<()> {
+        let catalog = &definitions.objects;
         self.objects = previous
             .into_iter()
             .filter(|(_, loc)| {
                 link.keep || matches!(loc,Hand(who) if link.entries.contains_key(who))
             })
             .collect();
+        self.modes.retain(|id, _| self.objects.contains_key(id));
         self.states.retain(|id, _| self.objects.contains_key(id));
         let layers = scene["layers"].as_array_mut().unwrap();
         let mut changes = BTreeMap::new();
@@ -264,6 +270,41 @@ impl Room {
             );
             self.objects.insert(item.clone(), location);
         }
+        let mut cues = devices::Effects::default();
+        if !link.switches.is_empty() {
+            ensure!(link.keep, "use Continue for device actions");
+            for switch in &link.switches {
+                let (id, at) = self
+                    .visitors
+                    .get(&switch.who)
+                    .context("unknown switch operator")?;
+                ensure!(
+                    !layers.iter().any(|l| l["id"] == *id),
+                    "operate a device while stationary"
+                );
+                ensure!(
+                    matches!(self.objects.get(&switch.item),Some(Hand(owner)) if owner==&switch.who)
+                        || matches!(self.objects.get(&switch.item),Some(Table(table)) if table==at),
+                    "hold {} or walk to its table first",
+                    switch.item
+                );
+                cues.trigger(switch, definitions, &self.modes)?;
+            }
+            for item in cues.next.keys() {
+                ensure!(
+                    self.objects.contains_key(item) && !touched.contains(item),
+                    "device {item} must be present and idle"
+                );
+                if let Hand(who) = &self.objects[item] {
+                    ensure!(
+                        self.visitors
+                            .get(who)
+                            .is_some_and(|(id, _)| !layers.iter().any(|l| l["id"] == *id)),
+                        "device {item} requires a stationary holder"
+                    );
+                }
+            }
+        }
         let unit = (w / 1280.).min(h / 720.);
         for (kind, loc) in &self.objects {
             let source = self
@@ -294,6 +335,17 @@ impl Room {
                 );
                 item["kind"] = json!("image");
                 item["asset"] = json!(source.strip_prefix('@').unwrap_or(source));
+            }
+            if let Some(device) = definitions.types.get(kind) {
+                let current = self
+                    .modes
+                    .entry(kind.clone())
+                    .or_insert_with(|| device.initial.clone());
+                if let Some(next) = cues.next.get(kind) {
+                    item["crossfadeFrom"] = json!(device.states[current].art);
+                    *current = next.clone();
+                }
+                item["asset"] = json!(device.states[current].art);
             }
             let (holder, table) = if let Some((from, to)) = passes.get(kind) {
                 item["passTo"] = json!(self.visitors[*to].0);
@@ -338,6 +390,18 @@ impl Room {
                 item["exchange"] = json!(action);
             }
             layers.push(item);
+        }
+        if let Some(lights) = cues.lights {
+            ensure!(
+                link.dark.is_none(),
+                "do not combine triggered lighting with Lights"
+            );
+            self.dark = !lights;
+            scene["lightsOff"] = json!(self.dark);
+        }
+        if let Some(weather) = cues.weather {
+            scene["weather"] = json!(weather);
+            self.weather = Some(json!(weather));
         }
         for id in consumed {
             self.objects.remove(id);

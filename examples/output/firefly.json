@@ -1,0 +1,363 @@
+{
+  "art": [
+    {
+      "id": "idle",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='6' y='7' width='68' height='50' rx='15' fill='#263253' stroke='#ECE1C4' stroke-width='4'/><circle cx='40' cy='32' r='16' fill='#F56856'/><rect x='31' y='29' width='18' height='6' rx='3' fill='#FFF8E5'/></svg>"
+    },
+    {
+      "id": "active",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='6' y='7' width='68' height='50' rx='15' fill='#113F4A' stroke='#A1FFDD' stroke-width='4'/><circle cx='40' cy='32' r='16' fill='#50E5BE'/><path d='M32 31L38 37L49 25' stroke='#0F4547' stroke-width='5' fill='none'/></svg>"
+    },
+    {
+      "id": "asleep",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='14' y='53' width='52' height='11' rx='4' fill='#B87445'/><path d='M12 53V31A28 28 0 0 1 68 31V53Z' fill='#273757' stroke='#ABCADE' stroke-width='3'/><circle cx='40' cy='33' r='12' fill='#57798E'/></svg>"
+    },
+    {
+      "id": "glowing",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='14' y='53' width='52' height='11' rx='4' fill='#BE693C'/><path d='M12 53V31A28 28 0 0 1 68 31V53Z' fill='#FFCD49' stroke='#FFF7CC' stroke-width='3'/><path d='M40 9L46 26L63 31L46 37L40 52L34 37L17 31L34 26Z' fill='#FFFFDF'/></svg>"
+    }
+  ],
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    }
+  ],
+  "devices": {
+    "beacon": {
+      "initial": "dim",
+      "states": {
+        "bright": {
+          "art": "glowing",
+          "lights": true,
+          "weather": "clear"
+        },
+        "dim": {
+          "art": "asleep",
+          "lights": false,
+          "weather": "rain"
+        }
+      }
+    },
+    "remote": {
+      "initial": "off",
+      "states": {
+        "off": {
+          "art": "idle",
+          "set": {
+            "beacon": "dim"
+          }
+        },
+        "on": {
+          "art": "active",
+          "set": {
+            "beacon": "bright"
+          }
+        }
+      }
+    }
+  },
+  "environments": [
+    {
+      "id": "setting_lounge_night",
+      "landscape": "lounge",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_lounge_night",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            537.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_seat",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_seat",
+          "id": "visitor0",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "center": [
+            844.8000000000001,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "asset": "asleep",
+          "center": [
+            844.8000000000001,
+            454.75789473684216
+          ],
+          "depth": 10,
+          "id": "object_beacon",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "idle",
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_remote",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ],
+      "lightsOff": true,
+      "weather": "rain"
+    },
+    {
+      "carry": [
+        "visitor0"
+      ],
+      "customFurniture": true,
+      "duration": 2.0,
+      "environment": "setting_lounge_night",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            537.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_seat",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            844.8000000000001,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "asset": "glowing",
+          "center": [
+            844.8000000000001,
+            454.75789473684216
+          ],
+          "crossfadeFrom": "asleep",
+          "depth": 10,
+          "id": "object_beacon",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "active",
+          "crossfadeFrom": "idle",
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_remote",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ],
+      "lightsOff": false,
+      "weather": "clear"
+    },
+    {
+      "carry": [
+        "visitor0"
+      ],
+      "customFurniture": true,
+      "duration": 2.0,
+      "environment": "setting_lounge_night",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            537.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_seat",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            844.8000000000001,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "asset": "asleep",
+          "center": [
+            844.8000000000001,
+            454.75789473684216
+          ],
+          "crossfadeFrom": "glowing",
+          "depth": 10,
+          "id": "object_beacon",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "idle",
+          "crossfadeFrom": "active",
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_remote",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ],
+      "lightsOff": true,
+      "weather": "rain"
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 2.0,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "carry": [
+        "visitor0"
+      ],
+      "customFurniture": true,
+      "duration": 2.0,
+      "environment": "setting_lounge_night",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            537.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_seat",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            844.8000000000001,
+            536.021052631579
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            204.6315789473684,
+            123.1578947368421
+          ]
+        },
+        {
+          "asset": "glowing",
+          "center": [
+            844.8000000000001,
+            454.75789473684216
+          ],
+          "crossfadeFrom": "asleep",
+          "depth": 10,
+          "id": "object_beacon",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "asset": "active",
+          "crossfadeFrom": "idle",
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_remote",
+          "kind": "image",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ],
+      "lightsOff": false,
+      "weather": "clear"
+    }
+  ],
+  "title": "Firefly"
+}

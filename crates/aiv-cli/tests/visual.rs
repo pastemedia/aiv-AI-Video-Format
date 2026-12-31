@@ -1532,3 +1532,116 @@ fn invalid_state_changes_fail() {
         assert!(compile(json!({"title":"Invalid","objects":{"spare":"key"},"directions":format!("Scene library\nPlace door hall at 80%\n{cue}")})).is_err(),"{cue}");
     }
 }
+
+#[test]
+fn device_triggers_crossfade_and_seek_offline() {
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/firefly.json"), |_| {
+            panic!("external asset")
+        })
+        .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board.clone()).unwrap().encode().unwrap()
+    );
+    for (i, s) in board["scenes"].as_array().unwrap().iter().enumerate() {
+        let dark = i % 2 == 0;
+        assert_eq!(s["lightsOff"], dark);
+        assert_eq!(s["weather"], if dark { "rain" } else { "clear" });
+        for (id, a, b) in [
+            ("object_remote", "idle", "active"),
+            ("object_beacon", "asleep", "glowing"),
+        ] {
+            let layer = s["layers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|l| l["id"] == id)
+                .unwrap();
+            assert_eq!(layer["asset"], if dark { a } else { b });
+            if i > 0 {
+                assert_eq!(layer["crossfadeFrom"], if dark { b } else { a });
+            }
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("devices.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    for at in [8.8, 3.24, 5.1, 7., 4., 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+
+#[test]
+fn independent_devices_retain_modes_after_a_pass() {
+    let mut input: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-switch.json")).unwrap();
+    let (_, plan) = story::compile_with_plan(&input.to_string(), |_| panic!()).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    let layers = board["scenes"][1]["layers"].as_array().unwrap();
+    assert!(layers.iter().any(|l| l["id"] == "object_second"
+        && l["asset"] == "red"
+        && l.get("crossfadeFrom").is_none()));
+    assert!(
+        layers
+            .iter()
+            .any(|l| l["id"] == "object_first" && l["asset"] == "green")
+    );
+    input["directions"] = json!(
+        "Scene cafe\nPlace chair west at 41%\nPlace chair east at 59%\nMira walks to west\nKai walks to east\nMira carries first\nContinue\nMira presses first\nContinue\nMira passes first to Kai\nContinue\nKai presses first"
+    );
+    let (_, plan) = story::compile_with_plan(&input.to_string(), |_| panic!()).unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert!(
+        board["scenes"][3]["layers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["heldBy"] == "visitor1"
+                && l["asset"] == "red"
+                && l["crossfadeFrom"] == "green")
+    );
+}
+
+#[test]
+fn devices_reject_invalid_states_cycles_and_remote_operators() {
+    let input: Value =
+        serde_json::from_str(include_str!("../../../examples/firefly.json")).unwrap();
+    for field in [
+        "initial", "cycle", "art", "target", "operator", "multiple", "weather", "missing", "repeat",
+    ] {
+        let mut bad = input.clone();
+        let script = bad["directions"].as_str().unwrap().to_owned();
+        match field {
+            "initial" => bad["devices"]["remote"]["initial"] = json!("missing"),
+            "cycle" => {
+                bad["devices"]["beacon"]["states"]["bright"]["set"] = json!({"remote":"off"})
+            }
+            "art" => bad["devices"]["remote"]["states"]["on"]["art"] = json!("missing"),
+            "target" => {
+                bad["devices"]["remote"]["states"]["on"]["set"] = json!({"beacon":"absent"})
+            }
+            "operator" => bad["directions"] = json!(script.replace("Mira presses", "Kai presses")),
+            "multiple" => {
+                bad["directions"] = json!(script.replace(
+                    "Mira presses remote",
+                    "Mira presses remote\nMira presses remote"
+                ))
+            }
+            "weather" => {
+                bad["directions"] = json!(
+                    script.replace("Mira presses remote", "Weather snow\nMira presses remote")
+                )
+            }
+            "missing" => bad["directions"] = json!(script.replace("Place beacon on desk\n", "")),
+            _ => {
+                bad["directions"] =
+                    json!(script.replace("Mira presses remote", "Mira sets remote to off"))
+            }
+        }
+        assert!(compile(bad).is_err(), "{field}");
+    }
+}

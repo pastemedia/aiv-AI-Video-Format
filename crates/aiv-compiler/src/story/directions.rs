@@ -2,6 +2,8 @@
 use super::*;
 mod cast;
 mod continuity;
+mod devices;
+pub(super) use devices::{Devices, device_art, validate_devices};
 mod layout;
 mod narrative;
 pub(super) fn is_cast(lines: &str) -> bool {
@@ -394,6 +396,7 @@ pub(super) fn plan(
     input: &str,
     lines: &str,
     recipes: BTreeMap<String, String>,
+    devices: &Devices,
     size: [u32; 2],
 ) -> Result<Plan> {
     let script = is_cast(lines);
@@ -402,6 +405,7 @@ pub(super) fn plan(
         .next()
         .is_some_and(|w| w.eq_ignore_ascii_case("in"));
     if prose || script {
+        ensure!(devices.is_empty(), "devices require Scene directions");
         ensure!(recipes.is_empty(), "recipes require Scene directions");
     }
     ensure!(recipes.len() <= 32, "maximum 32 recipes");
@@ -512,14 +516,26 @@ pub(super) fn plan(
         .flatten()
         .filter_map(|a| a["id"].as_str())
         .collect();
+    let mut types = BTreeMap::new();
+    for (id, device) in devices {
+        ensure!(
+            !art.contains(id.as_str()) && !objects.contains_key(id),
+            "device name {id} conflicts with artwork or object"
+        );
+        types.insert(id.clone(), device);
+    }
     for (id, source) in &objects {
+        if let Some(device) = devices.get(source) {
+            types.insert(id.clone(), device);
+        }
         name(Some(id), "", 0)?;
         ensure!(
             id.len() <= 57 && !stock.contains(&id.to_ascii_lowercase().as_str()),
             "reserved or oversized object name {id}"
         );
         ensure!(
-            stock.contains(&source.as_str())
+            devices.contains_key(source)
+                || stock.contains(&source.as_str())
                 || matches!(source.as_str(), "key" | "box" | "apple")
                 || art.contains(source.as_str()),
             "unknown object artwork {source}"
@@ -535,6 +551,14 @@ pub(super) fn plan(
             objects.entry(id.into()).or_insert_with(|| format!("@{id}"));
         }
     }
+    for (id, device) in &types {
+        objects.insert(
+            id.clone(),
+            format!("@{}", device.states[&device.initial].art),
+        );
+    }
+    let catalog = devices::Catalog { objects, types };
+    catalog.validate()?;
     let mut cast: Vec<Value> =
         serde_json::from_value(obj.remove("characters").unwrap_or(json!([])))?;
     let mut envs: Vec<Value> = vec![];
@@ -557,7 +581,7 @@ pub(super) fn plan(
             let link = std::mem::take(&mut shot.link);
             let mut scene = shot.emit(i + 1, size.map(f64::from), &mut cast, &mut envs);
             state
-                .connect(&mut scene, link, size.map(f64::from), &objects)
+                .connect(&mut scene, link, size.map(f64::from), &catalog)
                 .with_context(|| format!("scene {} continuity", i + 1))?;
             output.push(scene);
         }

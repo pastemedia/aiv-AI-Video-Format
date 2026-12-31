@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a trigger
+
+Choose **AI story → Switch demo → Preview**. Scrub across three seconds
+to see the remote and beacon light up. At five seconds the rain returns.
+In **Expand scenes**, inspect the two image layers and their previous
+artwork. See [switches and triggers](ai.md#switches-and-triggers).
+
 ## Inspect state changes
 
 Choose **AI story → State demo → Preview**. Scrub around 3.75 seconds to

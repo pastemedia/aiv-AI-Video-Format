@@ -1,0 +1,10 @@
+{
+  "title":"Twin signals",
+  "art":[
+    {"id":"red","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='30' fill='#EE4957'/></svg>"},
+    {"id":"green","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='30' fill='#37DAA3'/></svg>"}
+  ],
+  "devices":{"signal":{"initial":"stop","states":{"stop":{"art":"red"},"go":{"art":"green"}}}},
+  "objects":{"first":"signal","second":"signal"},
+  "directions":"Scene cafe\nPlace chair west at 41%\nPlace chair east at 59%\nMira walks to west\nKai walks to east\nMira carries first\nKai carries second\nContinue for 2s\nMira sets first to go"
+}

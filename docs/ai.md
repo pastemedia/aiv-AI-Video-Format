@@ -99,6 +99,54 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Switches and triggers
+
+Choose **AI story → Switch demo** or open [Firefly](../examples/firefly.json).
+Mira presses a remote. The remote activates a tabletop beacon, which
+turns on the room lights and clears the rain. The compiler resolves these
+actions before playback, so a player can seek directly to any shot.
+
+The following complete story uses one two-state device.
+
+```json
+{
+  "title": "Signal",
+  "art": [
+    {"id":"red","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='30' fill='#EE4957'/></svg>"},
+    {"id":"green","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='30' fill='#37DAA3'/></svg>"}
+  ],
+  "devices": {
+    "signal": {
+      "initial": "off",
+      "states": {
+        "off": {"art":"red","lights":false},
+        "on": {"art":"green","lights":true}
+      }
+    }
+  },
+  "directions": "Scene cafe at night\nLights off\nPlace chair seat at 40%\nMira walks to seat\nMira carries signal\nContinue for 2s\nMira presses signal"
+}
+```
+
+- Each state names inline SVG or PNG artwork. Use up to 32 devices and
+  2–16 states per device. Choose an initial drawing. Initial placement
+  leaves the current weather and lighting alone.
+- Use a stationary `Continue` shot. Hold the device or walk to its table
+  first. `Mira presses signal` toggles two states. `Mira switches signal on`
+  and `Mira sets signal to on` select a state by name.
+- A state can set `lights` to true or false, choose `weather` from rain,
+  snow or clear, or activate another device via `"set":{"beacon":"bright"}`.
+  Put every triggered device in the room before the shot. Triggered devices
+  may activate others. Each device can change once per shot. A cycle,
+  repeated state, missing target or competing lighting or weather changes
+  produce an error.
+- Effects begin at the cut. Device artwork crossfades over the first
+  0.48 seconds. **Expand scenes** shows the outgoing image in
+  `crossfadeFrom` and the incoming one in `asset`.
+- To reuse the definition, add `"objects":{"first":"signal","second":"signal"}`
+  and use the copy names in directions. Each copy retains its own state
+  through handoffs and linked doors. See [Twin signals](../examples/quick-switch.json).
+
 ## Object and room states
 
 Open [Night Shift](../examples/nightshift.json) or choose **AI story → State demo**.
