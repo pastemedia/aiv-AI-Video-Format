@@ -442,6 +442,10 @@ pub fn drama_authoring_prompt() -> str {
     s.push("Poses: stand | walk | turn_reveal | confront | reach | recoil | bow_head | hold_umbrella\n")
     s.push("Expressions: neutral | shock | angry | sad | smirk | determined\n")
     s.push("SFX: none | thunder | boom | heartbeat | riser | chime\n")
+    s.push("AI Self-Correction & Bridge Loop:\n")
+    s.push("1. Run `blood_aiv drama-qa <reel.json> --audio --json` to check framing, focus, fog, exposure, flash-safety, and PCM audio in milliseconds.\n")
+    s.push("2. Apply targeted edits via `blood_aiv drama-patch <reel.json> --patch <patch.json> --out <fixed.json> --out-aiv <fixed.aiv> --force` (or `--auto-fix`).\n")
+    s.push("3. Export inert AIV IR to Bloodshot via `blood_aiv bloodshot-export <fixed.aiv> --out-dir <dir> --with-audio` for OpenPBR/glTF/AgX rendering and QA.\n")
     s
 }
 

@@ -1,0 +1,616 @@
+namespace blood_aiv.drama_qa
+
+@derive(std.Json)
+pub struct QaFinding {
+    pub severity: str, // "error" | "warn"
+    pub rule: str,
+    pub shot_id: str,
+    pub time_sec: f64,
+    pub detail: str,
+    pub suggested_patch: Option<blood_aiv.ai_author.DramaPatchOp>,
+}
+
+@derive(std.Json, Copy)
+pub struct AudioQaMetrics {
+    pub evaluated: bool,
+    pub duration_sec: f64,
+    pub peak_dbfs: f64,
+    pub rms_dbfs: f64,
+    pub clipped_samples: u64,
+    pub passed: bool,
+}
+
+@derive(std.Json)
+pub struct DramaQaReport {
+    pub status: str, // "CLEAN" | "WARN" | "FAIL"
+    pub title: str,
+    pub shots_checked: u64,
+    pub errors: u64,
+    pub warnings: u64,
+    pub flash_peak_per_sec: u64,
+    pub audio: AudioQaMetrics,
+    pub findings: Vec<QaFinding>,
+}
+
+fn has_finding(findings: [QaFinding], rule: str, shot_id: str) -> bool {
+    for i in 0..findings.len() {
+        if (findings[i].rule == rule && findings[i].shot_id == shot_id) {
+            return true
+        }
+    }
+    false
+}
+
+fn push_finding_once(
+    mut findings: Vec<QaFinding>,
+    severity: str,
+    rule: str,
+    shot_id: str,
+    time_sec: f64,
+    detail: str,
+    move suggested: Option<blood_aiv.ai_author.DramaPatchOp>,
+) {
+    if (has_finding(findings.view_of(), rule, shot_id)) {
+        return
+    }
+    findings.push(QaFinding {
+        severity: severity.clone(),
+        rule: rule.clone(),
+        shot_id: shot_id.clone(),
+        time_sec: time_sec,
+        detail: detail.clone(),
+        suggested_patch: move suggested,
+    })
+}
+
+fn find_actor_height(actors: [blood_aiv.drama.DramaActor], actor_id: str) -> f64 {
+    for i in 0..actors.len() {
+        if (actors[i].id == actor_id) {
+            return actors[i].height_scale
+        }
+    }
+    1.0
+}
+
+fn is_actor_dialogue_active(sh: blood_aiv.drama.DramaShot, local_t: f64) -> bool {
+    for i in 0..sh.dialogue.len() {
+        if (local_t >= sh.dialogue[i].start_sec && local_t <= sh.dialogue[i].end_sec) {
+            return true
+        }
+    }
+    false
+}
+
+fn linear_to_dbfs(v: f64) -> f64 {
+    if (v <= 1e-6) {
+        return -120.0
+    }
+    // 20 * log10(x) = 20 * ln(x) / ln(10)
+    20.0 * std.f64.ln(v) / 2.302585092994046
+}
+
+fn analyze_audio_pcm(reel: blood_aiv.drama.DramaReelDoc, mut findings: Vec<QaFinding>) -> AudioQaMetrics {
+    let wav = blood_aiv.audio.synthesize_reel_wav(reel)
+    let total_sec = blood_aiv.drama.total_duration_sec(reel)
+    if (wav.len() < 46) {
+        push_finding_once(mut findings, "error", "audio_invalid_wav", "reel", 0.0, "synthesized WAV is truncated", .None)
+        return AudioQaMetrics {
+            evaluated: true,
+            duration_sec: total_sec,
+            peak_dbfs: -120.0,
+            rms_dbfs: -120.0,
+            clipped_samples: 0u64,
+            passed: false,
+        }
+    }
+    let data_bytes = wav.view_of()
+    let sample_count = (data_bytes.len() - 44) / 2
+    let peak_abs: f64 = 0.0
+    let sum_sq: f64 = 0.0
+    let clipped: u64 = 0u64
+    for i in 0..sample_count {
+        let off = 44 + i * 2
+        let u16v = std.bytes.load_u16_le(data_bytes, off)
+        let s_i32 = if (u16v >= 32768u16) { u16v.to_i64() - 65536i64 } else { u16v.to_i64() }
+        let abs_i = if (s_i32 < 0i64) { 0i64 - s_i32 } else { s_i32 }
+        if (abs_i >= 32767i64) {
+            clipped = clipped + 1u64
+        }
+        let norm = abs_i.to_f64() / 32767.0
+        if (norm > peak_abs) {
+            peak_abs = norm
+        }
+        sum_sq = sum_sq + norm * norm
+    }
+    let rms = if (sample_count > 0) { std.f64.sqrt(sum_sq / sample_count.to_f64()) } else { 0.0 }
+    let peak_db = linear_to_dbfs(peak_abs)
+    let rms_db = linear_to_dbfs(rms)
+    let passed = true
+    if (clipped > 0u64) {
+        passed = false
+        push_finding_once(mut findings, "error", "audio_clipping", "reel", 0.0, "audio has ${std.text.show(clipped)} clipped samples at full scale", .None)
+    }
+    if (reel.music_mood != "silent" && (rms_db > -8.0 || rms_db < -36.0)) {
+        push_finding_once(mut findings, "warn", "audio_loudness_out_of_range", "reel", 0.0, "audio RMS ${std.text.show(rms_db)} dBFS outside target [-36, -8] dBFS", .None)
+    }
+    AudioQaMetrics {
+        evaluated: true,
+        duration_sec: total_sec,
+        peak_dbfs: peak_db,
+        rms_dbfs: rms_db,
+        clipped_samples: clipped,
+        passed: passed,
+    }
+}
+
+fn sort_f64(mut xs: Vec<f64>) {
+    let n = xs.len()
+    for i in 0..n {
+        for j in (i + 1)..n {
+            if (xs[j] < xs[i]) {
+                let tmp = xs[i]
+                xs[i] = xs[j]
+                xs[j] = tmp
+            }
+        }
+    }
+}
+
+fn max_flashes_per_sec(times: [f64]) -> u64 {
+    let best: u64 = 0u64
+    let n = times.len()
+    for i in 0..n {
+        let count: u64 = 0u64
+        for j in i..n {
+            if (times[j] - times[i] <= 1.0 + 1e-6) {
+                count = count + 1u64
+            } else {
+                break
+            }
+        }
+        if (count > best) {
+            best = count
+        }
+    }
+    best
+}
+
+pub fn analyze_drama_reel(
+    reel: blood_aiv.drama.DramaReelDoc,
+    check_audio: bool,
+) -> DramaQaReport fails { blood_aiv.drama.DramaError } {
+    blood_aiv.drama.validate_drama_reel(reel)?
+
+    let findings = Vec.new<QaFinding>()
+    let aspect = reel.width.to_f64() / reel.height.to_f64()
+
+    // Reel-level bloom sanity check
+    if (reel.bloom_intensity > 1.2) {
+        push_finding_once(
+            mut findings,
+            "warn",
+            "bloom_excessive",
+            "reel",
+            0.0,
+            "bloom_intensity ${std.text.show(reel.bloom_intensity)} exceeds 1.2 and risks close-up washout",
+            .Some(blood_aiv.ai_author.patch_set_bloom(0.65)),
+        )
+    }
+
+    // Track flash events globally for W3C / Bloodshot photosensitivity gate
+    let flash_times = Vec.new<f64>()
+    let lightning_shots = Vec.new<str>()
+    let flash_cut_shots = Vec.new<str>()
+    let global_acc = 0.0
+
+    for si in 0..reel.shots.len() {
+        let sh = reel.shots[si]
+        let sdur = sh.duration_sec
+        let cam = sh.camera
+
+        // Collect flash transitions and lightning strikes
+        if (si > 0 && sh.transition_in == "flash_cut") {
+            flash_times.push(global_acc)
+            flash_cut_shots.push(sh.id.clone())
+        }
+        if (sh.atmosphere.lightning_at_sec >= 0.0 && sh.atmosphere.lightning_at_sec <= sdur) {
+            flash_times.push(global_acc + sh.atmosphere.lightning_at_sec)
+            lightning_shots.push(sh.id.clone())
+        }
+
+        // Shot-level exposure check
+        if (sh.atmosphere.exposure > 1.85 || sh.atmosphere.exposure < 0.45) {
+            let clamped = blood_aiv.math3d.clamp_f(sh.atmosphere.exposure, 0.65, 1.55)
+            push_finding_once(
+                mut findings,
+                "warn",
+                "exposure_extreme",
+                sh.id,
+                global_acc,
+                "shot exposure ${std.text.show(sh.atmosphere.exposure)} outside balanced range [0.45, 1.85]",
+                .Some(blood_aiv.ai_author.patch_set_shot_exposure(sh.id, clamped)),
+            )
+        }
+
+        // Dialogue readability check (chars/sec)
+        for di in 0..sh.dialogue.len() {
+            let cue = sh.dialogue[di]
+            let cdur = cue.end_sec - cue.start_sec
+            if (cdur > 1e-6) {
+                let cps = cue.text.len().to_f64() / cdur
+                if (cps > 26.0) {
+                    push_finding_once(
+                        mut findings,
+                        "warn",
+                        "dialogue_too_fast",
+                        sh.id,
+                        global_acc + cue.start_sec,
+                        "dialogue cue '${cue.text}' runs at ${std.text.show(cps)} chars/s (> 26.0)",
+                        .None,
+                    )
+                }
+            }
+        }
+
+        let min_cam_actor_dist = 9999.0
+        let sample_us: [f64; 3] = [0.05, 0.50, 0.95]
+        let speak_dz_start: f64 = -1.0
+        let speak_dz_end: f64 = -1.0
+        let focus_bad_t: f64 = -1.0
+        let focus_bad_detail = ""
+
+        for ui in 0..3 {
+            let u = sample_us[ui]
+            let local_t = u * sdur
+            let g_t = global_acc + local_t
+            let ce = blood_aiv.math3d.eval_ease(u, cam.ease)
+            let p0 = blood_aiv.scene.to_vec3(cam.pos_start.view_of())
+            let p1 = blood_aiv.scene.to_vec3(cam.pos_end.view_of())
+            let t0 = blood_aiv.scene.to_vec3(cam.target_start.view_of())
+            let t1 = blood_aiv.scene.to_vec3(cam.target_end.view_of())
+            let pos = blood_aiv.math3d.lerp_v(p0, p1, ce)
+            let tgt = blood_aiv.math3d.lerp_v(t0, t1, ce)
+            let fov = cam.fov_start + (cam.fov_end - cam.fov_start) * ce
+            let focus = std.f64.max(0.2, cam.focus_start + (cam.focus_end - cam.focus_start) * ce)
+            let roll_deg = cam.roll_start_deg + (cam.roll_end_deg - cam.roll_start_deg) * ce
+
+            let diff = blood_aiv.math3d.sub(pos, tgt)
+            let w_ax = if (blood_aiv.math3d.len_sq(diff) > 1e-12) {
+                blood_aiv.math3d.normalize(diff)
+            } else {
+                blood_aiv.math3d.vec3(0.0, 0.0, 1.0)
+            }
+            let up0 = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+            let u0 = if (blood_aiv.math3d.len_sq(blood_aiv.math3d.cross(up0, w_ax)) > 1e-12) {
+                blood_aiv.math3d.normalize(blood_aiv.math3d.cross(up0, w_ax))
+            } else {
+                blood_aiv.math3d.vec3(1.0, 0.0, 0.0)
+            }
+            let v0 = blood_aiv.math3d.cross(w_ax, u0)
+            let (rs, rc) = std.f64.sin_cos(blood_aiv.math3d.deg_to_rad(roll_deg))
+            let u_ax = blood_aiv.math3d.add(blood_aiv.math3d.scale(u0, rc), blood_aiv.math3d.scale(v0, rs))
+            let v_ax = blood_aiv.math3d.sub(blood_aiv.math3d.scale(v0, rc), blood_aiv.math3d.scale(u0, rs))
+            let fwd = blood_aiv.math3d.neg(w_ax)
+            let vh = 2.0 * blood_aiv.math3d.tan_f64(blood_aiv.math3d.deg_to_rad(fov) * 0.5)
+            let vw = aspect * vh
+
+            // Actor pairwise XZ overlap & camera framing checks
+            let actor_xs = Vec.new<f64>()
+            let actor_zs = Vec.new<f64>()
+            for ai in 0..sh.cast_blocking.len() {
+                let blk = sh.cast_blocking[ai]
+                let be = blood_aiv.math3d.eval_ease(u, blk.ease)
+                let bp0 = blood_aiv.scene.to_vec3(blk.pos_start.view_of())
+                let bp1 = blood_aiv.scene.to_vec3(blk.pos_end.view_of())
+                let base = blood_aiv.math3d.lerp_v(bp0, bp1, be)
+                actor_xs.push(base.x)
+                actor_zs.push(base.z)
+
+                let hs = find_actor_height(reel.actors.view_of(), blk.actor_id)
+                let head = blood_aiv.math3d.vec3(base.x, base.y + 1.565 * hs, base.z)
+                let to_head = blood_aiv.math3d.sub(head, pos)
+                let dist = blood_aiv.math3d.len(to_head)
+                if (dist < min_cam_actor_dist) {
+                    min_cam_actor_dist = dist
+                }
+
+                if (dist < 0.42) {
+                    push_finding_once(
+                        mut findings,
+                        "error",
+                        "camera_inside_actor",
+                        sh.id,
+                        g_t,
+                        "camera is ${std.text.show(dist)}m from actor '${blk.actor_id}' head (< 0.42m)",
+                        .None,
+                    )
+                }
+
+                let dz = blood_aiv.math3d.dot(to_head, fwd)
+                if (blk.speaking && dz <= 0.10) {
+                    push_finding_once(
+                        mut findings,
+                        "warn",
+                        "actor_behind_camera",
+                        sh.id,
+                        g_t,
+                        "speaking actor '${blk.actor_id}' is behind or on camera plane (dz=${std.text.show(dz)})",
+                        .None,
+                    )
+                    continue
+                }
+                if (dz <= 0.10) {
+                    continue
+                }
+
+                let x_cam = blood_aiv.math3d.dot(to_head, u_ax)
+                let y_cam = blood_aiv.math3d.dot(to_head, v_ax)
+                let sx = 0.5 + x_cam / (dz * vw)
+                let sy = 0.5 - y_cam / (dz * vh)
+
+                if (blk.speaking) {
+                    if (speak_dz_start < 0.0) {
+                        speak_dz_start = dz
+                    }
+                    speak_dz_end = dz
+                    if (sx < 0.02 || sx > 0.98 || sy < 0.02 || sy > 0.98) {
+                        push_finding_once(
+                            mut findings,
+                            "warn",
+                            "actor_out_of_frame",
+                            sh.id,
+                            g_t,
+                            "speaking actor '${blk.actor_id}' head at (${std.text.show(sx)}, ${std.text.show(sy)}) is out of frame",
+                            .None,
+                        )
+                    }
+                    if (reel.letterbox > 0.0 && (sy < reel.letterbox || sy > 1.0 - reel.letterbox)) {
+                        push_finding_once(
+                            mut findings,
+                            "warn",
+                            "head_clipped_by_letterbox",
+                            sh.id,
+                            g_t,
+                            "speaking actor '${blk.actor_id}' head sy=${std.text.show(sy)} clips letterbox (${std.text.show(reel.letterbox)})",
+                            .None,
+                        )
+                    }
+                    if (is_actor_dialogue_active(sh, local_t) && reel.caption_style != "none" && sy > 0.72) {
+                        push_finding_once(
+                            mut findings,
+                            "warn",
+                            "caption_covers_face",
+                            sh.id,
+                            g_t,
+                            "speaking actor '${blk.actor_id}' head sy=${std.text.show(sy)} overlaps caption safe zone (> 0.72)",
+                            .None,
+                        )
+                    }
+                    if (cam.aperture >= 0.03 && std.f64.abs(dz - focus) > 0.70 && focus_bad_t < 0.0) {
+                        focus_bad_t = g_t
+                        focus_bad_detail = "speaking actor '${blk.actor_id}' at dz=${std.text.show(dz)}m misses focus ${std.text.show(focus)}m"
+                    }
+                }
+
+                // Title card face collision check
+                match sh.title_card {
+                    .Some(tc) => {
+                        if (local_t >= tc.start_sec && local_t <= tc.end_sec) {
+                            let band_lo = if (tc.style == "cliffhanger") { 0.12 } else { 0.10 }
+                            let band_hi = if (tc.style == "cliffhanger") { 0.30 } else { 0.28 }
+                            if (sy >= band_lo && sy <= band_hi && sx >= 0.08 && sx <= 0.92) {
+                                push_finding_once(
+                                    mut findings,
+                                    "warn",
+                                    "title_covers_face",
+                                    sh.id,
+                                    g_t,
+                                    "actor '${blk.actor_id}' head sy=${std.text.show(sy)} overlaps title band [${std.text.show(band_lo)}, ${std.text.show(band_hi)}]",
+                                    .None,
+                                )
+                            }
+                        }
+                    }
+                    .None => {},
+                }
+            }
+
+            for a1 in 0..actor_xs.len() {
+                for a2 in (a1 + 1)..actor_xs.len() {
+                    let dx = actor_xs[a1] - actor_xs[a2]
+                    let dzz = actor_zs[a1] - actor_zs[a2]
+                    let xz = std.f64.sqrt(dx * dx + dzz * dzz)
+                    if (xz < 0.48) {
+                        push_finding_once(
+                            mut findings,
+                            "warn",
+                            "actor_overlap",
+                            sh.id,
+                            g_t,
+                            "actors in shot '${sh.id}' are only ${std.text.show(xz)}m apart (< 0.48m)",
+                            .None,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (focus_bad_t >= 0.0 && speak_dz_start > 0.05) {
+            let f_end = if (speak_dz_end > 0.05) { speak_dz_end } else { speak_dz_start }
+            push_finding_once(
+                mut findings,
+                "warn",
+                "focus_mismatch",
+                sh.id,
+                focus_bad_t,
+                focus_bad_detail,
+                .Some(blood_aiv.ai_author.patch_set_shot_focus(sh.id, speak_dz_start, f_end)),
+            )
+        }
+
+        // Fog washout check for close-up shots
+        if (sh.atmosphere.fog_density > 0.08 && min_cam_actor_dist < 2.5) {
+            push_finding_once(
+                mut findings,
+                "warn",
+                "fog_washout_risk",
+                sh.id,
+                global_acc,
+                "fog_density ${std.text.show(sh.atmosphere.fog_density)} at close distance ${std.text.show(min_cam_actor_dist)}m risks washout",
+                .Some(blood_aiv.ai_author.patch_set_shot_fog(sh.id, 0.035)),
+            )
+        }
+
+        global_acc = global_acc + sdur
+    }
+
+    // Photosensitivity flash-safety gate (sliding 1.0-second window)
+    sort_f64(mut flash_times)
+    let flash_peak = max_flashes_per_sec(flash_times.view_of())
+    if (flash_peak > 3u64) {
+        let fix_opt: Option<blood_aiv.ai_author.DramaPatchOp> = if (lightning_shots.len() > 0) {
+            .Some(blood_aiv.ai_author.patch_set_shot_lightning(lightning_shots[lightning_shots.len() - 1], -1.0))
+        } else if (flash_cut_shots.len() > 0) {
+            .Some(blood_aiv.ai_author.patch_set_shot_transition(flash_cut_shots[flash_cut_shots.len() - 1], "cut", 0.0))
+        } else {
+            .None
+        }
+        push_finding_once(
+            mut findings,
+            "error",
+            "flash_safety_exceeded",
+            "reel",
+            0.0,
+            "peak ${std.text.show(flash_peak)} flashes in 1.0s exceeds W3C limit of 3",
+            move fix_opt,
+        )
+    } else if (flash_peak == 3u64) {
+        let fix_opt: Option<blood_aiv.ai_author.DramaPatchOp> = if (lightning_shots.len() > 0) {
+            .Some(blood_aiv.ai_author.patch_set_shot_lightning(lightning_shots[lightning_shots.len() - 1], -1.0))
+        } else if (flash_cut_shots.len() > 0) {
+            .Some(blood_aiv.ai_author.patch_set_shot_transition(flash_cut_shots[flash_cut_shots.len() - 1], "cut", 0.0))
+        } else {
+            .None
+        }
+        push_finding_once(
+            mut findings,
+            "warn",
+            "flash_safety_advisory",
+            "reel",
+            0.0,
+            "peak 3 flashes in 1.0s (aim for <= 2 for comfort)",
+            move fix_opt,
+        )
+    }
+
+    // Optional Audio QA
+    let audio_metrics = if (check_audio) {
+        analyze_audio_pcm(reel, mut findings)
+    } else {
+        AudioQaMetrics {
+            evaluated: false,
+            duration_sec: global_acc,
+            peak_dbfs: -120.0,
+            rms_dbfs: -120.0,
+            clipped_samples: 0u64,
+            passed: true,
+        }
+    }
+
+    let errors: u64 = 0u64
+    let warnings: u64 = 0u64
+    for i in 0..findings.len() {
+        if (findings[i].severity == "error") {
+            errors = errors + 1u64
+        } else {
+            warnings = warnings + 1u64
+        }
+    }
+    let status = if (errors > 0u64) {
+        "FAIL"
+    } else if (warnings > 0u64) {
+        "WARN"
+    } else {
+        "CLEAN"
+    }
+
+    DramaQaReport {
+        status: status,
+        title: reel.title.clone(),
+        shots_checked: reel.shots.len(),
+        errors: errors,
+        warnings: warnings,
+        flash_peak_per_sec: flash_peak,
+        audio: move audio_metrics,
+        findings: move findings,
+    }
+}
+
+fn clone_opt_str(o: Option<str>) -> Option<str> {
+    match o {
+        .Some(v) => .Some(v.clone()),
+        .None => .None,
+    }
+}
+
+fn clone_opt_vec_f64(o: Option<Vec<f64>>) -> Option<Vec<f64>> {
+    match o {
+        .Some(v) => {
+            let out = Vec.new<f64>()
+            for i in 0..v.len() {
+                out.push(v[i])
+            }
+            .Some(move out)
+        }
+        .None => .None,
+    }
+}
+
+fn clone_patch_op(op: blood_aiv.ai_author.DramaPatchOp) -> blood_aiv.ai_author.DramaPatchOp {
+    blood_aiv.ai_author.DramaPatchOp {
+        op: op.op.clone(),
+        shot_id: clone_opt_str(op.shot_id),
+        actor_id: clone_opt_str(op.actor_id),
+        index: op.index,
+        value_str: clone_opt_str(op.value_str),
+        value_str2: clone_opt_str(op.value_str2),
+        value_num: op.value_num,
+        value_num2: op.value_num2,
+        vec_a: clone_opt_vec_f64(op.vec_a),
+        vec_b: clone_opt_vec_f64(op.vec_b),
+    }
+}
+
+pub fn collect_auto_fix_patch(report: DramaQaReport) -> blood_aiv.ai_author.DramaPatchDoc {
+    let ops = Vec.new<blood_aiv.ai_author.DramaPatchOp>()
+    for i in 0..report.findings.len() {
+        match report.findings[i].suggested_patch {
+            .Some(op) => {
+                ops.push(clone_patch_op(op))
+            }
+            .None => {},
+        }
+    }
+    blood_aiv.ai_author.DramaPatchDoc { ops: move ops }
+}
+
+pub fn encode_qa_report(report: DramaQaReport) -> str {
+    std.json.encode(report)
+}
+
+pub fn format_qa_summary(report: DramaQaReport) -> str {
+    let s = "QA ${report.status}: '${report.title}' (${std.text.show(report.shots_checked)} shots, ${std.text.show(report.errors)} errors, ${std.text.show(report.warnings)} warnings, flash_peak=${std.text.show(report.flash_peak_per_sec)}/s)\n"
+    if (report.audio.evaluated) {
+        let state = if (report.audio.passed) { "PASS" } else { "FAIL" }
+        s.push("  audio ${state}: duration=${std.text.show(report.audio.duration_sec)}s peak=${std.text.show(report.audio.peak_dbfs)} dBFS rms=${std.text.show(report.audio.rms_dbfs)} dBFS clipped=${std.text.show(report.audio.clipped_samples)}\n")
+    }
+    for i in 0..report.findings.len() {
+        let f = report.findings[i]
+        let has_fix = match f.suggested_patch {
+            .Some(_) => " [auto-fix]",
+            .None => "",
+        }
+        s.push("  [${f.severity}] ${f.rule} (${f.shot_id} @ ${std.text.show(f.time_sec)}s): ${f.detail}${has_fix}\n")
+    }
+    s
+}

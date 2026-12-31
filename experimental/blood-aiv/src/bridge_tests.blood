@@ -1,0 +1,193 @@
+namespace blood_aiv.bridge_tests
+
+fn has_rule(report: blood_aiv.drama_qa.DramaQaReport, rule: str) -> bool {
+    for i in 0..report.findings.len() {
+        if (report.findings[i].rule == rule) {
+            return true
+        }
+    }
+    false
+}
+
+test "qa flagship drama demos pass without errors or audio clipping" {
+    let noir = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    let r_noir = blood_aiv.drama_qa.analyze_drama_reel(noir, true)?
+    assert r_noir.errors == 0u64
+    assert r_noir.audio.evaluated
+    assert r_noir.audio.clipped_samples == 0u64
+    assert r_noir.audio.passed
+    assert r_noir.flash_peak_per_sec <= 3u64
+
+    let gold = blood_aiv.drama.demo_drama_reel("golden_reunion")
+    let r_gold = blood_aiv.drama_qa.analyze_drama_reel(gold, true)?
+    assert r_gold.errors == 0u64
+    assert r_gold.audio.evaluated
+    assert r_gold.audio.clipped_samples == 0u64
+    assert r_gold.audio.passed
+}
+
+test "ai_author decodes minimal semantic patch ops and applies edits" {
+    let patch_json = "{\"ops\":[{\"op\":\"set_grade\",\"value_str\":\"golden_drama\"},{\"op\":\"set_actor_expression\",\"shot_id\":\"mira_twist_closeup\",\"actor_id\":\"mira\",\"value_str\":\"sad\"},{\"op\":\"set_dialogue_text\",\"shot_id\":\"mira_twist_closeup\",\"index\":0,\"value_str\":\"We leave tonight.\"},{\"op\":\"set_title_card\",\"shot_id\":\"kai_entrance\",\"value_str\":\"CHAPTER TWO\",\"value_str2\":\"THE SIGNAL\",\"value_num\":0.2,\"value_num2\":1.8},{\"op\":\"clear_title_card\",\"shot_id\":\"standoff_cliffhanger\"}]}"
+    let patch = blood_aiv.ai_author.decode_drama_patch(patch_json)?
+    assert patch.ops.len() == 5
+
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    let out = blood_aiv.ai_author.apply_drama_patch(reel, patch)?
+    assert out.grade == "golden_drama"
+    assert out.shots[3].cast_blocking[0].expression == "sad"
+    assert out.shots[3].dialogue[0].text == "We leave tonight."
+    assert out.shots[1].title_card.is_some()
+    assert out.shots[4].title_card.is_none()
+}
+
+test "ai_author rejects invalid ops, missing targets, and out-of-range values" {
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+
+    // Unknown op
+    let p1 = blood_aiv.ai_author.decode_drama_patch("{\"ops\":[{\"op\":\"explode_camera\"}]}")?
+    assert (try blood_aiv.ai_author.apply_drama_patch(reel, p1)).is_err()
+
+    // Unknown shot_id
+    let p2 = blood_aiv.ai_author.decode_drama_patch("{\"ops\":[{\"op\":\"set_shot_exposure\",\"shot_id\":\"ghost_shot\",\"value_num\":1.0}]}")?
+    assert (try blood_aiv.ai_author.apply_drama_patch(reel, p2)).is_err()
+
+    // Unknown actor_id in valid shot
+    let p3 = blood_aiv.ai_author.decode_drama_patch("{\"ops\":[{\"op\":\"set_actor_expression\",\"shot_id\":\"rooftop_hook\",\"actor_id\":\"nobody\",\"value_str\":\"angry\"}]}")?
+    assert (try blood_aiv.ai_author.apply_drama_patch(reel, p3)).is_err()
+
+    // Out-of-bounds dialogue index
+    let p4 = blood_aiv.ai_author.decode_drama_patch("{\"ops\":[{\"op\":\"set_dialogue_text\",\"shot_id\":\"rooftop_hook\",\"index\":9,\"value_str\":\"nope\"}]}")?
+    assert (try blood_aiv.ai_author.apply_drama_patch(reel, p4)).is_err()
+
+    // Invalid grade string fails closed via validate_drama_reel
+    let p5 = blood_aiv.ai_author.decode_drama_patch("{\"ops\":[{\"op\":\"set_grade\",\"value_str\":\"neon_unicorn\"}]}")?
+    assert (try blood_aiv.ai_author.apply_drama_patch(reel, p5)).is_err()
+
+    // Out-of-range exposure fails closed
+    let p6 = blood_aiv.ai_author.decode_drama_patch("{\"ops\":[{\"op\":\"set_shot_exposure\",\"shot_id\":\"rooftop_hook\",\"value_num\":99.0}]}")?
+    assert (try blood_aiv.ai_author.apply_drama_patch(reel, p6)).is_err()
+}
+
+test "qa detects injected camera, overlap, focus, fog, exposure, flash, and dialogue defects" {
+    let reel = blood_aiv.drama.demo_drama_reel("golden_reunion")
+
+    // Inject extreme exposure, heavy fog close-up, focus mismatch, excessive bloom
+    reel.bloom_intensity = 1.9
+    reel.shots[1].atmosphere.exposure = 2.6
+    reel.shots[1].atmosphere.fog_density = 0.22
+    reel.shots[1].camera.aperture = 0.08
+    reel.shots[1].camera.focus_start = 9.0
+    reel.shots[1].camera.focus_end = 9.0
+    // Too-fast dialogue (fits within 0.4s shot duration)
+    reel.shots[1].dialogue[0].start_sec = 0.05
+    reel.shots[1].dialogue[0].end_sec = 0.35
+    reel.shots[1].dialogue[0].text = "This sentence is way too long to read in three hundred milliseconds."
+
+    // Camera inside actor head + actor overlap in shot 2
+    reel.shots[2].camera.pos_start[0] = reel.shots[2].cast_blocking[0].pos_start[0]
+    reel.shots[2].camera.pos_start[1] = 1.565
+    reel.shots[2].camera.pos_start[2] = reel.shots[2].cast_blocking[0].pos_start[2] + 0.10
+    reel.shots[2].cast_blocking[1].pos_start[0] = reel.shots[2].cast_blocking[0].pos_start[0] + 0.10
+    reel.shots[2].cast_blocking[1].pos_start[2] = reel.shots[2].cast_blocking[0].pos_start[2]
+
+    // Flash storm: 4 flashes at 0.1s, 0.3s, 0.5s, 0.7s (all inside 1.0s)
+    reel.shots[0].title_card = .None
+    reel.shots[0].dialogue = Vec.new<blood_aiv.drama.DialogueCue>()
+    reel.shots[0].duration_sec = 0.3
+    reel.shots[0].transition_sec = 0.05
+    reel.shots[0].atmosphere.lightning_at_sec = 0.1
+    reel.shots[1].transition_in = "flash_cut"
+    reel.shots[1].duration_sec = 0.4
+    reel.shots[1].transition_sec = 0.1
+    reel.shots[1].atmosphere.lightning_at_sec = 0.2
+    reel.shots[2].transition_in = "flash_cut"
+    reel.shots[2].transition_sec = 0.1
+
+    let rep = blood_aiv.drama_qa.analyze_drama_reel(reel, false)?
+    assert rep.status == "FAIL"
+    assert has_rule(rep, "bloom_excessive")
+    assert has_rule(rep, "exposure_extreme")
+    assert has_rule(rep, "fog_washout_risk")
+    assert has_rule(rep, "focus_mismatch")
+    assert has_rule(rep, "dialogue_too_fast")
+    assert has_rule(rep, "camera_inside_actor")
+    assert has_rule(rep, "actor_overlap")
+    assert has_rule(rep, "flash_safety_exceeded")
+}
+
+test "qa auto-fix patch self-heals optical and flash defects" {
+    let reel = blood_aiv.drama.demo_drama_reel("golden_reunion")
+    reel.bloom_intensity = 1.8
+    reel.shots[1].atmosphere.exposure = 2.4
+    reel.shots[1].atmosphere.fog_density = 0.18
+    reel.shots[1].camera.aperture = 0.08
+    reel.shots[1].camera.focus_start = 8.0
+    reel.shots[1].camera.focus_end = 8.0
+    reel.shots[0].title_card = .None
+    reel.shots[0].dialogue = Vec.new<blood_aiv.drama.DialogueCue>()
+    reel.shots[0].duration_sec = 0.3
+    reel.shots[0].transition_sec = 0.05
+    reel.shots[0].atmosphere.lightning_at_sec = 0.1
+    reel.shots[1].dialogue = Vec.new<blood_aiv.drama.DialogueCue>()
+    reel.shots[1].transition_in = "flash_cut"
+    reel.shots[1].duration_sec = 0.4
+    reel.shots[1].transition_sec = 0.1
+    reel.shots[1].atmosphere.lightning_at_sec = 0.2
+    reel.shots[2].transition_in = "flash_cut"
+    reel.shots[2].transition_sec = 0.1
+
+    let before = blood_aiv.drama_qa.analyze_drama_reel(reel, false)?
+    assert before.errors > 0u64
+
+    let fix = blood_aiv.drama_qa.collect_auto_fix_patch(before)
+    assert fix.ops.len() >= 4
+    let healed = blood_aiv.ai_author.apply_drama_patch(reel, fix)?
+    let after = blood_aiv.drama_qa.analyze_drama_reel(healed, false)?
+    assert after.errors == 0u64
+    assert !has_rule(after, "bloom_excessive")
+    assert !has_rule(after, "exposure_extreme")
+    assert !has_rule(after, "fog_washout_risk")
+    assert !has_rule(after, "focus_mismatch")
+    assert !has_rule(after, "flash_safety_exceeded")
+}
+
+test "bloodshot_bridge generates valid film, project JSON, manifest JSON, and handles edge slugs" {
+    assert blood_aiv.bloodshot_bridge.sanitize_slug("") == "drama_reel"
+    assert blood_aiv.bloodshot_bridge.sanitize_slug("!!!") == "drama_reel"
+    assert blood_aiv.bloodshot_bridge.sanitize_slug("42 Neon Nights!") == "reel_42_neon_nights"
+    assert blood_aiv.bloodshot_bridge.sanitize_slug("THE LAST SIGNAL") == "the_last_signal"
+
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    let film = blood_aiv.bloodshot_bridge.generate_bloodshot_film(reel, "the_last_signal")?
+    assert film.contains("namespace bloodshot.the_last_signal")
+    assert film.contains("Camera3D.photograph")
+    assert film.contains("begin_shutter")
+    assert film.contains("CinemaGrade")
+    assert film.contains("FilmHost")
+    assert film.contains("stage.scouting")
+
+    let proj_json = blood_aiv.bloodshot_bridge.generate_bloodshot_project_json(reel, "the_last_signal")?
+    assert proj_json.contains("\"version\": 1")
+    assert proj_json.contains("\"clips\"")
+    assert proj_json.contains("\"markers\"")
+    assert proj_json.contains("\"events\"")
+    // Confirm valid JSON round-trip via std.json.format_pretty
+    let _ = std.json.format_pretty(proj_json) catch {
+        e => assert false
+    }
+
+    let manifest_json = blood_aiv.bloodshot_bridge.generate_bridge_manifest_json(reel, "deadbeef", "the_last_signal")?
+    let parsed = std.json.decode<blood_aiv.bloodshot_bridge.BloodshotBridgeManifest>(manifest_json)?
+    assert parsed.slug == "the_last_signal"
+    assert parsed.shots.len() == reel.shots.len()
+    assert parsed.aiv_source_sha256 == "deadbeef"
+
+    let sh = blood_aiv.bloodshot_bridge.generate_runner_script("the_last_signal", reel)
+    assert sh.contains("#!/usr/bin/env bash")
+    assert sh.contains("BLOODSHOT_DIR")
+    assert sh.contains("drama-pack")
+
+    // Negative: invalid reel fails bridge generation
+    reel.title = ""
+    assert (try blood_aiv.bloodshot_bridge.generate_bloodshot_film(reel, "bad")).is_err()
+}

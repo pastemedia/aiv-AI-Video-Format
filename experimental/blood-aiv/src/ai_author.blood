@@ -1,0 +1,359 @@
+namespace blood_aiv.ai_author
+
+@derive(std.Json)
+pub struct DramaPatchOp {
+    pub op: str,
+    pub shot_id: Option<str> = .None,
+    pub actor_id: Option<str> = .None,
+    pub index: Option<u32> = .None,
+    pub value_str: Option<str> = .None,
+    pub value_str2: Option<str> = .None,
+    pub value_num: Option<f64> = .None,
+    pub value_num2: Option<f64> = .None,
+    pub vec_a: Option<Vec<f64>> = .None,
+    pub vec_b: Option<Vec<f64>> = .None,
+}
+
+@derive(std.Json)
+pub struct DramaPatchDoc {
+    pub ops: Vec<DramaPatchOp>,
+}
+
+fn perr(msg: str) -> blood_aiv.drama.DramaError {
+    blood_aiv.drama.DramaError { message: msg.clone() }
+}
+
+fn empty_op(op: str) -> DramaPatchOp {
+    DramaPatchOp {
+        op: op.clone(),
+        shot_id: .None,
+        actor_id: .None,
+        index: .None,
+        value_str: .None,
+        value_str2: .None,
+        value_num: .None,
+        value_num2: .None,
+        vec_a: .None,
+        vec_b: .None,
+    }
+}
+
+pub fn patch_set_grade(grade: str) -> DramaPatchOp {
+    let op = empty_op("set_grade")
+    op.value_str = .Some(grade.clone())
+    op
+}
+
+pub fn patch_set_music(mood: str) -> DramaPatchOp {
+    let op = empty_op("set_music")
+    op.value_str = .Some(mood.clone())
+    op
+}
+
+pub fn patch_set_caption_style(style: str) -> DramaPatchOp {
+    let op = empty_op("set_caption_style")
+    op.value_str = .Some(style.clone())
+    op
+}
+
+pub fn patch_set_bloom(bloom: f64) -> DramaPatchOp {
+    let op = empty_op("set_bloom")
+    op.value_num = .Some(bloom)
+    op
+}
+
+pub fn patch_set_grain(grain: f64) -> DramaPatchOp {
+    let op = empty_op("set_grain")
+    op.value_num = .Some(grain)
+    op
+}
+
+pub fn patch_set_vignette(vignette: f64) -> DramaPatchOp {
+    let op = empty_op("set_vignette")
+    op.value_num = .Some(vignette)
+    op
+}
+
+pub fn patch_set_shot_exposure(shot_id: str, exposure: f64) -> DramaPatchOp {
+    let op = empty_op("set_shot_exposure")
+    op.shot_id = .Some(shot_id.clone())
+    op.value_num = .Some(exposure)
+    op
+}
+
+pub fn patch_set_shot_fog(shot_id: str, fog_density: f64) -> DramaPatchOp {
+    let op = empty_op("set_shot_fog")
+    op.shot_id = .Some(shot_id.clone())
+    op.value_num = .Some(fog_density)
+    op
+}
+
+pub fn patch_set_shot_focus(shot_id: str, focus_start: f64, focus_end: f64) -> DramaPatchOp {
+    let op = empty_op("set_shot_focus")
+    op.shot_id = .Some(shot_id.clone())
+    op.value_num = .Some(focus_start)
+    op.value_num2 = .Some(focus_end)
+    op
+}
+
+pub fn patch_set_shot_aperture(shot_id: str, aperture: f64) -> DramaPatchOp {
+    let op = empty_op("set_shot_aperture")
+    op.shot_id = .Some(shot_id.clone())
+    op.value_num = .Some(aperture)
+    op
+}
+
+pub fn patch_set_shot_transition(shot_id: str, kind: str, sec: f64) -> DramaPatchOp {
+    let op = empty_op("set_shot_transition")
+    op.shot_id = .Some(shot_id.clone())
+    op.value_str = .Some(kind.clone())
+    op.value_num = .Some(sec)
+    op
+}
+
+pub fn patch_set_shot_lightning(shot_id: str, at_sec: f64) -> DramaPatchOp {
+    let op = empty_op("set_shot_lightning")
+    op.shot_id = .Some(shot_id.clone())
+    op.value_num = .Some(at_sec)
+    op
+}
+
+pub fn patch_set_actor_expression(shot_id: str, actor_id: str, expression: str) -> DramaPatchOp {
+    let op = empty_op("set_actor_expression")
+    op.shot_id = .Some(shot_id.clone())
+    op.actor_id = .Some(actor_id.clone())
+    op.value_str = .Some(expression.clone())
+    op
+}
+
+pub fn patch_set_actor_pose(shot_id: str, actor_id: str, pose: str) -> DramaPatchOp {
+    let op = empty_op("set_actor_pose")
+    op.shot_id = .Some(shot_id.clone())
+    op.actor_id = .Some(actor_id.clone())
+    op.value_str = .Some(pose.clone())
+    op
+}
+
+pub fn patch_set_dialogue_text(shot_id: str, index: u32, text: str) -> DramaPatchOp {
+    let op = empty_op("set_dialogue_text")
+    op.shot_id = .Some(shot_id.clone())
+    op.index = .Some(index)
+    op.value_str = .Some(text.clone())
+    op
+}
+
+pub fn encode_drama_patch(patch: DramaPatchDoc) -> str {
+    std.json.encode(patch)
+}
+
+pub fn decode_drama_patch(text: str) -> DramaPatchDoc fails { blood_aiv.drama.DramaError } {
+    let doc = std.json.decode<DramaPatchDoc>(text) catch {
+        e => fail perr("failed to decode DramaPatchDoc: ${e.format()}")
+    }
+    doc
+}
+
+fn require_str(opt: Option<str>, label: str, op_name: str) -> str fails { blood_aiv.drama.DramaError } {
+    match opt {
+        .Some(v) => v.clone(),
+        .None => fail perr("patch op '${op_name}' missing required string field '${label}'"),
+    }
+}
+
+fn require_num(opt: Option<f64>, label: str, op_name: str) -> f64 fails { blood_aiv.drama.DramaError } {
+    match opt {
+        .Some(v) => {
+            if (!std.f64.is_finite(v)) {
+                fail perr("patch op '${op_name}' field '${label}' must be finite")
+            }
+            v
+        }
+        .None => fail perr("patch op '${op_name}' missing required numeric field '${label}'"),
+    }
+}
+
+fn require_u32(opt: Option<u32>, label: str, op_name: str) -> u32 fails { blood_aiv.drama.DramaError } {
+    match opt {
+        .Some(v) => v,
+        .None => fail perr("patch op '${op_name}' missing required integer field '${label}'"),
+    }
+}
+
+fn require_vec3(opt: Option<Vec<f64>>, label: str, op_name: str) -> Vec<f64> fails { blood_aiv.drama.DramaError } {
+    match opt {
+        .Some(v) => {
+            if (v.len() != 3 || !std.f64.is_finite(v[0]) || !std.f64.is_finite(v[1]) || !std.f64.is_finite(v[2])) {
+                fail perr("patch op '${op_name}' field '${label}' must be a finite [x, y, z] array")
+            }
+            let out = Vec.new<f64>()
+            out.push(v[0])
+            out.push(v[1])
+            out.push(v[2])
+            out
+        }
+        .None => fail perr("patch op '${op_name}' missing required vec3 field '${label}'"),
+    }
+}
+
+fn find_shot_idx(reel: blood_aiv.drama.DramaReelDoc, shot_id: str) -> u64 fails { blood_aiv.drama.DramaError } {
+    for i in 0..reel.shots.len() {
+        if (reel.shots[i].id == shot_id) {
+            return i
+        }
+    }
+    fail perr("unknown shot_id '${shot_id}'")
+}
+
+fn find_actor_blocking_idx(sh: blood_aiv.drama.DramaShot, actor_id: str) -> u64 fails { blood_aiv.drama.DramaError } {
+    for i in 0..sh.cast_blocking.len() {
+        if (sh.cast_blocking[i].actor_id == actor_id) {
+            return i
+        }
+    }
+    fail perr("actor '${actor_id}' is not blocked in shot '${sh.id}'")
+}
+
+pub fn apply_drama_patch(
+    reel: blood_aiv.drama.DramaReelDoc,
+    patch: DramaPatchDoc,
+) -> blood_aiv.drama.DramaReelDoc fails { blood_aiv.drama.DramaError } {
+    // Round-trip through JSON to obtain a fresh owned copy without mutating the caller's view.
+    let raw = blood_aiv.drama.encode_drama_reel(reel)
+    let out = blood_aiv.drama.decode_drama_reel(raw)?
+
+    for pi in 0..patch.ops.len() {
+        let p = patch.ops[pi]
+        let op = p.op
+        if (op == "set_grade") {
+            out.grade = require_str(p.value_str, "value_str", op)?
+        } else if (op == "set_music") {
+            out.music_mood = require_str(p.value_str, "value_str", op)?
+        } else if (op == "set_caption_style") {
+            out.caption_style = require_str(p.value_str, "value_str", op)?
+        } else if (op == "set_bloom") {
+            out.bloom_intensity = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_grain") {
+            out.grain_amount = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_vignette") {
+            out.vignette_amount = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_shot_exposure") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            out.shots[si].atmosphere.exposure = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_shot_fog") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            out.shots[si].atmosphere.fog_density = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_shot_focus") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            let f0 = require_num(p.value_num, "value_num", op)?
+            let f1 = match p.value_num2 {
+                .Some(v) => {
+                    if (!std.f64.is_finite(v)) {
+                        fail perr("patch op '${op}' field 'value_num2' must be finite")
+                    }
+                    v
+                }
+                .None => f0,
+            }
+            out.shots[si].camera.focus_start = f0
+            out.shots[si].camera.focus_end = f1
+        } else if (op == "set_shot_aperture") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            out.shots[si].camera.aperture = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_shot_transition") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            out.shots[si].transition_in = require_str(p.value_str, "value_str", op)?
+            match p.value_num {
+                .Some(v) => {
+                    if (!std.f64.is_finite(v)) {
+                        fail perr("patch op '${op}' field 'value_num' must be finite")
+                    }
+                    out.shots[si].transition_sec = v
+                }
+                .None => {},
+            }
+        } else if (op == "set_shot_lightning") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            out.shots[si].atmosphere.lightning_at_sec = require_num(p.value_num, "value_num", op)?
+        } else if (op == "set_actor_expression") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let aid = require_str(p.actor_id, "actor_id", op)?
+            let si = find_shot_idx(out, sid)?
+            let bi = find_actor_blocking_idx(out.shots[si], aid)?
+            out.shots[si].cast_blocking[bi].expression = require_str(p.value_str, "value_str", op)?
+        } else if (op == "set_actor_pose") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let aid = require_str(p.actor_id, "actor_id", op)?
+            let si = find_shot_idx(out, sid)?
+            let bi = find_actor_blocking_idx(out.shots[si], aid)?
+            out.shots[si].cast_blocking[bi].pose = require_str(p.value_str, "value_str", op)?
+        } else if (op == "set_actor_pos") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let aid = require_str(p.actor_id, "actor_id", op)?
+            let si = find_shot_idx(out, sid)?
+            let bi = find_actor_blocking_idx(out.shots[si], aid)?
+            let pa = require_vec3(p.vec_a, "vec_a", op)?
+            let pb = match p.vec_b {
+                .Some(_) => require_vec3(p.vec_b, "vec_b", op)?,
+                .None => {
+                    let c = Vec.new<f64>()
+                    c.push(pa[0])
+                    c.push(pa[1])
+                    c.push(pa[2])
+                    c
+                }
+            }
+            out.shots[si].cast_blocking[bi].pos_start = move pa
+            out.shots[si].cast_blocking[bi].pos_end = move pb
+        } else if (op == "set_dialogue_text") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let idx = require_u32(p.index, "index", op)?.to_u64()
+            let si = find_shot_idx(out, sid)?
+            if (idx >= out.shots[si].dialogue.len()) {
+                fail perr("dialogue index ${std.text.show(idx)} out of bounds in shot '${sid}'")
+            }
+            out.shots[si].dialogue[idx].text = require_str(p.value_str, "value_str", op)?
+        } else if (op == "set_title_card") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            let headline = require_str(p.value_str, "value_str", op)?
+            let subline = match p.value_str2 {
+                .Some(s) => s.clone(),
+                .None => "",
+            }
+            let start_s = match p.value_num {
+                .Some(v) => v,
+                .None => 0.1,
+            }
+            let end_s = match p.value_num2 {
+                .Some(v) => v,
+                .None => out.shots[si].duration_sec - 0.1,
+            }
+            let style = match out.shots[si].title_card {
+                .Some(tc) => tc.style.clone(),
+                .None => "hook",
+            }
+            out.shots[si].title_card = .Some(blood_aiv.drama.TitleOverlay {
+                headline: move headline,
+                subline: move subline,
+                start_sec: start_s,
+                end_sec: end_s,
+                style: move style,
+            })
+        } else if (op == "clear_title_card") {
+            let sid = require_str(p.shot_id, "shot_id", op)?
+            let si = find_shot_idx(out, sid)?
+            out.shots[si].title_card = .None
+        } else {
+            fail perr("unknown patch op '${op}'")
+        }
+    }
+
+    blood_aiv.drama.validate_drama_reel(out)?
+    out
+}

@@ -32,8 +32,11 @@ The existing Rust workspace (`Cargo.toml`, `crates/*`, `spec/*`, `examples/*`, `
 | `src/textfx.blood` | Crisp scalable bitmap font, **viral Reels kinetic captions** (speaker badge, rounded pill backdrop, active-word gold karaoke highlight), hook/cliffhanger title cards, and contact sheet compositor |
 | `src/audio.blood` | Deterministic **48 kHz 16-bit PCM stereo WAV** drama soundtrack & foley synthesizer (rain bed, `dark_thriller` / `emotional_piano` / `epic_reveal` scores, thunder synced to lightning, sub-bass booms, heartbeats, risers, chimes, dialogue ducking, stereo delay reverb, `tanh` limiter) |
 | `src/drama_pipeline.blood` | Full drama frame compositor & AIV 1.0 drama packer (embeds `POST` poster PNG & `ASST` 48 kHz WAV) |
+| `src/ai_author.blood` | **Semantic JSON patching engine (`DramaPatchDoc`)** for targeted, fail-closed edits to inert `DramaReelDoc` IR |
+| `src/drama_qa.blood` | **Millisecond CPU pre-render QA & auto-fix engine** (framing, camera clipping, actor overlap, focus, fog/exposure, title/caption collisions, W3C flash-safety, PCM audio peak/RMS/clipping) |
+| `src/bloodshot_bridge.blood` | **Inert AIV -> Bloodshot Cinema Bridge** emitting idiomatic Bloodshot `v0.1.x` `Scene3D`/OpenPBR film code (`<slug>.blood`), `project` v1 JSON, manifest, and runner script |
 | `main.blood` | Unified CLI entry point |
-| `examples/*.json` | Validated JSON fixtures for all 4 single-scene modes and both 9:16 vertical drama reels |
+| `examples/*.json` | Validated JSON fixtures for all 4 single-scene modes, both 9:16 vertical drama reels, and semantic patch example (`patch_noir_to_golden.json`) |
 
 ## Build & Test
 
@@ -88,6 +91,31 @@ blood build -o blood_aiv
 ./blood_aiv demo 25d --at 1.0 --out out/demo_25d.png --force
 ./blood_aiv demo 3d --at 1.0 --samples 4 --out out/demo_3d.png --force
 ./blood_aiv demo photoreal --at 0.5 --samples 24 --out out/photoreal.png --force
+```
+
+## AI-Native Authoring Loop & Bloodshot Cinema Bridge
+
+Keep `.aiv` containers strictly inert data while letting AI agents self-correct in milliseconds and delegate high-end OpenPBR / glTF / AgX rendering to [Bloodshot](https://github.com/anomalyco/bloodshot):
+
+```sh
+# 1. Millisecond CPU pre-render QA (framing, focus, fog, exposure, flash-safety, PCM audio)
+./blood_aiv drama-qa examples/drama_rain_betrayal.json --audio --json
+
+# 2. Auto-heal fixable QA warnings/errors and pack a verified inert .aiv
+./blood_aiv drama-qa examples/drama_rain_betrayal.json --audio --auto-fix out/healed.json --out-aiv out/healed.aiv
+
+# 3. Apply targeted semantic JSON patches (fail-closed validation)
+./blood_aiv drama-patch examples/drama_rain_betrayal.json \
+  --patch examples/patch_noir_to_golden.json \
+  --out out/patched_reel.json \
+  --out-aiv out/patched_reel.aiv \
+  --force
+
+# 4. Export inert AIV IR to a Bloodshot v0.1.x bridge bundle
+#    (<slug>.blood, bloodshot_project.json, aiv_bloodshot_manifest.json, run_bloodshot.sh, source_reel.json, audio.wav)
+./blood_aiv bloodshot-export examples/drama_rain_betrayal.json \
+  --out-dir out/bloodshot_export \
+  --with-audio
 ```
 
 ## Non-goals & Next Steps

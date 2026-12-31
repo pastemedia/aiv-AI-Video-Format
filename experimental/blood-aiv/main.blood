@@ -37,7 +37,11 @@ fn usage_text() -> str {
     u.push("  drama-export-demos <dir>\n")
     u.push("  drama-pack <reel.json> --out <reel.aiv> [--poster <png>] [--audio <wav>] [--force]\n")
     u.push("  drama-demo <rain_betrayal|golden_reunion> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]\n")
-    u.push("  drama-render <reel.json|reel.aiv> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]\n")
+    u.push("  drama-render <reel.json|reel.aiv> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]\n\n")
+    u.push("AI Self-Correction & Bloodshot Cinema Bridge:\n")
+    u.push("  drama-qa <reel.json|reel.aiv> [--audio] [--auto-fix <out.json>] [--out-aiv <out.aiv>] [--json]\n")
+    u.push("  drama-patch <reel.json|reel.aiv> --patch <patch.json> --out <out.json> [--out-aiv <out.aiv>] [--force]\n")
+    u.push("  bloodshot-export <reel.json|reel.aiv> --out-dir <dir> [--slug <name>] [--with-audio]\n")
     u
 }
 
@@ -635,6 +639,166 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } 
                 cmd_drama_render_impl(reel, raw.view_of(), out_dir, width_opt, height_opt, fps_opt, samples_opt, mp4_path, aiv_path, sheet_path, sheet_only)?
             }
         }
+        return
+    }
+    if (cmd == "drama-qa") {
+        if (args.len() < 2) {
+            fail cli_err("usage: drama-qa <reel.json|reel.aiv> [--audio] [--auto-fix <out.json>] [--out-aiv <out.aiv>] [--json]")
+        }
+        let target = args[1]
+        let check_audio = false
+        let as_json = false
+        let auto_fix_path = ""
+        let out_aiv_path = ""
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--audio") { check_audio = true; i = i + 1 }
+            else if (a == "--json") { as_json = true; i = i + 1 }
+            else if (a == "--auto-fix" && i + 1 < args.len()) { auto_fix_path = args[i + 1]; i = i + 2 }
+            else if (a == "--out-aiv" && i + 1 < args.len()) { out_aiv_path = args[i + 1]; i = i + 2 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        let reel = load_drama_input(target)?
+        let report = blood_aiv.drama_qa.analyze_drama_reel(reel, check_audio) catch {
+            e => fail cli_err("drama QA failed: ${e.message}")
+        }
+        if (!auto_fix_path.is_empty()) {
+            let fix_patch = blood_aiv.drama_qa.collect_auto_fix_patch(report)
+            if (fix_patch.ops.len() > 0) {
+                let healed = blood_aiv.ai_author.apply_drama_patch(reel, fix_patch) catch {
+                    e => fail cli_err("auto-fix patch failed: ${e.message}")
+                }
+                let healed_json = blood_aiv.drama.encode_drama_reel(healed)
+                let healed_bytes = std.bytes.of_str(healed_json)
+                write_file_bytes(auto_fix_path, healed_bytes.view_of())?
+                if (!out_aiv_path.is_empty()) {
+                    let packed = blood_aiv.drama_pipeline.pack_drama_reel_aiv(healed, healed_bytes.view_of(), Vec.new<u8>().view_of(), Vec.new<u8>().view_of()) catch {
+                        e => fail cli_err("auto-fix AIV pack failed: ${e.message}")
+                    }
+                    write_file_bytes(out_aiv_path, packed.view_of())?
+                }
+                report = blood_aiv.drama_qa.analyze_drama_reel(healed, check_audio) catch {
+                    e => fail cli_err("post-fix QA failed: ${e.message}")
+                }
+            }
+        }
+        if (as_json) {
+            print_out("${blood_aiv.drama_qa.encode_qa_report(report)}\n")?
+        } else {
+            print_out(blood_aiv.drama_qa.format_qa_summary(report))?
+        }
+        if (report.errors > 0u64) {
+            fail cli_err("drama QA failed with ${std.text.show(report.errors)} error(s)")
+        }
+        return
+    }
+    if (cmd == "drama-patch") {
+        if (args.len() < 2) {
+            fail cli_err("usage: drama-patch <reel.json|reel.aiv> --patch <patch.json> --out <out.json> [--out-aiv <out.aiv>] [--force]")
+        }
+        let target = args[1]
+        let patch_path = ""
+        let out_path = ""
+        let out_aiv_path = ""
+        let force = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--patch" && i + 1 < args.len()) { patch_path = args[i + 1]; i = i + 2 }
+            else if (a == "--out" && i + 1 < args.len()) { out_path = args[i + 1]; i = i + 2 }
+            else if (a == "--out-aiv" && i + 1 < args.len()) { out_aiv_path = args[i + 1]; i = i + 2 }
+            else if (a == "--force") { force = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (patch_path.is_empty()) { fail cli_err("missing required --patch <patch.json>") }
+        if (out_path.is_empty()) { fail cli_err("missing required --out <out.json>") }
+        ensure_writable(out_path, force)?
+        if (!out_aiv_path.is_empty()) { ensure_writable(out_aiv_path, force)? }
+        let reel = load_drama_input(target)?
+        let p_bytes = read_file_bytes(patch_path)?
+        let p_text = std.text.from_utf8(p_bytes) catch {
+            _ => fail cli_err("patch file is not valid UTF-8")
+        }
+        let patch = blood_aiv.ai_author.decode_drama_patch(p_text) catch {
+            e => fail cli_err("invalid patch JSON: ${e.message}")
+        }
+        let patched = blood_aiv.ai_author.apply_drama_patch(reel, patch) catch {
+            e => fail cli_err("failed to apply patch: ${e.message}")
+        }
+        let out_json = blood_aiv.drama.encode_drama_reel(patched)
+        let out_bytes = std.bytes.of_str(out_json)
+        write_file_bytes(out_path, out_bytes.view_of())?
+        if (!out_aiv_path.is_empty()) {
+            let packed = blood_aiv.drama_pipeline.pack_drama_reel_aiv(patched, out_bytes.view_of(), Vec.new<u8>().view_of(), Vec.new<u8>().view_of()) catch {
+                e => fail cli_err("failed to pack patched AIV: ${e.message}")
+            }
+            write_file_bytes(out_aiv_path, packed.view_of())?
+        }
+        print_out("applied ${std.text.show(patch.ops.len())} patch op(s) -> ${out_path}\n")?
+        return
+    }
+    if (cmd == "bloodshot-export") {
+        if (args.len() < 2) {
+            fail cli_err("usage: bloodshot-export <reel.json|reel.aiv> --out-dir <dir> [--slug <name>] [--with-audio]")
+        }
+        let target = args[1]
+        let out_dir = ""
+        let slug_in = ""
+        let with_audio = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out-dir" && i + 1 < args.len()) { out_dir = args[i + 1]; i = i + 2 }
+            else if (a == "--slug" && i + 1 < args.len()) { slug_in = args[i + 1]; i = i + 2 }
+            else if (a == "--with-audio") { with_audio = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_dir.is_empty()) { fail cli_err("missing required --out-dir <dir>") }
+        ensure_dir(out_dir)?
+        let raw_src = read_file_bytes(target)?
+        let reel = load_drama_input(target)?
+        let src_bytes = if (is_aiv_magic(raw_src.view_of()) || target.ends_with(".aiv")) {
+            std.bytes.of_str(blood_aiv.drama.encode_drama_reel(reel))
+        } else {
+            move raw_src
+        }
+        let src_sha = std.enc.hex_32(std.crypto.sha256(src_bytes.view_of()))
+        let slug = blood_aiv.bloodshot_bridge.sanitize_slug(if (slug_in.is_empty()) { reel.title } else { slug_in })
+
+        let report = blood_aiv.drama_qa.analyze_drama_reel(reel, with_audio) catch {
+            e => fail cli_err("pre-export QA failed: ${e.message}")
+        }
+        print_out(blood_aiv.drama_qa.format_qa_summary(report))?
+
+        let film_code = blood_aiv.bloodshot_bridge.generate_bloodshot_film(reel, slug) catch {
+            e => fail cli_err("bloodshot film export failed: ${e.message}")
+        }
+        let proj_json = blood_aiv.bloodshot_bridge.generate_bloodshot_project_json(reel, slug) catch {
+            e => fail cli_err("bloodshot project export failed: ${e.message}")
+        }
+        let manifest_json = blood_aiv.bloodshot_bridge.generate_bridge_manifest_json(reel, src_sha, slug) catch {
+            e => fail cli_err("bloodshot manifest export failed: ${e.message}")
+        }
+        let runner_sh = blood_aiv.bloodshot_bridge.generate_runner_script(slug, reel)
+
+        let film_path = std.path.join(out_dir, "${slug}.blood")
+        let proj_path = std.path.join(out_dir, "bloodshot_project.json")
+        let man_path = std.path.join(out_dir, "aiv_bloodshot_manifest.json")
+        let run_path = std.path.join(out_dir, "run_bloodshot.sh")
+        let src_path = std.path.join(out_dir, "source_reel.json")
+
+        write_file_bytes(film_path, std.bytes.of_str(film_code).view_of())?
+        write_file_bytes(proj_path, std.bytes.of_str(proj_json).view_of())?
+        write_file_bytes(man_path, std.bytes.of_str(manifest_json).view_of())?
+        write_file_bytes(run_path, std.bytes.of_str(runner_sh).view_of())?
+        write_file_bytes(src_path, std.bytes.of_str(blood_aiv.drama.encode_drama_reel(reel)).view_of())?
+        if (with_audio) {
+            let wav = blood_aiv.audio.synthesize_reel_wav(reel)
+            let wav_path = std.path.join(out_dir, "audio.wav")
+            write_file_bytes(wav_path, wav.view_of())?
+        }
+        print_out("exported Bloodshot bridge bundle to ${out_dir} (slug=${slug})\n")?
         return
     }
     if (cmd == "pack") {

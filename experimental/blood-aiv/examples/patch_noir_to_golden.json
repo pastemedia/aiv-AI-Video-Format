@@ -1,0 +1,38 @@
+{
+  "ops": [
+    {
+      "op": "set_grade",
+      "value_str": "golden_drama"
+    },
+    {
+      "op": "set_music",
+      "value_str": "emotional_piano"
+    },
+    {
+      "op": "set_bloom",
+      "value_num": 0.45
+    },
+    {
+      "op": "set_shot_exposure",
+      "shot_id": "rooftop_hook",
+      "value_num": 1.08
+    },
+    {
+      "op": "set_shot_fog",
+      "shot_id": "mira_twist_closeup",
+      "value_num": 0.024
+    },
+    {
+      "op": "set_actor_expression",
+      "shot_id": "mira_twist_closeup",
+      "actor_id": "mira",
+      "value_str": "sad"
+    },
+    {
+      "op": "set_dialogue_text",
+      "shot_id": "mira_twist_closeup",
+      "index": 0,
+      "value_str": "Then tonight... we finally leave."
+    }
+  ]
+}
