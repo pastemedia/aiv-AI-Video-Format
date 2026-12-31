@@ -16,20 +16,28 @@ Follow this exact 6-step loop when authoring any video (via CLI or the built-in 
 - **Dialogue / character staging** (fast multi-actor scenes, walks, handoffs, camera coverage): start from `aiv story --prompt directions`.
 - **Full JSON Schema** (for Structured Outputs): `aiv story --schema`.
 
-### 2. Ingest Any External AI Media (Optional, Baked Inert)
-If the user supplies AI-generated voiceovers, subtitles, or sprite sheets, normalize them into Omega AIV's inert local formats first:
+### 2. Reuse Characters, Props & Sets via Show Bibles (Generate Once)
+Instead of regenerating character/prop/set art for every shot or episode:
+- Define each character, prop, or parallax set **once** in `components` and direct shot-specific acting via per-instance `"overrides": {"head": {"rotation": -18, "keys": [...]}, "arm": {...}}` (with `"lighting"`, `"stepFrames"`, and `"rackFocus"` auto-enabling unified compositing).
+- Extract & share a **Show Bible** across episodes:
 ```sh
-# Normalize TTS audio (MP3/M4A/WAV) -> 48kHz PCM16 WAV + timed captions (.srt/.vtt/Whisper JSON) + PROV:
-aiv ingest voice narration.mp3 --alias narrator --captions narration.srt --out-dir assets --json
+# Extract reusable art, cels, components, and looks from any .aiv or storyboard .json:
+aiv library extract film.aiv --out show_bible.json --json
+aiv library inspect show_bible.json --json
 
-# Slice & auto-key an AI-generated sprite sheet (PNG/JPG/WebP) -> lossless RGBA .aivcel + PROV:
+# Direct Episode 2 against the same cast & sets (via --library or "libraries": ["show_bible.json"]):
+aiv story ep2.json --library show_bible.json --out ep2.aiv --poster --json
+```
+- If the user supplies external AI voiceovers, subtitles, or sprite sheets, bake them inert first:
+```sh
+aiv ingest voice narration.mp3 --alias narrator --captions narration.srt --out-dir assets --json
 aiv ingest sheet flame_sheet.png --alias flame --grid 4x2 --auto-key --fps 12 --loop --out-dir assets --json
 ```
 Always pass `--assets assets` to `aiv story` (or `assets_dir` in MCP `aiv_compile_story`) so only explicit aliases are embedded.
 
 ### 3. Compile & Stamp Poster + Provenance
 ```sh
-aiv story storyboard.json --assets assets --out film.aiv --poster --provenance prov.json --json
+aiv story storyboard.json --library show_bible.json --assets assets --out film.aiv --poster --provenance prov.json --json
 aiv validate film.aiv --strict --json
 ```
 Keep the returned `source_sha256` for incremental patching.

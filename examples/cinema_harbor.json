@@ -93,6 +93,73 @@
       ]
     }
   ],
+  "components": [
+    {
+      "id": "ayaRig",
+      "layers": [
+        {
+          "id": "scarfTail",
+          "kind": "image",
+          "asset": "ayaScarfTail",
+          "center": [-24, -62],
+          "pivot": [64, -14],
+          "size": [145, 96],
+          "depth": 28,
+          "rotation": -4.0
+        },
+        {
+          "id": "body",
+          "kind": "image",
+          "asset": "ayaBody",
+          "center": [0, 22],
+          "size": [185, 286],
+          "depth": 30
+        },
+        {
+          "id": "head",
+          "kind": "image",
+          "asset": "ayaHead",
+          "center": [4, -76],
+          "pivot": [0, 44],
+          "size": [148, 148],
+          "depth": 32,
+          "rotation": 4.0
+        },
+        {
+          "id": "arm",
+          "kind": "image",
+          "asset": "ayaArm",
+          "center": [20, -48],
+          "pivot": [-46, 0],
+          "size": [122, 60],
+          "depth": 34,
+          "rotation": 14.0
+        }
+      ]
+    },
+    {
+      "id": "heroLantern",
+      "layers": [
+        {
+          "id": "lanternBody",
+          "kind": "image",
+          "asset": "paperLantern",
+          "center": [0, 0],
+          "size": [86, 118],
+          "depth": 40
+        },
+        {
+          "id": "flame",
+          "kind": "image",
+          "asset": "flameCel",
+          "center": [0, 12],
+          "size": [68, 68],
+          "blend": "screen",
+          "depth": 42
+        }
+      ]
+    }
+  ],
   "scenes": [
     {
       "id": "harbor_release",
@@ -194,8 +261,8 @@
         },
         {
           "id": "ayaGroup",
-          "kind": "group",
-          "composite": true,
+          "kind": "component",
+          "component": "ayaRig",
           "center": [470, 450],
           "stepFrames": 2,
           "depth": 30,
@@ -210,69 +277,35 @@
             {"at": 1.95, "scaleX": 0.94, "scaleY": 1.08, "center": [476, 440], "ease": "bezier(0.22,1.35,0.36,1.0)"},
             {"at": 2.65, "scaleX": 1.0, "scaleY": 1.0, "center": [476, 449], "ease": "overshoot"},
             {"at": 4.5, "scaleX": 1.01, "scaleY": 0.99, "center": [478, 450], "ease": "smooth"}
-          ]
-        },
-        {
-          "id": "scarfTail",
-          "kind": "image",
-          "parent": "ayaGroup",
-          "asset": "ayaScarfTail",
-          "center": [-24, -62],
-          "pivot": [64, -14],
-          "size": [145, 96],
-          "depth": 28,
-          "rotation": -4.0,
-          "keys": [
-            {"at": 1.5, "rotation": 9.0, "shearX": 0.14, "ease": "smooth"},
-            {"at": 3.0, "rotation": -10.0, "shearX": -0.08, "ease": "smooth"},
-            {"at": 4.5, "rotation": 6.0, "shearX": 0.10, "ease": "smooth"}
-          ]
-        },
-        {
-          "id": "body",
-          "kind": "image",
-          "parent": "ayaGroup",
-          "asset": "ayaBody",
-          "center": [0, 22],
-          "size": [185, 286],
-          "depth": 30
-        },
-        {
-          "id": "head",
-          "kind": "image",
-          "parent": "ayaGroup",
-          "asset": "ayaHead",
-          "center": [4, -76],
-          "pivot": [0, 44],
-          "size": [148, 148],
-          "depth": 32,
-          "rotation": 4.0,
-          "keys": [
-            {"at": 1.4, "rotation": 8.0, "ease": "ease-in"},
-            {"at": 2.3, "rotation": -14.0, "ease": "overshoot"},
-            {"at": 4.5, "rotation": -20.0, "ease": "ease-out"}
-          ]
-        },
-        {
-          "id": "arm",
-          "kind": "image",
-          "parent": "ayaGroup",
-          "asset": "ayaArm",
-          "center": [20, -48],
-          "pivot": [-46, 0],
-          "size": [122, 60],
-          "depth": 34,
-          "rotation": 14.0,
-          "keys": [
-            {"at": 1.35, "rotation": 22.0, "ease": "ease-in"},
-            {"at": 2.0, "rotation": -28.0, "ease": "bezier(0.22,1.3,0.36,1.0)"},
-            {"at": 4.5, "rotation": -14.0, "ease": "ease-out"}
-          ]
+          ],
+          "overrides": {
+            "scarfTail": {
+              "keys": [
+                {"at": 1.5, "rotation": 9.0, "shearX": 0.14, "ease": "smooth"},
+                {"at": 3.0, "rotation": -10.0, "shearX": -0.08, "ease": "smooth"},
+                {"at": 4.5, "rotation": 6.0, "shearX": 0.10, "ease": "smooth"}
+              ]
+            },
+            "head": {
+              "keys": [
+                {"at": 1.4, "rotation": 8.0, "ease": "ease-in"},
+                {"at": 2.3, "rotation": -14.0, "ease": "overshoot"},
+                {"at": 4.5, "rotation": -20.0, "ease": "ease-out"}
+              ]
+            },
+            "arm": {
+              "keys": [
+                {"at": 1.35, "rotation": 22.0, "ease": "ease-in"},
+                {"at": 2.0, "rotation": -28.0, "ease": "bezier(0.22,1.3,0.36,1.0)"},
+                {"at": 4.5, "rotation": -14.0, "ease": "ease-out"}
+              ]
+            }
+          }
         },
         {
           "id": "heroLanternGroup",
-          "kind": "group",
-          "composite": true,
+          "kind": "component",
+          "component": "heroLantern",
           "center": [592, 424],
           "depth": 40,
           "fx": {
@@ -284,25 +317,6 @@
             {"at": 3.4, "center": [685, 210], "rotation": -4.0, "scaleX": 1.0, "scaleY": 1.0, "ease": "ease-in-out"},
             {"at": 4.5, "center": [742, 125], "rotation": 3.0, "ease": "ease-out"}
           ]
-        },
-        {
-          "id": "heroLanternBody",
-          "kind": "image",
-          "parent": "heroLanternGroup",
-          "asset": "paperLantern",
-          "center": [0, 0],
-          "size": [86, 118],
-          "depth": 40
-        },
-        {
-          "id": "heroFlame",
-          "kind": "image",
-          "parent": "heroLanternGroup",
-          "asset": "flameCel",
-          "center": [0, 12],
-          "size": [68, 68],
-          "blend": "screen",
-          "depth": 42
         },
         {
           "id": "warmSpill",
@@ -462,8 +476,8 @@
         },
         {
           "id": "ayaCloseup",
-          "kind": "group",
-          "composite": true,
+          "kind": "component",
+          "component": "ayaRig",
           "center": [355, 510],
           "scale": 1.92,
           "stepFrames": 2,
@@ -478,60 +492,28 @@
             {"at": 1.1, "center": [358, 508], "blur": 0.0, "ease": "smooth"},
             {"at": 2.1, "center": [350, 512], "blur": 7.5, "ease": "ease-in-out"},
             {"at": 3.5, "center": [345, 514], "blur": 9.0, "ease": "ease-out"}
-          ]
-        },
-        {
-          "id": "cuScarf",
-          "kind": "image",
-          "parent": "ayaCloseup",
-          "asset": "ayaScarfTail",
-          "center": [-24, -62],
-          "pivot": [64, -14],
-          "size": [145, 96],
-          "depth": 38,
-          "rotation": -4.0,
-          "keys": [
-            {"at": 1.8, "rotation": 9.0, "shearX": 0.12, "ease": "smooth"},
-            {"at": 3.5, "rotation": -5.0, "shearX": -0.06, "ease": "smooth"}
-          ]
-        },
-        {
-          "id": "cuBody",
-          "kind": "image",
-          "parent": "ayaCloseup",
-          "asset": "ayaBody",
-          "center": [0, 22],
-          "size": [185, 286],
-          "depth": 40
-        },
-        {
-          "id": "cuHead",
-          "kind": "image",
-          "parent": "ayaCloseup",
-          "asset": "ayaHead",
-          "center": [4, -76],
-          "pivot": [0, 44],
-          "size": [148, 148],
-          "depth": 42,
-          "rotation": -14.0,
-          "keys": [
-            {"at": 1.6, "rotation": -22.0, "ease": "overshoot"},
-            {"at": 3.5, "rotation": -25.0, "ease": "smooth"}
-          ]
-        },
-        {
-          "id": "cuArm",
-          "kind": "image",
-          "parent": "ayaCloseup",
-          "asset": "ayaArm",
-          "center": [20, -48],
-          "pivot": [-46, 0],
-          "size": [122, 60],
-          "depth": 44,
-          "rotation": 62.0,
-          "keys": [
-            {"at": 3.5, "rotation": 56.0, "ease": "smooth"}
-          ]
+          ],
+          "overrides": {
+            "scarfTail": {
+              "keys": [
+                {"at": 1.8, "rotation": 9.0, "shearX": 0.12, "ease": "smooth"},
+                {"at": 3.5, "rotation": -5.0, "shearX": -0.06, "ease": "smooth"}
+              ]
+            },
+            "head": {
+              "rotation": -14.0,
+              "keys": [
+                {"at": 1.6, "rotation": -22.0, "ease": "overshoot"},
+                {"at": 3.5, "rotation": -25.0, "ease": "smooth"}
+              ]
+            },
+            "arm": {
+              "rotation": 62.0,
+              "keys": [
+                {"at": 3.5, "rotation": 56.0, "ease": "smooth"}
+              ]
+            }
+          }
         },
         {
           "id": "driftingEmbers2",

@@ -15,9 +15,11 @@ Add Omega AIV to Claude Desktop, Claude Code, Cursor, Gemini CLI, or Codex:
 }
 ```
 
-### MCP Tools
+### MCP Tools (14 total)
 - `aiv_get_guide` — fetch `cinema`/`directions`/`full` prompts, JSON Schema, and `cinema_harbor` reference
-- `aiv_compile_story` — compile storyboard JSON or Cast script -> `.aiv` with `POST` + `PROV` + auto-lint
+- `aiv_compile_story` — compile storyboard JSON or Cast script -> `.aiv` with optional Show Bible `libraries`, `POST` + `PROV` + auto-lint
+- `aiv_extract_library` — extract reusable Show Bible JSON (`art`, `cels`, `components`, `looks`, etc.) from any `.aiv` or storyboard `.json`
+- `aiv_inspect_library` — inspect a Show Bible JSON to list every reusable asset ID and component overridable part ID
 - `aiv_validate` — strict container hash, recompilation, and media verification
 - `aiv_lint` — deterministic spatial, rig-joint, safe-margin, and audio checks
 - `aiv_inspect_frame` — exact computed world bounding boxes, pivots, and audio loudness at `at` seconds

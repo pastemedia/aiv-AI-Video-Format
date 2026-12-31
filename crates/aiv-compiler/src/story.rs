@@ -5,6 +5,7 @@ mod choreography;
 mod cinema;
 mod direction;
 mod directions;
+pub mod library;
 mod performance;
 mod puppet;
 pub use directions::Plan;
@@ -65,6 +66,8 @@ pub fn prompt_for(mode: &str) -> Result<&'static str> {
 #[serde(deny_unknown_fields)]
 struct Story {
     #[serde(default)]
+    libraries: Vec<String>,
+    #[serde(default)]
     profiles: std::collections::BTreeMap<String, rig::human::Style>,
     voices: Option<std::collections::BTreeMap<String, Vec<String>>>,
     #[serde(default, rename = "facePresets")]
@@ -75,6 +78,8 @@ struct Story {
     styles: Vec<props::Style>,
     #[serde(skip)]
     processed: BTreeSet<String>,
+    #[serde(skip)]
+    suppressed_art: BTreeSet<String>,
     #[serde(default)]
     tweens: Vec<visual::Tween>,
     #[serde(default)]
@@ -305,6 +310,8 @@ struct Layer {
     #[serde(default)]
     fixed: bool,
     component: Option<String>,
+    #[serde(default)]
+    overrides: std::collections::BTreeMap<String, rig::PartOverride>,
     expression: Option<String>,
     action: Option<String>,
     pose: Option<direction::Pose>,
@@ -685,8 +692,12 @@ fn name(id: Option<&str>, prefix: &str, index: usize) -> Result<String> {
     }
 }
 
-fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
-    ensure!(input.len() <= 1024 * 1024, "storyboard exceeds 1 MiB");
+fn parse_with_limit(input: &str, max_bytes: usize) -> Result<(Story, Option<Plan>)> {
+    ensure!(
+        input.len() <= max_bytes,
+        "storyboard exceeds {} MiB",
+        max_bytes / (1024 * 1024)
+    );
     let extracted = cinema::extract_input(input)?;
     let text = extracted.as_str();
     // Plain Cast scripts and JSON directions share the same parser and plan.
@@ -728,8 +739,17 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
     }
 }
 
+fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
+    parse_with_limit(input, 1024 * 1024)
+}
+
 pub fn expand(input: &str) -> Result<String> {
-    source(&mut parse(input)?.0, &mut Assets::new(), &mut |_| {
+    let (mut story, _) = parse(input)?;
+    ensure!(
+        story.libraries.is_empty(),
+        "libraries require compile_with_libraries or aiv story --library/--assets"
+    );
+    source(&mut story, &mut Assets::new(), &mut |_| {
         bail!("voice or video requires compile with local assets")
     })
 }
@@ -745,9 +765,28 @@ pub fn compile(
 /// Return the reviewed, expanded storyboard alongside its compiled project.
 pub fn compile_with_plan(
     input: &str,
-    mut load: impl FnMut(&str) -> Result<Vec<u8>>,
+    load: impl FnMut(&str) -> Result<Vec<u8>>,
 ) -> Result<(super::Project, Option<Plan>)> {
-    let (mut story, mut plan) = parse(input)?;
+    compile_with_libraries(input, &[], load, |name| {
+        bail!("library '{name}' requires --library, --assets, or compile_with_libraries")
+    })
+}
+
+/// Compile a storyboard with optional external Show Bible libraries (`extra_libraries`
+/// plus any `"libraries": [...]` declared inside the storyboard JSON).
+pub fn compile_with_libraries(
+    input: &str,
+    extra_libraries: &[(&str, &str)],
+    mut load: impl FnMut(&str) -> Result<Vec<u8>>,
+    load_library: impl FnMut(&str) -> Result<String>,
+) -> Result<(super::Project, Option<Plan>)> {
+    let merged = library::resolve_and_merge(input, extra_libraries, load_library)?;
+    let max_bytes = if merged.used_libraries {
+        library::MAX_MERGED_STORY_BYTES
+    } else {
+        1024 * 1024
+    };
+    let (mut story, mut plan) = parse_with_limit(&merged.json, max_bytes)?;
     let mut voices = Assets::new();
     let source = source(&mut story, &mut voices, &mut load)?;
     if let Some(plan) = plan.as_mut() {
@@ -767,11 +806,21 @@ pub fn compile_with_plan(
         }
         plan.storyboard = serde_json::to_string_pretty(&board)?;
         ensure!(
-            plan.storyboard.len() <= 1024 * 1024,
-            "expanded storyboard exceeds 1 MiB"
+            plan.storyboard.len() <= max_bytes,
+            "expanded storyboard exceeds {} MiB",
+            max_bytes / (1024 * 1024)
         );
     }
     let movie = aiv_language::parse(&source)?;
+    let referenced_images: BTreeSet<String> = movie
+        .scenes
+        .iter()
+        .flat_map(|s| &s.nodes)
+        .filter_map(|n| match &n.shape {
+            aiv_ir::Shape::Image { asset, .. } => Some(asset.clone()),
+            _ => None,
+        })
+        .collect();
     let mut inline = Assets::new();
     for (i, art) in story.art.into_iter().enumerate() {
         let alias = aiv_language::id(&art.id).with_context(|| format!("art[{i}].id"))?;
@@ -818,6 +867,10 @@ pub fn compile_with_plan(
             !cel.frames.is_empty() && cel.frames.len() <= aiv_assets::cel::MAX_FRAMES,
             "cels[{i}] needs 1..=3600 frames"
         );
+        // Skip expensive rasterization/encoding for unused Show Bible cel sequences.
+        if merged.library_cels.contains(&alias) && !referenced_images.contains(&alias) {
+            continue;
+        }
         let mut raw_frames = Vec::with_capacity(cel.frames.len());
         for (fi, entry) in cel.frames.iter().enumerate() {
             let trimmed = entry.trim();
@@ -894,6 +947,12 @@ pub fn compile_with_plan(
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
     for alias in &story.processed {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
+    }
+    for alias in &merged.library_art {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
+    }
+    for alias in &story.suppressed_art {
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
@@ -980,6 +1039,7 @@ fn source(
     props::apply_changes(story)?;
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
+    let mut suppressed = BTreeSet::new();
     rig::validate_components(&story.components)?;
     puppet::prepare(story, load)?;
     lens::prepare(story, size)?;
@@ -1044,14 +1104,18 @@ fn source(
             s,
             size,
             duration,
-            &mut count,
-            &mut body,
-            &mut artwork,
+            &mut rig::EmitState {
+                count: &mut count,
+                body: &mut body,
+                artwork: &mut artwork,
+                suppressed: &mut suppressed,
+            },
         )
         .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;
         writeln!(body, "End")?;
         clock += duration;
     }
+    story.suppressed_art.extend(suppressed);
     story
         .art
         .extend(artwork.into_iter().map(|(id, svg)| Artwork {

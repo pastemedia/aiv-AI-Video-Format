@@ -11,6 +11,17 @@
       "maxLength": 4096,
       "pattern": "^[^\\r\\n]*$"
     },
+    "libraries": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^./\\\\][^/\\\\]*$"
+      },
+      "description": "Reusable Show Bible JSON library filenames/stems merged before compiling."
+    },
     "fps": {
       "type": "integer",
       "minimum": 1,
@@ -1785,6 +1796,17 @@
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
         },
+        "overrides": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/partOverride"
+          },
+          "description": "Per-shot part overrides keyed by child layer id inside the referenced component."
+        },
         "expression": {
           "$ref": "#/$defs/mood"
         },
@@ -2762,10 +2784,8 @@
             "seed": false,
             "amount": false,
             "effect": false,
-            "shadow": false,
             "mask": false,
             "clip": false,
-            "blend": false,
             "typography": false
           },
           "required": [
@@ -5253,6 +5273,56 @@
           },
           "minItems": 1,
           "maxItems": 4096
+        }
+      }
+    },
+    "partOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hidden": { "type": "boolean" },
+        "asset": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+        "text": { "type": "string", "maxLength": 4096 },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "gradient": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "center": { "$ref": "#/$defs/point" },
+        "size": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "pivot": { "$ref": "#/$defs/point" },
+        "rotation": { "type": "number", "minimum": -100000, "maximum": 100000 },
+        "scale": { "type": "number", "minimum": 0.001, "maximum": 100 },
+        "scaleX": { "type": "number", "minimum": 0.001, "maximum": 100 },
+        "scaleY": { "type": "number", "minimum": 0.001, "maximum": 100 },
+        "shearX": { "type": "number", "minimum": -10, "maximum": 10 },
+        "shearY": { "type": "number", "minimum": -10, "maximum": 10 },
+        "blur": { "type": "number", "minimum": 0, "maximum": 64 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "start": { "type": "number", "minimum": 0, "maximum": 86400 },
+        "end": { "type": "number", "exclusiveMinimum": 0, "maximum": 86400 },
+        "depth": { "type": "integer" },
+        "blend": {
+          "enum": ["normal", "multiply", "screen", "overlay", "add", "difference", "soft-light", "hard-light", "darken", "lighten", "color-dodge"]
+        },
+        "fx": { "$ref": "#/$defs/fx" },
+        "lighting": {
+          "enum": ["klaus-warm", "klaus-cool", "golden-rim", "moonlight", "cel-ink", "glow-warm", "glow-cool"]
+        },
+        "stepFrames": { "type": "integer", "minimum": 1, "maximum": 24 },
+        "preset": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+        "keys": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/key" },
+          "maxItems": 128
+        },
+        "overrides": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+          "additionalProperties": { "$ref": "#/$defs/partOverride" }
         }
       }
     },

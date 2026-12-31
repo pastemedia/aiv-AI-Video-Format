@@ -37,6 +37,9 @@ enum Action {
         /// Resolve named images, videos and WAV tracks only inside this user-selected folder.
         #[arg(long,conflicts_with_all=["prompt","schema","example"])]
         assets: Option<PathBuf>,
+        /// Merge one or more reusable Show Bible asset library JSON files (repeatable).
+        #[arg(long = "library", conflicts_with_all = ["prompt", "schema", "example"])]
+        libraries: Vec<PathBuf>,
         /// Print copyable instructions for a text model (optional mode: full, cinema, directions).
         #[arg(long,num_args=0..=1,default_missing_value="full",conflicts_with_all=["file","schema","example","out","json"])]
         prompt: Option<String>,
@@ -251,11 +254,46 @@ enum Action {
         #[arg(long, conflicts_with = "print")]
         install: Option<PathBuf>,
     },
+    /// Extract or inspect reusable Show Bible asset libraries (.json) from .aiv movies or storyboards.
+    Library {
+        #[command(subcommand)]
+        kind: LibraryAction,
+    },
     /// Start the Model Context Protocol (MCP) JSON-RPC 2.0 stdio server for AI agents.
     Mcp {
         /// Workspace root directory allowed for MCP file operations (defaults to CWD).
         #[arg(long)]
         root: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand)]
+enum LibraryAction {
+    /// Extract reusable characters, components, props, art, cels, and looks from an .aiv movie or storyboard .json.
+    Extract {
+        file: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        /// Optional Show Bible name (defaults to the movie/story title).
+        #[arg(long)]
+        name: Option<String>,
+        /// Additional Show Bible libraries to merge when extracting from a storyboard .json.
+        #[arg(long = "library")]
+        libraries: Vec<PathBuf>,
+        /// Optional directory for resolving referenced libraries when extracting from a storyboard .json.
+        #[arg(long)]
+        assets: Option<PathBuf>,
+        /// Overwrite output file if it already exists.
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// List reusable art, cels, components (with overridable part IDs), rigs, environments, and looks in a Show Bible.
+    Inspect {
+        file: PathBuf,
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -372,11 +410,57 @@ fn dimensions(s: &str) -> Result<[u32; 2]> {
     let (a, b) = s.split_once('x').context("expected WxH")?;
     Ok([a.parse()?, b.parse()?])
 }
+fn load_extra_libraries(paths: &[PathBuf]) -> Result<Vec<(String, String)>> {
+    let mut out = Vec::with_capacity(paths.len());
+    for p in paths {
+        let raw = bounded(p, aiv_compiler::story::library::MAX_LIBRARY_BYTES)
+            .with_context(|| format!("read library '{}'", p.display()))?;
+        let text = String::from_utf8(raw)
+            .with_context(|| format!("library '{}' must be UTF-8 JSON", p.display()))?;
+        let label = p
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("library")
+            .to_owned();
+        out.push((label, text));
+    }
+    Ok(out)
+}
+fn load_confined_library(name: &str, search_dirs: &[PathBuf]) -> Result<String> {
+    let clean = aiv_compiler::story::library::validate_name(name)?;
+    let candidates: Vec<String> = if clean.ends_with(".json") || clean.ends_with(".JSON") {
+        vec![clean]
+    } else {
+        vec![format!("{clean}.json"), clean]
+    };
+    for raw_dir in search_dirs {
+        let Ok(dir) = raw_dir.canonicalize() else {
+            continue;
+        };
+        for cand in &candidates {
+            let candidate = dir.join(cand);
+            if candidate.is_file() {
+                let real = candidate.canonicalize()?;
+                ensure!(
+                    real.starts_with(&dir),
+                    "library '{name}' escapes allowed directory"
+                );
+                let raw = bounded(&real, aiv_compiler::story::library::MAX_LIBRARY_BYTES)?;
+                return String::from_utf8(raw)
+                    .with_context(|| format!("library '{name}' must be UTF-8 JSON"));
+            }
+        }
+    }
+    bail!(
+        "library '{name}' not found (pass --library PATH or place {name}.json next to the storyboard or in --assets)"
+    )
+}
 fn run(action: Action) -> Result<()> {
     match action {
         Action::Story {
             file,
             assets,
+            libraries,
             prompt,
             schema,
             example,
@@ -417,26 +501,48 @@ fn run(action: Action) -> Result<()> {
             } else {
                 bounded(&path, MIB)?
             };
-            let (p, plan) = story::compile_with_plan(std::str::from_utf8(&data)?, |name| {
-                let dir = assets
-                    .as_ref()
-                    .context("attach files using --assets DIRECTORY")?
-                    .canonicalize()?;
-                let mut found = [
-                    "png", "jpg", "jpeg", "svg", "wav", "aivmj", "aivcel", "mp4", "mov", "webm",
-                    "mkv",
-                ]
-                .into_iter()
-                .map(|ext| dir.join(format!("{name}.{ext}")))
-                .filter(|p| p.is_file());
-                let path = found
-                    .next()
-                    .context("expected a named local image, video, cel or WAV")?
-                    .canonicalize()?;
-                ensure!(found.next().is_none(), "ambiguous image alias");
-                ensure!(path.starts_with(&dir), "image outside selected directory");
-                aiv_export::import::story_asset(bounded(&path, 64 * MIB)?)
-            })?;
+            let loaded_libs = load_extra_libraries(&libraries)?;
+            let extra_refs: Vec<(&str, &str)> = loaded_libs
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.as_str()))
+                .collect();
+            let mut lib_dirs = Vec::new();
+            if let Some(dir) = &assets {
+                lib_dirs.push(dir.clone());
+            }
+            if path != std::path::Path::new("-")
+                && let Some(parent) = path.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                lib_dirs.push(parent.to_path_buf());
+            } else if path != std::path::Path::new("-") {
+                lib_dirs.push(PathBuf::from("."));
+            }
+            let (p, plan) = story::compile_with_libraries(
+                std::str::from_utf8(&data)?,
+                &extra_refs,
+                |name| {
+                    let dir = assets
+                        .as_ref()
+                        .context("attach files using --assets DIRECTORY")?
+                        .canonicalize()?;
+                    let mut found = [
+                        "png", "jpg", "jpeg", "svg", "wav", "aivmj", "aivcel", "mp4", "mov",
+                        "webm", "mkv",
+                    ]
+                    .into_iter()
+                    .map(|ext| dir.join(format!("{name}.{ext}")))
+                    .filter(|p| p.is_file());
+                    let path = found
+                        .next()
+                        .context("expected a named local image, video, cel or WAV")?
+                        .canonicalize()?;
+                    ensure!(found.next().is_none(), "ambiguous image alias");
+                    ensure!(path.starts_with(&dir), "image outside selected directory");
+                    aiv_export::import::story_asset(bounded(&path, 64 * MIB)?)
+                },
+                |lib_name| load_confined_library(lib_name, &lib_dirs),
+            )?;
             if let Some(dest) = out {
                 match dest.extension().and_then(|x| x.to_str()) {
                     Some("aiv") => {
@@ -1278,6 +1384,101 @@ fn run(action: Action) -> Result<()> {
                 println!("Installed omega-aiv Agent Skill -> {}", target.display());
             }
         }
+        Action::Library { kind } => match kind {
+            LibraryAction::Extract {
+                file,
+                out,
+                name,
+                libraries,
+                assets,
+                force,
+                json,
+            } => {
+                let doc = if file.extension().and_then(|e| e.to_str()) == Some("aiv") {
+                    let project = open(&file)?;
+                    aiv_compiler::story::library::extract_from_project(&project, name.as_deref())?
+                } else {
+                    let raw = bounded(&file, aiv_compiler::story::library::MAX_LIBRARY_BYTES)?;
+                    let text = std::str::from_utf8(&raw).context("input JSON must be UTF-8")?;
+                    let loaded_libs = load_extra_libraries(&libraries)?;
+                    let extra_refs: Vec<(&str, &str)> = loaded_libs
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v.as_str()))
+                        .collect();
+                    let mut lib_dirs = Vec::new();
+                    if let Some(dir) = &assets {
+                        lib_dirs.push(dir.clone());
+                    }
+                    if let Some(parent) = file.parent()
+                        && !parent.as_os_str().is_empty()
+                    {
+                        lib_dirs.push(parent.to_path_buf());
+                    } else {
+                        lib_dirs.push(PathBuf::from("."));
+                    }
+                    aiv_compiler::story::library::extract_from_story(
+                        text,
+                        &extra_refs,
+                        |lib_name| load_confined_library(lib_name, &lib_dirs),
+                        name.as_deref(),
+                    )?
+                };
+                let pretty = serde_json::to_string_pretty(&doc)?;
+                save(&out, pretty.as_bytes(), force)?;
+                let summary = aiv_compiler::story::library::inspect(&pretty)?;
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&json!({
+                            "ok": true,
+                            "out": out.display().to_string(),
+                            "bytes": pretty.len(),
+                            "summary": summary,
+                        }))?
+                    );
+                } else {
+                    println!(
+                        "Extracted Show Bible '{}' -> {} ({} bytes)",
+                        summary["name"].as_str().unwrap_or("Show Bible"),
+                        out.display(),
+                        pretty.len()
+                    );
+                }
+            }
+            LibraryAction::Inspect { file, json } => {
+                let raw = bounded(&file, aiv_compiler::story::library::MAX_LIBRARY_BYTES)?;
+                let text = std::str::from_utf8(&raw).context("library JSON must be UTF-8")?;
+                let summary = aiv_compiler::story::library::inspect(text)?;
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&summary)?);
+                } else {
+                    println!(
+                        "Show Bible: {}",
+                        summary["name"].as_str().unwrap_or("Unnamed")
+                    );
+                    if let Some(desc) = summary["description"].as_str()
+                        && !desc.is_empty()
+                    {
+                        println!("  {desc}");
+                    }
+                    if let Some(counts) = summary["counts"].as_object() {
+                        for (k, v) in counts {
+                            println!("  {k}: {}", v.as_u64().unwrap_or(0));
+                        }
+                    }
+                    if let Some(comps) = summary["catalog"]["components"].as_array() {
+                        for c in comps {
+                            let id = c["id"].as_str().unwrap_or("");
+                            let parts: Vec<&str> = c["parts"]
+                                .as_array()
+                                .map(|a| a.iter().filter_map(|p| p.as_str()).collect())
+                                .unwrap_or_default();
+                            println!("  component {id} -> parts: [{}]", parts.join(", "));
+                        }
+                    }
+                }
+            }
+        },
         Action::Mcp { root } => mcp::serve(root)?,
     }
     Ok(())
@@ -1318,6 +1519,10 @@ fn main() {
             | Action::Lint { json: true, .. }
             | Action::Sheet { json: true, .. }
             | Action::Patch { json: true, .. }
+            | Action::Library {
+                kind: LibraryAction::Extract { json: true, .. }
+                    | LibraryAction::Inspect { json: true, .. }
+            }
             | Action::Ingest {
                 kind: IngestAction::Voice { json: true, .. }
                     | IngestAction::Sheet { json: true, .. }

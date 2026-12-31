@@ -133,14 +133,15 @@ fn tools_schema() -> Value {
         },
         {
             "name": "aiv_compile_story",
-            "description": "Compile a storyboard JSON (or Cast/directions script) into an editable, inert .aiv file, optionally embedding a POST poster and PROV provenance metadata, and immediately run the spatial/audio linter.",
+            "description": "Compile a storyboard JSON (or Cast/directions script) into an editable, inert .aiv file, optionally merging reusable Show Bible libraries, embedding a POST poster and PROV provenance metadata, and immediately running the spatial/audio linter.",
             "inputSchema": {
                 "type": "object",
                 "required": ["storyboard", "out"],
                 "properties": {
                     "storyboard": {"description": "Storyboard JSON object, JSON string, or Cast/directions text."},
                     "out": {"type": "string", "description": "Output .aiv path inside workspace root."},
-                    "assets_dir": {"type": "string", "description": "Optional directory for local PNG/SVG/WAV/AIVCEL aliases."},
+                    "assets_dir": {"type": "string", "description": "Optional directory for local PNG/SVG/WAV/AIVCEL aliases and Show Bible libraries."},
+                    "libraries": {"type": "array", "items": {"type": "string"}, "description": "Optional list of Show Bible JSON library paths inside workspace root to merge before compiling."},
                     "poster": {"type": "boolean", "default": true},
                     "provenance": {"type": "object", "description": "Optional PROV metadata object (e.g. model, generator, prompt_summary)."},
                     "overwrite": {"type": "boolean", "default": true}
@@ -306,8 +307,87 @@ fn tools_schema() -> Value {
                     "prompt": {"type": "string"}
                 }
             }
+        },
+        {
+            "name": "aiv_extract_library",
+            "description": "Extract a reusable Show Bible JSON library (art, cels, multi-part components, rigs, environments, looks, presets) from any existing .aiv movie or storyboard .json so characters, props, and scenes can be reused across episodes.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["file", "out"],
+                "properties": {
+                    "file": {"type": "string", "description": "Input .aiv movie or storyboard .json path inside workspace root."},
+                    "out": {"type": "string", "description": "Output Show Bible .json path inside workspace root."},
+                    "name": {"type": "string", "description": "Optional Show Bible display name."},
+                    "libraries": {"type": "array", "items": {"type": "string"}, "description": "Optional extra library paths to merge when extracting from a storyboard .json."},
+                    "assets_dir": {"type": "string", "description": "Optional directory for resolving referenced libraries when extracting from a storyboard .json."},
+                    "overwrite": {"type": "boolean", "default": true}
+                }
+            }
+        },
+        {
+            "name": "aiv_inspect_library",
+            "description": "Inspect a Show Bible JSON library and return every reusable art alias, cel sequence, component (including exact overridable part IDs), rig, character, environment, look, and preset.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                    "file": {"type": "string", "description": "Show Bible or storyboard .json path inside workspace root."}
+                }
+            }
         }
     ])
+}
+
+fn load_mcp_extra_libraries(root: &Path, args: &Value) -> Result<Vec<(String, String)>> {
+    let Some(arr) = args.get("libraries").and_then(Value::as_array) else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::with_capacity(arr.len());
+    for (i, item) in arr.iter().enumerate() {
+        let raw_path = item
+            .as_str()
+            .with_context(|| format!("libraries[{i}] must be a string path"))?;
+        let path = resolve_path(root, raw_path)?;
+        let raw = bounded(&path, story::library::MAX_LIBRARY_BYTES)?;
+        let text = String::from_utf8(raw)
+            .with_context(|| format!("library '{}' must be UTF-8 JSON", path.display()))?;
+        let label = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("library")
+            .to_owned();
+        out.push((label, text));
+    }
+    Ok(out)
+}
+
+fn load_mcp_named_library(root: &Path, name: &str, search_dirs: &[PathBuf]) -> Result<String> {
+    let clean = story::library::validate_name(name)?;
+    let candidates: Vec<String> = if clean.ends_with(".json") || clean.ends_with(".JSON") {
+        vec![clean]
+    } else {
+        vec![format!("{clean}.json"), clean]
+    };
+    for dir in search_dirs {
+        for cand in &candidates {
+            let candidate = dir.join(cand);
+            if candidate.is_file() {
+                let real = candidate.canonicalize()?;
+                ensure!(
+                    real.starts_with(root),
+                    "library '{name}' escapes MCP root '{}'",
+                    root.display()
+                );
+                let raw = bounded(&real, story::library::MAX_LIBRARY_BYTES)?;
+                return String::from_utf8(raw)
+                    .with_context(|| format!("library '{name}' must be UTF-8 JSON"));
+            }
+        }
+    }
+    bail!(
+        "library '{name}' not found inside workspace root '{}'",
+        root.display()
+    )
 }
 
 fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
@@ -367,19 +447,40 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                 })
                 .transpose()?;
 
-            let project = story::compile(&raw_story, |alias| {
-                let dir = assets_dir
-                    .as_deref()
-                    .context("storyboard references external asset; pass assets_dir")?;
-                let alias = aiv_language::id(alias)?;
-                for ext in ["aivcel", "png", "svg", "wav", "mp4", "mkv", "webm", "mov"] {
-                    let candidate = dir.join(format!("{alias}.{ext}"));
-                    if candidate.exists() {
-                        return bounded(&candidate, 64 * MIB);
+            let loaded_libs = load_mcp_extra_libraries(root, args)?;
+            let extra_refs: Vec<(&str, &str)> = loaded_libs
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.as_str()))
+                .collect();
+            let mut lib_dirs = Vec::new();
+            if let Some(dir) = &assets_dir {
+                lib_dirs.push(dir.clone());
+            }
+            if let Some(parent) = out_path.parent()
+                && parent.starts_with(root)
+            {
+                lib_dirs.push(parent.to_path_buf());
+            }
+            lib_dirs.push(root.to_path_buf());
+
+            let (project, _) = story::compile_with_libraries(
+                &raw_story,
+                &extra_refs,
+                |alias| {
+                    let dir = assets_dir
+                        .as_deref()
+                        .context("storyboard references external asset; pass assets_dir")?;
+                    let alias = aiv_language::id(alias)?;
+                    for ext in ["aivcel", "png", "svg", "wav", "mp4", "mkv", "webm", "mov"] {
+                        let candidate = dir.join(format!("{alias}.{ext}"));
+                        if candidate.exists() {
+                            return bounded(&candidate, 64 * MIB);
+                        }
                     }
-                }
-                bail!("asset alias '{alias}' not found in {}", dir.display())
-            })?;
+                    bail!("asset alias '{alias}' not found in {}", dir.display())
+                },
+                |lib_name| load_mcp_named_library(root, lib_name, &lib_dirs),
+            )?;
 
             let mut extras: Vec<(&str, Vec<u8>)> = Vec::new();
             if want_poster {
@@ -934,6 +1035,84 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
             )?;
             Ok(json!({
                 "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_extract_library" => {
+            let file = resolve_path(
+                root,
+                args.get("file")
+                    .and_then(Value::as_str)
+                    .context("missing file")?,
+            )?;
+            let out_path = resolve_path(
+                root,
+                args.get("out")
+                    .and_then(Value::as_str)
+                    .context("missing out")?,
+            )?;
+            let name = args.get("name").and_then(Value::as_str);
+            let overwrite = args
+                .get("overwrite")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let doc = if file.extension().and_then(|e| e.to_str()) == Some("aiv") {
+                let project = open(&file)?;
+                story::library::extract_from_project(&project, name)?
+            } else {
+                let raw = bounded(&file, story::library::MAX_LIBRARY_BYTES)?;
+                let text = std::str::from_utf8(&raw).context("input JSON must be UTF-8")?;
+                let loaded_libs = load_mcp_extra_libraries(root, args)?;
+                let extra_refs: Vec<(&str, &str)> = loaded_libs
+                    .iter()
+                    .map(|(k, v)| (k.as_str(), v.as_str()))
+                    .collect();
+                let mut lib_dirs = Vec::new();
+                if let Some(dir) = args
+                    .get("assets_dir")
+                    .and_then(Value::as_str)
+                    .map(|p| resolve_path(root, p))
+                    .transpose()?
+                {
+                    lib_dirs.push(dir);
+                }
+                if let Some(parent) = file.parent()
+                    && parent.starts_with(root)
+                {
+                    lib_dirs.push(parent.to_path_buf());
+                }
+                lib_dirs.push(root.to_path_buf());
+                story::library::extract_from_story(
+                    text,
+                    &extra_refs,
+                    |lib_name| load_mcp_named_library(root, lib_name, &lib_dirs),
+                    name,
+                )?
+            };
+            let pretty = serde_json::to_string_pretty(&doc)?;
+            write_file_checked(&out_path, pretty.as_bytes(), overwrite)?;
+            let summary = story::library::inspect(&pretty)?;
+            let res = json!({
+                "ok": true,
+                "out": out_path.display().to_string(),
+                "bytes": pretty.len(),
+                "summary": summary,
+            });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_inspect_library" => {
+            let file = resolve_path(
+                root,
+                args.get("file")
+                    .and_then(Value::as_str)
+                    .context("missing file")?,
+            )?;
+            let raw = bounded(&file, story::library::MAX_LIBRARY_BYTES)?;
+            let text = std::str::from_utf8(&raw).context("library JSON must be UTF-8")?;
+            let summary = story::library::inspect(text)?;
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&summary)?}]
             }))
         }
         other => bail!("unknown tool '{other}'"),

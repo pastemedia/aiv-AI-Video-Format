@@ -61,6 +61,13 @@ fn frame_slice(data: &[u8], i: usize) -> Result<&[u8]> {
     Ok(&data[start..end])
 }
 
+/// Return the raw lossless RGBA PNG bytes for cel frame `i` without re-encoding.
+pub fn frame_png(data: &[u8], i: usize) -> Result<&[u8]> {
+    let info = inspect(data)?;
+    ensure!(i < info.frames as usize, "cel frame index out of range");
+    frame_slice(data, i)
+}
+
 pub fn inspect(data: &[u8]) -> Result<CelInfo> {
     ensure!(
         is_cel(data) && data.len() <= LIMIT && data.len() >= 40,

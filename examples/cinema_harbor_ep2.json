@@ -1,0 +1,135 @@
+{
+  "title": "The Paper Lantern — Episode 2: Midnight Tide",
+  "libraries": ["cinema_harbor.json"],
+  "size": [1280, 720],
+  "fps": 24,
+  "audio": [
+    {
+      "sound": "ocean",
+      "at": 0.0,
+      "duration": 4.0,
+      "gain": 0.32,
+      "fade": [0.5, 0.8],
+      "loop": true,
+      "lowpass": 2000.0,
+      "highpass": 90.0
+    }
+  ],
+  "scenes": [
+    {
+      "id": "midnight_return",
+      "duration": 4.0,
+      "background": "#081026",
+      "cinemaStyle": "moonlight",
+      "audio": [
+        {
+          "sound": "chime",
+          "at": 1.6,
+          "gain": 0.55,
+          "reverb": 0.7,
+          "voice": true
+        }
+      ],
+      "rackFocus": {
+        "from": "ayaMidnight",
+        "to": "returningLantern",
+        "at": 1.4,
+        "duration": 1.1,
+        "blur": 7.5
+      },
+      "layers": [
+        {
+          "id": "sky",
+          "kind": "image",
+          "asset": "skyDome",
+          "center": [640, 360],
+          "size": [1280, 720],
+          "depth": 0
+        },
+        {
+          "id": "mountains",
+          "kind": "image",
+          "asset": "farMountains",
+          "center": [640, 370],
+          "size": [1520, 420],
+          "depth": 8,
+          "lighting": "moonlight"
+        },
+        {
+          "id": "sea",
+          "kind": "image",
+          "asset": "seaPlane",
+          "center": [640, 570],
+          "size": [1280, 300],
+          "depth": 12
+        },
+        {
+          "id": "pier",
+          "kind": "image",
+          "asset": "harborPier",
+          "center": [640, 595],
+          "size": [1280, 260],
+          "depth": 20
+        },
+        {
+          "id": "returningLantern",
+          "kind": "component",
+          "component": "heroLantern",
+          "center": [920, 240],
+          "scale": 0.88,
+          "depth": 26,
+          "lighting": "glow-warm",
+          "keys": [
+            {"at": 2.2, "center": [820, 290], "scale": 1.0, "ease": "ease-in-out"},
+            {"at": 4.0, "center": [760, 275], "scale": 1.04, "ease": "smooth"}
+          ]
+        },
+        {
+          "id": "ayaMidnight",
+          "kind": "component",
+          "component": "ayaRig",
+          "center": [420, 465],
+          "scale": 1.15,
+          "stepFrames": 2,
+          "depth": 36,
+          "lighting": "klaus-cool",
+          "overrides": {
+            "scarfTail": {
+              "keys": [
+                {"at": 2.0, "rotation": 10.0, "shearX": 0.14, "ease": "smooth"},
+                {"at": 4.0, "rotation": -6.0, "shearX": -0.06, "ease": "smooth"}
+              ]
+            },
+            "head": {
+              "rotation": -6.0,
+              "keys": [
+                {"at": 1.5, "rotation": -16.0, "ease": "overshoot"},
+                {"at": 4.0, "rotation": -12.0, "ease": "smooth"}
+              ]
+            },
+            "arm": {
+              "rotation": 34.0,
+              "keys": [
+                {"at": 2.0, "rotation": -10.0, "ease": "ease-in-out"},
+                {"at": 4.0, "rotation": -4.0, "ease": "smooth"}
+              ]
+            }
+          }
+        },
+        {
+          "id": "epTitle",
+          "kind": "text",
+          "text": "EPISODE 2: MIDNIGHT TIDE",
+          "center": [640, 668],
+          "font": 24,
+          "color": "#DDEAFF",
+          "depth": 70,
+          "start": 0.3,
+          "end": 3.4,
+          "fade": [0.5, 0.6],
+          "typography": {"tracking": 10.0, "align": "center", "reveal": "rise", "seconds": 0.9}
+        }
+      ]
+    }
+  ]
+}

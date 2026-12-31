@@ -443,7 +443,7 @@ fn mcp_server_closed_loop_and_modular_prompts() {
     assert_eq!(responses[0]["result"]["serverInfo"]["name"], "omega-aiv");
     assert_eq!(
         responses[1]["result"]["tools"].as_array().unwrap().len(),
-        12
+        14
     );
     assert!(
         responses[2]["result"]["contents"][0]["text"]
@@ -787,5 +787,434 @@ fn agent_skill_print_and_install() {
         dir.path()
             .join("omega-aiv/references/mcp-and-nle.md")
             .exists()
+    );
+}
+
+#[test]
+fn cinema_macros_on_components_and_rigs() {
+    // Positive: lighting preset, stepFrames, and rackFocus on component + rig auto-enable composite
+    // and expand lighting inside components[].layers as well.
+    let story_val = json!({
+        "title": "CinemaComponents",
+        "size": [320, 180],
+        "fps": 24,
+        "art": [
+            {"id": "torso", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'><rect width='80' height='100' rx='10' fill='#C94B4B'/></svg>"},
+            {"id": "orb", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='16' fill='#FFE48A'/></svg>"}
+        ],
+        "rigs": [{
+            "id": "simpleRig",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><g id='base'><rect x='20' y='30' width='40' height='40' fill='#3B6AA0'/></g><g id='top'><circle cx='40' cy='20' r='14' fill='#F2C49B'/></g></svg>",
+            "joints": {"top": {"at": [40, 30], "parent": "base", "motion": "nod"}}
+        }],
+        "components": [{
+            "id": "hero",
+            "layers": [
+                {"id": "body", "kind": "image", "asset": "torso", "center": [0, 10], "size": [60, 75]},
+                {"id": "lamp", "kind": "image", "asset": "orb", "center": [24, -10], "size": [24, 24], "lighting": "glow-warm"}
+            ]
+        }],
+        "scenes": [{
+            "id": "s1",
+            "duration": 2.0,
+            "cinemaStyle": "klaus",
+            "rackFocus": {"from": "heroInst", "to": "rigInst", "at": 0.5, "duration": 0.8, "blur": 6.0},
+            "layers": [
+                {"id": "heroInst", "kind": "component", "component": "hero", "center": [100, 95], "stepFrames": 2, "lighting": "klaus-warm"},
+                {"id": "rigInst", "kind": "rig", "rig": "simpleRig", "center": [220, 95], "lighting": "cel-ink"}
+            ]
+        }]
+    });
+    let proj = story::compile(&story_val.to_string(), |_| panic!("unexpected asset")).unwrap();
+    let scene = &proj.movie.scenes[0];
+    let hero_node = scene.nodes.iter().find(|n| n.id == "heroInst").unwrap();
+    assert!(
+        hero_node.composite,
+        "component with lighting/rackFocus must auto-composite"
+    );
+    assert!(hero_node.fx.is_some());
+    assert_eq!(hero_node.step_frames, Some(2));
+    assert!(hero_node.tracks.contains_key("blur"));
+
+    let lamp_node = scene
+        .nodes
+        .iter()
+        .find(|n| n.id == "heroInst__lamp")
+        .unwrap();
+    assert!(
+        lamp_node.fx.is_some(),
+        "lighting inside components[] must expand"
+    );
+
+    let rig_node = scene.nodes.iter().find(|n| n.id == "rigInst").unwrap();
+    assert!(
+        rig_node.composite,
+        "rig with lighting/rackFocus must auto-composite"
+    );
+    assert!(rig_node.fx.is_some());
+
+    // Negative: conflicting lighting + fx inside components[].layers must fail.
+    let bad = json!({
+        "title": "BadCompLight",
+        "size": [320, 180],
+        "components": [{
+            "id": "c",
+            "layers": [{
+                "id": "a", "kind": "circle", "radius": 10, "color": "#FFFFFF",
+                "lighting": "glow-warm", "fx": {"blur": 2.0}
+            }]
+        }],
+        "scenes": [{
+            "id": "s1", "duration": 1.0,
+            "layers": [{"id": "inst", "kind": "component", "component": "c", "center": [160, 90]}]
+        }]
+    });
+    assert!(story::compile(&bad.to_string(), |_| panic!("unexpected")).is_err());
+}
+
+#[test]
+fn component_part_overrides_positive_and_negative() {
+    let story_val = json!({
+        "title": "OverrideShowcase",
+        "size": [320, 180],
+        "fps": 24,
+        "art": [
+            {"id": "bodyArt", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'><rect width='80' height='100' fill='#B43E44'/></svg>"},
+            {"id": "headArt", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='26' fill='#F8CCA8'/></svg>"},
+            {"id": "hatArt", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'><rect width='60' height='30' rx='6' fill='#2A3B6A'/></svg>"},
+            {"id": "lanternA", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='16' fill='#FFB84D'/></svg>"},
+            {"id": "lanternB", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='16' fill='#66E0FF'/></svg>"}
+        ],
+        "components": [
+            {
+                "id": "actor",
+                "layers": [
+                    {"id": "body", "kind": "image", "asset": "bodyArt", "center": [0, 16], "size": [60, 75], "depth": 10},
+                    {"id": "head", "kind": "image", "asset": "headArt", "center": [0, -28], "pivot": [0, 18], "size": [48, 48], "depth": 12},
+                    {"id": "hat", "kind": "image", "parent": "head", "asset": "hatArt", "center": [0, -24], "size": [48, 24], "depth": 14},
+                    {"id": "prop", "kind": "image", "asset": "lanternA", "center": [38, 0], "size": [28, 28], "depth": 16}
+                ]
+            },
+            {
+                "id": "stage",
+                "layers": [
+                    {"id": "lead", "kind": "component", "component": "actor", "center": [0, 0]}
+                ]
+            }
+        ],
+        "scenes": [
+            {
+                "id": "wide",
+                "duration": 2.0,
+                "layers": [{
+                    "id": "stageInst",
+                    "kind": "component",
+                    "component": "stage",
+                    "center": [160, 100],
+                    "overrides": {
+                        "lead": {
+                            "lighting": "klaus-warm",
+                            "overrides": {
+                                "head": {"rotation": -18.0, "keys": [{"at": 1.5, "rotation": 12.0, "ease": "overshoot"}]},
+                                "prop": {"asset": "lanternB", "lighting": "glow-cool"}
+                            }
+                        }
+                    }
+                }]
+            },
+            {
+                "id": "headless_silhouette",
+                "duration": 1.5,
+                "layers": [{
+                    "id": "actor2",
+                    "kind": "component",
+                    "component": "actor",
+                    "center": [160, 100],
+                    "overrides": {
+                        "head": {"hidden": true}
+                    }
+                }]
+            }
+        ]
+    });
+
+    let proj = story::compile(&story_val.to_string(), |_| panic!("unexpected")).unwrap();
+    let s1 = &proj.movie.scenes[0];
+    let lead = s1.nodes.iter().find(|n| n.id == "stageInst__lead").unwrap();
+    assert!(lead.composite && lead.fx.is_some());
+    let head = s1
+        .nodes
+        .iter()
+        .find(|n| n.id == "stageInst__lead__head")
+        .unwrap();
+    assert!((head.tracks["rotation"].initial - (-18.0)).abs() < 1e-6);
+    assert_eq!(head.tracks["rotation"].keys.len(), 1);
+    let prop = s1
+        .nodes
+        .iter()
+        .find(|n| n.id == "stageInst__lead__prop")
+        .unwrap();
+    assert!(matches!(&prop.shape, aiv_ir::Shape::Image { asset, .. } if asset == "lanternB"));
+    assert!(prop.fx.is_some());
+
+    // Scene 2 hid `head`, so BOTH `head` and its child `hat` must be omitted cleanly!
+    let s2 = &proj.movie.scenes[1];
+    assert!(s2.nodes.iter().all(|n| !n.id.ends_with("__head")));
+    assert!(s2.nodes.iter().all(|n| !n.id.ends_with("__hat")));
+    assert!(s2.nodes.iter().any(|n| n.id == "actor2__body"));
+
+    // Negative cases
+    for bad in [
+        // Unknown part target
+        json!({
+            "title": "BadPart", "size": [320, 180],
+            "components": [{"id": "c", "layers": [{"id": "a", "kind": "circle", "radius": 10, "color": "#FFFFFF"}]}],
+            "scenes": [{"id": "s1", "duration": 1.0, "layers": [{"id": "x", "kind": "component", "component": "c", "center": [100, 90], "overrides": {"nonexistent": {"rotation": 10}}}]}]
+        }),
+        // Overrides on non-component
+        json!({
+            "title": "BadKind", "size": [320, 180],
+            "scenes": [{"id": "s1", "duration": 1.0, "layers": [{"id": "x", "kind": "rect", "center": [100, 90], "size": [20, 20], "overrides": {"a": {"rotation": 5}}}]}]
+        }),
+        // Conflicting lighting + fx in override
+        json!({
+            "title": "BadFx", "size": [320, 180],
+            "components": [{"id": "c", "layers": [{"id": "a", "kind": "circle", "radius": 10, "color": "#FFFFFF"}]}],
+            "scenes": [{"id": "s1", "duration": 1.0, "layers": [{"id": "x", "kind": "component", "component": "c", "center": [100, 90], "overrides": {"a": {"lighting": "glow-warm", "fx": {"blur": 2.0}}}}]}]
+        }),
+        // Nested overrides targeting a non-component layer
+        json!({
+            "title": "BadNested", "size": [320, 180],
+            "components": [{"id": "c", "layers": [{"id": "a", "kind": "circle", "radius": 10, "color": "#FFFFFF"}]}],
+            "scenes": [{"id": "s1", "duration": 1.0, "layers": [{"id": "x", "kind": "component", "component": "c", "center": [100, 90], "overrides": {"a": {"overrides": {"b": {"rotation": 5}}}}}]}]
+        }),
+    ] {
+        assert!(
+            story::compile(&bad.to_string(), |_| panic!("unexpected")).is_err(),
+            "expected error for {bad}"
+        );
+    }
+}
+
+#[test]
+fn show_bible_libraries_extract_inspect_and_reuse() {
+    let dir = tempdir().unwrap();
+
+    // 1. Compile multi-episode example cinema_harbor_ep2.json (imports cinema_harbor.json).
+    let ep2_aiv = dir.path().join("ep2.aiv");
+    let build_ep2 = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "story",
+            "../../examples/cinema_harbor_ep2.json",
+            "--out",
+            ep2_aiv.to_str().unwrap(),
+            "--poster",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(build_ep2.status.success(), "{:?}", build_ep2);
+    let ep2_doc = open(&ep2_aiv).unwrap();
+    assert!(
+        lint::lint(&ep2_doc).issues.is_empty(),
+        "ep2 lint issues: {:?}",
+        lint::lint(&ep2_doc).issues
+    );
+    // Unused artwork from cinema_harbor.json (e.g. clouds, pineBranch, embers) must NOT bloat ep2.aiv!
+    assert!(!ep2_doc.assets.contains_key("pineBranch"));
+    assert!(ep2_doc.assets.contains_key("ayaBody"));
+    assert!(ep2_doc.assets.contains_key("flameCel"));
+
+    // 2. Extract Show Bible directly from compiled cinema_harbor.aiv and inspect it.
+    let bible_path = dir.path().join("harbor_bible.json");
+    let extract = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "library",
+            "extract",
+            "../../examples/output/cinema_harbor.aiv",
+            "--out",
+            bible_path.to_str().unwrap(),
+            "--name",
+            "Harbor Show Bible",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(extract.status.success(), "{:?}", extract);
+    let inspect = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["library", "inspect", bible_path.to_str().unwrap(), "--json"])
+        .output()
+        .unwrap();
+    assert!(inspect.status.success(), "{:?}", inspect);
+    let summary: Value = serde_json::from_slice(&inspect.stdout).unwrap();
+    assert_eq!(summary["name"], "Harbor Show Bible");
+    assert!(summary["counts"]["art"].as_u64().unwrap() >= 10);
+    assert_eq!(summary["counts"]["cels"], 1);
+    let comps = summary["catalog"]["components"].as_array().unwrap();
+    let aya_comp = comps.iter().find(|c| c["id"] == "ayaGroup").unwrap();
+    let parts: Vec<&str> = aya_comp["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert!(parts.contains(&"head"), "expected head in {parts:?}");
+    assert!(parts.contains(&"arm"), "expected arm in {parts:?}");
+
+    // 3. Author Episode 3 using --library harbor_bible.json + local art override of ayaHead!
+    let ep3_json = dir.path().join("ep3.json");
+    let ep3_aiv = dir.path().join("ep3.aiv");
+    std::fs::write(
+        &ep3_json,
+        serde_json::to_vec(&json!({
+            "title": "Episode 3: Dawn",
+            "size": [640, 360],
+            "fps": 24,
+            "art": [{
+                "id": "ayaHead",
+                "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><circle cx='90' cy='90' r='58' fill='#FFE7C2'/></svg>"
+            }],
+            "scenes": [{
+                "id": "dawn",
+                "duration": 2.0,
+                "cinemaStyle": "golden",
+                "layers": [{
+                    "id": "ayaDawn",
+                    "kind": "component",
+                    "component": "ayaGroup",
+                    "center": [320, 220],
+                    "scale": 0.7,
+                    "lighting": "golden-rim",
+                    "overrides": {
+                        "head": {"rotation": -12.0}
+                    }
+                }]
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let build_ep3 = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "story",
+            ep3_json.to_str().unwrap(),
+            "--library",
+            bible_path.to_str().unwrap(),
+            "--out",
+            ep3_aiv.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(build_ep3.status.success(), "{:?}", build_ep3);
+    let ep3_doc = open(&ep3_aiv).unwrap();
+    // Local ayaHead override replaced the library's ayaHead, and unused flameCel wasn't embedded!
+    assert!(
+        std::str::from_utf8(&ep3_doc.assets["ayaHead"])
+            .unwrap()
+            .contains("#FFE7C2")
+    );
+    assert!(!ep3_doc.assets.contains_key("flameCel"));
+
+    // 4. Verify MCP library tools (aiv_extract_library, aiv_inspect_library, aiv_compile_story with libraries).
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["mcp", "--root", dir.path().to_str().unwrap()])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mcp_reqs = [
+        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "aiv_inspect_library", "arguments": {"file": "harbor_bible.json"}}}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "aiv_extract_library", "arguments": {"file": "ep3.aiv", "out": "ep3_bible.json"}}}),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "aiv_compile_story", "arguments": {
+            "out": "mcp_ep4.aiv",
+            "libraries": ["harbor_bible.json"],
+            "storyboard": {
+                "title": "MCP Ep4",
+                "size": [320, 180],
+                "scenes": [{
+                    "id": "s1",
+                    "duration": 1.0,
+                    "layers": [
+                        {"id": "lantern", "kind": "component", "component": "heroLanternGroup", "center": [160, 90], "lighting": "glow-warm"}
+                    ]
+                }]
+            }
+        }}}),
+    ];
+    {
+        let stdin = child.stdin.as_mut().unwrap();
+        for req in &mcp_reqs {
+            writeln!(stdin, "{req}").unwrap();
+        }
+    }
+    let mcp_out = child.wait_with_output().unwrap();
+    assert!(mcp_out.status.success(), "{:?}", mcp_out);
+    let mcp_resps: Vec<Value> = String::from_utf8(mcp_out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(mcp_resps.len(), 3);
+    assert!(mcp_resps.iter().all(|r| r["result"]["isError"].is_null()));
+    assert!(dir.path().join("ep3_bible.json").exists());
+    assert!(dir.path().join("mcp_ep4.aiv").exists());
+
+    // 5. Negative cases: traversal, circular import, typo field, duplicate id, missing library.
+    let traversal = json!({
+        "title": "BadPath",
+        "libraries": ["../escape.json"],
+        "scenes": [{"id": "s1", "duration": 1.0, "layers": []}]
+    });
+    assert!(
+        story::compile_with_libraries(
+            &traversal.to_string(),
+            &[],
+            |_| panic!(),
+            |_| Ok("{}".into())
+        )
+        .is_err()
+    );
+
+    let circular = json!({
+        "title": "Cycle",
+        "libraries": ["a.json"],
+        "scenes": [{"id": "s1", "duration": 1.0, "layers": []}]
+    });
+    assert!(
+        story::compile_with_libraries(
+            &circular.to_string(),
+            &[],
+            |_| panic!(),
+            |name| match name {
+                "a.json" => Ok(json!({"libraries": ["b.json"]}).to_string()),
+                "b.json" => Ok(json!({"libraries": ["a.json"]}).to_string()),
+                _ => anyhow::bail!("missing"),
+            }
+        )
+        .is_err()
+    );
+
+    let typo_lib = json!({"componets": []}).to_string();
+    assert!(story::library::inspect(&typo_lib).is_err());
+
+    let dup_lib = json!({
+        "art": [
+            {"id": "dup", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='#FFF'/></svg>"},
+            {"id": "dup", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='#000'/></svg>"}
+        ]
+    })
+    .to_string();
+    let simple =
+        json!({"title": "DupCheck", "scenes": [{"id": "s1", "duration": 1.0, "layers": []}]})
+            .to_string();
+    assert!(
+        story::compile_with_libraries(
+            &simple,
+            &[("dup_lib.json", &dup_lib)],
+            |_| panic!(),
+            |_| anyhow::bail!("none")
+        )
+        .is_err()
     );
 }

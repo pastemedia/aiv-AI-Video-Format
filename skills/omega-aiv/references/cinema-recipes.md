@@ -10,7 +10,7 @@
 - `"anime"` — crisp high-saturation contrast, clean halation
 - `"noir"` — high-contrast desaturated monochrome with film grain
 
-### Layer `lighting` (replaces manual `fx`; auto-enables `composite: true` on groups)
+### Layer `lighting` (replaces manual `fx`; auto-enables `composite: true` on `group`, `component`, `rig`, and `character`)
 - `"klaus-warm"` — warm golden rim (`-25°`), cool indigo cel shadow, dark ink silhouette outline
 - `"klaus-cool"` — silver-blue moonlight rim (`-150°`), deep navy cel shadow, dark ink outline
 - `"golden-rim"` — strong warm golden backlight rim + warm plum shadow
@@ -19,17 +19,37 @@
 - `"glow-warm"` — luminous amber/gold lantern/sun halation
 - `"glow-cool"` — luminous cyan/magic halation
 
+### Reusable Components & Per-Shot `overrides`
+Define a character or prop rig once in `"components"` and direct shot-specific acting per scene:
+```json
+{
+  "id": "ayaCloseup",
+  "kind": "component",
+  "component": "ayaRig",
+  "center": [355, 510],
+  "scale": 1.92,
+  "stepFrames": 2,
+  "lighting": "klaus-warm",
+  "overrides": {
+    "head": {"rotation": -14.0, "keys": [{"at": 1.6, "rotation": -22.0, "ease": "overshoot"}]},
+    "arm": {"rotation": 62.0, "keys": [{"at": 3.5, "rotation": 56.0, "ease": "smooth"}]},
+    "scarfTail": {"hidden": false, "keys": [{"at": 1.8, "rotation": 9.0, "shearX": 0.12}]}
+  }
+}
+```
+Supports overriding `hidden`, `asset` (swap mouth/eyes/prop art), `text`, `color`, `center`, `size`, `pivot`, `rotation`, `scale`/`scaleX`/`scaleY`, `shearX`/`shearY`, `blur`, `opacity`, `depth`, `blend`, `lighting`/`fx`, `stepFrames`, `keys`, and nested `overrides`.
+
 ### Scene `rackFocus`
 ```json
 "rackFocus": {
-  "from": "heroCloseup",
-  "to": "distantLanterns",
+  "from": "ayaCloseup",
+  "to": "risingLanternCluster",
   "at": 1.1,
   "duration": 1.0,
   "blur": 8.0
 }
 ```
-Automatically synchronizes opposing depth-of-field blur curves (`0 -> blur` on `from`, `blur -> 0` on `to`, `ease: "ease-in-out"`) and enables `composite: true` on group targets.
+Automatically synchronizes opposing depth-of-field blur curves (`0 -> blur` on `from`, `blur -> 0` on `to`, `ease: "ease-in-out"`) and enables `composite: true` on `group`, `component`, `rig`, and `character` targets.
 
 ## 2. Expressive Motion & Curves
 - **Animation on 2s / 3s**: `"stepFrames": 2` on a character group holds character motion at 12fps inside a 24fps film while cameras, lights, and cel FX stay fluid.

@@ -166,7 +166,7 @@ fn style_grade(style: &str) -> Result<Grade> {
     Ok(g)
 }
 
-fn lighting_fx(preset: &str) -> Result<Fx> {
+pub(super) fn lighting_fx(preset: &str) -> Result<Fx> {
     let fx = match preset.trim().to_ascii_lowercase().as_str() {
         "klaus-warm" => Fx {
             rim: Some(RimLight {
@@ -307,9 +307,38 @@ fn upsert_blur_key(layer: &mut Layer, at: f64, blur: f64, ease: &str) -> Result<
     Ok(())
 }
 
+pub(super) fn is_group_container(kind: &str) -> bool {
+    matches!(kind, "group" | "component" | "rig" | "character" | "face")
+}
+
+fn prepare_layer(layer: &mut Layer, label: &str) -> Result<()> {
+    if let Some(preset) = layer.lighting.take() {
+        ensure!(
+            layer.fx.is_none(),
+            "{label} use lighting preset or explicit fx, not both"
+        );
+        layer.fx = Some(lighting_fx(&preset).with_context(|| format!("{label}.lighting"))?);
+    }
+    if is_group_container(&layer.kind)
+        && (layer.fx.is_some()
+            || layer.blur.is_some()
+            || layer.keys.iter().any(|k| k.blur.is_some()))
+    {
+        layer.composite = true;
+    }
+    Ok(())
+}
+
 /// Expand high-level cinema macros (`cinemaStyle`, `lighting`, `rackFocus`) and
-/// automatically enable `composite: true` on groups using RC56 FX/lighting/blur.
+/// automatically enable `composite: true` on groups, components, rigs, and characters
+/// using RC56 FX/lighting/blur.
 pub(super) fn prepare(story: &mut Story) -> Result<()> {
+    for (ci, comp) in story.components.iter_mut().enumerate() {
+        for (li, layer) in comp.layers.iter_mut().enumerate() {
+            prepare_layer(layer, &format!("components[{ci}].layers[{li}]"))?;
+        }
+    }
+
     for (si, scene) in story.scenes.iter_mut().enumerate() {
         if let Some(style) = scene.cinema_style.take() {
             ensure!(
@@ -320,27 +349,11 @@ pub(super) fn prepare(story: &mut Story) -> Result<()> {
                 Some(style_grade(&style).with_context(|| format!("scenes[{si}].cinemaStyle"))?);
         }
 
-        // Expand layer-level lighting presets & auto-composite on cinema groups.
+        // Expand layer-level lighting presets & auto-composite on cinema containers.
         let layers = &mut scene.layers;
         {
             for (li, layer) in layers.iter_mut().enumerate() {
-                if let Some(preset) = layer.lighting.take() {
-                    ensure!(
-                        layer.fx.is_none(),
-                        "scenes[{si}].layers[{li}] use lighting preset or explicit fx, not both"
-                    );
-                    layer.fx = Some(
-                        lighting_fx(&preset)
-                            .with_context(|| format!("scenes[{si}].layers[{li}].lighting"))?,
-                    );
-                }
-                if layer.kind == "group"
-                    && (layer.fx.is_some()
-                        || layer.blur.is_some()
-                        || layer.keys.iter().any(|k| k.blur.is_some()))
-                {
-                    layer.composite = true;
-                }
+                prepare_layer(layer, &format!("scenes[{si}].layers[{li}]"))?;
             }
 
             // Expand scene-level rackFocus macro across two named layers.
@@ -376,7 +389,7 @@ pub(super) fn prepare(story: &mut Story) -> Result<()> {
                     [(from_idx, 0.0, max_blur), (to_idx, max_blur, 0.0)]
                 {
                     let layer = &mut layers[idx];
-                    if layer.kind == "group" {
+                    if is_group_container(&layer.kind) {
                         layer.composite = true;
                     }
                     let offset = layer.start.unwrap_or(0.0);
