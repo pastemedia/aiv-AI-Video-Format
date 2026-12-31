@@ -1,0 +1,7 @@
+{
+  "title":"Starlight",
+  "fps":24,
+  "voices":{"Stella":["gift"],"Pip":["thanks"]},
+  "recipes":{"wish":"At 0.41s Stella surprises Pip: Pip, I saved this star for you.\nPip thanks Stella: For me? Wow. Thank you, Stella!"},
+  "directions":"Scene harbor at night\nUse wish\nCamera auto"
+}

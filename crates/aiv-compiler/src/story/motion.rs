@@ -56,6 +56,7 @@ pub(super) struct Drive {
     pub clip: Option<(String, u64)>,
     pub mouth: Vec<Key>,
     pub speech: Vec<direction::Mouth>,
+    pub turns: Vec<(u64, u64)>,
     pub grabs: [Vec<direction::Grab>; 2],
     pub gaze: Vec<Point>,
     pub arms: [Vec<Point>; 2],

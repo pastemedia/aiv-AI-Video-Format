@@ -3695,9 +3695,14 @@
         "lightsAt":{"type":"number","exclusiveMinimum":0},
         "weatherAt":{"type":"number","exclusiveMinimum":0},
         "weatherFrom":{"enum":["clear","rain","snow"]},
+        "fitDialogue":{"type":"boolean"},
         "performances":{"type":"array","maxItems":16,"items":{
-          "type":"object","additionalProperties":false,"required":["actor","partner","action","at"],
+          "type":"object","additionalProperties":false,"required":["actor","partner","action"],
+          "anyOf":[{"required":["at"]},{"required":["text"]}],
+          "dependentRequired":{"voice":["text"]},
           "properties":{
+            "text":{"type":"string","minLength":1,"maxLength":150},
+            "voice":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
             "actor":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
             "partner":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
             "action":{"enum":["asks","answers","reassures","thanks","surprises","congratulates"]},

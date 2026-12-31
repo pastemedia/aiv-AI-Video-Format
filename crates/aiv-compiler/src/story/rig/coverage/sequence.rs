@@ -113,9 +113,9 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
         events.push((ms(l.crossfade_at.unwrap_or_default())?, detail(scene, l)?));
     }
     for cue in &scene.performances {
-        let at = ms(cue.at)?;
+        let at = ms(cue.at.context("missing performance time")?)?;
         events.push((at, face(scene, &cue.actor, false)?));
-        events.push((at + performance::RESPONSE, face(scene, &cue.partner, true)?));
+        events.push((at + cue.response, face(scene, &cue.partner, true)?));
     }
     for cue in &scene.reactions {
         events.push((ms(cue.at)?, face(scene, &cue.actor, true)?));

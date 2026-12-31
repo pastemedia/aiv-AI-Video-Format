@@ -119,7 +119,7 @@ impl Reader {
                 .strip_suffix('s')
                 .context("use seconds like 0.4s")?
                 .parse()?)?;
-            if shot.perform(at, who, action)? {
+            if shot.perform(Some(at), who, action)? {
                 return Ok(());
             }
             if who.eq_ignore_ascii_case("camera") {
@@ -134,7 +134,7 @@ impl Reader {
         if first.eq_ignore_ascii_case("camera") {
             return shot.camera(0, rest);
         }
-        if shot.perform(0, first, rest)? {
+        if shot.perform(None, first, rest)? {
             return Ok(());
         }
         if first.eq_ignore_ascii_case("lights") && rest.len() == 1 {
@@ -314,8 +314,8 @@ fn ensure_actor(cast: &mut Vec<Value>, id: &str) {
     }
 }
 impl Shot {
-    fn perform(&mut self, at: u64, actor: &str, words: &[&str]) -> Result<bool> {
-        let [verb, partner] = words else {
+    fn perform(&mut self, at: Option<u64>, actor: &str, words: &[&str]) -> Result<bool> {
+        let [verb, partner, tail @ ..] = words else {
             return Ok(false);
         };
         if ["title", "subtitle", "show", "camera"]
@@ -329,7 +329,9 @@ impl Shot {
             return Ok(false);
         }
         let actor = name(Some(actor), "", 0)?;
-        let partner = name(Some(partner), "", 0)?;
+        let spoken = partner.ends_with(':');
+        ensure!(spoken != tail.is_empty(), "use Mira asks Kai: Ready?");
+        let partner = name(Some(partner.trim_end_matches(':')), "", 0)?;
         ensure!(
             actor != partner,
             "a performance requires two different people"
@@ -347,8 +349,19 @@ impl Shot {
             self.subjects.len() == 2,
             "use a single acting pair per scene"
         );
-        self.performances
-            .push(json!({"actor":actor,"partner":partner,"action":action,"at":at as f64/1000.}));
+        let mut cue = json!({"actor":actor,"partner":partner,"action":action});
+        if spoken {
+            let text = tail.join(" ");
+            ensure!(
+                text.chars().count() <= 150,
+                "use up to 150 characters per line"
+            );
+            cue["text"] = json!(text);
+        }
+        if !spoken || at.is_some() {
+            cue["at"] = json!(at.unwrap_or(0) as f64 / 1000.);
+        }
+        self.performances.push(cue);
         Ok(true)
     }
     fn camera(&mut self, at: u64, words: &[&str]) -> Result<()> {
@@ -404,9 +417,9 @@ impl Shot {
             .duration
             .unwrap_or_else(|| (1.4 + chars as f64 * 0.065).max(if walking { 3.6 } else { 2.5 }));
         let seconds = if self.duration.is_none() {
-            self.performances
-                .iter()
-                .fold(seconds, |d, c| d.max(c["at"].as_f64().unwrap() + 1.6))
+            self.performances.iter().fold(seconds, |d, c| {
+                d.max(c["at"].as_f64().unwrap_or_default() + 1.6)
+            })
         } else {
             seconds
         };
@@ -423,6 +436,10 @@ impl Shot {
             scene["weather"] = json!(weather)
         }
         if !self.performances.is_empty() {
+            if self.duration.is_none() && self.performances.iter().any(|c| c.get("text").is_some())
+            {
+                scene["fitDialogue"] = json!(true);
+            }
             scene["performances"] = json!(self.performances);
         }
         if self.automatic {
@@ -710,7 +727,7 @@ pub(super) fn plan(
         output
     };
     if let Some(raw) = obj.remove("voices") {
-        ensure!(script, "voices requires Cast directions");
+        ensure!(!prose, "voices requires Cast or paired dialogue");
         let mut queues: BTreeMap<String, std::collections::VecDeque<String>> =
             serde_json::from_value(raw)?;
         ensure!(
@@ -718,11 +735,22 @@ pub(super) fn plan(
             "supply at least one clip per voice"
         );
         for scene in &mut scenes {
-            for cue in scene["sequence"]["actions"]
-                .as_array_mut()
-                .context("missing actions")?
-            {
-                if let Some(speaker) = cue["speaker"].as_str()
+            let (cues, key) = if script {
+                (
+                    scene["sequence"]["actions"]
+                        .as_array_mut()
+                        .context("missing actions")?,
+                    "speaker",
+                )
+            } else {
+                let Some(cues) = scene.get_mut("performances").and_then(Value::as_array_mut) else {
+                    continue;
+                };
+                (cues, "actor")
+            };
+            for cue in cues {
+                if (script || cue.get("text").is_some())
+                    && let Some(speaker) = cue[key].as_str()
                     && let Some(queue) = queues.get_mut(speaker)
                 {
                     let clip = queue

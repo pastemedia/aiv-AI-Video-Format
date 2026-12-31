@@ -1813,3 +1813,72 @@ fn paired_acting_defaults_and_boundaries() {
         );
     }
 }
+
+#[test]
+fn paired_dialogue_times_recordings_and_preserves_listener_faces() {
+    let load = |name: &str| {
+        Ok(match name {
+            "gift" => include_bytes!("../../../examples/gift.wav").to_vec(),
+            "thanks" => include_bytes!("../../../examples/thanks.wav").to_vec(),
+            _ => panic!("unexpected asset {name}"),
+        })
+    };
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/starlight.json"), load).unwrap();
+    let plan = plan.unwrap();
+    let mut board: Value = serde_json::from_str(&plan.storyboard).unwrap();
+    let scene = &board["scenes"][0];
+    assert_eq!(scene["duration"], 6.5);
+    assert_eq!(scene["performances"][1]["voice"], "thanks");
+    for id in ["subject0", "subject1"] {
+        for part in ["sound", "lips", "rest"] {
+            assert!(
+                p.source.contains(&format!("Object {id}__face__{part}")),
+                "{id} {part}"
+            );
+        }
+    }
+    assert_eq!(
+        p.encode().unwrap(),
+        story::compile(&plan.storyboard, load)
+            .unwrap()
+            .encode()
+            .unwrap()
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("talk.aiv");
+    std::fs::write(&file, p.encode().unwrap()).unwrap();
+    let q = open(&file).unwrap();
+    for t in [5.55, 0.41, 3.225, 3., 1.2, 6.35] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, t * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    board["scenes"][0]["captions"] = json!(false);
+    let hidden = story::compile(&board.to_string(), load).unwrap();
+    assert!(!hidden.source.contains("Object caption1 "));
+    assert!(hidden.source.contains("subject1__face__sound"));
+}
+
+#[test]
+fn paired_dialogue_accepts_text_without_assets_and_rejects_invalid_timing() {
+    let short = include_str!("../../../examples/quick-talk.json");
+    let p = story::compile(short, |_| panic!("unexpected asset")).unwrap();
+    assert!(p.source.contains("Object caption2 text"));
+    assert!(p.source.contains("subject0__face__sound"));
+    for script in [
+        "Scene forest\nMira asks Kai:",
+        "Scene forest\nMira asks Kai Ready?",
+        "Scene forest for 2s\nMira asks Kai: How much longer do you need?",
+        "Scene forest\nMira asks Kai: How much longer do you need?\nAt 1.5s Kai answers Mira: A day.",
+    ] {
+        assert!(
+            compile(json!({"title":"Invalid","directions":script})).is_err(),
+            "{script}"
+        );
+    }
+    let mut bad: Value = serde_json::from_str(short).unwrap();
+    bad["voices"] = json!({"Nobody":["missing"]});
+    assert!(compile(bad.clone()).is_err());
+    bad["voices"] = json!({"Mira":["missing"]});
+    assert!(story::compile(&bad.to_string(), |_| anyhow::bail!("missing")).is_err());
+}

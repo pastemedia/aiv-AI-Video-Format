@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.52
+
+Adds paired dialogue with optional WAV recordings, timed subtitles,
+mouth animation and listener reactions. Includes Starlight and reads RC51 files.
+
 ## 1.0.0-rc.51
 
 Adds paired acting directions, coordinated gestures, eye contact and

@@ -99,6 +99,47 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Paired dialogue
+
+Add a colon and speech after the partner's name. This complete story
+animates a [text-only conversation](../examples/quick-talk.json).
+
+```json
+{
+  "title": "A promise",
+  "directions": "Scene forest at sunset\nMira asks Kai: Will you wait for me?\nKai reassures Mira: As long as it takes.\nCamera auto"
+}
+```
+
+Each line controls a [paired action](#paired-acting), the speaker's
+mouth and the subtitle. An untimed line starts after the preceding turn.
+Prefix it with `At 3s` to set an exact start. Omit the scene length
+to fit the exchange automatically. Use up to 150 characters per line
+and 16 turns with the same pair. Put lines in a recipe to reuse them.
+
+[Starlight](../examples/starlight.json) uses the local recordings
+[gift.wav](../examples/gift.wav) and [thanks.wav](../examples/thanks.wav).
+Run this from the repository root.
+
+```sh
+aiv story examples/starlight.json --assets examples --out starlight.aiv
+```
+
+Use `"voices":{"Stella":["gift"],"Pip":["thanks"]}` at the story root.
+Supply one 48 kHz PCM WAV per spoken line for each listed character, in
+order, using the filename without the extension. Silent gestures consume
+no clips. Each recording must last 40 ms to 12 seconds. With no recording,
+AIV estimates the line length from text and generates no audio. It
+approximates mouth shapes from spelling and gates them using recorded
+audio levels. It does not transcribe speech or synthesize voices.
+
+The listener responds 0.32s before the line ends, at least 0.65s after
+it starts. Allow another 0.75s from the response to the next turn.
+`Camera auto` follows these times. Explicit times that overlap are errors.
+Expanded scenes store `text` and optional `voice` on performances, with
+`fitDialogue` for automatic scene extension. Set scene `captions` to
+false in the expanded storyboard to hide subtitles.
+
 ## Paired acting
 
 [Kindness](../examples/kindness.json) uses six silent exchanges. A line

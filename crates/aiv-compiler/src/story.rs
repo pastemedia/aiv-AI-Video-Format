@@ -151,6 +151,8 @@ struct Scene {
     dialogue: Vec<direction::Line>,
     #[serde(default)]
     performances: Vec<performance::Cue>,
+    #[serde(default, rename = "fitDialogue")]
+    fit_dialogue: bool,
     captions: Option<bool>,
     #[serde(default)]
     audio: Vec<sound::Cue>,
@@ -616,7 +618,10 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
         let expanded = serde_json::from_str(&plan.storyboard)?;
         Ok((expanded, Some(plan)))
     } else {
-        ensure!(story.voices.is_none(), "voices requires Cast directions");
+        ensure!(
+            story.voices.is_none(),
+            "voices requires Cast or paired dialogue directions"
+        );
         ensure!(story.objects.is_none(), "objects require Scene directions");
         ensure!(story.recipes.is_none(), "recipes require directions");
         Ok((story, None))
@@ -648,6 +653,9 @@ pub fn compile_with_plan(
     if let Some(plan) = plan.as_mut() {
         let mut board: serde_json::Value = serde_json::from_str(&plan.storyboard)?;
         for (i, scene) in story.scenes.iter().enumerate() {
+            if scene.fit_dialogue {
+                board["scenes"][i]["duration"] = scene.duration.into();
+            }
             if board["scenes"][i]["sequence"].is_object() {
                 board["scenes"][i]["duration"] = scene.duration.into();
                 if let Some(note) = plan.shots.get_mut(i)

@@ -175,14 +175,26 @@ fn part(
 pub(super) fn speech(l: &Layer, result: &mut Vec<Layer>) {
     let speaking = !l.drive.mouth.is_empty() || !l.drive.speech.is_empty();
     if speaking {
-        result.push(Layer {
+        let rest = Layer {
             id: Some("rest".into()),
             kind: "pill".into(),
             size: Some([23., 4.]),
             center: Some([0., 19.]),
             color: Some("#86FFE2".into()),
             ..Default::default()
-        });
+        };
+        if l.drive.turns.is_empty() {
+            result.push(rest);
+        } else {
+            for (i, &(start, end)) in l.drive.turns.iter().enumerate() {
+                result.push(Layer {
+                    id: Some(format!("rest{i}")),
+                    start: Some(seconds(start)),
+                    end: Some(seconds(end)),
+                    ..rest.clone()
+                });
+            }
+        }
         for (i, m) in l.drive.speech.iter().enumerate() {
             if m.shape == "closed" {
                 continue;
@@ -408,6 +420,7 @@ pub(super) fn parts(l: &Layer, duration: u64) -> Result<Vec<Layer>> {
     let mut face_drive = motion::Drive {
         mouth: l.drive.mouth.clone(),
         speech: l.drive.speech.clone(),
+        turns: l.drive.turns.clone(),
         ..Default::default()
     };
     // Convert the target to head space so a nod or tilt doesn't steer the gaze.

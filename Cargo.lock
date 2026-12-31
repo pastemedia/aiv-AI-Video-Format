@@ -16,7 +16,7 @@ checksum = "5a7de6b57eacbfc41e2b56113b8ddc1e884ec7f65c10f8613d90923444f195bc"
 
 [[package]]
 name = "aiv-assets"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-ir",
  "anyhow",
@@ -29,7 +29,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-audio"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-ir",
  "anyhow",
@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-cli"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-assets",
  "aiv-audio",
@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-compiler"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-assets",
  "aiv-audio",
@@ -75,7 +75,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-container"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "anyhow",
  "serde",
@@ -87,7 +87,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-export"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-assets",
  "aiv-audio",
@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-ir"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "anyhow",
  "serde",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-language"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-ir",
  "anyhow",
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-render-cpu"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-assets",
  "aiv-ir",
@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "aiv-studio"
-version = "1.0.0-rc.51"
+version = "1.0.0-rc.52"
 dependencies = [
  "aiv-assets",
  "aiv-audio",

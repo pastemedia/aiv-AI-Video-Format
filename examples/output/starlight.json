@@ -1,0 +1,116 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Stella"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Pip"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_harbor_night",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "camera": {
+        "shots": "auto"
+      },
+      "duration": 6.5,
+      "environment": "setting_harbor_night",
+      "fitDialogue": true,
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            358.40000000000003,
+            630.3555555555556
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            200.88888888888889,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            358.40000000000003,
+            442.8
+          ],
+          "character": "Stella",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        },
+        {
+          "center": [
+            921.6,
+            630.3555555555556
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            200.88888888888889,
+            21.333333333333332
+          ]
+        },
+        {
+          "center": [
+            921.6,
+            442.8
+          ],
+          "character": "Pip",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.8888888888888888
+        }
+      ],
+      "performances": [
+        {
+          "action": "surprises",
+          "actor": "Stella",
+          "at": 0.41,
+          "partner": "Pip",
+          "text": "Pip, I saved this star for you.",
+          "voice": "gift"
+        },
+        {
+          "action": "thanks",
+          "actor": "Pip",
+          "partner": "Stella",
+          "text": "For me? Wow. Thank you, Stella!",
+          "voice": "thanks"
+        }
+      ]
+    }
+  ],
+  "title": "Starlight"
+}

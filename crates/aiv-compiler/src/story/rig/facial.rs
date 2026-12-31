@@ -390,7 +390,7 @@ pub(super) fn draw(
             add("pupils", Some("gaze"), eye(iris));
         }
         add("brows", None, eye(brows(brow, ink, l.profile)));
-        if !speaking {
+        if !speaking || !l.drive.turns.is_empty() {
             add(
                 "lips",
                 None,
@@ -399,6 +399,33 @@ pub(super) fn draw(
                     mouth(lips, lip)
                 ),
             );
+            // Each turn starts a new expression. Clip the expression mouth
+            // to listening time, including the transition into the next line.
+            if !l.drive.turns.is_empty() {
+                let mut lips = result.pop().unwrap();
+                let mut from = start;
+                let mut until = end + outgoing;
+                for &(a, b) in &l.drive.turns {
+                    if a <= start {
+                        from = from.max(b);
+                    } else {
+                        until = until.min(a);
+                    }
+                }
+                if from < until {
+                    lips.start = Some(seconds(from));
+                    lips.end = Some(seconds(until));
+                    lips.fade = Some([
+                        if from == start { seconds(incoming) } else { 0. },
+                        if until > end {
+                            seconds(outgoing.min(until - from))
+                        } else {
+                            0.
+                        },
+                    ]);
+                    result.push(lips);
+                }
+            }
         }
         incoming = outgoing;
         start = end;

@@ -208,7 +208,26 @@ pub(in crate::story) fn time_voices(
 ) -> Result<()> {
     let mut budget = voices.values().map(Vec::len).sum::<usize>();
     let mut lengths = std::collections::BTreeMap::new();
+    let mut length = |alias: &String| -> Result<u64> {
+        name(Some(alias), "", 0)?;
+        if !voices.contains_key(alias) {
+            let bytes = load(alias).with_context(|| format!("missing voice {alias}"))?;
+            budget += bytes.len();
+            ensure!(budget <= 64 * 1024 * 1024, "voice budget exceeded");
+            voices.insert(alias.clone(), bytes);
+        }
+        if !lengths.contains_key(alias) {
+            lengths.insert(
+                alias.clone(),
+                direction::envelope(&voices[alias])
+                    .with_context(|| format!("voice {alias}"))?
+                    .len,
+            );
+        }
+        Ok(lengths[alias])
+    };
     for scene in &mut story.scenes {
+        crate::story::performance::time(scene, &mut length)?;
         let Some(plan) = &mut scene.sequence else {
             continue;
         };
@@ -223,22 +242,7 @@ pub(in crate::story) fn time_voices(
             else {
                 continue;
             };
-            name(Some(alias), "", 0)?;
-            if !voices.contains_key(alias) {
-                let bytes = load(alias).with_context(|| format!("missing voice {alias}"))?;
-                budget += bytes.len();
-                ensure!(budget <= 64 * 1024 * 1024, "voice budget exceeded");
-                voices.insert(alias.clone(), bytes);
-            }
-            if !lengths.contains_key(alias) {
-                lengths.insert(
-                    alias.clone(),
-                    direction::envelope(&voices[alias])
-                        .with_context(|| format!("voice {alias}"))?
-                        .len,
-                );
-            }
-            *clip_ms = Some(lengths[alias]);
+            *clip_ms = Some(length(alias)?);
             voiced = true;
         }
         if voiced {

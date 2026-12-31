@@ -1,4 +1,4 @@
-//! A silent exchange uses two existing human rigs and a shared scene clock.
+//! A paired exchange uses two existing human rigs and a shared scene clock.
 use super::*;
 use acting::Gesture;
 use direction::{Beat, Head, Pose};
@@ -18,8 +18,70 @@ pub(super) const VERBS: [&str; 6] = [
 pub(super) struct Cue {
     pub actor: String,
     pub partner: String,
-    pub at: f64,
+    pub at: Option<f64>,
     action: String,
+    text: Option<String>,
+    voice: Option<String>,
+    #[serde(skip)]
+    pub response: u64,
+    #[serde(skip)]
+    length: u64,
+}
+
+// Resolve timing before scenery and camera tracks are sampled. Voiced lines
+// share the same cached recording lengths as Cast sequences.
+pub(super) fn time(
+    scene: &mut Scene,
+    mut length: impl FnMut(&String) -> Result<u64>,
+) -> Result<()> {
+    let spoken = scene.performances.iter().any(|c| c.text.is_some());
+    ensure!(
+        !scene.fit_dialogue || spoken,
+        "fitDialogue requires paired dialogue"
+    );
+    ensure!(
+        !spoken || (scene.dialogue.is_empty() && scene.sequence.is_none()),
+        "paired dialogue replaces other dialogue"
+    );
+    let mut next = 0;
+    for cue in &mut scene.performances {
+        let at = match cue.at {
+            Some(t) => ms(t)?,
+            None if cue.text.is_some() => next,
+            None => bail!("silent performances require at"),
+        };
+        ensure!(
+            at >= next,
+            "start each turn after the previous speech and reaction"
+        );
+        cue.at = Some(at as f64 / 1000.);
+        cue.length = if let Some(text) = &cue.text {
+            ensure!(
+                !text.trim().is_empty() && text.chars().count() <= 150,
+                "use 1–150 characters per line"
+            );
+            if let Some(alias) = &cue.voice {
+                length(alias)?
+            } else {
+                (text.chars().count() as u64 * 78).clamp(800, 12000)
+            }
+        } else {
+            ensure!(cue.voice.is_none(), "performance voice requires text");
+            0
+        };
+        cue.response = RESPONSE.max(cue.length.saturating_sub(320));
+        next = at + cue.response + 750;
+    }
+    if scene.fit_dialogue {
+        scene.duration = ms(scene.duration)?.max(next + 200) as f64 / 1000.;
+    }
+    if spoken {
+        ensure!(
+            next <= ms(scene.duration)?,
+            "extend the scene to fit speech and reactions"
+        );
+    }
+    Ok(())
 }
 
 struct Role(&'static str, Pose, Gesture, &'static str);
@@ -146,7 +208,7 @@ pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
     }
     let mut next = 0;
     for cue in &scene.performances {
-        let at = ms(cue.at)?;
+        let at = ms(cue.at.context("missing performance time")?)?;
         ensure!(
             at >= next && at + 1400 <= duration,
             "allow 1.4s for each performance in time order"
@@ -159,9 +221,21 @@ pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
             bail!("use the same two performers within a scene")
         };
         let [lead, response] = roles(&cue.action)?;
-        animate(&mut scene.layers[i], at, lead);
-        animate(&mut scene.layers[j], at + RESPONSE, response);
-        next = at + 1400;
+        let actor = &mut scene.layers[i];
+        if let Some(text) = &cue.text {
+            scene.dialogue.push(direction::Line {
+                speaker: actor.id.clone().unwrap(),
+                text: text.clone(),
+                voice: cue.voice.clone(),
+                at: cue.at,
+                phonemes: None,
+                duration: cue.voice.is_none().then_some(cue.length as f64 / 1000.),
+            });
+            actor.drive.turns.push((at, at + cue.length));
+        }
+        animate(actor, at, lead);
+        animate(&mut scene.layers[j], at + cue.response, response);
+        next = at + cue.response + 750;
     }
     Ok(())
 }

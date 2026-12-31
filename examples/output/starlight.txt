@@ -1,0 +1,1980 @@
+AIV 1.0
+Title: "Starlight"
+Size: 1280x720
+FPS: 24
+Duration: 6500ms
+Scene scene1 from 0ms to 6500ms
+  Background: #101B30
+  Clip gift from 410ms to 2795ms mix {"voice":true}
+  Clip thanks from 3225ms to 5870ms mix {"voice":true}
+  Object cameraView group
+    Center: 640,360
+  End
+  Scale cameraView from 1 to 1 from 0ms to 409ms ease linear
+  Scale cameraView from 1 to 2.612903225806452 from 409ms to 410ms ease linear
+  Scale cameraView from 2.612903225806452 to 2.612903225806452 from 410ms to 1609ms ease linear
+  Scale cameraView from 2.612903225806452 to 1 from 1609ms to 1610ms ease linear
+  Scale cameraView from 1 to 1 from 1610ms to 2474ms ease linear
+  Scale cameraView from 1 to 3.6651583710407243 from 2474ms to 2475ms ease linear
+  Scale cameraView from 3.6651583710407243 to 3.6651583710407243 from 2475ms to 3224ms ease linear
+  Scale cameraView from 3.6651583710407243 to 2.612903225806452 from 3224ms to 3225ms ease linear
+  Scale cameraView from 2.612903225806452 to 2.612903225806452 from 3225ms to 4424ms ease linear
+  Scale cameraView from 2.612903225806452 to 1 from 4424ms to 4425ms ease linear
+  Scale cameraView from 1 to 1 from 4425ms to 5549ms ease linear
+  Scale cameraView from 1 to 3.6651583710407243 from 5549ms to 5550ms ease linear
+  Scale cameraView from 3.6651583710407243 to 3.6651583710407243 from 5550ms to 6500ms ease linear
+  Object cameraPan group
+    Center: -640,-360
+    Parent: cameraView
+  End
+  Move cameraPan from -640,-360 to -640,-360 from 0ms to 409ms ease linear
+  Move cameraPan from -640,-360 to -377.9555555555556,-375.24444444444447 from 409ms to 410ms ease linear
+  Move cameraPan from -377.9555555555556,-375.24444444444447 to -377.9555555555556,-375.24444444444447 from 410ms to 1609ms ease linear
+  Move cameraPan from -377.9555555555556,-375.24444444444447 to -640,-360 from 1609ms to 1610ms ease linear
+  Move cameraPan from -640,-360 to -640,-360 from 1610ms to 2474ms ease linear
+  Move cameraPan from -640,-360 to -902.0444444444445,-346.8 from 2474ms to 2475ms ease linear
+  Move cameraPan from -902.0444444444445,-346.8 to -902.0444444444445,-346.8 from 2475ms to 3224ms ease linear
+  Move cameraPan from -902.0444444444445,-346.8 to -902.0444444444445,-375.24444444444447 from 3224ms to 3225ms ease linear
+  Move cameraPan from -902.0444444444445,-375.24444444444447 to -902.0444444444445,-375.24444444444447 from 3225ms to 4424ms ease linear
+  Move cameraPan from -902.0444444444445,-375.24444444444447 to -640,-360 from 4424ms to 4425ms ease linear
+  Move cameraPan from -640,-360 to -640,-360 from 4425ms to 5549ms ease linear
+  Move cameraPan from -640,-360 to -377.9555555555556,-346.8 from 5549ms to 5550ms ease linear
+  Move cameraPan from -377.9555555555556,-346.8 to -377.9555555555556,-346.8 from 5550ms to 6500ms ease linear
+  Object cameraPlane4593311331947716280 group
+    Center: -640,-360
+    Parent: cameraView
+  End
+  Move cameraPlane4593311331947716280 from -640,-360 to -640,-360 from 0ms to 409ms ease linear
+  Move cameraPlane4593311331947716280 from -640,-360 to -608.5546666666667,-361.82933333333335 from 409ms to 410ms ease linear
+  Move cameraPlane4593311331947716280 from -608.5546666666667,-361.82933333333335 to -608.5546666666667,-361.82933333333335 from 410ms to 1609ms ease linear
+  Move cameraPlane4593311331947716280 from -608.5546666666667,-361.82933333333335 to -640,-360 from 1609ms to 1610ms ease linear
+  Move cameraPlane4593311331947716280 from -640,-360 to -640,-360 from 1610ms to 2474ms ease linear
+  Move cameraPlane4593311331947716280 from -640,-360 to -671.4453333333333,-358.416 from 2474ms to 2475ms ease linear
+  Move cameraPlane4593311331947716280 from -671.4453333333333,-358.416 to -671.4453333333333,-358.416 from 2475ms to 3224ms ease linear
+  Move cameraPlane4593311331947716280 from -671.4453333333333,-358.416 to -671.4453333333333,-361.82933333333335 from 3224ms to 3225ms ease linear
+  Move cameraPlane4593311331947716280 from -671.4453333333333,-361.82933333333335 to -671.4453333333333,-361.82933333333335 from 3225ms to 4424ms ease linear
+  Move cameraPlane4593311331947716280 from -671.4453333333333,-361.82933333333335 to -640,-360 from 4424ms to 4425ms ease linear
+  Move cameraPlane4593311331947716280 from -640,-360 to -640,-360 from 4425ms to 5549ms ease linear
+  Move cameraPlane4593311331947716280 from -640,-360 to -608.5546666666667,-358.416 from 5549ms to 5550ms ease linear
+  Move cameraPlane4593311331947716280 from -608.5546666666667,-358.416 to -608.5546666666667,-358.416 from 5550ms to 6500ms ease linear
+  Object cameraPlane4598355363530371236 group
+    Center: -640,-360
+    Parent: cameraView
+  End
+  Move cameraPlane4598355363530371236 from -640,-360 to -640,-360 from 0ms to 409ms ease linear
+  Move cameraPlane4598355363530371236 from -640,-360 to -571.8684444444444,-363.96355555555556 from 409ms to 410ms ease linear
+  Move cameraPlane4598355363530371236 from -571.8684444444444,-363.96355555555556 to -571.8684444444444,-363.96355555555556 from 410ms to 1609ms ease linear
+  Move cameraPlane4598355363530371236 from -571.8684444444444,-363.96355555555556 to -640,-360 from 1609ms to 1610ms ease linear
+  Move cameraPlane4598355363530371236 from -640,-360 to -640,-360 from 1610ms to 2474ms ease linear
+  Move cameraPlane4598355363530371236 from -640,-360 to -708.1315555555556,-356.568 from 2474ms to 2475ms ease linear
+  Move cameraPlane4598355363530371236 from -708.1315555555556,-356.568 to -708.1315555555556,-356.568 from 2475ms to 3224ms ease linear
+  Move cameraPlane4598355363530371236 from -708.1315555555556,-356.568 to -708.1315555555556,-363.96355555555556 from 3224ms to 3225ms ease linear
+  Move cameraPlane4598355363530371236 from -708.1315555555556,-363.96355555555556 to -708.1315555555556,-363.96355555555556 from 3225ms to 4424ms ease linear
+  Move cameraPlane4598355363530371236 from -708.1315555555556,-363.96355555555556 to -640,-360 from 4424ms to 4425ms ease linear
+  Move cameraPlane4598355363530371236 from -640,-360 to -640,-360 from 4425ms to 5549ms ease linear
+  Move cameraPlane4598355363530371236 from -640,-360 to -571.8684444444444,-356.568 from 5549ms to 5550ms ease linear
+  Move cameraPlane4598355363530371236 from -571.8684444444444,-356.568 to -571.8684444444444,-356.568 from 5550ms to 6500ms ease linear
+  Object cameraPlane4601778099247172813 group
+    Center: -640,-360
+    Parent: cameraView
+  End
+  Move cameraPlane4601778099247172813 from -640,-360 to -640,-360 from 0ms to 409ms ease linear
+  Move cameraPlane4601778099247172813 from -640,-360 to -522.08,-366.86 from 409ms to 410ms ease linear
+  Move cameraPlane4601778099247172813 from -522.08,-366.86 to -522.08,-366.86 from 410ms to 1609ms ease linear
+  Move cameraPlane4601778099247172813 from -522.08,-366.86 to -640,-360 from 1609ms to 1610ms ease linear
+  Move cameraPlane4601778099247172813 from -640,-360 to -640,-360 from 1610ms to 2474ms ease linear
+  Move cameraPlane4601778099247172813 from -640,-360 to -757.9200000000001,-354.06 from 2474ms to 2475ms ease linear
+  Move cameraPlane4601778099247172813 from -757.9200000000001,-354.06 to -757.9200000000001,-354.06 from 2475ms to 3224ms ease linear
+  Move cameraPlane4601778099247172813 from -757.9200000000001,-354.06 to -757.9200000000001,-366.86 from 3224ms to 3225ms ease linear
+  Move cameraPlane4601778099247172813 from -757.9200000000001,-366.86 to -757.9200000000001,-366.86 from 3225ms to 4424ms ease linear
+  Move cameraPlane4601778099247172813 from -757.9200000000001,-366.86 to -640,-360 from 4424ms to 4425ms ease linear
+  Move cameraPlane4601778099247172813 from -640,-360 to -640,-360 from 4425ms to 5549ms ease linear
+  Move cameraPlane4601778099247172813 from -640,-360 to -522.08,-354.06 from 5549ms to 5550ms ease linear
+  Move cameraPlane4601778099247172813 from -522.08,-354.06 to -522.08,-354.06 from 5550ms to 6500ms ease linear
+  Object scenery0 rect
+    Center: 640,360
+    Size: 1280,720
+    Color: #101637
+    Gradient: #48689D
+  End
+  Object scenery1 circle
+    Center: 755.1999999999999,208.79999999999998
+    Radius: 90.72px
+    Color: #DEEDFA
+  End
+  Object scenery2 circle
+    Center: 310.60014605522156,283.57548468410965
+    Radius: 1.381276462553069px
+    Color: #DEEDFA
+  End
+  Object scenery3 circle
+    Center: 380.3457513451576,246.75969700813292
+    Radius: 1.165916787064634px
+    Color: #DEEDFA
+  End
+  Object scenery4 circle
+    Center: 859.3350130319595,74.17818747460841
+    Radius: 0.8650901296176017px
+    Color: #DEEDFA
+  End
+  Object scenery5 circle
+    Center: 714.7800788283348,176.27725959420204
+    Radius: 1.244933223281987px
+    Color: #DEEDFA
+  End
+  Object scenery6 circle
+    Center: 282.20160245895386,22.81499876081943
+    Radius: 2.110114743793383px
+    Color: #DEEDFA
+  End
+  Object scenery7 circle
+    Center: 561.1130240559578,107.6041120648384
+    Radius: 1.5691368291852994px
+    Color: #DEEDFA
+  End
+  Object scenery8 circle
+    Center: 588.7361615896225,248.81498233973977
+    Radius: 1.0646673887968063px
+    Color: #DEEDFA
+  End
+  Object scenery9 circle
+    Center: 140.53839653730392,274.4990804851055
+    Radius: 1.3925933299819007px
+    Color: #DEEDFA
+  End
+  Object scenery10 circle
+    Center: 10.468651056289673,268.2629484683275
+    Radius: 0.8926023387815802px
+    Color: #DEEDFA
+  End
+  Object scenery11 circle
+    Center: 835.2195492386818,76.2381509542465
+    Radius: 1.6674298455705867px
+    Color: #DEEDFA
+  End
+  Object scenery12 circle
+    Center: 425.42225658893585,227.83023999631402
+    Radius: 1.8701545870862901px
+    Color: #DEEDFA
+  End
+  Object scenery13 circle
+    Center: 877.4666246771812,258.01410339474677
+    Radius: 1.1304542676778508px
+    Color: #DEEDFA
+  End
+  Object scenery14 circle
+    Center: 219.27305698394775,50.58266693651676
+    Radius: 1.025332508282736px
+    Color: #DEEDFA
+  End
+  Object scenery15 circle
+    Center: 71.27708226442337,234.2312625288963
+    Radius: 0.9553767488105223px
+    Color: #DEEDFA
+  End
+  Object scenery16 circle
+    Center: 138.63859832286835,95.86090197265148
+    Radius: 1.1934314308688045px
+    Color: #DEEDFA
+  End
+  Object scenery17 circle
+    Center: 191.08325690031052,291.6969285428524
+    Radius: 0.676578127243556px
+    Color: #DEEDFA
+  End
+  Object scenery18 circle
+    Center: 458.21412444114685,185.66614940464495
+    Radius: 1.293196929199621px
+    Color: #DEEDFA
+  End
+  Object scenery19 circle
+    Center: 993.8006988167763,261.9985499382019
+    Radius: 1.8529677685117347px
+    Color: #DEEDFA
+  End
+  Object scenery20 circle
+    Center: 659.7252136468887,208.82140003144738
+    Radius: 2.0052174245007337px
+    Color: #DEEDFA
+  End
+  Object scenery21 circle
+    Center: 101.52104467153549,80.74320107102393
+    Radius: 1.3710397101240233px
+    Color: #DEEDFA
+  End
+  Object scenery22 circle
+    Center: 206.9155716896057,119.91608447134493
+    Radius: 0.838520216057077px
+    Color: #DEEDFA
+  End
+  Object scenery23 circle
+    Center: 123.44316989183426,341.4234268784523
+    Radius: 1.3910211524693294px
+    Color: #DEEDFA
+  End
+  Object scenery24 circle
+    Center: 817.0387309789658,241.87943741977213
+    Radius: 1.2343333449214695px
+    Color: #DEEDFA
+  End
+  Object scenery25 circle
+    Center: 686.8863722681999,86.66101729273795
+    Radius: 1.675261245132424px
+    Color: #DEEDFA
+  End
+  Object scenery26 circle
+    Center: 395.5724060535431,210.9653853446245
+    Radius: 2.2588077237363904px
+    Color: #DEEDFA
+  End
+  Object scenery27 circle
+    Center: 698.4793367981911,297.06777384281156
+    Radius: 2.0099807740887625px
+    Color: #DEEDFA
+  End
+  Object scenery28 image
+    Center: 640,360
+    Parent: cameraPlane4593311331947716280
+    Size: 1280,720
+    Asset: Harbor_454d01d9f0f1db8a9f9bcef47536ebbf
+  End
+  Object scenery29 image
+    Center: 640,360
+    Parent: cameraPlane4598355363530371236
+    Size: 1280,720
+    Asset: Harbor_b402e065611788f31d528f626e83b6e3
+  End
+  Object scenery30 image
+    Center: 640,360
+    Parent: cameraPlane4601778099247172813
+    Size: 1280,720
+    Asset: Harbor_fafd5ae1a512c763a617a286ed832459
+  End
+  Object layer1 rect
+    Center: 358.40000000000003,630.3555555555556
+    Parent: cameraPan
+    Size: 200.88888888888889,21.333333333333332
+    Form: ellipse
+    Color: #0F0B25
+    Opacity: 0.42
+  End
+  Object subject0 group
+    Center: 358.40000000000003,442.8
+    Parent: cameraPan
+    Scale: 0.8888888888888888
+  End
+  Object subject0__leftLeg image
+    Center: -33,49
+    Parent: subject0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move subject0__leftLeg from -33,49 to -33,49 from 0ms to 410ms ease smooth
+  Rotate subject0__leftLeg from -0 to -0 from 0ms to 410ms ease smooth
+  Move subject0__leftLeg from -33,49 to -33,49.47566273853181 from 410ms to 640ms ease smooth
+  Rotate subject0__leftLeg from -0 to 5 from 410ms to 640ms ease smooth
+  Move subject0__leftLeg from -33,49.47566273853181 to -33,49.47566273853181 from 640ms to 800ms ease smooth
+  Rotate subject0__leftLeg from 5 to 5 from 640ms to 800ms ease smooth
+  Move subject0__leftLeg from -33,49.47566273853181 to -33,49 from 800ms to 1090ms ease smooth
+  Rotate subject0__leftLeg from 5 to -0 from 800ms to 1090ms ease smooth
+  Move subject0__leftLeg from -33,49 to -33,49 from 1090ms to 5550ms ease smooth
+  Rotate subject0__leftLeg from -0 to -0 from 1090ms to 5550ms ease smooth
+  Move subject0__leftLeg from -33,49 to -33,51.73154990827429 from 5550ms to 5780ms ease smooth
+  Rotate subject0__leftLeg from -0 to 12 from 5550ms to 5780ms ease smooth
+  Move subject0__leftLeg from -33,51.73154990827429 to -33,51.73154990827429 from 5780ms to 5940ms ease smooth
+  Rotate subject0__leftLeg from 12 to 12 from 5780ms to 5940ms ease smooth
+  Move subject0__leftLeg from -33,51.73154990827429 to -33,49 from 5940ms to 6230ms ease smooth
+  Rotate subject0__leftLeg from 12 to -0 from 5940ms to 6230ms ease smooth
+  Object subject0__rightLeg image
+    Center: 33,49
+    Parent: subject0
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move subject0__rightLeg from 33,49 to 33,49 from 0ms to 410ms ease smooth
+  Rotate subject0__rightLeg from 0 to 0 from 0ms to 410ms ease smooth
+  Move subject0__rightLeg from 33,49 to 33,49.47566273853181 from 410ms to 640ms ease smooth
+  Rotate subject0__rightLeg from 0 to -5 from 410ms to 640ms ease smooth
+  Move subject0__rightLeg from 33,49.47566273853181 to 33,49.47566273853181 from 640ms to 800ms ease smooth
+  Rotate subject0__rightLeg from -5 to -5 from 640ms to 800ms ease smooth
+  Move subject0__rightLeg from 33,49.47566273853181 to 33,49 from 800ms to 1090ms ease smooth
+  Rotate subject0__rightLeg from -5 to 0 from 800ms to 1090ms ease smooth
+  Move subject0__rightLeg from 33,49 to 33,49 from 1090ms to 5550ms ease smooth
+  Rotate subject0__rightLeg from 0 to 0 from 1090ms to 5550ms ease smooth
+  Move subject0__rightLeg from 33,49 to 33,51.73154990827429 from 5550ms to 5780ms ease smooth
+  Rotate subject0__rightLeg from 0 to -12 from 5550ms to 5780ms ease smooth
+  Move subject0__rightLeg from 33,51.73154990827429 to 33,51.73154990827429 from 5780ms to 5940ms ease smooth
+  Rotate subject0__rightLeg from -12 to -12 from 5780ms to 5940ms ease smooth
+  Move subject0__rightLeg from 33,51.73154990827429 to 33,49 from 5940ms to 6230ms ease smooth
+  Rotate subject0__rightLeg from -12 to 0 from 5940ms to 6230ms ease smooth
+  Object subject0__leftShin image
+    Center: 0,60
+    Parent: subject0__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate subject0__leftShin from 0 to 0 from 0ms to 410ms ease smooth
+  Rotate subject0__leftShin from 0 to -10 from 410ms to 640ms ease smooth
+  Rotate subject0__leftShin from -10 to -10 from 640ms to 800ms ease smooth
+  Rotate subject0__leftShin from -10 to 0 from 800ms to 1090ms ease smooth
+  Rotate subject0__leftShin from 0 to 0 from 1090ms to 5550ms ease smooth
+  Rotate subject0__leftShin from 0 to -24 from 5550ms to 5780ms ease smooth
+  Rotate subject0__leftShin from -24 to -24 from 5780ms to 5940ms ease smooth
+  Rotate subject0__leftShin from -24 to 0 from 5940ms to 6230ms ease smooth
+  Object subject0__rightShin image
+    Center: 0,60
+    Parent: subject0__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate subject0__rightShin from -0 to -0 from 0ms to 410ms ease smooth
+  Rotate subject0__rightShin from -0 to 10 from 410ms to 640ms ease smooth
+  Rotate subject0__rightShin from 10 to 10 from 640ms to 800ms ease smooth
+  Rotate subject0__rightShin from 10 to -0 from 800ms to 1090ms ease smooth
+  Rotate subject0__rightShin from -0 to -0 from 1090ms to 5550ms ease smooth
+  Rotate subject0__rightShin from -0 to 24 from 5550ms to 5780ms ease smooth
+  Rotate subject0__rightShin from 24 to 24 from 5780ms to 5940ms ease smooth
+  Rotate subject0__rightShin from 24 to -0 from 5940ms to 6230ms ease smooth
+  Object subject0__leftFoot image
+    Center: -7,65
+    Parent: subject0__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate subject0__leftFoot from 0 to 0 from 0ms to 410ms ease smooth
+  Rotate subject0__leftFoot from 0 to 5 from 410ms to 640ms ease smooth
+  Rotate subject0__leftFoot from 5 to 5 from 640ms to 800ms ease smooth
+  Rotate subject0__leftFoot from 5 to 0 from 800ms to 1090ms ease smooth
+  Rotate subject0__leftFoot from 0 to 0 from 1090ms to 5550ms ease smooth
+  Rotate subject0__leftFoot from 0 to 12 from 5550ms to 5780ms ease smooth
+  Rotate subject0__leftFoot from 12 to 12 from 5780ms to 5940ms ease smooth
+  Rotate subject0__leftFoot from 12 to 0 from 5940ms to 6230ms ease smooth
+  Object subject0__rightFoot image
+    Center: 7,65
+    Parent: subject0__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate subject0__rightFoot from 0 to 0 from 0ms to 410ms ease smooth
+  Rotate subject0__rightFoot from 0 to -5 from 410ms to 640ms ease smooth
+  Rotate subject0__rightFoot from -5 to -5 from 640ms to 800ms ease smooth
+  Rotate subject0__rightFoot from -5 to 0 from 800ms to 1090ms ease smooth
+  Rotate subject0__rightFoot from 0 to 0 from 1090ms to 5550ms ease smooth
+  Rotate subject0__rightFoot from 0 to -12 from 5550ms to 5780ms ease smooth
+  Rotate subject0__rightFoot from -12 to -12 from 5780ms to 5940ms ease smooth
+  Rotate subject0__rightFoot from -12 to 0 from 5940ms to 6230ms ease smooth
+  Object subject0__torsoMotion group
+    Center: 0,0
+    Parent: subject0
+  End
+  Move subject0__torsoMotion from 0,0 to 0.40478897605688435,-0.8293352295285867 from 0ms to 176ms ease smooth
+  Rotate subject0__torsoMotion from 0 to -0.18215503922559798 from 0ms to 176ms ease smooth
+  Move subject0__torsoMotion from 0.40478897605688435,-0.8293352295285867 to 0.7957561746132916,-1.5720266555725555 from 176ms to 351ms ease smooth
+  Rotate subject0__torsoMotion from -0.18215503922559798 to -0.35809027857598125 from 176ms to 351ms ease smooth
+  Move subject0__torsoMotion from 0.7957561746132916,-1.5720266555725555 to 1.1595517715681025,-2.150482482104573 from 351ms to 527ms ease smooth
+  Rotate subject0__torsoMotion from -0.35809027857598125 to -0.5217982972056462 from 351ms to 527ms ease smooth
+  Move subject0__torsoMotion from 1.1595517715681025,-2.150482482104573 to 1.4837537344693856,-2.504269230388831 from 527ms to 703ms ease smooth
+  Rotate subject0__torsoMotion from -0.5217982972056462 to -0.6676891805112235 from 527ms to 703ms ease smooth
+  Move subject0__torsoMotion from 1.4837537344693856,-2.504269230388831 to 1.7572919807272194,-2.5964254541941987 from 703ms to 878ms ease smooth
+  Rotate subject0__torsoMotion from -0.6676891805112235 to -0.7907813913272488 from 703ms to 878ms ease smooth
+  Move subject0__torsoMotion from 1.7572919807272194,-2.5964254541941987 to 1.9708263726370758,-2.4173232425614186 from 878ms to 1054ms ease smooth
+  Rotate subject0__torsoMotion from -0.7907813913272488 to -0.8868718676866841 from 878ms to 1054ms ease smooth
+  Move subject0__torsoMotion from 1.9708263726370758,-2.4173232425614186 to 2.117065642332847,-1.985674084253838 from 1054ms to 1230ms ease smooth
+  Rotate subject0__torsoMotion from -0.8868718676866841 to -0.9526795390497812 from 1054ms to 1230ms ease smooth
+  Move subject0__torsoMotion from 2.117065642332847,-1.985674084253838 to 2.1910163567738006,-1.3465740074095098 from 1230ms to 1405ms ease smooth
+  Rotate subject0__torsoMotion from -0.9526795390497812 to -0.9859573605482103 from 1230ms to 1405ms ease smooth
+  Move subject0__torsoMotion from 2.1910163567738006,-1.3465740074095098 to 2.190153421697338,-0.5667922260850745 from 1405ms to 1581ms ease smooth
+  Rotate subject0__torsoMotion from -0.9859573605482103 to -0.9855690397638021 from 1405ms to 1581ms ease smooth
+  Move subject0__torsoMotion from 2.190153421697338,-0.5667922260850745 to 2.1145063025714674,0.2722044933066101 from 1581ms to 1757ms ease smooth
+  Rotate subject0__torsoMotion from -0.9855690397638021 to -0.9515278361571604 from 1581ms to 1757ms ease smooth
+  Move subject0__torsoMotion from 2.1145063025714674,0.2722044933066101 to 1.9666580184776252,1.0827629747144905 from 1757ms to 1932ms ease smooth
+  Rotate subject0__torsoMotion from -0.9515278361571604 to -0.8849961083149314 from 1757ms to 1932ms ease smooth
+  Move subject0__torsoMotion from 1.9666580184776252,1.0827629747144905 to 1.7516569432783566,1.7802010928949368 from 1932ms to 2108ms ease smooth
+  Rotate subject0__torsoMotion from -0.8849961083149314 to -0.7882456244752605 from 1932ms to 2108ms ease smooth
+  Move subject0__torsoMotion from 1.7516569432783566,1.7802010928949368 to 1.4768444256751907,2.2916548368874357 from 2108ms to 2284ms ease smooth
+  Rotate subject0__torsoMotion from -0.7882456244752605 to -0.6645799915538358 from 2108ms to 2284ms ease smooth
+  Move subject0__torsoMotion from 1.4768444256751907,2.2916548368874357 to 1.15160411417965,2.5636906901740084 from 2284ms to 2459ms ease smooth
+  Rotate subject0__torsoMotion from -0.6645799915538358 to -0.5182218513808425 from 2284ms to 2459ms ease smooth
+  Move subject0__torsoMotion from 1.15160411417965,2.5636906901740084 to 0.7870415464559912,2.5678880332346954 from 2459ms to 2635ms ease smooth
+  Rotate subject0__torsoMotion from -0.5182218513808425 to -0.35416869590519606 from 2459ms to 2635ms ease smooth
+  Move subject0__torsoMotion from 0.7870415464559912,2.5678880332346954 to 0.39560494366172955,2.3038083536870952 from 2635ms to 2811ms ease smooth
+  Rotate subject0__torsoMotion from -0.35416869590519606 to -0.1780222246477783 from 2635ms to 2811ms ease smooth
+  Move subject0__torsoMotion from 0.39560494366172955,2.3038083536870952 to -0.009339841995229706,1.7990410593416186 from 2811ms to 2986ms ease smooth
+  Rotate subject0__torsoMotion from -0.1780222246477783 to 0.004202928897853368 from 2811ms to 2986ms ease smooth
+  Move subject0__torsoMotion from -0.009339841995229706,1.7990410593416186 to -0.4139657127963418,1.1063211079084203 from 2986ms to 3162ms ease smooth
+  Rotate subject0__torsoMotion from 0.004202928897853368 to 0.1862845707583538 from 2986ms to 3162ms ease smooth
+  Move subject0__torsoMotion from -0.4139657127963418,1.1063211079084203 to -0.8044564605740113,0.2980195855355833 from 3162ms to 3338ms ease smooth
+  Rotate subject0__torsoMotion from 0.1862845707583538 to 0.3620054072583051 from 3162ms to 3338ms ease smooth
+  Move subject0__torsoMotion from -0.8044564605740113,0.2980195855355833 to -1.1674785299425317,-0.5414171756216855 from 3338ms to 3514ms ease smooth
+  Rotate subject0__torsoMotion from 0.3620054072583051 to 0.5253653384741392 from 3338ms to 3514ms ease smooth
+  Move subject0__torsoMotion from -1.1674785299425317,-0.5414171756216855 to -1.4906363010422623,-1.32429002667661 from 3514ms to 3689ms ease smooth
+  Rotate subject0__torsoMotion from 0.5253653384741392 to 0.670786335469018 from 3514ms to 3689ms ease smooth
+  Move subject0__torsoMotion from -1.4906363010422623,-1.32429002667661 to -1.7628953458776562,-1.968809265413354 from 3689ms to 3865ms ease smooth
+  Rotate subject0__torsoMotion from 0.670786335469018 to 0.7933029056449453 from 3689ms to 3865ms ease smooth
+  Move subject0__torsoMotion from -1.7628953458776562,-1.968809265413354 to -1.9749592058918024,-2.4076395173357628 from 3865ms to 4041ms ease smooth
+  Rotate subject0__torsoMotion from 0.7933029056449453 to 0.8887316426513111 from 3865ms to 4041ms ease smooth
+  Move subject0__torsoMotion from -1.9749592058918024,-2.4076395173357628 to -2.1195868254671306,-2.594934518162645 from 4041ms to 4216ms ease smooth
+  Rotate subject0__torsoMotion from 0.8887316426513111 to 0.9538140714602088 from 4041ms to 4216ms ease smooth
+  Move subject0__torsoMotion from -2.1195868254671306,-2.594934518162645 to -2.1918398023831362,-2.5111268473051984 from 4216ms to 4392ms ease smooth
+  Rotate subject0__torsoMotion from 0.9538140714602088 to 0.9863279110724114 from 4216ms to 4392ms ease smooth
+  Move subject0__torsoMotion from -2.1918398023831362,-2.5111268473051984 to -2.1892510127067335,-2.164972210665851 from 4392ms to 4568ms ease smooth
+  Rotate subject0__torsoMotion from 0.9863279110724114 to 0.9851629557180301 from 4392ms to 4568ms ease smooth
+  Move subject0__torsoMotion from -2.1892510127067335,-2.164972210665851 to -2.1119088523108815,-1.5926346987648177 from 4568ms to 4743ms ease smooth
+  Rotate subject0__torsoMotion from 0.9851629557180301 to 0.9503589835398967 from 4568ms to 4743ms ease smooth
+  Move subject0__torsoMotion from -2.1119088523108815,-1.5926346987648177 to -1.9624542185411822,-0.853908586754511 from 4743ms to 4919ms ease smooth
+  Rotate subject0__torsoMotion from 0.9503589835398967 to 0.883104398343532 from 4743ms to 4919ms ease smooth
+  Move subject0__torsoMotion from -1.9624542185411822,-0.853908586754511 to -1.7459903350933537,-0.025971399234190676 from 4919ms to 5095ms ease smooth
+  Rotate subject0__torsoMotion from 0.883104398343532 to 0.7856956507920092 from 4919ms to 5095ms ease smooth
+  Move subject0__torsoMotion from -1.7459903350933537,-0.025971399234190676 to -1.4699084991886093,0.8046791190736609 from 5095ms to 5270ms ease smooth
+  Rotate subject0__torsoMotion from 0.7856956507920092 to 0.6614588246348743 from 5095ms to 5270ms ease smooth
+  Move subject0__torsoMotion from -1.4699084991886093,0.8046791190736609 to -1.1436357010206282,1.5512617514666402 from 5270ms to 5446ms ease smooth
+  Rotate subject0__torsoMotion from 0.6614588246348743 to 0.5146360654592826 from 5270ms to 5446ms ease smooth
+  Move subject0__torsoMotion from -1.1436357010206282,1.5512617514666402 to -0.7783127331689517,2.135778172800821 from 5446ms to 5622ms ease smooth
+  Rotate subject0__torsoMotion from 0.5146360654592826 to 0.3502407299260283 from 5446ms to 5622ms ease smooth
+  Move subject0__torsoMotion from -0.7783127331689517,2.135778172800821 to -0.38641378113796376,2.4971617309668925 from 5622ms to 5797ms ease smooth
+  Rotate subject0__torsoMotion from 0.3502407299260283 to 0.1738862015120837 from 5622ms to 5797ms ease smooth
+  Move subject0__torsoMotion from -0.38641378113796376,2.4971617309668925 to 0.018679515655165013,2.5976573121321715 from 5797ms to 5973ms ease smooth
+  Rotate subject0__torsoMotion from 0.1738862015120837 to -0.008405782044824256 from 5797ms to 5973ms ease smooth
+  Move subject0__torsoMotion from 0.018679515655165013,2.5976573121321715 to 0.42313498848451164,2.4267657609785993 from 5973ms to 6149ms ease smooth
+  Rotate subject0__torsoMotion from -0.008405782044824256 to -0.19041074481803025 from 5973ms to 6149ms ease smooth
+  Move subject0__torsoMotion from 0.42313498848451164,2.4267657609785993 to 0.8131422475298039,2.002340767362984 from 6149ms to 6324ms ease smooth
+  Rotate subject0__torsoMotion from -0.19041074481803025 to -0.3659140113884118 from 6149ms to 6324ms ease smooth
+  Move subject0__torsoMotion from 0.8131422475298039,2.002340767362984 to 1.175384246436155,1.3687236234811226 from 6324ms to 6500ms ease smooth
+  Rotate subject0__torsoMotion from -0.3659140113884118 to -0.5289229108962697 from 6324ms to 6500ms ease smooth
+  Object subject0__leftArm image
+    Center: -62,-26
+    Parent: subject0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_324e1a8f3efe1637098c8f397945d685
+    Rotation: 20
+  End
+  Move subject0__leftArm from -62,-26 to -62,-26 from 0ms to 410ms ease smooth
+  Rotate subject0__leftArm from 20 to 20 from 0ms to 410ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 410ms to 640ms ease smooth
+  Rotate subject0__leftArm from 20 to 156 from 410ms to 640ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 640ms to 800ms ease smooth
+  Rotate subject0__leftArm from 156 to 156 from 640ms to 800ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 800ms to 1090ms ease smooth
+  Rotate subject0__leftArm from 156 to 20 from 800ms to 1090ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 1090ms to 5550ms ease smooth
+  Rotate subject0__leftArm from 20 to 20 from 1090ms to 5550ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 5550ms to 5780ms ease smooth
+  Rotate subject0__leftArm from 20 to 32 from 5550ms to 5780ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 5780ms to 5940ms ease smooth
+  Rotate subject0__leftArm from 32 to 32 from 5780ms to 5940ms ease smooth
+  Move subject0__leftArm from -62,-26 to -62,-26 from 5940ms to 6230ms ease smooth
+  Rotate subject0__leftArm from 32 to 20 from 5940ms to 6230ms ease smooth
+  Object subject0__leftForearm image
+    Center: 0,60
+    Parent: subject0__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_324e1a8f3efe1637098c8f397945d685
+    Rotation: -12
+  End
+  Move subject0__leftForearm from 0,60 to 0,60 from 0ms to 410ms ease smooth
+  Rotate subject0__leftForearm from -12 to -12 from 0ms to 410ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 410ms to 640ms ease smooth
+  Rotate subject0__leftForearm from -12 to 14 from 410ms to 640ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 640ms to 800ms ease smooth
+  Rotate subject0__leftForearm from 14 to 14 from 640ms to 800ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 800ms to 1090ms ease smooth
+  Rotate subject0__leftForearm from 14 to -12 from 800ms to 1090ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 1090ms to 5550ms ease smooth
+  Rotate subject0__leftForearm from -12 to -12 from 1090ms to 5550ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 5550ms to 5780ms ease smooth
+  Rotate subject0__leftForearm from -12 to 65 from 5550ms to 5780ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 5780ms to 5940ms ease smooth
+  Rotate subject0__leftForearm from 65 to 65 from 5780ms to 5940ms ease smooth
+  Move subject0__leftForearm from 0,60 to 0,60 from 5940ms to 6230ms ease smooth
+  Rotate subject0__leftForearm from 65 to -12 from 5940ms to 6230ms ease smooth
+  Object subject0__leftHand image
+    Center: 0,76
+    Parent: subject0__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_936b19737e2ef5d9059864db2082a83a
+  End
+  Object subject0__rightArm image
+    Center: 62,-26
+    Parent: subject0__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_324e1a8f3efe1637098c8f397945d685
+    Rotation: -20
+  End
+  Move subject0__rightArm from 62,-26 to 62,-26 from 0ms to 410ms ease smooth
+  Rotate subject0__rightArm from -20 to -20 from 0ms to 410ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 410ms to 640ms ease smooth
+  Rotate subject0__rightArm from -20 to -156 from 410ms to 640ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 640ms to 800ms ease smooth
+  Rotate subject0__rightArm from -156 to -156 from 640ms to 800ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 800ms to 1090ms ease smooth
+  Rotate subject0__rightArm from -156 to -20 from 800ms to 1090ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 1090ms to 5550ms ease smooth
+  Rotate subject0__rightArm from -20 to -20 from 1090ms to 5550ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 5550ms to 5780ms ease smooth
+  Rotate subject0__rightArm from -20 to -32 from 5550ms to 5780ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 5780ms to 5940ms ease smooth
+  Rotate subject0__rightArm from -32 to -32 from 5780ms to 5940ms ease smooth
+  Move subject0__rightArm from 62,-26 to 62,-26 from 5940ms to 6230ms ease smooth
+  Rotate subject0__rightArm from -32 to -20 from 5940ms to 6230ms ease smooth
+  Object subject0__rightForearm image
+    Center: 0,60
+    Parent: subject0__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_324e1a8f3efe1637098c8f397945d685
+    Rotation: 12
+  End
+  Move subject0__rightForearm from 0,60 to 0,60 from 0ms to 410ms ease smooth
+  Rotate subject0__rightForearm from 12 to 12 from 0ms to 410ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 410ms to 640ms ease smooth
+  Rotate subject0__rightForearm from 12 to -14 from 410ms to 640ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 640ms to 800ms ease smooth
+  Rotate subject0__rightForearm from -14 to -14 from 640ms to 800ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 800ms to 1090ms ease smooth
+  Rotate subject0__rightForearm from -14 to 12 from 800ms to 1090ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 1090ms to 5550ms ease smooth
+  Rotate subject0__rightForearm from 12 to 12 from 1090ms to 5550ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 5550ms to 5780ms ease smooth
+  Rotate subject0__rightForearm from 12 to -65 from 5550ms to 5780ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 5780ms to 5940ms ease smooth
+  Rotate subject0__rightForearm from -65 to -65 from 5780ms to 5940ms ease smooth
+  Move subject0__rightForearm from 0,60 to 0,60 from 5940ms to 6230ms ease smooth
+  Rotate subject0__rightForearm from -65 to 12 from 5940ms to 6230ms ease smooth
+  Object subject0__rightHand image
+    Center: 0,76
+    Parent: subject0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_cbee251131b43eb7b4ffe1f595dade62
+    Span: 0ms 520ms
+  End
+  Object subject0__body image
+    Center: 0,0
+    Parent: subject0__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_9e08da72be644d2c8653c67ccc8c6b12
+  End
+  Move subject0__body from 0,0 to 0,0 from 0ms to 410ms ease smooth
+  Rotate subject0__body from 0 to 0 from 0ms to 410ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 410ms to 640ms ease smooth
+  Rotate subject0__body from 0 to 0 from 410ms to 640ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 640ms to 800ms ease smooth
+  Rotate subject0__body from 0 to 0 from 640ms to 800ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 800ms to 1090ms ease smooth
+  Rotate subject0__body from 0 to 0 from 800ms to 1090ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 1090ms to 5550ms ease smooth
+  Rotate subject0__body from 0 to 0 from 1090ms to 5550ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 5550ms to 5780ms ease smooth
+  Rotate subject0__body from 0 to -6 from 5550ms to 5780ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 5780ms to 5940ms ease smooth
+  Rotate subject0__body from -6 to -6 from 5780ms to 5940ms ease smooth
+  Move subject0__body from 0,0 to 0,0 from 5940ms to 6230ms ease smooth
+  Rotate subject0__body from -6 to 0 from 5940ms to 6230ms ease smooth
+  Object subject0__head image
+    Center: 0,-49
+    Parent: subject0__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_e5da1162b3a4b33eefb38bdce07e6506
+  End
+  Move subject0__head from 0,-49 to 0,-49 from 0ms to 410ms ease smooth
+  Rotate subject0__head from 0 to 0 from 0ms to 410ms ease smooth
+  Move subject0__head from 0,-49 to 0,-49 from 410ms to 640ms ease smooth
+  Rotate subject0__head from 0 to 4 from 410ms to 640ms ease smooth
+  Move subject0__head from 0,-49 to 0,-49 from 640ms to 800ms ease smooth
+  Rotate subject0__head from 4 to 4 from 640ms to 800ms ease smooth
+  Move subject0__head from 0,-49 to 0,-49 from 800ms to 1090ms ease smooth
+  Rotate subject0__head from 4 to 0 from 800ms to 1090ms ease smooth
+  Move subject0__head from 0,-49 to 0,-49 from 1090ms to 5550ms ease smooth
+  Rotate subject0__head from 0 to 0 from 1090ms to 5550ms ease smooth
+  Move subject0__head from 0,-49 to 2.7,-49 from 5550ms to 5780ms ease smooth
+  Rotate subject0__head from 0 to -7 from 5550ms to 5780ms ease smooth
+  Move subject0__head from 2.7,-49 to 2.7,-49 from 5780ms to 5940ms ease smooth
+  Rotate subject0__head from -7 to -7 from 5780ms to 5940ms ease smooth
+  Move subject0__head from 2.7,-49 to 0,-49 from 5940ms to 6230ms ease smooth
+  Rotate subject0__head from -7 to 0 from 5940ms to 6230ms ease smooth
+  Object subject0__face group
+    Center: 16,-64
+    Parent: subject0__head
+    Scale: 0.62
+  End
+  Object subject0__face__lids group
+    Center: 0,0
+    Parent: subject0__face
+  End
+  Opacity subject0__face__lids from 1 to 1 from 0ms to 1790ms ease smooth
+  Opacity subject0__face__lids from 1 to 0 from 1790ms to 1860ms ease smooth
+  Opacity subject0__face__lids from 0 to 0 from 1860ms to 1890ms ease smooth
+  Opacity subject0__face__lids from 0 to 1 from 1890ms to 1950ms ease smooth
+  Opacity subject0__face__lids from 1 to 1 from 1950ms to 5190ms ease smooth
+  Opacity subject0__face__lids from 1 to 0 from 5190ms to 5260ms ease smooth
+  Opacity subject0__face__lids from 0 to 0 from 5260ms to 5290ms ease smooth
+  Opacity subject0__face__lids from 0 to 1 from 5290ms to 5350ms ease smooth
+  Object subject0__face__gaze group
+    Center: 4.993187567880406,0.15655046568836686
+    Parent: subject0__face__lids
+  End
+  Move subject0__face__gaze from 4.993187567880406,0.15655046568836686 to 4.993207242276567,0.15632439618839356 from 0ms to 51ms ease linear
+  Move subject0__face__gaze from 4.993207242276567,0.15632439618839356 to 4.99326527160523,0.15565569008941432 from 51ms to 102ms ease linear
+  Move subject0__face__gaze from 4.99326527160523,0.15565569008941432 to 4.993359937008635,0.15455857857705485 from 102ms to 152ms ease linear
+  Move subject0__face__gaze from 4.993359937008635,0.15455857857705485 to 4.99348924278959,0.15304726581052203 from 152ms to 203ms ease linear
+  Move subject0__face__gaze from 4.99348924278959,0.15304726581052203 to 4.993650949487381,0.1511359324785396 from 203ms to 254ms ease linear
+  Move subject0__face__gaze from 4.993650949487381,0.1511359324785396 to 4.9938426057832785,0.14883873930842637 from 254ms to 305ms ease linear
+  Move subject0__face__gaze from 4.9938426057832785,0.14883873930842637 to 4.99406157925207,0.1461698305047777 from 305ms to 355ms ease linear
+  Move subject0__face__gaze from 4.99406157925207,0.1461698305047777 to 4.99430508597455,0.14314333709658758 from 355ms to 406ms ease linear
+  Move subject0__face__gaze from 4.99430508597455,0.14314333709658758 to 4.994570219024177,0.13977338017392488 from 406ms to 457ms ease linear
+  Move subject0__face__gaze from 4.994570219024177,0.13977338017392488 to 4.994853975839572,0.13607407399744653 from 457ms to 508ms ease linear
+  Move subject0__face__gaze from 4.994853975839572,0.13607407399744653 to 4.995153284493004,0.1320595289661083 from 508ms to 559ms ease linear
+  Move subject0__face__gaze from 4.995153284493004,0.1320595289661083 to 4.995465028863474,0.1277438544304141 from 559ms to 609ms ease linear
+  Move subject0__face__gaze from 4.995465028863474,0.1277438544304141 to 4.995786072721614,0.12314116134044152 from 609ms to 660ms ease linear
+  Move subject0__face__gaze from 4.995786072721614,0.12314116134044152 to 4.996113282732202,0.11826556471968637 from 660ms to 711ms ease linear
+  Move subject0__face__gaze from 4.996113282732202,0.11826556471968637 to 4.99644355037879,0.11313118595749996 from 711ms to 762ms ease linear
+  Move subject0__face__gaze from 4.99644355037879,0.11313118595749996 to 4.996773812813644,0.10775215491453317 from 762ms to 813ms ease linear
+  Move subject0__face__gaze from 4.996773812813644,0.10775215491453317 to 4.997101072635091,0.1021426118371737 from 813ms to 863ms ease linear
+  Move subject0__face__gaze from 4.997101072635091,0.1021426118371737 to 4.997422416593128,0.09631670907845032 from 863ms to 914ms ease linear
+  Move subject0__face__gaze from 4.997422416593128,0.09631670907845032 to 4.997735033223211,0.09028861262429815 from 914ms to 965ms ease linear
+  Move subject0__face__gaze from 4.997735033223211,0.09028861262429815 to 4.998036229407113,0.08407250342541521 from 965ms to 1016ms ease linear
+  Move subject0__face__gaze from 4.998036229407113,0.08407250342541521 to 4.9983234458588335,0.07768257853621507 from 1016ms to 1066ms ease linear
+  Move subject0__face__gaze from 4.9983234458588335,0.07768257853621507 to 4.998594271532782,0.07113305206357072 from 1066ms to 1117ms ease linear
+  Move subject0__face__gaze from 4.998594271532782,0.07113305206357072 to 4.998846456950634,0.06443815592916877 from 1117ms to 1168ms ease linear
+  Move subject0__face__gaze from 4.998846456950634,0.06443815592916877 to 4.999077926442683,0.05761214045034285 from 1168ms to 1219ms ease linear
+  Move subject0__face__gaze from 4.999077926442683,0.05761214045034285 to 4.999286789298825,0.05066927474522805 from 1219ms to 1270ms ease linear
+  Move subject0__face__gaze from 4.999286789298825,0.05066927474522805 to 4.999471349823907,0.04362384696898088 from 1270ms to 1320ms ease linear
+  Move subject0__face__gaze from 4.999471349823907,0.04362384696898088 to 4.99963011629163,0.03649016438863421 from 1320ms to 1371ms ease linear
+  Move subject0__face__gaze from 4.99963011629163,0.03649016438863421 to 4.999761808790924,0.02928255330490711 from 1371ms to 1422ms ease linear
+  Move subject0__face__gaze from 4.999761808790924,0.02928255330490711 to 4.999865365958365,0.022015358829960054 from 1422ms to 1473ms ease linear
+  Move subject0__face__gaze from 4.999865365958365,0.022015358829960054 to 4.999939950589997,0.014702944530682415 from 1473ms to 1523ms ease linear
+  Move subject0__face__gaze from 4.999939950589997,0.014702944530682415 to 4.999984954125817,0.007359691947609092 from 1523ms to 1574ms ease linear
+  Move subject0__face__gaze from 4.999984954125817,0.007359691947609092 to 5,-0.0000000000000001345724878333523 from 1574ms to 1625ms ease linear
+  Move subject0__face__gaze from 5,-0.0000000000000001345724878333523 to 4.999984945850053,-0.007361715712041429 from 1625ms to 1676ms ease linear
+  Move subject0__face__gaze from 4.999984945850053,-0.007361715712041429 to 4.999939884577997,-0.014711023697261901 from 1676ms to 1727ms ease linear
+  Move subject0__face__gaze from 4.999939884577997,-0.014711023697261901 to 4.999865144256879,-0.022033477443449728 from 1727ms to 1777ms ease linear
+  Move subject0__face__gaze from 4.999865144256879,-0.022033477443449728 to 4.99976128687601,-0.029314616356708536 from 1777ms to 1828ms ease linear
+  Move subject0__face__gaze from 4.99976128687601,-0.029314616356708536 to 4.9996291059185625,-0.036539966758407885 from 1828ms to 1879ms ease linear
+  Move subject0__face__gaze from 4.9996291059185625,-0.036539966758407885 to 4.999469622765409,-0.043695042928494875 from 1879ms to 1930ms ease linear
+  Move subject0__face__gaze from 4.999469622765409,-0.043695042928494875 to 4.999284081919394,-0.050765348184037565 from 1930ms to 1980ms ease linear
+  Move subject0__face__gaze from 4.999284081919394,-0.050765348184037565 to 4.999073945044569,-0.0577363759821543 from 1980ms to 2031ms ease linear
+  Move subject0__face__gaze from 4.999073945044569,-0.0577363759821543 to 4.998840883815306,-0.06459361103686034 from 2031ms to 2082ms ease linear
+  Move subject0__face__gaze from 4.998840883815306,-0.06459361103686034 to 4.998586771570668,-0.07132253043984058 from 2082ms to 2133ms ease linear
+  Move subject0__face__gaze from 4.998586771570668,-0.07132253043984058 to 4.998313673769801,-0.07790860477573476 from 2133ms to 2184ms ease linear
+  Move subject0__face__gaze from 4.998313673769801,-0.07790860477573476 to 4.998023837244671,-0.08433729922319574 from 2184ms to 2234ms ease linear
+  Move subject0__face__gaze from 4.998023837244671,-0.08433729922319574 to 4.997719678246952,-0.09059407463376568 from 2234ms to 2285ms ease linear
+  Move subject0__face__gaze from 4.997719678246952,-0.09059407463376568 to 4.997403769286432,-0.0966643885814917 from 2285ms to 2336ms ease linear
+  Move subject0__face__gaze from 4.997403769286432,-0.0966643885814917 to 4.997078824758862,-0.10253369637719179 from 2336ms to 2387ms ease linear
+  Move subject0__face__gaze from 4.997078824758862,-0.10253369637719179 to 4.996747685361777,-0.10818745204237071 from 2387ms to 2438ms ease linear
+  Move subject0__face__gaze from 4.996747685361777,-0.10818745204237071 to 4.996413301297434,-0.11361110923897845 from 2438ms to 2488ms ease linear
+  Move subject0__face__gaze from 4.996413301297434,-0.11361110923897845 to 4.996078714262649,-0.1187901221525053 from 2488ms to 2539ms ease linear
+  Move subject0__face__gaze from 4.996078714262649,-0.1187901221525053 to 4.995747038225975,-0.12370994632730728 from 2539ms to 2590ms ease linear
+  Move subject0__face__gaze from 4.995747038225975,-0.12370994632730728 to 4.995421438993339,-0.12835603945456645 from 2590ms to 2641ms ease linear
+  Move subject0__face__gaze from 4.995421438993339,-0.12835603945456645 to 4.995105112563961,-0.13271386211489727 from 2641ms to 2691ms ease linear
+  Move subject0__face__gaze from 4.995105112563961,-0.13271386211489727 to 4.9948012622791405,-0.1367688784793272 from 2691ms to 2742ms ease linear
+  Move subject0__face__gaze from 4.9948012622791405,-0.1367688784793272 to 4.994513074767165,-0.14050655697418862 from 2742ms to 2793ms ease linear
+  Move subject0__face__gaze from 4.994513074767165,-0.14050655697418862 to 4.99424369468851,-0.14391237091737677 from 2793ms to 2844ms ease linear
+  Move subject0__face__gaze from 4.99424369468851,-0.14391237091737677 to 4.99399619828619,-0.14697179913543557 from 2844ms to 2895ms ease linear
+  Move subject0__face__gaze from 4.99399619828619,-0.14697179913543557 to 4.993773565747071,-0.14967032657304083 from 2895ms to 2945ms ease linear
+  Move subject0__face__gaze from 4.993773565747071,-0.14967032657304083 to 4.993578652380809,-0.1519934449086471 from 2945ms to 2996ms ease linear
+  Move subject0__face__gaze from 4.993578652380809,-0.1519934449086471 to 4.99341415862406,-0.1539266531923531 from 2996ms to 3047ms ease linear
+  Move subject0__face__gaze from 4.99341415862406,-0.1539266531923531 to 4.993282598878596,-0.15545545852441137 from 3047ms to 3098ms ease linear
+  Move subject0__face__gaze from 4.993282598878596,-0.15545545852441137 to 4.993186269193071,-0.1565653767952641 from 3098ms to 3148ms ease linear
+  Move subject0__face__gaze from 4.993186269193071,-0.1565653767952641 to 4.993127213799283,-0.1572419335105202 from 3148ms to 3199ms ease linear
+  Move subject0__face__gaze from 4.993127213799283,-0.1572419335105202 to 4.9931071905150946,-0.15747066472688923 from 3199ms to 3250ms ease linear
+  Move subject0__face__gaze from 4.9931071905150946,-0.15747066472688923 to 4.993127213799283,-0.1572419335105202 from 3250ms to 3301ms ease linear
+  Move subject0__face__gaze from 4.993127213799283,-0.1572419335105202 to 4.993186269193071,-0.1565653767952641 from 3301ms to 3352ms ease linear
+  Move subject0__face__gaze from 4.993186269193071,-0.1565653767952641 to 4.993282598878596,-0.15545545852441137 from 3352ms to 3402ms ease linear
+  Move subject0__face__gaze from 4.993282598878596,-0.15545545852441137 to 4.99341415862406,-0.1539266531923531 from 3402ms to 3453ms ease linear
+  Move subject0__face__gaze from 4.99341415862406,-0.1539266531923531 to 4.993578652380809,-0.1519934449086471 from 3453ms to 3504ms ease linear
+  Move subject0__face__gaze from 4.993578652380809,-0.1519934449086471 to 4.993773565747071,-0.14967032657304083 from 3504ms to 3555ms ease linear
+  Move subject0__face__gaze from 4.993773565747071,-0.14967032657304083 to 4.99399619828619,-0.14697179913543557 from 3555ms to 3605ms ease linear
+  Move subject0__face__gaze from 4.99399619828619,-0.14697179913543557 to 4.99424369468851,-0.14391237091737677 from 3605ms to 3656ms ease linear
+  Move subject0__face__gaze from 4.99424369468851,-0.14391237091737677 to 4.994513074767165,-0.14050655697418862 from 3656ms to 3707ms ease linear
+  Move subject0__face__gaze from 4.994513074767165,-0.14050655697418862 to 4.9948012622791405,-0.1367688784793272 from 3707ms to 3758ms ease linear
+  Move subject0__face__gaze from 4.9948012622791405,-0.1367688784793272 to 4.995105112563961,-0.13271386211489727 from 3758ms to 3809ms ease linear
+  Move subject0__face__gaze from 4.995105112563961,-0.13271386211489727 to 4.995421438993339,-0.12835603945456645 from 3809ms to 3859ms ease linear
+  Move subject0__face__gaze from 4.995421438993339,-0.12835603945456645 to 4.995747038225975,-0.12370994632730728 from 3859ms to 3910ms ease linear
+  Move subject0__face__gaze from 4.995747038225975,-0.12370994632730728 to 4.996078714262649,-0.1187901221525053 from 3910ms to 3961ms ease linear
+  Move subject0__face__gaze from 4.996078714262649,-0.1187901221525053 to 4.996413301297434,-0.11361110923897845 from 3961ms to 4012ms ease linear
+  Move subject0__face__gaze from 4.996413301297434,-0.11361110923897845 to 4.996747685361777,-0.10818745204237071 from 4012ms to 4063ms ease linear
+  Move subject0__face__gaze from 4.996747685361777,-0.10818745204237071 to 4.997078824758862,-0.10253369637719179 from 4063ms to 4113ms ease linear
+  Move subject0__face__gaze from 4.997078824758862,-0.10253369637719179 to 4.997403769286432,-0.0966643885814917 from 4113ms to 4164ms ease linear
+  Move subject0__face__gaze from 4.997403769286432,-0.0966643885814917 to 4.997719678246952,-0.09059407463376568 from 4164ms to 4215ms ease linear
+  Move subject0__face__gaze from 4.997719678246952,-0.09059407463376568 to 4.998023837244671,-0.08433729922319574 from 4215ms to 4266ms ease linear
+  Move subject0__face__gaze from 4.998023837244671,-0.08433729922319574 to 4.998313673769801,-0.07790860477573476 from 4266ms to 4316ms ease linear
+  Move subject0__face__gaze from 4.998313673769801,-0.07790860477573476 to 4.998586771570668,-0.07132253043984058 from 4316ms to 4367ms ease linear
+  Move subject0__face__gaze from 4.998586771570668,-0.07132253043984058 to 4.998840883815306,-0.06459361103686034 from 4367ms to 4418ms ease linear
+  Move subject0__face__gaze from 4.998840883815306,-0.06459361103686034 to 4.999073945044569,-0.0577363759821543 from 4418ms to 4469ms ease linear
+  Move subject0__face__gaze from 4.999073945044569,-0.0577363759821543 to 4.999284081919394,-0.050765348184037565 from 4469ms to 4520ms ease linear
+  Move subject0__face__gaze from 4.999284081919394,-0.050765348184037565 to 4.999469622765409,-0.043695042928494875 from 4520ms to 4570ms ease linear
+  Move subject0__face__gaze from 4.999469622765409,-0.043695042928494875 to 4.9996291059185625,-0.036539966758407885 from 4570ms to 4621ms ease linear
+  Move subject0__face__gaze from 4.9996291059185625,-0.036539966758407885 to 4.99976128687601,-0.029314616356708536 from 4621ms to 4672ms ease linear
+  Move subject0__face__gaze from 4.99976128687601,-0.029314616356708536 to 4.999865144256879,-0.022033477443449728 from 4672ms to 4723ms ease linear
+  Move subject0__face__gaze from 4.999865144256879,-0.022033477443449728 to 4.999939884577997,-0.014711023697261901 from 4723ms to 4773ms ease linear
+  Move subject0__face__gaze from 4.999939884577997,-0.014711023697261901 to 4.999984945850053,-0.007361715712041429 from 4773ms to 4824ms ease linear
+  Move subject0__face__gaze from 4.999984945850053,-0.007361715712041429 to 5,-0.0000000000000001345724878333523 from 4824ms to 4875ms ease linear
+  Move subject0__face__gaze from 5,-0.0000000000000001345724878333523 to 4.999984954125817,0.007359691947609092 from 4875ms to 4926ms ease linear
+  Move subject0__face__gaze from 4.999984954125817,0.007359691947609092 to 4.999939950589997,0.014702944530682415 from 4926ms to 4977ms ease linear
+  Move subject0__face__gaze from 4.999939950589997,0.014702944530682415 to 4.999865365958365,0.022015358829960054 from 4977ms to 5027ms ease linear
+  Move subject0__face__gaze from 4.999865365958365,0.022015358829960054 to 4.999761808790924,0.02928255330490711 from 5027ms to 5078ms ease linear
+  Move subject0__face__gaze from 4.999761808790924,0.02928255330490711 to 4.99963011629163,0.03649016438863421 from 5078ms to 5129ms ease linear
+  Move subject0__face__gaze from 4.99963011629163,0.03649016438863421 to 4.999471349823907,0.04362384696898088 from 5129ms to 5180ms ease linear
+  Move subject0__face__gaze from 4.999471349823907,0.04362384696898088 to 4.999286789298825,0.05066927474522805 from 5180ms to 5230ms ease linear
+  Move subject0__face__gaze from 4.999286789298825,0.05066927474522805 to 4.999077926442683,0.05761214045034285 from 5230ms to 5281ms ease linear
+  Move subject0__face__gaze from 4.999077926442683,0.05761214045034285 to 4.998846456950634,0.06443815592916877 from 5281ms to 5332ms ease linear
+  Move subject0__face__gaze from 4.998846456950634,0.06443815592916877 to 4.998594271532782,0.07113305206357072 from 5332ms to 5383ms ease linear
+  Move subject0__face__gaze from 4.998594271532782,0.07113305206357072 to 4.9983234458588335,0.07768257853621507 from 5383ms to 5434ms ease linear
+  Move subject0__face__gaze from 4.9983234458588335,0.07768257853621507 to 4.998036229407113,0.08407250342541521 from 5434ms to 5484ms ease linear
+  Move subject0__face__gaze from 4.998036229407113,0.08407250342541521 to 4.997735033223211,0.09028861262429815 from 5484ms to 5535ms ease linear
+  Move subject0__face__gaze from 4.997735033223211,0.09028861262429815 to 4.997422416593128,0.09631670907845032 from 5535ms to 5586ms ease linear
+  Move subject0__face__gaze from 4.997422416593128,0.09631670907845032 to 4.997101072635091,0.1021426118371737 from 5586ms to 5637ms ease linear
+  Move subject0__face__gaze from 4.997101072635091,0.1021426118371737 to 4.996773812813644,0.10775215491453317 from 5637ms to 5688ms ease linear
+  Move subject0__face__gaze from 4.996773812813644,0.10775215491453317 to 4.99644355037879,0.11313118595749996 from 5688ms to 5738ms ease linear
+  Move subject0__face__gaze from 4.99644355037879,0.11313118595749996 to 4.996113282732202,0.11826556471968637 from 5738ms to 5789ms ease linear
+  Move subject0__face__gaze from 4.996113282732202,0.11826556471968637 to 4.995786072721614,0.12314116134044152 from 5789ms to 5840ms ease linear
+  Move subject0__face__gaze from 4.995786072721614,0.12314116134044152 to 4.995465028863474,0.1277438544304141 from 5840ms to 5891ms ease linear
+  Move subject0__face__gaze from 4.995465028863474,0.1277438544304141 to 4.995153284493004,0.1320595289661083 from 5891ms to 5941ms ease linear
+  Move subject0__face__gaze from 4.995153284493004,0.1320595289661083 to 4.994853975839572,0.13607407399744653 from 5941ms to 5992ms ease linear
+  Move subject0__face__gaze from 4.994853975839572,0.13607407399744653 to 4.994570219024177,0.13977338017392488 from 5992ms to 6043ms ease linear
+  Move subject0__face__gaze from 4.994570219024177,0.13977338017392488 to 4.99430508597455,0.14314333709658758 from 6043ms to 6094ms ease linear
+  Move subject0__face__gaze from 4.99430508597455,0.14314333709658758 to 4.99406157925207,0.1461698305047777 from 6094ms to 6145ms ease linear
+  Move subject0__face__gaze from 4.99406157925207,0.1461698305047777 to 4.9938426057832785,0.14883873930842637 from 6145ms to 6195ms ease linear
+  Move subject0__face__gaze from 4.9938426057832785,0.14883873930842637 to 4.993650949487381,0.1511359324785396 from 6195ms to 6246ms ease linear
+  Move subject0__face__gaze from 4.993650949487381,0.1511359324785396 to 4.99348924278959,0.15304726581052203 from 6246ms to 6297ms ease linear
+  Move subject0__face__gaze from 4.99348924278959,0.15304726581052203 to 4.993359937008635,0.15455857857705485 from 6297ms to 6348ms ease linear
+  Move subject0__face__gaze from 4.993359937008635,0.15455857857705485 to 4.99326527160523,0.15565569008941432 from 6348ms to 6398ms ease linear
+  Move subject0__face__gaze from 4.99326527160523,0.15565569008941432 to 4.993207242276567,0.15632439618839356 from 6398ms to 6449ms ease linear
+  Move subject0__face__gaze from 4.993207242276567,0.15632439618839356 to 4.993187567880406,0.15655046568836686 from 6449ms to 6500ms ease linear
+  Object subject0__face__blink image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Opacity: 0
+  End
+  Opacity subject0__face__blink from 0 to 0 from 0ms to 1790ms ease smooth
+  Opacity subject0__face__blink from 0 to 1 from 1790ms to 1860ms ease smooth
+  Opacity subject0__face__blink from 1 to 1 from 1860ms to 1890ms ease smooth
+  Opacity subject0__face__blink from 1 to 0 from 1890ms to 1950ms ease smooth
+  Opacity subject0__face__blink from 0 to 0 from 1950ms to 5190ms ease smooth
+  Opacity subject0__face__blink from 0 to 1 from 5190ms to 5260ms ease smooth
+  Opacity subject0__face__blink from 1 to 1 from 5260ms to 5290ms ease smooth
+  Opacity subject0__face__blink from 1 to 0 from 5290ms to 5350ms ease smooth
+  Object subject0__face__rest0 rect
+    Center: 0,39
+    Parent: subject0__face
+    Size: 23,4
+    Form: pill
+    Color: #52223B
+    Span: 410ms 2795ms
+  End
+  Object subject0__face__sound1 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 770ms 850ms
+  End
+  Object subject0__face__sound2 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 1170ms 1250ms
+  End
+  Object subject0__face__sound3 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_64d73ce882703657dde40c2705555f85
+    Span: 1250ms 1330ms
+  End
+  Object subject0__face__sound4 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 1330ms 1370ms
+  End
+  Object subject0__face__sound5 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_3abaa96f5352dde3108de99b13cff58f
+    Span: 1370ms 1450ms
+  End
+  Object subject0__face__sound6 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 1450ms 1530ms
+  End
+  Object subject0__face__sound7 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4bd632df4c4ec8d23a039c5f5fba6621
+    Span: 1530ms 1570ms
+  End
+  Object subject0__face__sound8 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4ec1bbffa0eee418e9dac21a6ea3f796
+    Span: 1570ms 1650ms
+  End
+  Object subject0__face__sound9 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 1650ms 1730ms
+  End
+  Object subject0__face__sound10 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_64d73ce882703657dde40c2705555f85
+    Span: 1730ms 1850ms
+  End
+  Object subject0__face__sound11 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4bd632df4c4ec8d23a039c5f5fba6621
+    Span: 1850ms 1930ms
+  End
+  Object subject0__face__sound12 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 1930ms 1970ms
+  End
+  Object subject0__face__sound13 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 2010ms 2050ms
+  End
+  Object subject0__face__sound14 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_be6d5ced7322b577b420217745196d32
+    Span: 2050ms 2090ms
+  End
+  Object subject0__face__sound15 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_3abaa96f5352dde3108de99b13cff58f
+    Span: 2170ms 2250ms
+  End
+  Object subject0__face__sound16 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_be6d5ced7322b577b420217745196d32
+    Span: 2250ms 2370ms
+  End
+  Object subject0__face__sound17 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 2370ms 2450ms
+  End
+  Object subject0__face__sound18 image
+    Center: 0,39
+    Parent: subject0__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 2450ms 2530ms
+  End
+  Object subject0__face__sockets1 image
+    Center: 0,20
+    Parent: subject0__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 0ms 500ms
+  End
+  Object subject0__face__pupils1 image
+    Center: 0,20
+    Parent: subject0__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 0ms 500ms
+  End
+  Object subject0__face__brows1 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+    Span: 0ms 590ms
+  End
+  Opacity subject0__face__brows1 from 1 to 0 from 410ms to 590ms ease smooth
+  Object subject0__face__lips1 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_106ea00fbfc41ab5b81efc81bc533e0a
+    Span: 0ms 410ms
+  End
+  Object subject0__face__sockets2 image
+    Center: 0,20
+    Parent: subject0__face__lids
+    Size: 160,120
+    Asset: Cast_a4cf606b2eaad4574188b15a7fc5b7e6
+    Span: 500ms 940ms
+  End
+  Object subject0__face__pupils2 image
+    Center: 0,20
+    Parent: subject0__face__gaze
+    Size: 160,120
+    Asset: Cast_1670b7d82bae4b744206185ce5a8c02a
+    Span: 500ms 940ms
+  End
+  Object subject0__face__brows2 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_ffbb09435dac0b07fbd8210c457b8fd0
+    Span: 410ms 1030ms
+    Opacity: 0
+  End
+  Opacity subject0__face__brows2 from 0 to 1 from 410ms to 590ms ease smooth
+  Opacity subject0__face__brows2 from 1 to 0 from 850ms to 1030ms ease smooth
+  Object subject0__face__sockets3 image
+    Center: 0,20
+    Parent: subject0__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 940ms 5640ms
+  End
+  Object subject0__face__pupils3 image
+    Center: 0,20
+    Parent: subject0__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 940ms 5640ms
+  End
+  Object subject0__face__brows3 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+    Span: 850ms 5730ms
+    Opacity: 0
+  End
+  Opacity subject0__face__brows3 from 0 to 1 from 850ms to 1030ms ease smooth
+  Opacity subject0__face__brows3 from 1 to 0 from 5550ms to 5730ms ease smooth
+  Object subject0__face__lips3 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 2795ms 5730ms
+  End
+  Opacity subject0__face__lips3 from 1 to 0 from 5550ms to 5730ms ease smooth
+  Object subject0__face__sockets4 image
+    Center: 0,20
+    Parent: subject0__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 5640ms 6080ms
+  End
+  Object subject0__face__pupils4 image
+    Center: 0,20
+    Parent: subject0__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 5640ms 6080ms
+  End
+  Object subject0__face__brows4 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+    Span: 5550ms 6170ms
+    Opacity: 0
+  End
+  Opacity subject0__face__brows4 from 0 to 1 from 5550ms to 5730ms ease smooth
+  Opacity subject0__face__brows4 from 1 to 0 from 5990ms to 6170ms ease smooth
+  Object subject0__face__lips4 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 5550ms 6170ms
+    Opacity: 0
+  End
+  Opacity subject0__face__lips4 from 0 to 1 from 5550ms to 5730ms ease smooth
+  Opacity subject0__face__lips4 from 1 to 0 from 5990ms to 6170ms ease smooth
+  Object subject0__face__sockets5 image
+    Center: 0,20
+    Parent: subject0__face__lids
+    Size: 160,120
+    Asset: Cast_a4cf606b2eaad4574188b15a7fc5b7e6
+    Span: 6080ms 6500ms
+  End
+  Object subject0__face__pupils5 image
+    Center: 0,20
+    Parent: subject0__face__gaze
+    Size: 160,120
+    Asset: Cast_1670b7d82bae4b744206185ce5a8c02a
+    Span: 6080ms 6500ms
+  End
+  Object subject0__face__brows5 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_ffbb09435dac0b07fbd8210c457b8fd0
+    Span: 5990ms 6500ms
+    Opacity: 0
+  End
+  Opacity subject0__face__brows5 from 0 to 1 from 5990ms to 6170ms ease smooth
+  Object subject0__face__lips5 image
+    Center: 0,20
+    Parent: subject0__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 5990ms 6500ms
+    Opacity: 0
+  End
+  Opacity subject0__face__lips5 from 0 to 1 from 5990ms to 6170ms ease smooth
+  Object subject0__neck group
+    Center: 6,0
+    Parent: subject0__torsoMotion
+    Rotation: 2
+  End
+  Object subject0__rightHand2 image
+    Center: 0,76
+    Parent: subject0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_09f3d4d93ddb72c3d285eb691bf1ee90
+    Span: 520ms 1000ms
+  End
+  Object subject0__rightHand3 image
+    Center: 0,76
+    Parent: subject0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_cbee251131b43eb7b4ffe1f595dade62
+    Span: 1000ms 5660ms
+  End
+  Object subject0__rightHand4 image
+    Center: 0,76
+    Parent: subject0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_ee8442602ca99d3bb6246ac5836236d0
+    Span: 5660ms 6140ms
+  End
+  Object subject0__rightHand5 image
+    Center: 0,76
+    Parent: subject0__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_cbee251131b43eb7b4ffe1f595dade62
+    Span: 6140ms 6500ms
+  End
+  Object layer3 rect
+    Center: 921.6,630.3555555555556
+    Parent: cameraPan
+    Size: 200.88888888888889,21.333333333333332
+    Form: ellipse
+    Color: #0F0B25
+    Opacity: 0.42
+  End
+  Object subject1 group
+    Center: 921.6,442.8
+    Parent: cameraPan
+    Scale: 0.8888888888888888
+  End
+  Object subject1__leftLeg image
+    Center: -33,49
+    Parent: subject1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Move subject1__leftLeg from -33,49 to -33,49 from 0ms to 2475ms ease smooth
+  Rotate subject1__leftLeg from -0 to -0 from 0ms to 2475ms ease smooth
+  Move subject1__leftLeg from -33,49 to -33,49.68476307896584 from 2475ms to 2705ms ease smooth
+  Rotate subject1__leftLeg from -0 to 6 from 2475ms to 2705ms ease smooth
+  Move subject1__leftLeg from -33,49.68476307896584 to -33,49.68476307896584 from 2705ms to 2865ms ease smooth
+  Rotate subject1__leftLeg from 6 to 6 from 2705ms to 2865ms ease smooth
+  Move subject1__leftLeg from -33,49.68476307896584 to -33,49 from 2865ms to 3155ms ease smooth
+  Rotate subject1__leftLeg from 6 to -0 from 2865ms to 3155ms ease smooth
+  Move subject1__leftLeg from -33,49 to -33,49 from 3155ms to 3225ms ease smooth
+  Rotate subject1__leftLeg from -0 to -0 from 3155ms to 3225ms ease smooth
+  Move subject1__leftLeg from -33,49 to -33,50.53895742560778 from 3225ms to 3455ms ease smooth
+  Rotate subject1__leftLeg from -0 to 9 from 3225ms to 3455ms ease smooth
+  Move subject1__leftLeg from -33,50.53895742560778 to -33,50.53895742560778 from 3455ms to 3615ms ease smooth
+  Rotate subject1__leftLeg from 9 to 9 from 3455ms to 3615ms ease smooth
+  Move subject1__leftLeg from -33,50.53895742560778 to -33,49 from 3615ms to 3905ms ease smooth
+  Rotate subject1__leftLeg from 9 to -0 from 3615ms to 3905ms ease smooth
+  Object subject1__rightLeg image
+    Center: 33,49
+    Parent: subject1
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Move subject1__rightLeg from 33,49 to 33,49 from 0ms to 2475ms ease smooth
+  Rotate subject1__rightLeg from 0 to 0 from 0ms to 2475ms ease smooth
+  Move subject1__rightLeg from 33,49 to 33,49.68476307896584 from 2475ms to 2705ms ease smooth
+  Rotate subject1__rightLeg from 0 to -6 from 2475ms to 2705ms ease smooth
+  Move subject1__rightLeg from 33,49.68476307896584 to 33,49.68476307896584 from 2705ms to 2865ms ease smooth
+  Rotate subject1__rightLeg from -6 to -6 from 2705ms to 2865ms ease smooth
+  Move subject1__rightLeg from 33,49.68476307896584 to 33,49 from 2865ms to 3155ms ease smooth
+  Rotate subject1__rightLeg from -6 to 0 from 2865ms to 3155ms ease smooth
+  Move subject1__rightLeg from 33,49 to 33,49 from 3155ms to 3225ms ease smooth
+  Rotate subject1__rightLeg from 0 to 0 from 3155ms to 3225ms ease smooth
+  Move subject1__rightLeg from 33,49 to 33,50.53895742560778 from 3225ms to 3455ms ease smooth
+  Rotate subject1__rightLeg from 0 to -9 from 3225ms to 3455ms ease smooth
+  Move subject1__rightLeg from 33,50.53895742560778 to 33,50.53895742560778 from 3455ms to 3615ms ease smooth
+  Rotate subject1__rightLeg from -9 to -9 from 3455ms to 3615ms ease smooth
+  Move subject1__rightLeg from 33,50.53895742560778 to 33,49 from 3615ms to 3905ms ease smooth
+  Rotate subject1__rightLeg from -9 to 0 from 3615ms to 3905ms ease smooth
+  Object subject1__leftShin image
+    Center: 0,60
+    Parent: subject1__leftLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+  End
+  Rotate subject1__leftShin from 0 to 0 from 0ms to 2475ms ease smooth
+  Rotate subject1__leftShin from 0 to -12 from 2475ms to 2705ms ease smooth
+  Rotate subject1__leftShin from -12 to -12 from 2705ms to 2865ms ease smooth
+  Rotate subject1__leftShin from -12 to 0 from 2865ms to 3155ms ease smooth
+  Rotate subject1__leftShin from 0 to 0 from 3155ms to 3225ms ease smooth
+  Rotate subject1__leftShin from 0 to -18 from 3225ms to 3455ms ease smooth
+  Rotate subject1__leftShin from -18 to -18 from 3455ms to 3615ms ease smooth
+  Rotate subject1__leftShin from -18 to 0 from 3615ms to 3905ms ease smooth
+  Object subject1__rightShin image
+    Center: 0,60
+    Parent: subject1__rightLeg
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_26a1d915fb65f66249ce9e55e5a4f603
+    Rotation: -0
+  End
+  Rotate subject1__rightShin from -0 to -0 from 0ms to 2475ms ease smooth
+  Rotate subject1__rightShin from -0 to 12 from 2475ms to 2705ms ease smooth
+  Rotate subject1__rightShin from 12 to 12 from 2705ms to 2865ms ease smooth
+  Rotate subject1__rightShin from 12 to -0 from 2865ms to 3155ms ease smooth
+  Rotate subject1__rightShin from -0 to -0 from 3155ms to 3225ms ease smooth
+  Rotate subject1__rightShin from -0 to 18 from 3225ms to 3455ms ease smooth
+  Rotate subject1__rightShin from 18 to 18 from 3455ms to 3615ms ease smooth
+  Rotate subject1__rightShin from 18 to -0 from 3615ms to 3905ms ease smooth
+  Object subject1__leftFoot image
+    Center: -7,65
+    Parent: subject1__leftShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_23791e4329157ca8dbb7afe67fdb6a66
+  End
+  Rotate subject1__leftFoot from 0 to 0 from 0ms to 2475ms ease smooth
+  Rotate subject1__leftFoot from 0 to 6 from 2475ms to 2705ms ease smooth
+  Rotate subject1__leftFoot from 6 to 6 from 2705ms to 2865ms ease smooth
+  Rotate subject1__leftFoot from 6 to 0 from 2865ms to 3155ms ease smooth
+  Rotate subject1__leftFoot from 0 to 0 from 3155ms to 3225ms ease smooth
+  Rotate subject1__leftFoot from 0 to 9 from 3225ms to 3455ms ease smooth
+  Rotate subject1__leftFoot from 9 to 9 from 3455ms to 3615ms ease smooth
+  Rotate subject1__leftFoot from 9 to 0 from 3615ms to 3905ms ease smooth
+  Object subject1__rightFoot image
+    Center: 7,65
+    Parent: subject1__rightShin
+    Pivot: 0,0
+    Size: 62,38
+    Asset: Cast_5feb3208daf95ab8eb9daa4378e03729
+  End
+  Rotate subject1__rightFoot from 0 to 0 from 0ms to 2475ms ease smooth
+  Rotate subject1__rightFoot from 0 to -6 from 2475ms to 2705ms ease smooth
+  Rotate subject1__rightFoot from -6 to -6 from 2705ms to 2865ms ease smooth
+  Rotate subject1__rightFoot from -6 to 0 from 2865ms to 3155ms ease smooth
+  Rotate subject1__rightFoot from 0 to 0 from 3155ms to 3225ms ease smooth
+  Rotate subject1__rightFoot from 0 to -9 from 3225ms to 3455ms ease smooth
+  Rotate subject1__rightFoot from -9 to -9 from 3455ms to 3615ms ease smooth
+  Rotate subject1__rightFoot from -9 to 0 from 3615ms to 3905ms ease smooth
+  Object subject1__torsoMotion group
+    Center: 0,0
+    Parent: subject1
+  End
+  Move subject1__torsoMotion from 0,0 to 0.40478897605688435,-0.8293352295285867 from 0ms to 176ms ease smooth
+  Rotate subject1__torsoMotion from 0 to -0.18215503922559798 from 0ms to 176ms ease smooth
+  Move subject1__torsoMotion from 0.40478897605688435,-0.8293352295285867 to 0.7957561746132916,-1.5720266555725555 from 176ms to 351ms ease smooth
+  Rotate subject1__torsoMotion from -0.18215503922559798 to -0.35809027857598125 from 176ms to 351ms ease smooth
+  Move subject1__torsoMotion from 0.7957561746132916,-1.5720266555725555 to 1.1595517715681025,-2.150482482104573 from 351ms to 527ms ease smooth
+  Rotate subject1__torsoMotion from -0.35809027857598125 to -0.5217982972056462 from 351ms to 527ms ease smooth
+  Move subject1__torsoMotion from 1.1595517715681025,-2.150482482104573 to 1.4837537344693856,-2.504269230388831 from 527ms to 703ms ease smooth
+  Rotate subject1__torsoMotion from -0.5217982972056462 to -0.6676891805112235 from 527ms to 703ms ease smooth
+  Move subject1__torsoMotion from 1.4837537344693856,-2.504269230388831 to 1.7572919807272194,-2.5964254541941987 from 703ms to 878ms ease smooth
+  Rotate subject1__torsoMotion from -0.6676891805112235 to -0.7907813913272488 from 703ms to 878ms ease smooth
+  Move subject1__torsoMotion from 1.7572919807272194,-2.5964254541941987 to 1.9708263726370758,-2.4173232425614186 from 878ms to 1054ms ease smooth
+  Rotate subject1__torsoMotion from -0.7907813913272488 to -0.8868718676866841 from 878ms to 1054ms ease smooth
+  Move subject1__torsoMotion from 1.9708263726370758,-2.4173232425614186 to 2.117065642332847,-1.985674084253838 from 1054ms to 1230ms ease smooth
+  Rotate subject1__torsoMotion from -0.8868718676866841 to -0.9526795390497812 from 1054ms to 1230ms ease smooth
+  Move subject1__torsoMotion from 2.117065642332847,-1.985674084253838 to 2.1910163567738006,-1.3465740074095098 from 1230ms to 1405ms ease smooth
+  Rotate subject1__torsoMotion from -0.9526795390497812 to -0.9859573605482103 from 1230ms to 1405ms ease smooth
+  Move subject1__torsoMotion from 2.1910163567738006,-1.3465740074095098 to 2.190153421697338,-0.5667922260850745 from 1405ms to 1581ms ease smooth
+  Rotate subject1__torsoMotion from -0.9859573605482103 to -0.9855690397638021 from 1405ms to 1581ms ease smooth
+  Move subject1__torsoMotion from 2.190153421697338,-0.5667922260850745 to 2.1145063025714674,0.2722044933066101 from 1581ms to 1757ms ease smooth
+  Rotate subject1__torsoMotion from -0.9855690397638021 to -0.9515278361571604 from 1581ms to 1757ms ease smooth
+  Move subject1__torsoMotion from 2.1145063025714674,0.2722044933066101 to 1.9666580184776252,1.0827629747144905 from 1757ms to 1932ms ease smooth
+  Rotate subject1__torsoMotion from -0.9515278361571604 to -0.8849961083149314 from 1757ms to 1932ms ease smooth
+  Move subject1__torsoMotion from 1.9666580184776252,1.0827629747144905 to 1.7516569432783566,1.7802010928949368 from 1932ms to 2108ms ease smooth
+  Rotate subject1__torsoMotion from -0.8849961083149314 to -0.7882456244752605 from 1932ms to 2108ms ease smooth
+  Move subject1__torsoMotion from 1.7516569432783566,1.7802010928949368 to 1.4768444256751907,2.2916548368874357 from 2108ms to 2284ms ease smooth
+  Rotate subject1__torsoMotion from -0.7882456244752605 to -0.6645799915538358 from 2108ms to 2284ms ease smooth
+  Move subject1__torsoMotion from 1.4768444256751907,2.2916548368874357 to 1.15160411417965,2.5636906901740084 from 2284ms to 2459ms ease smooth
+  Rotate subject1__torsoMotion from -0.6645799915538358 to -0.5182218513808425 from 2284ms to 2459ms ease smooth
+  Move subject1__torsoMotion from 1.15160411417965,2.5636906901740084 to 0.7870415464559912,2.5678880332346954 from 2459ms to 2635ms ease smooth
+  Rotate subject1__torsoMotion from -0.5182218513808425 to -0.35416869590519606 from 2459ms to 2635ms ease smooth
+  Move subject1__torsoMotion from 0.7870415464559912,2.5678880332346954 to 0.39560494366172955,2.3038083536870952 from 2635ms to 2811ms ease smooth
+  Rotate subject1__torsoMotion from -0.35416869590519606 to -0.1780222246477783 from 2635ms to 2811ms ease smooth
+  Move subject1__torsoMotion from 0.39560494366172955,2.3038083536870952 to -0.009339841995229706,1.7990410593416186 from 2811ms to 2986ms ease smooth
+  Rotate subject1__torsoMotion from -0.1780222246477783 to 0.004202928897853368 from 2811ms to 2986ms ease smooth
+  Move subject1__torsoMotion from -0.009339841995229706,1.7990410593416186 to -0.4139657127963418,1.1063211079084203 from 2986ms to 3162ms ease smooth
+  Rotate subject1__torsoMotion from 0.004202928897853368 to 0.1862845707583538 from 2986ms to 3162ms ease smooth
+  Move subject1__torsoMotion from -0.4139657127963418,1.1063211079084203 to -0.8044564605740113,0.2980195855355833 from 3162ms to 3338ms ease smooth
+  Rotate subject1__torsoMotion from 0.1862845707583538 to 0.3620054072583051 from 3162ms to 3338ms ease smooth
+  Move subject1__torsoMotion from -0.8044564605740113,0.2980195855355833 to -1.1674785299425317,-0.5414171756216855 from 3338ms to 3514ms ease smooth
+  Rotate subject1__torsoMotion from 0.3620054072583051 to 0.5253653384741392 from 3338ms to 3514ms ease smooth
+  Move subject1__torsoMotion from -1.1674785299425317,-0.5414171756216855 to -1.4906363010422623,-1.32429002667661 from 3514ms to 3689ms ease smooth
+  Rotate subject1__torsoMotion from 0.5253653384741392 to 0.670786335469018 from 3514ms to 3689ms ease smooth
+  Move subject1__torsoMotion from -1.4906363010422623,-1.32429002667661 to -1.7628953458776562,-1.968809265413354 from 3689ms to 3865ms ease smooth
+  Rotate subject1__torsoMotion from 0.670786335469018 to 0.7933029056449453 from 3689ms to 3865ms ease smooth
+  Move subject1__torsoMotion from -1.7628953458776562,-1.968809265413354 to -1.9749592058918024,-2.4076395173357628 from 3865ms to 4041ms ease smooth
+  Rotate subject1__torsoMotion from 0.7933029056449453 to 0.8887316426513111 from 3865ms to 4041ms ease smooth
+  Move subject1__torsoMotion from -1.9749592058918024,-2.4076395173357628 to -2.1195868254671306,-2.594934518162645 from 4041ms to 4216ms ease smooth
+  Rotate subject1__torsoMotion from 0.8887316426513111 to 0.9538140714602088 from 4041ms to 4216ms ease smooth
+  Move subject1__torsoMotion from -2.1195868254671306,-2.594934518162645 to -2.1918398023831362,-2.5111268473051984 from 4216ms to 4392ms ease smooth
+  Rotate subject1__torsoMotion from 0.9538140714602088 to 0.9863279110724114 from 4216ms to 4392ms ease smooth
+  Move subject1__torsoMotion from -2.1918398023831362,-2.5111268473051984 to -2.1892510127067335,-2.164972210665851 from 4392ms to 4568ms ease smooth
+  Rotate subject1__torsoMotion from 0.9863279110724114 to 0.9851629557180301 from 4392ms to 4568ms ease smooth
+  Move subject1__torsoMotion from -2.1892510127067335,-2.164972210665851 to -2.1119088523108815,-1.5926346987648177 from 4568ms to 4743ms ease smooth
+  Rotate subject1__torsoMotion from 0.9851629557180301 to 0.9503589835398967 from 4568ms to 4743ms ease smooth
+  Move subject1__torsoMotion from -2.1119088523108815,-1.5926346987648177 to -1.9624542185411822,-0.853908586754511 from 4743ms to 4919ms ease smooth
+  Rotate subject1__torsoMotion from 0.9503589835398967 to 0.883104398343532 from 4743ms to 4919ms ease smooth
+  Move subject1__torsoMotion from -1.9624542185411822,-0.853908586754511 to -1.7459903350933537,-0.025971399234190676 from 4919ms to 5095ms ease smooth
+  Rotate subject1__torsoMotion from 0.883104398343532 to 0.7856956507920092 from 4919ms to 5095ms ease smooth
+  Move subject1__torsoMotion from -1.7459903350933537,-0.025971399234190676 to -1.4699084991886093,0.8046791190736609 from 5095ms to 5270ms ease smooth
+  Rotate subject1__torsoMotion from 0.7856956507920092 to 0.6614588246348743 from 5095ms to 5270ms ease smooth
+  Move subject1__torsoMotion from -1.4699084991886093,0.8046791190736609 to -1.1436357010206282,1.5512617514666402 from 5270ms to 5446ms ease smooth
+  Rotate subject1__torsoMotion from 0.6614588246348743 to 0.5146360654592826 from 5270ms to 5446ms ease smooth
+  Move subject1__torsoMotion from -1.1436357010206282,1.5512617514666402 to -0.7783127331689517,2.135778172800821 from 5446ms to 5622ms ease smooth
+  Rotate subject1__torsoMotion from 0.5146360654592826 to 0.3502407299260283 from 5446ms to 5622ms ease smooth
+  Move subject1__torsoMotion from -0.7783127331689517,2.135778172800821 to -0.38641378113796376,2.4971617309668925 from 5622ms to 5797ms ease smooth
+  Rotate subject1__torsoMotion from 0.3502407299260283 to 0.1738862015120837 from 5622ms to 5797ms ease smooth
+  Move subject1__torsoMotion from -0.38641378113796376,2.4971617309668925 to 0.018679515655165013,2.5976573121321715 from 5797ms to 5973ms ease smooth
+  Rotate subject1__torsoMotion from 0.1738862015120837 to -0.008405782044824256 from 5797ms to 5973ms ease smooth
+  Move subject1__torsoMotion from 0.018679515655165013,2.5976573121321715 to 0.42313498848451164,2.4267657609785993 from 5973ms to 6149ms ease smooth
+  Rotate subject1__torsoMotion from -0.008405782044824256 to -0.19041074481803025 from 5973ms to 6149ms ease smooth
+  Move subject1__torsoMotion from 0.42313498848451164,2.4267657609785993 to 0.8131422475298039,2.002340767362984 from 6149ms to 6324ms ease smooth
+  Rotate subject1__torsoMotion from -0.19041074481803025 to -0.3659140113884118 from 6149ms to 6324ms ease smooth
+  Move subject1__torsoMotion from 0.8131422475298039,2.002340767362984 to 1.175384246436155,1.3687236234811226 from 6324ms to 6500ms ease smooth
+  Rotate subject1__torsoMotion from -0.3659140113884118 to -0.5289229108962697 from 6324ms to 6500ms ease smooth
+  Object subject1__leftArm image
+    Center: -62,-26
+    Parent: subject1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_81b29ddadbf74a84b6f81afb2c82ffc6
+    Rotation: 20
+  End
+  Move subject1__leftArm from -62,-26 to -62,-26 from 0ms to 2475ms ease smooth
+  Rotate subject1__leftArm from 20 to 20 from 0ms to 2475ms ease smooth
+  Move subject1__leftArm from -62,-26 to -62,-25 from 2475ms to 2705ms ease smooth
+  Rotate subject1__leftArm from 20 to 51 from 2475ms to 2705ms ease smooth
+  Move subject1__leftArm from -62,-25 to -62,-25 from 2705ms to 2865ms ease smooth
+  Rotate subject1__leftArm from 51 to 51 from 2705ms to 2865ms ease smooth
+  Move subject1__leftArm from -62,-25 to -62,-26 from 2865ms to 3155ms ease smooth
+  Rotate subject1__leftArm from 51 to 20 from 2865ms to 3155ms ease smooth
+  Move subject1__leftArm from -62,-26 to -62,-26 from 3155ms to 3225ms ease smooth
+  Rotate subject1__leftArm from 20 to 20 from 3155ms to 3225ms ease smooth
+  Move subject1__leftArm from -62,-26 to -62,-9 from 3225ms to 3455ms ease smooth
+  Rotate subject1__leftArm from 20 to 10 from 3225ms to 3455ms ease smooth
+  Move subject1__leftArm from -62,-9 to -62,-9 from 3455ms to 3615ms ease smooth
+  Rotate subject1__leftArm from 10 to 10 from 3455ms to 3615ms ease smooth
+  Move subject1__leftArm from -62,-9 to -62,-26 from 3615ms to 3905ms ease smooth
+  Rotate subject1__leftArm from 10 to 20 from 3615ms to 3905ms ease smooth
+  Object subject1__leftForearm image
+    Center: 0,60
+    Parent: subject1__leftArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_81b29ddadbf74a84b6f81afb2c82ffc6
+    Rotation: -12
+  End
+  Move subject1__leftForearm from 0,60 to 0,60 from 0ms to 2475ms ease smooth
+  Rotate subject1__leftForearm from -12 to -12 from 0ms to 2475ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 2475ms to 2705ms ease smooth
+  Rotate subject1__leftForearm from -12 to 88 from 2475ms to 2705ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 2705ms to 2865ms ease smooth
+  Rotate subject1__leftForearm from 88 to 88 from 2705ms to 2865ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 2865ms to 3155ms ease smooth
+  Rotate subject1__leftForearm from 88 to -12 from 2865ms to 3155ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 3155ms to 3225ms ease smooth
+  Rotate subject1__leftForearm from -12 to -12 from 3155ms to 3225ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 3225ms to 3455ms ease smooth
+  Rotate subject1__leftForearm from -12 to -20 from 3225ms to 3455ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 3455ms to 3615ms ease smooth
+  Rotate subject1__leftForearm from -20 to -20 from 3455ms to 3615ms ease smooth
+  Move subject1__leftForearm from 0,60 to 0,60 from 3615ms to 3905ms ease smooth
+  Rotate subject1__leftForearm from -20 to -12 from 3615ms to 3905ms ease smooth
+  Object subject1__leftHand image
+    Center: 0,76
+    Parent: subject1__leftForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_936b19737e2ef5d9059864db2082a83a
+  End
+  Object subject1__rightArm image
+    Center: 62,-26
+    Parent: subject1__torsoMotion
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_81b29ddadbf74a84b6f81afb2c82ffc6
+    Rotation: -20
+  End
+  Move subject1__rightArm from 62,-26 to 62,-26 from 0ms to 2475ms ease smooth
+  Rotate subject1__rightArm from -20 to -20 from 0ms to 2475ms ease smooth
+  Move subject1__rightArm from 62,-26 to 62,-25 from 2475ms to 2705ms ease smooth
+  Rotate subject1__rightArm from -20 to -51 from 2475ms to 2705ms ease smooth
+  Move subject1__rightArm from 62,-25 to 62,-25 from 2705ms to 2865ms ease smooth
+  Rotate subject1__rightArm from -51 to -51 from 2705ms to 2865ms ease smooth
+  Move subject1__rightArm from 62,-25 to 62,-26 from 2865ms to 3155ms ease smooth
+  Rotate subject1__rightArm from -51 to -20 from 2865ms to 3155ms ease smooth
+  Move subject1__rightArm from 62,-26 to 62,-26 from 3155ms to 3225ms ease smooth
+  Rotate subject1__rightArm from -20 to -20 from 3155ms to 3225ms ease smooth
+  Move subject1__rightArm from 62,-26 to 62,-9 from 3225ms to 3455ms ease smooth
+  Rotate subject1__rightArm from -20 to -10 from 3225ms to 3455ms ease smooth
+  Move subject1__rightArm from 62,-9 to 62,-9 from 3455ms to 3615ms ease smooth
+  Rotate subject1__rightArm from -10 to -10 from 3455ms to 3615ms ease smooth
+  Move subject1__rightArm from 62,-9 to 62,-26 from 3615ms to 3905ms ease smooth
+  Rotate subject1__rightArm from -10 to -20 from 3615ms to 3905ms ease smooth
+  Object subject1__rightForearm image
+    Center: 0,60
+    Parent: subject1__rightArm
+    Pivot: 0,-30
+    Size: 48,96
+    Asset: Cast_81b29ddadbf74a84b6f81afb2c82ffc6
+    Rotation: 12
+  End
+  Move subject1__rightForearm from 0,60 to 0,60 from 0ms to 2475ms ease smooth
+  Rotate subject1__rightForearm from 12 to 12 from 0ms to 2475ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 2475ms to 2705ms ease smooth
+  Rotate subject1__rightForearm from 12 to -88 from 2475ms to 2705ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 2705ms to 2865ms ease smooth
+  Rotate subject1__rightForearm from -88 to -88 from 2705ms to 2865ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 2865ms to 3155ms ease smooth
+  Rotate subject1__rightForearm from -88 to 12 from 2865ms to 3155ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 3155ms to 3225ms ease smooth
+  Rotate subject1__rightForearm from 12 to 12 from 3155ms to 3225ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 3225ms to 3455ms ease smooth
+  Rotate subject1__rightForearm from 12 to 20 from 3225ms to 3455ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 3455ms to 3615ms ease smooth
+  Rotate subject1__rightForearm from 20 to 20 from 3455ms to 3615ms ease smooth
+  Move subject1__rightForearm from 0,60 to 0,60 from 3615ms to 3905ms ease smooth
+  Rotate subject1__rightForearm from 20 to 12 from 3615ms to 3905ms ease smooth
+  Object subject1__rightHand image
+    Center: 0,76
+    Parent: subject1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_cbee251131b43eb7b4ffe1f595dade62
+    Span: 0ms 2585ms
+  End
+  Object subject1__body image
+    Center: 0,0
+    Parent: subject1__torsoMotion
+    Pivot: 0,0
+    Size: 130,126
+    Asset: Cast_65ae851de0398cbcbcfd152b9bfd7cc9
+  End
+  Move subject1__body from 0,0 to 0,0 from 0ms to 2475ms ease smooth
+  Rotate subject1__body from 0 to 0 from 0ms to 2475ms ease smooth
+  Move subject1__body from 0,0 to 0,1 from 2475ms to 2705ms ease smooth
+  Rotate subject1__body from 0 to 0 from 2475ms to 2705ms ease smooth
+  Move subject1__body from 0,1 to 0,1 from 2705ms to 2865ms ease smooth
+  Rotate subject1__body from 0 to 0 from 2705ms to 2865ms ease smooth
+  Move subject1__body from 0,1 to 0,0 from 2865ms to 3155ms ease smooth
+  Rotate subject1__body from 0 to 0 from 2865ms to 3155ms ease smooth
+  Move subject1__body from 0,0 to 0,0 from 3155ms to 3225ms ease smooth
+  Rotate subject1__body from 0 to 0 from 3155ms to 3225ms ease smooth
+  Move subject1__body from 0,0 to 0,17 from 3225ms to 3455ms ease smooth
+  Rotate subject1__body from 0 to 14 from 3225ms to 3455ms ease smooth
+  Move subject1__body from 0,17 to 0,17 from 3455ms to 3615ms ease smooth
+  Rotate subject1__body from 14 to 14 from 3455ms to 3615ms ease smooth
+  Move subject1__body from 0,17 to 0,0 from 3615ms to 3905ms ease smooth
+  Rotate subject1__body from 14 to 0 from 3615ms to 3905ms ease smooth
+  Object subject1__head image
+    Center: 0,-49
+    Parent: subject1__neck
+    Pivot: 0,64
+    Size: 156,156
+    Asset: Cast_6fc6e3074acdfda4ab4754dc46598d19
+  End
+  Move subject1__head from 0,-49 to 0,-49 from 0ms to 2475ms ease smooth
+  Rotate subject1__head from 0 to 0 from 0ms to 2475ms ease smooth
+  Move subject1__head from 0,-49 to 0,-48 from 2475ms to 2705ms ease smooth
+  Rotate subject1__head from 0 to -12 from 2475ms to 2705ms ease smooth
+  Move subject1__head from 0,-48 to 0,-48 from 2705ms to 2865ms ease smooth
+  Rotate subject1__head from -12 to -12 from 2705ms to 2865ms ease smooth
+  Move subject1__head from 0,-48 to 0,-49 from 2865ms to 3155ms ease smooth
+  Rotate subject1__head from -12 to 0 from 2865ms to 3155ms ease smooth
+  Move subject1__head from 0,-49 to 0,-49 from 3155ms to 3225ms ease smooth
+  Rotate subject1__head from 0 to 0 from 3155ms to 3225ms ease smooth
+  Move subject1__head from 0,-49 to -6.3,-32 from 3225ms to 3455ms ease smooth
+  Rotate subject1__head from 0 to 21 from 3225ms to 3455ms ease smooth
+  Move subject1__head from -6.3,-32 to -6.3,-32 from 3455ms to 3615ms ease smooth
+  Rotate subject1__head from 21 to 21 from 3455ms to 3615ms ease smooth
+  Move subject1__head from -6.3,-32 to 0,-49 from 3615ms to 3905ms ease smooth
+  Rotate subject1__head from 21 to 0 from 3615ms to 3905ms ease smooth
+  Object subject1__face group
+    Center: -16,-64
+    Parent: subject1__head
+    Scale: 0.62
+  End
+  Object subject1__face__lids group
+    Center: 0,0
+    Parent: subject1__face
+  End
+  Opacity subject1__face__lids from 1 to 1 from 0ms to 1790ms ease smooth
+  Opacity subject1__face__lids from 1 to 0 from 1790ms to 1860ms ease smooth
+  Opacity subject1__face__lids from 0 to 0 from 1860ms to 1890ms ease smooth
+  Opacity subject1__face__lids from 0 to 1 from 1890ms to 1950ms ease smooth
+  Opacity subject1__face__lids from 1 to 1 from 1950ms to 5190ms ease smooth
+  Opacity subject1__face__lids from 1 to 0 from 5190ms to 5260ms ease smooth
+  Opacity subject1__face__lids from 0 to 0 from 5260ms to 5290ms ease smooth
+  Opacity subject1__face__lids from 0 to 1 from 5290ms to 5350ms ease smooth
+  Object subject1__face__gaze group
+    Center: -4.9931071905150946,-0.15747066472688923
+    Parent: subject1__face__lids
+  End
+  Move subject1__face__gaze from -4.9931071905150946,-0.15747066472688923 to -4.993127213799283,-0.1572419335105202 from 0ms to 51ms ease linear
+  Move subject1__face__gaze from -4.993127213799283,-0.1572419335105202 to -4.993186269193071,-0.1565653767952641 from 51ms to 102ms ease linear
+  Move subject1__face__gaze from -4.993186269193071,-0.1565653767952641 to -4.993282598878596,-0.15545545852441137 from 102ms to 152ms ease linear
+  Move subject1__face__gaze from -4.993282598878596,-0.15545545852441137 to -4.99341415862406,-0.1539266531923531 from 152ms to 203ms ease linear
+  Move subject1__face__gaze from -4.99341415862406,-0.1539266531923531 to -4.993578652380809,-0.1519934449086471 from 203ms to 254ms ease linear
+  Move subject1__face__gaze from -4.993578652380809,-0.1519934449086471 to -4.993773565747071,-0.14967032657304083 from 254ms to 305ms ease linear
+  Move subject1__face__gaze from -4.993773565747071,-0.14967032657304083 to -4.99399619828619,-0.14697179913543557 from 305ms to 355ms ease linear
+  Move subject1__face__gaze from -4.99399619828619,-0.14697179913543557 to -4.99424369468851,-0.14391237091737677 from 355ms to 406ms ease linear
+  Move subject1__face__gaze from -4.99424369468851,-0.14391237091737677 to -4.994513074767165,-0.14050655697418862 from 406ms to 457ms ease linear
+  Move subject1__face__gaze from -4.994513074767165,-0.14050655697418862 to -4.9948012622791405,-0.1367688784793272 from 457ms to 508ms ease linear
+  Move subject1__face__gaze from -4.9948012622791405,-0.1367688784793272 to -4.995105112563961,-0.13271386211489727 from 508ms to 559ms ease linear
+  Move subject1__face__gaze from -4.995105112563961,-0.13271386211489727 to -4.995421438993339,-0.12835603945456645 from 559ms to 609ms ease linear
+  Move subject1__face__gaze from -4.995421438993339,-0.12835603945456645 to -4.995747038225975,-0.12370994632730728 from 609ms to 660ms ease linear
+  Move subject1__face__gaze from -4.995747038225975,-0.12370994632730728 to -4.996078714262649,-0.1187901221525053 from 660ms to 711ms ease linear
+  Move subject1__face__gaze from -4.996078714262649,-0.1187901221525053 to -4.996413301297434,-0.11361110923897845 from 711ms to 762ms ease linear
+  Move subject1__face__gaze from -4.996413301297434,-0.11361110923897845 to -4.996747685361777,-0.10818745204237071 from 762ms to 813ms ease linear
+  Move subject1__face__gaze from -4.996747685361777,-0.10818745204237071 to -4.997078824758862,-0.10253369637719179 from 813ms to 863ms ease linear
+  Move subject1__face__gaze from -4.997078824758862,-0.10253369637719179 to -4.997403769286432,-0.0966643885814917 from 863ms to 914ms ease linear
+  Move subject1__face__gaze from -4.997403769286432,-0.0966643885814917 to -4.997719678246952,-0.09059407463376568 from 914ms to 965ms ease linear
+  Move subject1__face__gaze from -4.997719678246952,-0.09059407463376568 to -4.998023837244671,-0.08433729922319574 from 965ms to 1016ms ease linear
+  Move subject1__face__gaze from -4.998023837244671,-0.08433729922319574 to -4.998313673769801,-0.07790860477573476 from 1016ms to 1066ms ease linear
+  Move subject1__face__gaze from -4.998313673769801,-0.07790860477573476 to -4.998586771570668,-0.07132253043984058 from 1066ms to 1117ms ease linear
+  Move subject1__face__gaze from -4.998586771570668,-0.07132253043984058 to -4.998840883815306,-0.06459361103686034 from 1117ms to 1168ms ease linear
+  Move subject1__face__gaze from -4.998840883815306,-0.06459361103686034 to -4.999073945044569,-0.0577363759821543 from 1168ms to 1219ms ease linear
+  Move subject1__face__gaze from -4.999073945044569,-0.0577363759821543 to -4.999284081919394,-0.050765348184037565 from 1219ms to 1270ms ease linear
+  Move subject1__face__gaze from -4.999284081919394,-0.050765348184037565 to -4.999469622765409,-0.043695042928494875 from 1270ms to 1320ms ease linear
+  Move subject1__face__gaze from -4.999469622765409,-0.043695042928494875 to -4.9996291059185625,-0.036539966758407885 from 1320ms to 1371ms ease linear
+  Move subject1__face__gaze from -4.9996291059185625,-0.036539966758407885 to -4.99976128687601,-0.029314616356708536 from 1371ms to 1422ms ease linear
+  Move subject1__face__gaze from -4.99976128687601,-0.029314616356708536 to -4.999865144256879,-0.022033477443449728 from 1422ms to 1473ms ease linear
+  Move subject1__face__gaze from -4.999865144256879,-0.022033477443449728 to -4.999939884577997,-0.014711023697261901 from 1473ms to 1523ms ease linear
+  Move subject1__face__gaze from -4.999939884577997,-0.014711023697261901 to -4.999984945850053,-0.007361715712041429 from 1523ms to 1574ms ease linear
+  Move subject1__face__gaze from -4.999984945850053,-0.007361715712041429 to -5,-0.0000000000000001345724878333523 from 1574ms to 1625ms ease linear
+  Move subject1__face__gaze from -5,-0.0000000000000001345724878333523 to -4.999984954125817,0.007359691947609092 from 1625ms to 1676ms ease linear
+  Move subject1__face__gaze from -4.999984954125817,0.007359691947609092 to -4.999939950589997,0.014702944530682415 from 1676ms to 1727ms ease linear
+  Move subject1__face__gaze from -4.999939950589997,0.014702944530682415 to -4.999865365958365,0.022015358829960054 from 1727ms to 1777ms ease linear
+  Move subject1__face__gaze from -4.999865365958365,0.022015358829960054 to -4.999761808790924,0.02928255330490711 from 1777ms to 1828ms ease linear
+  Move subject1__face__gaze from -4.999761808790924,0.02928255330490711 to -4.99963011629163,0.03649016438863421 from 1828ms to 1879ms ease linear
+  Move subject1__face__gaze from -4.99963011629163,0.03649016438863421 to -4.999471349823907,0.04362384696898088 from 1879ms to 1930ms ease linear
+  Move subject1__face__gaze from -4.999471349823907,0.04362384696898088 to -4.999286789298825,0.05066927474522805 from 1930ms to 1980ms ease linear
+  Move subject1__face__gaze from -4.999286789298825,0.05066927474522805 to -4.999077926442683,0.05761214045034285 from 1980ms to 2031ms ease linear
+  Move subject1__face__gaze from -4.999077926442683,0.05761214045034285 to -4.998846456950634,0.06443815592916877 from 2031ms to 2082ms ease linear
+  Move subject1__face__gaze from -4.998846456950634,0.06443815592916877 to -4.998594271532782,0.07113305206357072 from 2082ms to 2133ms ease linear
+  Move subject1__face__gaze from -4.998594271532782,0.07113305206357072 to -4.9983234458588335,0.07768257853621507 from 2133ms to 2184ms ease linear
+  Move subject1__face__gaze from -4.9983234458588335,0.07768257853621507 to -4.998036229407113,0.08407250342541521 from 2184ms to 2234ms ease linear
+  Move subject1__face__gaze from -4.998036229407113,0.08407250342541521 to -4.997735033223211,0.09028861262429815 from 2234ms to 2285ms ease linear
+  Move subject1__face__gaze from -4.997735033223211,0.09028861262429815 to -4.997422416593128,0.09631670907845032 from 2285ms to 2336ms ease linear
+  Move subject1__face__gaze from -4.997422416593128,0.09631670907845032 to -4.997101072635091,0.1021426118371737 from 2336ms to 2387ms ease linear
+  Move subject1__face__gaze from -4.997101072635091,0.1021426118371737 to -4.996773812813644,0.10775215491453317 from 2387ms to 2438ms ease linear
+  Move subject1__face__gaze from -4.996773812813644,0.10775215491453317 to -4.99644355037879,0.11313118595749996 from 2438ms to 2488ms ease linear
+  Move subject1__face__gaze from -4.99644355037879,0.11313118595749996 to -4.996113282732202,0.11826556471968637 from 2488ms to 2539ms ease linear
+  Move subject1__face__gaze from -4.996113282732202,0.11826556471968637 to -4.995786072721614,0.12314116134044152 from 2539ms to 2590ms ease linear
+  Move subject1__face__gaze from -4.995786072721614,0.12314116134044152 to -4.995465028863474,0.1277438544304141 from 2590ms to 2641ms ease linear
+  Move subject1__face__gaze from -4.995465028863474,0.1277438544304141 to -4.995153284493004,0.1320595289661083 from 2641ms to 2691ms ease linear
+  Move subject1__face__gaze from -4.995153284493004,0.1320595289661083 to -4.994853975839572,0.13607407399744653 from 2691ms to 2742ms ease linear
+  Move subject1__face__gaze from -4.994853975839572,0.13607407399744653 to -4.994570219024177,0.13977338017392488 from 2742ms to 2793ms ease linear
+  Move subject1__face__gaze from -4.994570219024177,0.13977338017392488 to -4.99430508597455,0.14314333709658758 from 2793ms to 2844ms ease linear
+  Move subject1__face__gaze from -4.99430508597455,0.14314333709658758 to -4.99406157925207,0.1461698305047777 from 2844ms to 2895ms ease linear
+  Move subject1__face__gaze from -4.99406157925207,0.1461698305047777 to -4.9938426057832785,0.14883873930842637 from 2895ms to 2945ms ease linear
+  Move subject1__face__gaze from -4.9938426057832785,0.14883873930842637 to -4.993650949487381,0.1511359324785396 from 2945ms to 2996ms ease linear
+  Move subject1__face__gaze from -4.993650949487381,0.1511359324785396 to -4.99348924278959,0.15304726581052203 from 2996ms to 3047ms ease linear
+  Move subject1__face__gaze from -4.99348924278959,0.15304726581052203 to -4.993359937008635,0.15455857857705485 from 3047ms to 3098ms ease linear
+  Move subject1__face__gaze from -4.993359937008635,0.15455857857705485 to -4.99326527160523,0.15565569008941432 from 3098ms to 3148ms ease linear
+  Move subject1__face__gaze from -4.99326527160523,0.15565569008941432 to -4.993207242276567,0.15632439618839356 from 3148ms to 3199ms ease linear
+  Move subject1__face__gaze from -4.993207242276567,0.15632439618839356 to -4.993187567880406,0.15655046568836686 from 3199ms to 3250ms ease linear
+  Move subject1__face__gaze from -4.993187567880406,0.15655046568836686 to -4.993207242276567,0.15632439618839356 from 3250ms to 3301ms ease linear
+  Move subject1__face__gaze from -4.993207242276567,0.15632439618839356 to -4.99326527160523,0.15565569008941432 from 3301ms to 3352ms ease linear
+  Move subject1__face__gaze from -4.99326527160523,0.15565569008941432 to -4.993359937008635,0.15455857857705485 from 3352ms to 3402ms ease linear
+  Move subject1__face__gaze from -4.993359937008635,0.15455857857705485 to -4.99348924278959,0.15304726581052203 from 3402ms to 3453ms ease linear
+  Move subject1__face__gaze from -4.99348924278959,0.15304726581052203 to -4.993650949487381,0.1511359324785396 from 3453ms to 3504ms ease linear
+  Move subject1__face__gaze from -4.993650949487381,0.1511359324785396 to -4.9938426057832785,0.14883873930842637 from 3504ms to 3555ms ease linear
+  Move subject1__face__gaze from -4.9938426057832785,0.14883873930842637 to -4.99406157925207,0.1461698305047777 from 3555ms to 3605ms ease linear
+  Move subject1__face__gaze from -4.99406157925207,0.1461698305047777 to -4.99430508597455,0.14314333709658758 from 3605ms to 3656ms ease linear
+  Move subject1__face__gaze from -4.99430508597455,0.14314333709658758 to -4.994570219024177,0.13977338017392488 from 3656ms to 3707ms ease linear
+  Move subject1__face__gaze from -4.994570219024177,0.13977338017392488 to -4.994853975839572,0.13607407399744653 from 3707ms to 3758ms ease linear
+  Move subject1__face__gaze from -4.994853975839572,0.13607407399744653 to -4.995153284493004,0.1320595289661083 from 3758ms to 3809ms ease linear
+  Move subject1__face__gaze from -4.995153284493004,0.1320595289661083 to -4.995465028863474,0.1277438544304141 from 3809ms to 3859ms ease linear
+  Move subject1__face__gaze from -4.995465028863474,0.1277438544304141 to -4.995786072721614,0.12314116134044152 from 3859ms to 3910ms ease linear
+  Move subject1__face__gaze from -4.995786072721614,0.12314116134044152 to -4.996113282732202,0.11826556471968637 from 3910ms to 3961ms ease linear
+  Move subject1__face__gaze from -4.996113282732202,0.11826556471968637 to -4.99644355037879,0.11313118595749996 from 3961ms to 4012ms ease linear
+  Move subject1__face__gaze from -4.99644355037879,0.11313118595749996 to -4.996773812813644,0.10775215491453317 from 4012ms to 4063ms ease linear
+  Move subject1__face__gaze from -4.996773812813644,0.10775215491453317 to -4.997101072635091,0.1021426118371737 from 4063ms to 4113ms ease linear
+  Move subject1__face__gaze from -4.997101072635091,0.1021426118371737 to -4.997422416593128,0.09631670907845032 from 4113ms to 4164ms ease linear
+  Move subject1__face__gaze from -4.997422416593128,0.09631670907845032 to -4.997735033223211,0.09028861262429815 from 4164ms to 4215ms ease linear
+  Move subject1__face__gaze from -4.997735033223211,0.09028861262429815 to -4.998036229407113,0.08407250342541521 from 4215ms to 4266ms ease linear
+  Move subject1__face__gaze from -4.998036229407113,0.08407250342541521 to -4.9983234458588335,0.07768257853621507 from 4266ms to 4316ms ease linear
+  Move subject1__face__gaze from -4.9983234458588335,0.07768257853621507 to -4.998594271532782,0.07113305206357072 from 4316ms to 4367ms ease linear
+  Move subject1__face__gaze from -4.998594271532782,0.07113305206357072 to -4.998846456950634,0.06443815592916877 from 4367ms to 4418ms ease linear
+  Move subject1__face__gaze from -4.998846456950634,0.06443815592916877 to -4.999077926442683,0.05761214045034285 from 4418ms to 4469ms ease linear
+  Move subject1__face__gaze from -4.999077926442683,0.05761214045034285 to -4.999286789298825,0.05066927474522805 from 4469ms to 4520ms ease linear
+  Move subject1__face__gaze from -4.999286789298825,0.05066927474522805 to -4.999471349823907,0.04362384696898088 from 4520ms to 4570ms ease linear
+  Move subject1__face__gaze from -4.999471349823907,0.04362384696898088 to -4.99963011629163,0.03649016438863421 from 4570ms to 4621ms ease linear
+  Move subject1__face__gaze from -4.99963011629163,0.03649016438863421 to -4.999761808790924,0.02928255330490711 from 4621ms to 4672ms ease linear
+  Move subject1__face__gaze from -4.999761808790924,0.02928255330490711 to -4.999865365958365,0.022015358829960054 from 4672ms to 4723ms ease linear
+  Move subject1__face__gaze from -4.999865365958365,0.022015358829960054 to -4.999939950589997,0.014702944530682415 from 4723ms to 4773ms ease linear
+  Move subject1__face__gaze from -4.999939950589997,0.014702944530682415 to -4.999984954125817,0.007359691947609092 from 4773ms to 4824ms ease linear
+  Move subject1__face__gaze from -4.999984954125817,0.007359691947609092 to -5,-0.0000000000000001345724878333523 from 4824ms to 4875ms ease linear
+  Move subject1__face__gaze from -5,-0.0000000000000001345724878333523 to -4.999984945850053,-0.007361715712041429 from 4875ms to 4926ms ease linear
+  Move subject1__face__gaze from -4.999984945850053,-0.007361715712041429 to -4.999939884577997,-0.014711023697261901 from 4926ms to 4977ms ease linear
+  Move subject1__face__gaze from -4.999939884577997,-0.014711023697261901 to -4.999865144256879,-0.022033477443449728 from 4977ms to 5027ms ease linear
+  Move subject1__face__gaze from -4.999865144256879,-0.022033477443449728 to -4.99976128687601,-0.029314616356708536 from 5027ms to 5078ms ease linear
+  Move subject1__face__gaze from -4.99976128687601,-0.029314616356708536 to -4.9996291059185625,-0.036539966758407885 from 5078ms to 5129ms ease linear
+  Move subject1__face__gaze from -4.9996291059185625,-0.036539966758407885 to -4.999469622765409,-0.043695042928494875 from 5129ms to 5180ms ease linear
+  Move subject1__face__gaze from -4.999469622765409,-0.043695042928494875 to -4.999284081919394,-0.050765348184037565 from 5180ms to 5230ms ease linear
+  Move subject1__face__gaze from -4.999284081919394,-0.050765348184037565 to -4.999073945044569,-0.0577363759821543 from 5230ms to 5281ms ease linear
+  Move subject1__face__gaze from -4.999073945044569,-0.0577363759821543 to -4.998840883815306,-0.06459361103686034 from 5281ms to 5332ms ease linear
+  Move subject1__face__gaze from -4.998840883815306,-0.06459361103686034 to -4.998586771570668,-0.07132253043984058 from 5332ms to 5383ms ease linear
+  Move subject1__face__gaze from -4.998586771570668,-0.07132253043984058 to -4.998313673769801,-0.07790860477573476 from 5383ms to 5434ms ease linear
+  Move subject1__face__gaze from -4.998313673769801,-0.07790860477573476 to -4.998023837244671,-0.08433729922319574 from 5434ms to 5484ms ease linear
+  Move subject1__face__gaze from -4.998023837244671,-0.08433729922319574 to -4.997719678246952,-0.09059407463376568 from 5484ms to 5535ms ease linear
+  Move subject1__face__gaze from -4.997719678246952,-0.09059407463376568 to -4.997403769286432,-0.0966643885814917 from 5535ms to 5586ms ease linear
+  Move subject1__face__gaze from -4.997403769286432,-0.0966643885814917 to -4.997078824758862,-0.10253369637719179 from 5586ms to 5637ms ease linear
+  Move subject1__face__gaze from -4.997078824758862,-0.10253369637719179 to -4.996747685361777,-0.10818745204237071 from 5637ms to 5688ms ease linear
+  Move subject1__face__gaze from -4.996747685361777,-0.10818745204237071 to -4.996413301297434,-0.11361110923897845 from 5688ms to 5738ms ease linear
+  Move subject1__face__gaze from -4.996413301297434,-0.11361110923897845 to -4.996078714262649,-0.1187901221525053 from 5738ms to 5789ms ease linear
+  Move subject1__face__gaze from -4.996078714262649,-0.1187901221525053 to -4.995747038225975,-0.12370994632730728 from 5789ms to 5840ms ease linear
+  Move subject1__face__gaze from -4.995747038225975,-0.12370994632730728 to -4.995421438993339,-0.12835603945456645 from 5840ms to 5891ms ease linear
+  Move subject1__face__gaze from -4.995421438993339,-0.12835603945456645 to -4.995105112563961,-0.13271386211489727 from 5891ms to 5941ms ease linear
+  Move subject1__face__gaze from -4.995105112563961,-0.13271386211489727 to -4.9948012622791405,-0.1367688784793272 from 5941ms to 5992ms ease linear
+  Move subject1__face__gaze from -4.9948012622791405,-0.1367688784793272 to -4.994513074767165,-0.14050655697418862 from 5992ms to 6043ms ease linear
+  Move subject1__face__gaze from -4.994513074767165,-0.14050655697418862 to -4.99424369468851,-0.14391237091737677 from 6043ms to 6094ms ease linear
+  Move subject1__face__gaze from -4.99424369468851,-0.14391237091737677 to -4.99399619828619,-0.14697179913543557 from 6094ms to 6145ms ease linear
+  Move subject1__face__gaze from -4.99399619828619,-0.14697179913543557 to -4.993773565747071,-0.14967032657304083 from 6145ms to 6195ms ease linear
+  Move subject1__face__gaze from -4.993773565747071,-0.14967032657304083 to -4.993578652380809,-0.1519934449086471 from 6195ms to 6246ms ease linear
+  Move subject1__face__gaze from -4.993578652380809,-0.1519934449086471 to -4.99341415862406,-0.1539266531923531 from 6246ms to 6297ms ease linear
+  Move subject1__face__gaze from -4.99341415862406,-0.1539266531923531 to -4.993282598878596,-0.15545545852441137 from 6297ms to 6348ms ease linear
+  Move subject1__face__gaze from -4.993282598878596,-0.15545545852441137 to -4.993186269193071,-0.1565653767952641 from 6348ms to 6398ms ease linear
+  Move subject1__face__gaze from -4.993186269193071,-0.1565653767952641 to -4.993127213799283,-0.1572419335105202 from 6398ms to 6449ms ease linear
+  Move subject1__face__gaze from -4.993127213799283,-0.1572419335105202 to -4.9931071905150946,-0.15747066472688923 from 6449ms to 6500ms ease linear
+  Object subject1__face__blink image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Opacity: 0
+  End
+  Opacity subject1__face__blink from 0 to 0 from 0ms to 1790ms ease smooth
+  Opacity subject1__face__blink from 0 to 1 from 1790ms to 1860ms ease smooth
+  Opacity subject1__face__blink from 1 to 1 from 1860ms to 1890ms ease smooth
+  Opacity subject1__face__blink from 1 to 0 from 1890ms to 1950ms ease smooth
+  Opacity subject1__face__blink from 0 to 0 from 1950ms to 5190ms ease smooth
+  Opacity subject1__face__blink from 0 to 1 from 5190ms to 5260ms ease smooth
+  Opacity subject1__face__blink from 1 to 1 from 5260ms to 5290ms ease smooth
+  Opacity subject1__face__blink from 1 to 0 from 5290ms to 5350ms ease smooth
+  Object subject1__face__rest0 rect
+    Center: 0,39
+    Parent: subject1__face
+    Size: 23,4
+    Form: pill
+    Color: #52223B
+    Span: 3225ms 5870ms
+  End
+  Object subject1__face__sound1 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_3abaa96f5352dde3108de99b13cff58f
+    Span: 3385ms 3505ms
+  End
+  Object subject1__face__sound2 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_be6d5ced7322b577b420217745196d32
+    Span: 3505ms 3665ms
+  End
+  Object subject1__face__sound3 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 3745ms 3825ms
+  End
+  Object subject1__face__sound4 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_be6d5ced7322b577b420217745196d32
+    Span: 3905ms 3985ms
+  End
+  Object subject1__face__sound5 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 4105ms 4225ms
+  End
+  Object subject1__face__sound6 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4ec1bbffa0eee418e9dac21a6ea3f796
+    Span: 4305ms 4385ms
+  End
+  Object subject1__face__sound7 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 4385ms 4465ms
+  End
+  Object subject1__face__sound8 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4bd632df4c4ec8d23a039c5f5fba6621
+    Span: 4465ms 4585ms
+  End
+  Object subject1__face__sound9 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4bd632df4c4ec8d23a039c5f5fba6621
+    Span: 4705ms 4745ms
+  End
+  Object subject1__face__sound10 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 4745ms 4825ms
+  End
+  Object subject1__face__sound11 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 4825ms 4905ms
+  End
+  Object subject1__face__sound12 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_64d73ce882703657dde40c2705555f85
+    Span: 5105ms 5185ms
+  End
+  Object subject1__face__sound13 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4bd632df4c4ec8d23a039c5f5fba6621
+    Span: 5185ms 5265ms
+  End
+  Object subject1__face__sound14 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_cb80cce82d3c6a299934b54c57fc8a6b
+    Span: 5265ms 5345ms
+  End
+  Object subject1__face__sound15 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4ec1bbffa0eee418e9dac21a6ea3f796
+    Span: 5345ms 5505ms
+  End
+  Object subject1__face__sound16 image
+    Center: 0,39
+    Parent: subject1__face
+    Pivot: 0,0
+    Size: 36,24
+    Asset: Cast_4c2f5fd3d148bffabbd97a94ec203a8a
+    Span: 5505ms 5585ms
+  End
+  Object subject1__face__sockets1 image
+    Center: 0,20
+    Parent: subject1__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 0ms 2565ms
+  End
+  Object subject1__face__pupils1 image
+    Center: 0,20
+    Parent: subject1__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 0ms 2565ms
+  End
+  Object subject1__face__brows1 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+    Span: 0ms 2655ms
+  End
+  Opacity subject1__face__brows1 from 1 to 0 from 2475ms to 2655ms ease smooth
+  Object subject1__face__lips1 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_106ea00fbfc41ab5b81efc81bc533e0a
+    Span: 0ms 2655ms
+  End
+  Opacity subject1__face__lips1 from 1 to 0 from 2475ms to 2655ms ease smooth
+  Object subject1__face__sockets2 image
+    Center: 0,20
+    Parent: subject1__face__lids
+    Size: 160,120
+    Asset: Cast_e16f5c9f1c3fcded6fa6f2fb60c34bd6
+    Span: 2565ms 3005ms
+  End
+  Object subject1__face__pupils2 image
+    Center: 0,20
+    Parent: subject1__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 2565ms 3005ms
+  End
+  Object subject1__face__brows2 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_fdd954a573417e098eb2f23002eafc33
+    Span: 2475ms 3095ms
+    Opacity: 0
+  End
+  Opacity subject1__face__brows2 from 0 to 1 from 2475ms to 2655ms ease smooth
+  Opacity subject1__face__brows2 from 1 to 0 from 2915ms to 3095ms ease smooth
+  Object subject1__face__lips2 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_37151b1ec0f43944efb66560393a611c
+    Span: 2475ms 3095ms
+    Opacity: 0
+  End
+  Opacity subject1__face__lips2 from 0 to 1 from 2475ms to 2655ms ease smooth
+  Opacity subject1__face__lips2 from 1 to 0 from 2915ms to 3095ms ease smooth
+  Object subject1__face__sockets3 image
+    Center: 0,20
+    Parent: subject1__face__lids
+    Size: 160,120
+    Asset: Cast_60b7e235086057f48fbf9dfb5cf04a31
+    Span: 3005ms 3315ms
+  End
+  Object subject1__face__brows3 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_fdd954a573417e098eb2f23002eafc33
+    Span: 2915ms 3405ms
+    Opacity: 0
+  End
+  Opacity subject1__face__brows3 from 0 to 1 from 2915ms to 3095ms ease smooth
+  Opacity subject1__face__brows3 from 1 to 0 from 3225ms to 3405ms ease smooth
+  Object subject1__face__lips3 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_7074d7b7f2fc812a40ecff1d660179ad
+    Span: 2915ms 3225ms
+    Opacity: 0
+  End
+  Opacity subject1__face__lips3 from 0 to 1 from 2915ms to 3095ms ease smooth
+  Object subject1__face__sockets4 image
+    Center: 0,20
+    Parent: subject1__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 3315ms 3755ms
+  End
+  Object subject1__face__pupils4 image
+    Center: 0,20
+    Parent: subject1__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 3315ms 3755ms
+  End
+  Object subject1__face__brows4 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+    Span: 3225ms 3845ms
+    Opacity: 0
+  End
+  Opacity subject1__face__brows4 from 0 to 1 from 3225ms to 3405ms ease smooth
+  Opacity subject1__face__brows4 from 1 to 0 from 3665ms to 3845ms ease smooth
+  Object subject1__face__sockets5 image
+    Center: 0,20
+    Parent: subject1__face__lids
+    Size: 160,120
+    Asset: Cast_87d71db0bc50bac1853c6c2c451440cd
+    Span: 3755ms 6500ms
+  End
+  Object subject1__face__pupils5 image
+    Center: 0,20
+    Parent: subject1__face__gaze
+    Size: 160,120
+    Asset: Cast_188a32ebe9edb6db547422db65060ff5
+    Span: 3755ms 6500ms
+  End
+  Object subject1__face__brows5 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_ecb564b4578b8e55d2e78cdb5fcf94e1
+    Span: 3665ms 6500ms
+    Opacity: 0
+  End
+  Opacity subject1__face__brows5 from 0 to 1 from 3665ms to 3845ms ease smooth
+  Object subject1__face__lips5 image
+    Center: 0,20
+    Parent: subject1__face
+    Size: 160,120
+    Asset: Cast_4be28cbae187781eededce33515da2a5
+    Span: 5870ms 6500ms
+  End
+  Object subject1__neck group
+    Center: -6,0
+    Parent: subject1__torsoMotion
+    Rotation: -2
+  End
+  Object subject1__rightHand2 image
+    Center: 0,76
+    Parent: subject1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_729c6018a1438a3da7ce32081a6a0bc7
+    Span: 2585ms 3065ms
+  End
+  Object subject1__rightHand3 image
+    Center: 0,76
+    Parent: subject1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_cbee251131b43eb7b4ffe1f595dade62
+    Span: 3065ms 3335ms
+  End
+  Object subject1__rightHand4 image
+    Center: 0,76
+    Parent: subject1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_729c6018a1438a3da7ce32081a6a0bc7
+    Span: 3335ms 3815ms
+  End
+  Object subject1__rightHand5 image
+    Center: 0,76
+    Parent: subject1__rightForearm
+    Pivot: 0,-9
+    Size: 45,52
+    Asset: Cast_cbee251131b43eb7b4ffe1f595dade62
+    Span: 3815ms 6500ms
+  End
+  Object captionPlate1 rect
+    Center: 640,655.2
+    Size: 535.14,61.2
+    Form: pill
+    Color: #10182C
+    Span: 410ms 2795ms
+    Opacity: 0.9
+  End
+  Object caption1 text
+    Center: 640,655.2
+    Text: "Pip, I saved this star for you."
+    FontSize: 36px
+    Color: #FFFFFF
+    Span: 410ms 2795ms
+  End
+  Object captionPlate2 rect
+    Center: 640,655.2
+    Size: 597.132,61.2
+    Form: pill
+    Color: #10182C
+    Span: 3225ms 5870ms
+    Opacity: 0.9
+  End
+  Object caption2 text
+    Center: 640,655.2
+    Text: "For me? Wow. Thank you, Stella!"
+    FontSize: 36px
+    Color: #FFFFFF
+    Span: 3225ms 5870ms
+  End
+End

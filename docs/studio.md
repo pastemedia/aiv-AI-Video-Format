@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a conversation
+
+Choose **AI story → Conversation demo → Preview**. Starlight loads two
+recordings. Scrub across the speaker change at 3.225s. Click **Apply
+storyboard** to inspect the caption and mouth tracks. For silent playback
+with estimated timing, remove the voices field from the recipe.
+See [paired dialogue](ai.md#paired-dialogue).
+
 ## Preview paired acting
 
 Choose **AI story → Acting demo → Preview**. In Kindness the first scene
