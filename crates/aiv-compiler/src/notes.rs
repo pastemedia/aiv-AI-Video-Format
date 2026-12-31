@@ -171,6 +171,38 @@ impl NotesBook {
         })
     }
 
+    /// Check locks using both prefix matching and the real `Node.parent` hierarchy inside `movie`.
+    pub fn is_locked_in_movie(
+        &self,
+        movie: &aiv_ir::Movie,
+        scene_id: &str,
+        object_id: Option<&str>,
+    ) -> bool {
+        if self.is_locked(scene_id, object_id) {
+            return true;
+        }
+        let Some(oid) = object_id else {
+            return false;
+        };
+        let Some(scene) = movie.scenes.iter().find(|s| s.id == scene_id) else {
+            return false;
+        };
+        let mut cur = oid;
+        for _ in 0..32 {
+            let Some(node) = scene.nodes.iter().find(|n| n.id == cur) else {
+                break;
+            };
+            let Some(parent) = node.parent.as_deref() else {
+                break;
+            };
+            if self.is_locked(scene_id, Some(parent)) {
+                return true;
+            }
+            cur = parent;
+        }
+        false
+    }
+
     pub fn toggle_lock(&mut self, scene_id: &str, object_id: Option<String>) -> Result<bool> {
         ensure!(
             !scene_id.trim().is_empty() && scene_id.len() <= 64,
@@ -211,6 +243,38 @@ impl NotesBook {
                 PatchOp::SetScene { scene, .. } => {
                     ensure!(
                         !self.is_locked(scene, None),
+                        "scene '{scene}' is locked by human director; unlock it in Studio before patching"
+                    );
+                }
+                PatchOp::SetMovie { .. } => {}
+            }
+        }
+        Ok(())
+    }
+
+    pub fn check_patch_locks_in_movie(
+        &self,
+        movie: &aiv_ir::Movie,
+        patch: &crate::patch::SemanticPatch,
+    ) -> Result<()> {
+        if self.locks.is_empty() {
+            return Ok(());
+        }
+        use crate::patch::PatchOp;
+        for op in &patch.ops {
+            match op {
+                PatchOp::SetObject { scene, object, .. }
+                | PatchOp::RemoveObjectProperty { scene, object, .. }
+                | PatchOp::AddTrack { scene, object, .. }
+                | PatchOp::ClearTracks { scene, object, .. } => {
+                    ensure!(
+                        !self.is_locked_in_movie(movie, scene, Some(object)),
+                        "layer '{scene}/{object}' is locked by human director; unlock it in Studio before patching"
+                    );
+                }
+                PatchOp::SetScene { scene, .. } => {
+                    ensure!(
+                        !self.is_locked_in_movie(movie, scene, None),
                         "scene '{scene}' is locked by human director; unlock it in Studio before patching"
                     );
                 }
@@ -301,24 +365,41 @@ pub fn load(path: &Path) -> Result<NotesBook> {
     Ok(book)
 }
 
-/// Atomically persist a Director Notes book to disk.
+/// Atomically persist a Director Notes book to disk using a unique temp file.
 pub fn save(path: &Path, book: &NotesBook) -> Result<()> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
     book.validate()?;
     let bytes = serde_json::to_vec_pretty(book)?;
     ensure!(bytes.len() <= MAX_NOTES_BYTES, "notes file exceeds 2 MiB");
-    let parent = path.parent().unwrap_or_else(|| Path::new("."));
-    if !parent.as_os_str().is_empty() {
-        fs::create_dir_all(parent)?;
-    }
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(parent)?;
+    let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
     let tmp_path = parent.join(format!(
-        ".{}.tmp",
-        path.file_name().and_then(|s| s.to_str()).unwrap_or("notes")
+        ".{}.{}.{seq}.tmp",
+        path.file_name().and_then(|s| s.to_str()).unwrap_or("notes"),
+        std::process::id(),
     ));
-    let mut f = fs::File::create(&tmp_path)?;
-    f.write_all(&bytes)?;
-    f.sync_all()?;
-    drop(f);
-    fs::rename(&tmp_path, path)?;
+    let write_res = (|| -> Result<()> {
+        let mut f = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp_path)?;
+        f.write_all(&bytes)?;
+        f.sync_all()?;
+        Ok(())
+    })();
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err);
+    }
+    if let Err(err) = fs::rename(&tmp_path, path) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err.into());
+    }
     Ok(())
 }
 

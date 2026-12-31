@@ -175,8 +175,7 @@ pub fn frame_index(data: &[u8], tick: u64) -> Result<usize> {
     if (flags & FLAG_LOOP) != 0 {
         Ok(raw % count)
     } else {
-        ensure!(raw < count, "cel frame out of range");
-        Ok(raw)
+        Ok(raw.min(count - 1))
     }
 }
 
@@ -231,7 +230,7 @@ pub fn encode_frames_mixed(
 }
 
 /// Slice a grid sprite sheet PNG (`cols` x `rows`) into lossless RGBA `AIVCEL01` frames,
-/// optionally removing a solid/green-screen background via soft-edge chroma keying.
+/// optionally removing a solid/green-screen background via soft-edge chroma keying with spill suppression.
 pub fn encode_sprite_sheet(
     sheet_png: &[u8],
     cols: u32,
@@ -292,23 +291,39 @@ pub fn encode_sprite_sheet(
             let soft = tol_f * 0.35;
             let lo = (tol_f - soft).max(0.0);
             let hi = tol_f + soft;
+            let spill_hi = hi + tol_f * 0.65;
+            let key_f = [f32::from(kr), f32::from(kg), f32::from(kb)];
             for px in tile.data_mut().chunks_exact_mut(4) {
                 let a = px[3];
                 if a == 0 {
                     continue;
                 }
                 let af = f32::from(a);
-                let sr = (f32::from(px[0]) * 255.0 / af).clamp(0.0, 255.0);
-                let sg = (f32::from(px[1]) * 255.0 / af).clamp(0.0, 255.0);
-                let sb = (f32::from(px[2]) * 255.0 / af).clamp(0.0, 255.0);
-                let dr = sr - f32::from(kr);
-                let dg = sg - f32::from(kg);
-                let db = sb - f32::from(kb);
+                let mut sr = (f32::from(px[0]) * 255.0 / af).clamp(0.0, 255.0);
+                let mut sg = (f32::from(px[1]) * 255.0 / af).clamp(0.0, 255.0);
+                let mut sb = (f32::from(px[2]) * 255.0 / af).clamp(0.0, 255.0);
+                let dr = sr - key_f[0];
+                let dg = sg - key_f[1];
+                let db = sb - key_f[2];
                 let dist = (dr * dr + dg * dg + db * db).sqrt();
                 if dist <= lo {
                     px.copy_from_slice(&[0, 0, 0, 0]);
-                } else if dist < hi {
+                } else if dist < spill_hi {
                     let factor = ((dist - lo) / (hi - lo)).clamp(0.0, 1.0);
+                    // Suppress key-color spill on fringe pixels by pulling toward neutral luminance
+                    let spill = (1.0 - ((dist - lo) / (spill_hi - lo)).clamp(0.0, 1.0)) * 0.75;
+                    let luma = sr * 0.299 + sg * 0.587 + sb * 0.114;
+                    if kg > kr && kg > kb {
+                        let max_rb = sr.max(sb);
+                        sg = sg.min(max_rb + (sg - max_rb) * (1.0 - spill));
+                    } else if kb > kr && kb > kg {
+                        let max_rg = sr.max(sg);
+                        sb = sb.min(max_rg + (sb - max_rg) * (1.0 - spill));
+                    } else {
+                        sr += (luma - sr) * spill * 0.5;
+                        sg += (luma - sg) * spill * 0.5;
+                        sb += (luma - sb) * spill * 0.5;
+                    }
                     let new_a = (af * factor).round().clamp(0.0, 255.0) as u8;
                     let na = f32::from(new_a);
                     px[0] = ((sr * na + 127.0) / 255.0).round().min(na) as u8;

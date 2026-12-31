@@ -48,15 +48,9 @@ pub struct ContactSheet {
 
 fn active_scene(movie: &Movie, tick: f64) -> Option<(&Scene, f64)> {
     let clamped = tick.clamp(0.0, movie.duration.saturating_sub(1) as f64);
-    for s in &movie.scenes {
-        if clamped >= s.start as f64 && clamped < s.end as f64 {
-            return Some((s, clamped - s.start as f64));
-        }
-    }
     movie
-        .scenes
-        .last()
-        .map(|s| (s, (s.end.saturating_sub(s.start)) as f64))
+        .scene_at(clamped)
+        .map(|s| (s, clamped - s.start as f64))
 }
 
 fn node_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
@@ -73,7 +67,7 @@ fn node_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
                 .typography
                 .as_ref()
                 .and_then(|t| t.leading)
-                .unwrap_or(1.2);
+                .unwrap_or(1.15);
             let lines: Vec<&str> = value.lines().collect();
             let lc = lines.len().max(1) as f64;
             let mc = lines
@@ -89,7 +83,14 @@ fn node_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
     }
 }
 
-fn world_aabb(node: &Node, pose: &Pose) -> Option<[f64; 4]> {
+fn screen_aabb(
+    node: &Node,
+    pose: &Pose,
+    scale: f64,
+    dx: f64,
+    dy: f64,
+    cam: Option<&super::cam3d::Camera3DView>,
+) -> Option<[f64; 4]> {
     let (hw, hh, pivot) = node_half_extents(node)?;
     let corners = [
         [-hw - pivot[0], -hh - pivot[1]],
@@ -101,12 +102,25 @@ fn world_aabb(node: &Node, pose: &Pose) -> Option<[f64; 4]> {
     let mut min_y = f64::INFINITY;
     let mut max_x = f64::NEG_INFINITY;
     let mut max_y = f64::NEG_INFINITY;
+    let mut any = false;
     for p in corners {
-        let [x, y] = pose.map(p);
-        min_x = min_x.min(x);
-        min_y = min_y.min(y);
-        max_x = max_x.max(x);
-        max_y = max_y.max(y);
+        let pt = if let Some(c) = cam {
+            let wp = c.node_local_to_world(pose, p);
+            c.project_world(wp).map(|(s, _)| s)
+        } else {
+            let [x, y] = pose.map(p);
+            Some([dx + x * scale, dy + y * scale])
+        };
+        if let Some([x, y]) = pt {
+            min_x = min_x.min(x);
+            min_y = min_y.min(y);
+            max_x = max_x.max(x);
+            max_y = max_y.max(y);
+            any = true;
+        }
+    }
+    if !any {
+        return None;
     }
     Some([
         min_x,
@@ -215,18 +229,21 @@ fn draw_badge(pm: &mut Pixmap, x0: i32, y0: i32, label: &str) {
 fn draw_overlay(tile: &mut Pixmap, movie: &Movie, tick: f64) {
     let [tw, th] = [tile.width() as f64, tile.height() as f64];
     let [cw, ch] = [f64::from(movie.size[0]), f64::from(movie.size[1])];
-    let sx = tw / cw.max(1.0);
-    let sy = th / ch.max(1.0);
+    let scale = (tw / cw.max(1.0)).min(th / ch.max(1.0));
+    let dx = (tw - scale * cw) * 0.5;
+    let dy = (th - scale * ch) * 0.5;
+    let vw = scale * cw;
+    let vh = scale * ch;
 
-    // 5% title-safe margin guide
-    let mx = (tw * 0.05).round() as i32;
-    let my = (th * 0.05).round() as i32;
+    // 5% title-safe margin guide inside the active letterboxed frame
+    let mx = (dx + vw * 0.05).round() as i32;
+    let my = (dy + vh * 0.05).round() as i32;
     draw_rect_outline(
         tile,
         mx,
         my,
-        tile.width() as i32 - mx * 2,
-        tile.height() as i32 - my * 2,
+        (vw * 0.90).round() as i32,
+        (vh * 0.90).round() as i32,
         [255, 210, 110, 110],
     );
 
@@ -236,12 +253,25 @@ fn draw_overlay(tile: &mut Pixmap, movie: &Movie, tick: f64) {
     let Ok(poses) = scene.poses_with_fps(local, movie.fps) else {
         return;
     };
+    let has_3d = scene.camera3d.is_some()
+        || poses.iter().any(Pose::has_3d)
+        || scene
+            .nodes
+            .iter()
+            .any(|n| matches!(n.shape, Shape::Mesh { .. }));
+    let cam = has_3d.then(|| {
+        let st = scene
+            .camera3d
+            .as_ref()
+            .map_or_else(|| aiv_ir::Camera3D::default().at(local), |c| c.at(local));
+        super::cam3d::Camera3DView::new(st, movie.size, scale as f32, [dx as f32, dy as f32])
+    });
     let mask_sources: BTreeSet<&str> = scene
         .nodes
         .iter()
         .filter_map(|n| n.mask.as_deref())
         .collect();
-    let canvas_area = cw * ch;
+    let frame_area = vw * vh;
 
     for (i, n) in scene.nodes.iter().enumerate() {
         let p = &poses[i];
@@ -252,31 +282,42 @@ fn draw_overlay(tile: &mut Pixmap, movie: &Movie, tick: f64) {
         if !active || p.opacity <= 0.01 || mask_sources.contains(n.id.as_str()) {
             continue;
         }
-        if let Some([bx, by, bw, bh]) = world_aabb(n, p) {
+        let use_cam = cam.as_ref().filter(|_| {
+            scene.camera3d.is_some() || p.has_3d() || matches!(n.shape, Shape::Mesh { .. })
+        });
+        if let Some([bx, by, bw, bh]) = screen_aabb(n, p, scale, dx, dy, use_cam) {
             // Skip full-bleed background fills so foreground subjects stand out clearly.
-            if bw * bh < canvas_area * 0.85 {
+            if bw * bh < frame_area * 0.85 {
                 let color = match n.shape {
                     Shape::Text { .. } => [120, 255, 160, 220],
                     _ => [56, 232, 255, 200],
                 };
                 draw_rect_outline(
                     tile,
-                    (bx * sx).round() as i32,
-                    (by * sy).round() as i32,
-                    (bw * sx).round().max(2.0) as i32,
-                    (bh * sy).round().max(2.0) as i32,
+                    bx.round() as i32,
+                    by.round() as i32,
+                    bw.round().max(2.0) as i32,
+                    bh.round().max(2.0) as i32,
                     color,
                 );
             }
         }
         if n.composite || n.pivot.is_some() {
-            draw_crosshair(
-                tile,
-                (p.joint[0] * sx).round() as i32,
-                (p.joint[1] * sy).round() as i32,
-                4,
-                [255, 79, 216, 230],
-            );
+            let pt = if let Some(c) = use_cam {
+                c.project_world([p.joint[0] - cw * 0.5, p.joint[1] - ch * 0.5, p.z])
+                    .map(|(s, _)| s)
+            } else {
+                Some([dx + p.joint[0] * scale, dy + p.joint[1] * scale])
+            };
+            if let Some([jx, jy]) = pt {
+                draw_crosshair(
+                    tile,
+                    jx.round() as i32,
+                    jy.round() as i32,
+                    4,
+                    [255, 79, 216, 230],
+                );
+            }
         }
     }
 }

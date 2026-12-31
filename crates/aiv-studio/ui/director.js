@@ -112,16 +112,17 @@ $("lintBadge").onclick = () => {
       el("b", meta, `${issue.severity.toUpperCase()} · ${issue.code}`);
       if (issue.scene) el("span", meta, issue.scene);
       if (issue.object) el("span", meta, issue.object);
-      if (typeof issue.at_sec === "number")
-        el("span", meta, issue.at_sec.toFixed(2) + "s");
+      if (typeof issue.time_sec === "number")
+        el("span", meta, issue.time_sec.toFixed(2) + "s");
       el("div", card, issue.message, "noteText");
-      if (issue.hint) el("div", card, "Hint: " + issue.hint, "noteRes");
+      if (issue.suggestion)
+        el("div", card, "Suggestion: " + issue.suggestion, "noteRes");
       const acts = el("div", card, undefined, "noteActions");
-      if (typeof issue.at_sec === "number") {
+      if (typeof issue.time_sec === "number") {
         button(acts, "Jump to frame", () => {
           sheet.close();
           if (issue.object) selection = issue.object;
-          seek(Math.min(frames() - 1, Math.round(issue.at_sec * fps())));
+          seek(Math.min(frames() - 1, Math.round(issue.time_sec * fps())));
         });
       }
     }
@@ -482,7 +483,7 @@ function openApplyAiPatchDialog() {
     const errs = res.lint?.errors ?? 0;
     const warns = res.lint?.warnings ?? 0;
     message(
-      `Preview frame ${res.frame} (${res.patch.applied_ops} op(s) selected) · Lint after patch: ${errs} err, ${warns} warn.`,
+      `Preview frame ${res.frame} (${res.patch.ops_applied ?? activeOps.length} op(s) selected) · Lint after patch: ${errs} err, ${warns} warn.`,
       errs > 0,
     );
     let wrap = diffMount.querySelector(".diffWrap");
@@ -555,12 +556,17 @@ function openApplyAiPatchDialog() {
       if (!patchToApply.ops?.length) {
         throw Error("Select at least one operation to apply.");
       }
+      const prev = snapshot();
       const next = await (
         await api(
           "apply-semantic-patch/" + doc.revision,
           JSON.stringify(patchToApply),
         )
       ).json();
+      if (next.source !== prev.source) {
+        record(historyBack, prev);
+        historyAhead = [];
+      }
       load(next);
       sheet.close();
       status(
@@ -673,6 +679,9 @@ window.recordKeyframe = function (n, verb, targetVal) {
       ShearX: "ShearX",
       ShearY: "ShearY",
       Blur: "Blur",
+      Z: "Z",
+      RotX: "RotX",
+      RotY: "RotY",
     };
     prop(n, propMap[verb] || verb, targetVal);
     return;
@@ -696,6 +705,9 @@ window.recordKeyframe = function (n, verb, targetVal) {
               ShearX: "shear_x",
               ShearY: "shear_y",
               Blur: "blur",
+              Z: "z",
+              RotX: "rot_x",
+              RotY: "rot_y",
             }[verb] || vLow,
             verb === "Scale" || verb === "ScaleX" || verb === "ScaleY" || verb === "Opacity"
               ? 1
@@ -895,14 +907,19 @@ window.directorCinemaGrade = function (p, row) {
             yaw: 0,
             pitch: 0,
             roll: 0,
-            dof_focus: 800,
+            dof_focus: Math.round((m.size[1] * 0.5) / Math.tan((24 * Math.PI) / 180)),
             dof_strength: 0,
           }),
     undefined,
     !!c3,
   );
   if (c3) {
-    const camVal = (k, def) => c3[k]?.initial ?? def;
+    const camVal = (k, def) => {
+      const v = c3[k];
+      if (typeof v === "number" && Number.isFinite(v)) return v;
+      if (v && typeof v.initial === "number") return v.initial;
+      return def;
+    };
     const camObj = () => ({
       fov: camVal("fov", 48),
       x: camVal("x", 0),
@@ -915,11 +932,18 @@ window.directorCinemaGrade = function (p, row) {
       dof_strength: camVal("dof_strength", 0),
     });
     const rFov = row();
-    input(rFov, "FOV (°)", camVal("fov", 45), (v) =>
-      writeCam3d({ ...camObj(), fov: Math.max(15, Math.min(120, v)) }),
+    input(rFov, "FOV (°)", camVal("fov", 48), (v) =>
+      writeCam3d({ ...camObj(), fov: Math.max(10, Math.min(150, v)) }),
     );
-    input(rFov, "Cam Z", camVal("z", 900), (v) =>
+    input(rFov, "Cam Z", camVal("z", 0), (v) =>
       writeCam3d({ ...camObj(), z: v }),
+    );
+    const rPos = row();
+    input(rPos, "Cam X", camVal("x", 0), (v) =>
+      writeCam3d({ ...camObj(), x: v }),
+    );
+    input(rPos, "Cam Y", camVal("y", 0), (v) =>
+      writeCam3d({ ...camObj(), y: v }),
     );
     const rRot = row();
     input(rRot, "Yaw (°)", camVal("yaw", 0), (v) =>
@@ -928,12 +952,15 @@ window.directorCinemaGrade = function (p, row) {
     input(rRot, "Pitch (°)", camVal("pitch", 0), (v) =>
       writeCam3d({ ...camObj(), pitch: v }),
     );
-    const rDof = row();
-    input(rDof, "DoF focus", camVal("dof_focus", 900), (v) =>
-      writeCam3d({ ...camObj(), dof_focus: Math.max(10, v) }),
+    input(p, "Roll (°)", camVal("roll", 0), (v) =>
+      writeCam3d({ ...camObj(), roll: v }),
     );
-    input(rDof, "DoF blur", camVal("dof_strength", 0), (v) =>
-      writeCam3d({ ...camObj(), dof_strength: Math.max(0, Math.min(32, v)) }),
+    const rDof = row();
+    input(rDof, "DoF focus", camVal("dof_focus", 800), (v) =>
+      writeCam3d({ ...camObj(), dof_focus: Math.max(1, v) }),
+    );
+    input(rDof, "DoF blur (0–4)", camVal("dof_strength", 0), (v) =>
+      writeCam3d({ ...camObj(), dof_strength: Math.max(0, Math.min(4, v)) }),
     );
   }
 };
@@ -1174,9 +1201,11 @@ function insertMeshObjectInScene(alias) {
     `    Size: 360, 360`,
     `    RotY: 20`,
     `    Layer: 10`,
+    `  End`,
   );
   edit(join(a), { selection: id });
 }
+window.insertMeshObjectInScene = insertMeshObjectInScene;
 
 function openOfflineGenDialog(kind) {
   if (guard() || !scene) return;
@@ -1195,7 +1224,16 @@ function openOfflineGenDialog(kind) {
   }[kind];
   const aliasInput = field(fields, "Asset alias", defaultAlias, "text");
 
-  let presetSel, moodSel, bpmInput, durInput, pitchInput, textArea, voiceSel, colorInput, accentInput;
+  let presetSel,
+    moodSel,
+    bpmInput,
+    durInput,
+    pitchInput,
+    textArea,
+    voiceSel,
+    mouthInput,
+    colorInput,
+    accentInput;
   if (kind === "sfx") {
     presetSel = el("select", el("label", fields, "Anime SFX preset"));
     for (const p of [
@@ -1240,6 +1278,9 @@ function openOfflineGenDialog(kind) {
     for (const v of ["hero", "deep", "bright", "narrator"]) {
       el("option", voiceSel, v);
     }
+    mouthInput = field(fields, "Optional anime mouth cel alias", "", "text");
+    mouthInput.required = false;
+    mouthInput.placeholder = "e.g. hero_mouth (auto-bakes 12fps lip-sync .aivcel)";
   } else if (kind === "mesh") {
     presetSel = el("select", el("label", fields, "3D Toon Mesh preset"));
     for (const mp of [
@@ -1293,6 +1334,7 @@ function openOfflineGenDialog(kind) {
         payload.text = text;
         payload.voice = voiceSel.value;
         payload.engine = "auto";
+        if (mouthInput.value.trim()) payload.mouthAlias = mouthInput.value.trim();
       } else if (kind === "mesh") {
         payload.preset = presetSel.value;
         payload.color = colorInput.value;
@@ -1302,7 +1344,8 @@ function openOfflineGenDialog(kind) {
         await api("gen/" + doc.revision + "/" + kind, JSON.stringify(payload))
       ).json();
       doc.revision = res.revision;
-      if (!doc.assets.includes(res.alias)) doc.assets.push(res.alias);
+      if (Array.isArray(res.assets)) doc.assets = res.assets;
+      else if (!doc.assets.includes(res.alias)) doc.assets.push(res.alias);
       if (res.info?.ticks) doc.durations[res.alias] = res.info.ticks;
       sheet.close();
       if (placeCb.checked) {
@@ -1326,6 +1369,7 @@ function openOfflineGenDialog(kind) {
     true,
   );
 }
+window.openOfflineGenDialog = openOfflineGenDialog;
 
 function insertAudioClipAtPlayhead(alias, ticks) {
   if (!scene || !doc) return;
@@ -1655,4 +1699,241 @@ async function renderBiblePanel() {
     }
   }
 }
+
+// --- Pro Animator: Onion Skinning toggle ---
+window.onionActive = false;
+if ($("onionBtn")) {
+  $("onionBtn").onclick = () => {
+    window.onionActive = !window.onionActive;
+    $("onionBtn").classList.toggle("active", window.onionActive);
+    status(
+      window.onionActive
+        ? "Onion Skinning ON (prev frame cyan · next frame magenta)"
+        : "Onion Skinning OFF",
+    );
+    if (window.renderOnion) window.renderOnion();
+  };
+}
+
+// --- Pro Animator: Interactive Cubic Bezier F-Curve Graph Editor ---
+window.openBezierEditor = function (currentEase, onApply) {
+  if (guard()) return;
+  const presets = {
+    linear: [0, 0, 1, 1],
+    smooth: [0.42, 0, 0.58, 1],
+    "ease-in": [0.42, 0, 1, 1],
+    "ease-out": [0, 0, 0.58, 1],
+    "ease-in-out": [0.42, 0, 0.58, 1],
+    snappy: [0.16, 1, 0.3, 1],
+    overshoot: [0.34, 1.56, 0.64, 1],
+    anticipate: [0.36, -0.45, 0.66, 1],
+  };
+  let pts = [0.42, 0, 0.58, 1];
+  const mBez = String(currentEase || "")
+    .trim()
+    .match(/^bezier\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)$/i);
+  if (mBez) {
+    const parsed = mBez.slice(1).map(Number);
+    if (parsed.every(Number.isFinite)) pts = parsed;
+  } else if (presets[String(currentEase || "").toLowerCase()]) {
+    pts = presets[String(currentEase).toLowerCase()].slice();
+  }
+
+  dialog("Cubic Bezier F-Curve Editor");
+  const box = el("div", fields, undefined, "curveBox");
+  const chips = el("div", box, undefined, "chipRow");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 260 260");
+  svg.setAttribute("class", "curveSvg");
+  box.append(svg);
+
+  // Plot area: x in [30..230] -> t in [0..1]; y in [210..50] -> v in [0..1] (room above/below for overshoot!)
+  const X0 = 30,
+    W = 200,
+    Y0 = 210,
+    H = 160;
+  const toSvg = (x, y) => [X0 + x * W, Y0 - y * H];
+  const fromSvg = (sx, sy) => [
+    Math.max(0, Math.min(1, (sx - X0) / W)),
+    Math.max(-0.8, Math.min(1.8, (Y0 - sy) / H)),
+  ];
+
+  const mkSvg = (tag, attrs) => {
+    const e = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    svg.append(e);
+    return e;
+  };
+  // Grid lines
+  mkSvg("rect", {
+    x: X0,
+    y: Y0 - H,
+    width: W,
+    height: H,
+    fill: "none",
+    stroke: "#263040",
+    "stroke-width": 1,
+  });
+  for (const g of [0.25, 0.5, 0.75]) {
+    mkSvg("line", {
+      x1: X0 + g * W,
+      y1: Y0 - H,
+      x2: X0 + g * W,
+      y2: Y0,
+      stroke: "#1d2432",
+    });
+    mkSvg("line", {
+      x1: X0,
+      y1: Y0 - g * H,
+      x2: X0 + W,
+      y2: Y0 - g * H,
+      stroke: "#1d2432",
+    });
+  }
+  mkSvg("line", {
+    x1: X0,
+    y1: Y0,
+    x2: X0 + W,
+    y2: Y0 - H,
+    stroke: "#2e394d",
+    "stroke-dasharray": "4 4",
+  });
+  const arm1 = mkSvg("line", { stroke: "#f59e0b", "stroke-width": 1.5 });
+  const arm2 = mkSvg("line", { stroke: "#38bdf8", "stroke-width": 1.5 });
+  const path = mkSvg("path", {
+    fill: "none",
+    stroke: "#70e3c3",
+    "stroke-width": 2.6,
+    "stroke-linecap": "round",
+  });
+  mkSvg("circle", { cx: X0, cy: Y0, r: 4, fill: "#9da8b9" });
+  mkSvg("circle", { cx: X0 + W, cy: Y0 - H, r: 4, fill: "#9da8b9" });
+  const h1 = mkSvg("circle", {
+    r: 7,
+    fill: "#f59e0b",
+    stroke: "#10141c",
+    "stroke-width": 2,
+    class: "curveHandle",
+  });
+  const h2 = mkSvg("circle", {
+    r: 7,
+    fill: "#38bdf8",
+    stroke: "#10141c",
+    "stroke-width": 2,
+    class: "curveHandle",
+  });
+
+  const rail = el("div", box, undefined, "curvePreviewRail");
+  const dot = el("div", rail, undefined, "curvePreviewDot");
+  const readout = el("small", box, "");
+
+  const evalCubic = (t, x1, y1, x2, y2) => {
+    const cx = 3 * x1,
+      bx = 3 * (x2 - x1) - cx,
+      ax = 1 - cx - bx;
+    const cy = 3 * y1,
+      by = 3 * (y2 - y1) - cy,
+      ay = 1 - cy - by;
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const f = ((ax * u + bx) * u + cx) * u - t;
+      const d = (3 * ax * u + 2 * bx) * u + cx;
+      if (Math.abs(d) < 1e-6) break;
+      u = Math.max(0, Math.min(1, u - f / d));
+    }
+    return ((ay * u + by) * u + cy) * u;
+  };
+
+  const expr = () =>
+    `bezier(${pts.map((v) => Number(v.toFixed(3))).join(",")})`;
+
+  const redraw = () => {
+    const [x1, y1, x2, y2] = pts;
+    const [sx1, sy1] = toSvg(x1, y1);
+    const [sx2, sy2] = toSvg(x2, y2);
+    arm1.setAttribute("x1", X0);
+    arm1.setAttribute("y1", Y0);
+    arm1.setAttribute("x2", sx1);
+    arm1.setAttribute("y2", sy1);
+    arm2.setAttribute("x1", X0 + W);
+    arm2.setAttribute("y1", Y0 - H);
+    arm2.setAttribute("x2", sx2);
+    arm2.setAttribute("y2", sy2);
+    h1.setAttribute("cx", sx1);
+    h1.setAttribute("cy", sy1);
+    h2.setAttribute("cx", sx2);
+    h2.setAttribute("cy", sy2);
+    path.setAttribute(
+      "d",
+      `M ${X0} ${Y0} C ${sx1} ${sy1}, ${sx2} ${sy2}, ${X0 + W} ${Y0 - H}`,
+    );
+    readout.textContent = expr();
+  };
+
+  for (const [name, val] of Object.entries(presets)) {
+    const b = el("button", chips, name);
+    b.onclick = () => {
+      pts = val.slice();
+      redraw();
+    };
+  }
+
+  let dragIdx = -1;
+  const moveHandle = (ev) => {
+    if (dragIdx < 0) return;
+    const r = svg.getBoundingClientRect();
+    const sx = ((ev.clientX - r.left) / r.width) * 260;
+    const sy = ((ev.clientY - r.top) / r.height) * 260;
+    const [nx, ny] = fromSvg(sx, sy);
+    if (dragIdx === 0) {
+      pts[0] = nx;
+      pts[1] = ny;
+    } else {
+      pts[2] = nx;
+      pts[3] = ny;
+    }
+    redraw();
+  };
+  h1.onpointerdown = (ev) => {
+    dragIdx = 0;
+    h1.setPointerCapture(ev.pointerId);
+  };
+  h2.onpointerdown = (ev) => {
+    dragIdx = 1;
+    h2.setPointerCapture(ev.pointerId);
+  };
+  svg.onpointermove = moveHandle;
+  svg.onpointerup = svg.onpointercancel = () => {
+    dragIdx = -1;
+  };
+
+  let animId = 0;
+  const startT = performance.now();
+  const loopDot = () => {
+    if (!sheet.open || !box.isConnected) return;
+    const phase = ((performance.now() - startT) % 1400) / 1400;
+    const t = Math.min(1, phase / 0.78);
+    const y = evalCubic(t, pts[0], pts[1], pts[2], pts[3]);
+    const pct = Math.max(4, Math.min(96, 10 + y * 80));
+    dot.style.left = pct + "%";
+    animId = requestAnimationFrame(loopDot);
+  };
+  sheet.addEventListener("close", () => cancelAnimationFrame(animId), {
+    once: true,
+  });
+
+  redraw();
+  loopDot();
+  action(
+    "Apply Curve",
+    () => {
+      const value = expr();
+      sheet.close();
+      onApply(value);
+    },
+    true,
+  );
+};
+
 

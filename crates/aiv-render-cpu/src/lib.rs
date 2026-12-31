@@ -111,32 +111,89 @@ fn text(font: &[u8], s: &str, size: f32) -> Result<Option<Path>> {
 fn rgb(c: u32) -> [u8; 3] {
     [(c >> 16) as u8, (c >> 8) as u8, c as u8]
 }
-fn linear(x: f32) -> f32 {
+use std::sync::{Arc, OnceLock};
+
+fn srgb_to_lin_exact(x: f32) -> f32 {
     if x <= 0.04045 {
         x / 12.92
     } else {
         ((x + 0.055) / 1.055).powf(2.4)
     }
 }
-fn srgb(x: f32) -> u8 {
-    let v = if x <= 0.0031308 {
-        x * 12.92
-    } else {
-        1.055 * x.powf(1. / 2.4) - 0.055
-    };
-    (v * 255.).round() as u8
+
+fn srgb_u8_lut() -> &'static [f32; 256] {
+    static LUT: OnceLock<[f32; 256]> = OnceLock::new();
+    LUT.get_or_init(|| std::array::from_fn(|i| srgb_to_lin_exact(i as f32 / 255.0)))
 }
+
+fn srgb_f32_lut() -> &'static [f32; 1025] {
+    static LUT: OnceLock<[f32; 1025]> = OnceLock::new();
+    LUT.get_or_init(|| std::array::from_fn(|i| srgb_to_lin_exact(i as f32 / 1024.0)))
+}
+
+fn lin_to_srgb_lut() -> &'static [u8; 16385] {
+    static LUT: OnceLock<[u8; 16385]> = OnceLock::new();
+    LUT.get_or_init(|| {
+        std::array::from_fn(|i| {
+            let x = i as f32 / 16384.0;
+            let v = if x <= 0.0031308 {
+                x * 12.92
+            } else {
+                1.055 * x.powf(1.0 / 2.4) - 0.055
+            };
+            (v * 255.0).round().clamp(0.0, 255.0) as u8
+        })
+    })
+}
+
+#[inline]
+pub(crate) fn linear_u8(v: u8) -> f32 {
+    srgb_u8_lut()[v as usize]
+}
+
+#[inline]
+pub(crate) fn linear(x: f32) -> f32 {
+    if x <= 0.0 {
+        return 0.0;
+    }
+    if x >= 1.0 {
+        return 1.0;
+    }
+    if x <= 0.04045 {
+        return x * (1.0 / 12.92);
+    }
+    let lut = srgb_f32_lut();
+    let pos = x * 1024.0;
+    let idx = pos as usize;
+    let frac = pos - idx as f32;
+    let a = lut[idx];
+    a + (lut[idx + 1] - a) * frac
+}
+
+#[inline]
+pub(crate) fn srgb(x: f32) -> u8 {
+    if x <= 0.0 {
+        return 0;
+    }
+    if x >= 1.0 {
+        return 255;
+    }
+    if x <= 0.0031308 {
+        return (x * (12.92 * 255.0)).round() as u8;
+    }
+    lin_to_srgb_lut()[(x * 16384.0 + 0.5) as usize]
+}
+
 fn over(dst: &mut [u8], src: &[u8], opacity: f32) {
     match src[3] {
         0 => (),
         255 if opacity == 1. => dst[..3].copy_from_slice(&src[..3]),
         alpha => {
             let a = opacity * alpha as f32 / 255.;
+            let inv_a = 1.0 - a;
+            let inv_alpha = 1.0 / alpha as f32;
             for i in 0..3 {
-                dst[i] = srgb(
-                    a * linear(src[i] as f32 / alpha as f32)
-                        + (1. - a) * linear(dst[i] as f32 / 255.),
-                )
+                dst[i] = srgb(a * linear(src[i] as f32 * inv_alpha) + inv_a * linear_u8(dst[i]))
             }
         }
     }
@@ -153,36 +210,64 @@ type AssetKey = (String, usize, u64, u64);
 type StyleKey = (u64, u64, Option<String>, bool);
 type TextKey = (AssetKey, String, u32, Option<StyleKey>);
 
-fn asset_key(alias: &str, bytes: &[u8]) -> AssetKey {
-    let mut h1 = 0xcbf2_9ce4_8422_2325u64;
-    let mut h2 = 0x8422_2325_cbf2_9ce4u64;
+fn hash_slice(bytes: &[u8], h1: &mut u64, h2: &mut u64) {
     let mut chunks = bytes.chunks_exact(8);
     for chunk in &mut chunks {
         let word = u64::from_le_bytes(chunk.try_into().unwrap());
-        h1 ^= word;
-        h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
-        h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ word;
-        h2 = h2.rotate_left(13);
+        *h1 ^= word;
+        *h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
+        *h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ word;
+        *h2 = h2.rotate_left(13);
     }
     for &b in chunks.remainder() {
-        h1 ^= u64::from(b);
-        h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
-        h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
-        h2 = h2.rotate_left(13);
+        *h1 ^= u64::from(b);
+        *h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
+        *h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
+        *h2 = h2.rotate_left(13);
+    }
+}
+
+fn asset_key(alias: &str, bytes: &[u8]) -> AssetKey {
+    let mut h1 = 0xcbf2_9ce4_8422_2325u64 ^ (bytes.len() as u64);
+    let mut h2 = 0x8422_2325_cbf2_9ce4u64.wrapping_add(bytes.len() as u64);
+    if bytes.len() <= 4096 {
+        hash_slice(bytes, &mut h1, &mut h2);
+    } else {
+        // O(1) deterministic 4 KiB content fingerprint (32 evenly-spaced 128-byte windows)
+        // avoids re-hashing multi-megabyte .aivcel/.aivmj payloads on every frame.
+        const WINDOWS: usize = 32;
+        const WIN_LEN: usize = 128;
+        let span = bytes.len() - WIN_LEN;
+        for w in 0..WINDOWS {
+            let off = (span * w) / (WINDOWS - 1);
+            hash_slice(&bytes[off..off + WIN_LEN], &mut h1, &mut h2);
+        }
     }
     (alias.to_owned(), bytes.len(), h1, h2)
 }
 
+fn movie_fingerprint(m: &Movie) -> u64 {
+    let mut h1 = 0xcbf2_9ce4_8422_2325u64 ^ m.duration;
+    let mut h2 = 0x8422_2325_cbf2_9ce4u64 ^ (m.scenes.len() as u64);
+    hash_slice(m.title.as_bytes(), &mut h1, &mut h2);
+    for s in &m.scenes {
+        hash_slice(s.id.as_bytes(), &mut h1, &mut h2);
+        h1 ^= s.start ^ s.end ^ (s.nodes.len() as u64);
+    }
+    h1 ^ h2.rotate_left(17)
+}
+
 /// Bounded cross-frame cache for decoded raster images, parsed SVG trees,
-/// decoded video and cel frames, and statically shaped text paths.
+/// decoded video and cel frames, 3D meshes, frozen transition frames, and statically shaped text paths.
 #[derive(Default)]
 pub struct Cache {
     pngs: std::collections::HashMap<AssetKey, Pixmap>,
     svgs: std::collections::HashMap<AssetKey, aiv_assets::SvgTree>,
     videos: std::collections::HashMap<(AssetKey, u64), Pixmap>,
     cels: std::collections::HashMap<(AssetKey, usize), Pixmap>,
-    meshes: std::collections::HashMap<AssetKey, aiv_assets::mesh::MeshData>,
+    meshes: std::collections::HashMap<AssetKey, Arc<aiv_assets::mesh::MeshData>>,
     texts: std::collections::HashMap<TextKey, Option<Path>>,
+    transition_prev: Option<(u64, u64, [u32; 2], Pixmap)>,
     png_bytes: usize,
     video_bytes: usize,
     cel_bytes: usize,
@@ -196,6 +281,7 @@ impl Cache {
         self.cels.clear();
         self.meshes.clear();
         self.texts.clear();
+        self.transition_prev = None;
         self.png_bytes = 0;
         self.video_bytes = 0;
         self.cel_bytes = 0;
@@ -214,16 +300,16 @@ impl Cache {
         self.len() == 0
     }
 
-    fn mesh(&mut self, alias: &str, bytes: &[u8]) -> Result<aiv_assets::mesh::MeshData> {
+    fn mesh(&mut self, alias: &str, bytes: &[u8]) -> Result<Arc<aiv_assets::mesh::MeshData>> {
         let key = asset_key(alias, bytes);
         if !self.meshes.contains_key(&key) {
-            let decoded = aiv_assets::mesh::decode(bytes)?;
+            let decoded = Arc::new(aiv_assets::mesh::decode(bytes)?);
             if self.meshes.len() >= 64 {
                 self.meshes.clear();
             }
             self.meshes.insert(key.clone(), decoded);
         }
-        Ok(self.meshes[&key].clone())
+        Ok(Arc::clone(&self.meshes[&key]))
     }
 
     fn png(&mut self, alias: &str, bytes: &[u8]) -> Result<&Pixmap> {
@@ -347,7 +433,18 @@ pub fn render_cached(
         && scene.start > 0
         && t < (scene.start + tr.duration) as f64
     {
-        let previous = render_at(m, assets, (scene.start - 1) as f64, size, cache)?;
+        let fp = movie_fingerprint(m);
+        let hit = cache
+            .transition_prev
+            .as_ref()
+            .is_some_and(|(cfp, cstart, csize, _)| {
+                *cfp == fp && *cstart == scene.start && *csize == size
+            });
+        if !hit {
+            let prev = render_at(m, assets, (scene.start - 1) as f64, size, cache)?;
+            cache.transition_prev = Some((fp, scene.start, size, prev));
+        }
+        let previous = &cache.transition_prev.as_ref().unwrap().3;
         let u = ((t - scene.start as f64) / tr.duration as f64).clamp(0., 1.) as f32;
         let width = size[0] as usize;
         if tr.kind == "slide" {
@@ -550,9 +647,43 @@ fn composite_bounds(
             continue;
         }
         let pose = ctx.poses[idx];
-        if pose.local_opacity == 0. || pose.opacity == 0. {
+        if pose.local_opacity == 0. || pose.opacity == 0. || pose.effective_scale() < 1e-6 {
             continue;
         }
+        let project_rect_3d = |cam: &cam3d::Camera3DView, r: Rect, pad: f32| -> Option<[u32; 4]> {
+            let [piv_x, piv_y] = n.pivot.unwrap_or_default();
+            let corners = [
+                [f64::from(r.left()) - piv_x, f64::from(r.top()) - piv_y],
+                [f64::from(r.right()) - piv_x, f64::from(r.top()) - piv_y],
+                [f64::from(r.right()) - piv_x, f64::from(r.bottom()) - piv_y],
+                [f64::from(r.left()) - piv_x, f64::from(r.bottom()) - piv_y],
+            ];
+            let mut l = f64::INFINITY;
+            let mut t = f64::INFINITY;
+            let mut rr = f64::NEG_INFINITY;
+            let mut bb = f64::NEG_INFINITY;
+            let mut ok = false;
+            for c in corners {
+                let wp = cam.node_local_to_world(&pose, c);
+                if let Some((scr, _)) = cam.project_world(wp) {
+                    l = l.min(scr[0]);
+                    t = t.min(scr[1]);
+                    rr = rr.max(scr[0]);
+                    bb = bb.max(scr[1]);
+                    ok = true;
+                }
+            }
+            if !ok {
+                return None;
+            }
+            let p = f64::from(pad);
+            Some([
+                ((l - p).floor().max(0.0) as u32).max(x0),
+                ((t - p).floor().max(0.0) as u32).max(y0),
+                ((rr + p).ceil().max(0.0) as u32).min(w - x0),
+                ((bb + p).ceil().max(0.0) as u32).min(h - y0),
+            ])
+        };
         let child_rect = if matches!(n.shape, Shape::Group {}) {
             if n.composite {
                 composite_bounds(ctx, state, idx)?
@@ -562,18 +693,25 @@ fn composite_bounds(
         } else if n.form.as_deref() == Some("light")
             && let Shape::Rect(size) = n.shape
         {
-            let world = node_world_transform(ctx, n, pose, [0., 0.]);
             let [a, b] = size.map(|v| v as f32 * 0.5);
-            Rect::from_xywh(-a, -b, 2. * a, 2. * b)
-                .and_then(|r| r.transform(world))
-                .map(|bounds| {
-                    [
-                        (bounds.left().floor() as u32).max(x0),
-                        (bounds.top().floor() as u32).max(y0),
-                        (bounds.right().ceil() as u32).min(w - x0),
-                        (bounds.bottom().ceil() as u32).min(h - y0),
-                    ]
-                })
+            if let Some(cam) = ctx
+                .cam3d
+                .filter(|_| ctx.scene.camera3d.is_some() || pose.has_3d())
+            {
+                Rect::from_xywh(-a, -b, 2. * a, 2. * b).and_then(|r| project_rect_3d(&cam, r, 0.0))
+            } else {
+                let world = node_world_transform(ctx, n, pose, [0., 0.]);
+                Rect::from_xywh(-a, -b, 2. * a, 2. * b)
+                    .and_then(|r| r.transform(world))
+                    .map(|bounds| {
+                        [
+                            (bounds.left().floor() as u32).max(x0),
+                            (bounds.top().floor() as u32).max(y0),
+                            (bounds.right().ceil() as u32).min(w - x0),
+                            (bounds.bottom().ceil() as u32).min(h - y0),
+                        ]
+                    })
+            }
         } else if let Some((b, bold)) = leaf_shape_bounds(ctx, state, n)? {
             let blur_val = eval_track_blur(n, pose, ctx.local_tick, ctx.movie.fps);
             let fx_pad = fx::extra_padding(n.fx.as_ref(), blur_val, ctx.scale);
@@ -584,14 +722,22 @@ fn composite_bounds(
             });
             let zoom = ctx.scale * pose.effective_scale() as f32;
             let pad = fx_pad.max(sh_pad) + bold * zoom;
-            let world = node_world_transform(ctx, n, pose, [0., 0.]);
-            let bounds = b.transform(world).context("invalid transform")?;
-            Some([
-                ((bounds.left() - pad).floor() as u32).max(x0),
-                ((bounds.top() - pad).floor() as u32).max(y0),
-                ((bounds.right() + pad).ceil() as u32).min(w - x0),
-                ((bounds.bottom() + pad).ceil() as u32).min(h - y0),
-            ])
+            if let Some(cam) = ctx.cam3d.filter(|_| {
+                ctx.scene.camera3d.is_some()
+                    || pose.has_3d()
+                    || matches!(n.shape, Shape::Mesh { .. })
+            }) {
+                project_rect_3d(&cam, b, pad)
+            } else {
+                let world = node_world_transform(ctx, n, pose, [0., 0.]);
+                let bounds = b.transform(world).context("invalid transform")?;
+                Some([
+                    ((bounds.left() - pad).floor() as u32).max(x0),
+                    ((bounds.top() - pad).floor() as u32).max(y0),
+                    ((bounds.right() + pad).ceil() as u32).min(w - x0),
+                    ((bounds.bottom() + pad).ceil() as u32).min(h - y0),
+                ])
+            }
         } else {
             None
         };
@@ -760,7 +906,7 @@ fn render_level<'a>(
             continue;
         }
         let opacity = pose.local_opacity as f32;
-        if opacity == 0. || pose.opacity == 0. {
+        if opacity == 0. || pose.opacity == 0. || pose.effective_scale() < 1e-6 {
             continue;
         }
 
@@ -784,9 +930,15 @@ fn render_level<'a>(
                 max_y.min(c_rect[3]),
             ];
             let remaining = FRAME_WORK_BUDGET.saturating_sub(state.work);
-            let Some((ml, mt, mut tile)) =
-                mesh3d::render_mesh(&mesh_data, *size, &pose, &cam, bounds_clip, remaining)
-            else {
+            let Some((ml, mt, mut tile)) = mesh3d::render_mesh(
+                &mesh_data,
+                *size,
+                n.pivot.unwrap_or_default(),
+                &pose,
+                &cam,
+                bounds_clip,
+                remaining,
+            ) else {
                 continue;
             };
             let (wi, hi) = (tile.width(), tile.height());
@@ -1001,14 +1153,29 @@ fn render_level<'a>(
                 (ctx.local_tick - s.start as f64).floor().max(0.) as u64 + s.offset
             });
 
-        // Additive elliptical light
+        // Additive elliptical light (supports both 2D and Camera3D + transparent composite groups)
         if n.form.as_deref() == Some("light")
             && let Shape::Rect(size) = n.shape
         {
-            let [px, py] = pose.map(n.pivot.unwrap_or_default().map(|v| -v));
-            let x = ctx.dx + px as f32 * ctx.scale;
-            let y = ctx.dy + py as f32 * ctx.scale;
-            let [a, b] = size.map(|v| v as f32 * ctx.scale * 0.5);
+            let [piv_x, piv_y] = n.pivot.unwrap_or_default();
+            let (x, y, persp_scale) = if let Some(cam) = ctx
+                .cam3d
+                .filter(|_| ctx.scene.camera3d.is_some() || pose.has_3d())
+            {
+                let wp = cam.node_local_to_world(&pose, [-piv_x, -piv_y]);
+                let Some((scr, depth)) = cam.project_world(wp) else {
+                    continue;
+                };
+                (scr[0] as f32, scr[1] as f32, (cam.focal / depth) as f32)
+            } else {
+                let [px, py] = pose.map([-piv_x, -piv_y]);
+                (
+                    ctx.dx + px as f32 * ctx.scale,
+                    ctx.dy + py as f32 * ctx.scale,
+                    1.0f32,
+                )
+            };
+            let [a, b] = size.map(|v| v as f32 * ctx.scale * persp_scale * 0.5);
             let m00 = pose.matrix[0] as f32 * a;
             let m01 = pose.matrix[1] as f32 * b;
             let m10 = pose.matrix[2] as f32 * a;
@@ -1034,7 +1201,8 @@ fn render_level<'a>(
             let inv01 = -m01 / det;
             let inv10 = -m10 / det;
             let inv11 = m00 / det;
-            let color = rgb(n.color).map(|v| linear(v as f32 / 255.) * opacity);
+            let color = rgb(n.color).map(|v| linear_u8(v) * opacity);
+            let tdata = target.data_mut();
             for j in top..bottom {
                 let ty = (j - oy) as usize;
                 for i in left..right {
@@ -1048,21 +1216,42 @@ fn render_level<'a>(
                     let power = (1. - r2).powi(3);
                     let tx = (i - ox) as usize;
                     let start = 4 * (ty * tw as usize + tx);
-                    let d = &mut target.data_mut()[start..start + 4];
+                    let d = &mut tdata[start..start + 4];
                     if d[3] == 255 {
                         for (v, c) in d[..3].iter_mut().zip(color) {
-                            *v = srgb((linear(*v as f32 / 255.) + c * power).min(1.));
+                            *v = srgb((linear_u8(*v) + c * power).min(1.));
                         }
                     } else {
-                        let energy = (color[0].max(color[1]).max(color[2]) * power).min(1.);
-                        if energy > 0. {
-                            let s_px = [
-                                srgb((color[0] * power).min(1.)),
-                                srgb((color[1] * power).min(1.)),
-                                srgb((color[2] * power).min(1.)),
-                                255,
-                            ];
-                            composite::blend(d, &s_px, 1.0, Some("add"));
+                        let lr = (color[0] * power).min(1.);
+                        let lg = (color[1] * power).min(1.);
+                        let lb = (color[2] * power).min(1.);
+                        let energy = lr.max(lg).max(lb);
+                        if energy > 1e-4 {
+                            let da = d[3] as f32 / 255.;
+                            let out_a = (da + energy * (1. - da)).clamp(0., 1.);
+                            let out_a_u8 = (out_a * 255.).round().clamp(0., 255.) as u8;
+                            if out_a_u8 > 0 {
+                                let d_lin = if d[3] > 0 {
+                                    let inv_d = 1.0 / d[3] as f32;
+                                    [
+                                        linear(d[0] as f32 * inv_d) * da,
+                                        linear(d[1] as f32 * inv_d) * da,
+                                        linear(d[2] as f32 * inv_d) * da,
+                                    ]
+                                } else {
+                                    [0.0; 3]
+                                };
+                                let l_lin = [lr, lg, lb];
+                                for c in 0..3 {
+                                    let premul = (d_lin[c] + l_lin[c]).min(out_a);
+                                    let straight = srgb((premul / out_a).clamp(0., 1.)) as f32;
+                                    d[c] = ((straight * out_a_u8 as f32 + 127.) / 255.)
+                                        .round()
+                                        .min(out_a_u8 as f32)
+                                        as u8;
+                                }
+                                d[3] = out_a_u8;
+                            }
                         }
                     }
                 }
@@ -1126,222 +1315,296 @@ fn render_level<'a>(
             }
             _ => 0.,
         };
-        let zoom = ctx.scale * pose.effective_scale() as f32;
-        let blur_val = eval_track_blur(n, pose, ctx.local_tick, ctx.movie.fps);
-        let fx_pad = fx::extra_padding(n.fx.as_ref(), blur_val, ctx.scale);
+        let mut eff_pose = pose;
+        let mut blur_val = eval_track_blur(n, pose, ctx.local_tick, ctx.movie.fps);
         let c_rect = clip_rect(ctx, n.clip);
+        let image_needs_form_mask = image.is_some()
+            && n.form
+                .as_deref()
+                .is_some_and(|f| f != "rect" && f != "light");
 
         // Native 3D Camera / 2.5D perspective warp when Camera3D is active or layer has Z/RotX/RotY.
         if let Some(cam) = ctx.cam3d
             && (ctx.scene.camera3d.is_some() || pose.has_3d())
-            && !is_source
         {
-            let dof = cam.dof_blur(cam.node_depth(&pose));
+            let node_depth = cam.node_depth(&pose);
+            let dof = cam.dof_blur(node_depth);
             let total_blur = (blur_val + dof).min(64.0);
-            let local_fx_pad =
-                fx::extra_padding(n.fx.as_ref(), total_blur, ctx.scale) / ctx.scale.max(0.01);
-            let local_pad = (local_fx_pad + bold + 2.0) as f64;
-            let [piv_x, piv_y] = n.pivot.unwrap_or_default();
-            let lx0 = f64::from(b.left()) - local_pad;
-            let ly0 = f64::from(b.top()) - local_pad;
-            let lx1 = f64::from(b.right()) + local_pad;
-            let ly1 = f64::from(b.bottom()) + local_pad;
-            let corners_local = [[lx0, ly0], [lx1, ly0], [lx1, ly1], [lx0, ly1]];
-            let mut dst_corners = [[0.0; 2]; 4];
-            let mut all_front = true;
-            for (i, [lx, ly]) in corners_local.into_iter().enumerate() {
-                let wp = cam.node_local_to_world(&pose, [lx - piv_x, ly - piv_y]);
-                if let Some((scr, _)) = cam.project_world(wp) {
-                    dst_corners[i] = scr;
-                } else {
-                    all_front = false;
-                    break;
+            let planar_fast_path =
+                cam.is_flat_orientation() && pose.rot_x.abs() <= 1e-6 && pose.rot_y.abs() <= 1e-6;
+            if planar_fast_path {
+                // Fast exact planar projection: flat un-tilted layers under an un-rotated
+                // camera project with exact uniform perspective scale & translation, avoiding
+                // software homography warping (3-5x faster!).
+                if node_depth <= 1.0 {
+                    continue;
                 }
-            }
-            if all_front {
-                let res_scale = (f64::from(ctx.scale) * pose.effective_scale().clamp(0.25, 4.0))
+                let persp = cam.focal / node_depth;
+                let mw = cam.movie_size[0];
+                let mh = cam.movie_size[1];
+                let wx = pose.joint[0] - mw * 0.5 - cam.cam_pos[0];
+                let wy = pose.joint[1] - mh * 0.5 - cam.cam_pos[1];
+                eff_pose.joint = [wx * persp + mw * 0.5, wy * persp + mh * 0.5];
+                eff_pose.matrix = pose.matrix.map(|v| v * persp);
+                eff_pose.scale = pose.scale * persp;
+                blur_val = total_blur;
+            } else {
+                let local_fx_pad =
+                    fx::extra_padding(n.fx.as_ref(), total_blur, ctx.scale) / ctx.scale.max(0.01);
+                let local_pad = (local_fx_pad + bold + 2.0) as f64;
+                let [piv_x, piv_y] = n.pivot.unwrap_or_default();
+                let lx0 = f64::from(b.left()) - local_pad;
+                let ly0 = f64::from(b.top()) - local_pad;
+                let lx1 = f64::from(b.right()) + local_pad;
+                let ly1 = f64::from(b.bottom()) + local_pad;
+                let corners_local = [[lx0, ly0], [lx1, ly0], [lx1, ly1], [lx0, ly1]];
+                let mut cam_corners = [[0.0; 3]; 4];
+                let mut any_front = false;
+                for (i, [lx, ly]) in corners_local.into_iter().enumerate() {
+                    let wp = cam.node_local_to_world(&pose, [lx - piv_x, ly - piv_y]);
+                    let cp = cam.world_to_camera(wp);
+                    if cp[2] > 1.0 {
+                        any_front = true;
+                    }
+                    cam_corners[i] = cp;
+                }
+                if any_front {
+                    let res_scale = (f64::from(ctx.scale)
+                        * pose.effective_scale().clamp(0.25, 4.0))
                     .clamp(0.25, 3.0);
-                let lw = ((lx1 - lx0) * res_scale).ceil().clamp(1.0, 2048.0) as u32;
-                let lh = ((ly1 - ly0) * res_scale).ceil().clamp(1.0, 2048.0) as u32;
-                state.work = state.work.saturating_add(u64::from(lw) * u64::from(lh));
-                ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
-                if let Some(mut local_tile) = Pixmap::new(lw, lh) {
-                    let sx_t = lw as f32 / (lx1 - lx0) as f32;
-                    let sy_t = lh as f32 / (ly1 - ly0) as f32;
-                    let local_xf = Transform::from_scale(sx_t, sy_t)
-                        .pre_translate(-(lx0 as f32), -(ly0 as f32));
-                    if let Some((alias, bytes)) = image {
-                        let transform = local_xf.pre_translate(b.left(), b.top());
-                        if aiv_assets::is_png(bytes) {
-                            let img = state.cache.png(alias, bytes)?;
-                            local_tile.draw_pixmap(
-                                0,
-                                0,
-                                img.as_ref(),
-                                &PixmapPaint::default(),
-                                transform.pre_scale(
-                                    b.width() / img.width() as f32,
-                                    b.height() / img.height() as f32,
-                                ),
-                                None,
-                            );
-                        } else if aiv_assets::footage::is_video(bytes) {
-                            let img = state.cache.video(alias, bytes, video_tick)?;
-                            local_tile.draw_pixmap(
-                                0,
-                                0,
-                                img.as_ref(),
-                                &PixmapPaint::default(),
-                                transform.pre_scale(
-                                    b.width() / img.width() as f32,
-                                    b.height() / img.height() as f32,
-                                ),
-                                None,
-                            );
-                        } else if aiv_assets::cel::is_cel(bytes) {
-                            let img = state.cache.cel(alias, bytes, video_tick)?;
-                            local_tile.draw_pixmap(
-                                0,
-                                0,
-                                img.as_ref(),
-                                &PixmapPaint::default(),
-                                transform.pre_scale(
-                                    b.width() / img.width() as f32,
-                                    b.height() / img.height() as f32,
-                                ),
-                                None,
-                            );
+                    let lw = ((lx1 - lx0) * res_scale).ceil().clamp(1.0, 2048.0) as u32;
+                    let lh = ((ly1 - ly0) * res_scale).ceil().clamp(1.0, 2048.0) as u32;
+                    state.work = state.work.saturating_add(u64::from(lw) * u64::from(lh));
+                    ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
+                    if let Some(mut local_tile) = Pixmap::new(lw, lh) {
+                        let sx_t = lw as f32 / (lx1 - lx0) as f32;
+                        let sy_t = lh as f32 / (ly1 - ly0) as f32;
+                        let local_xf = Transform::from_scale(sx_t, sy_t)
+                            .pre_translate(-(lx0 as f32), -(ly0 as f32));
+                        if let Some((alias, bytes)) = image {
+                            let transform = local_xf.pre_translate(b.left(), b.top());
+                            let form_mask = if image_needs_form_mask {
+                                Mask::new(lw, lh).map(|mut m| {
+                                    m.fill_path(&path, FillRule::Winding, true, local_xf);
+                                    m
+                                })
+                            } else {
+                                None
+                            };
+                            if aiv_assets::is_png(bytes) {
+                                let img = state.cache.png(alias, bytes)?;
+                                local_tile.draw_pixmap(
+                                    0,
+                                    0,
+                                    img.as_ref(),
+                                    &PixmapPaint::default(),
+                                    transform.pre_scale(
+                                        b.width() / img.width() as f32,
+                                        b.height() / img.height() as f32,
+                                    ),
+                                    form_mask.as_ref(),
+                                );
+                            } else if aiv_assets::footage::is_video(bytes) {
+                                let img = state.cache.video(alias, bytes, video_tick)?;
+                                local_tile.draw_pixmap(
+                                    0,
+                                    0,
+                                    img.as_ref(),
+                                    &PixmapPaint::default(),
+                                    transform.pre_scale(
+                                        b.width() / img.width() as f32,
+                                        b.height() / img.height() as f32,
+                                    ),
+                                    form_mask.as_ref(),
+                                );
+                            } else if aiv_assets::cel::is_cel(bytes) {
+                                let img = state.cache.cel(alias, bytes, video_tick)?;
+                                local_tile.draw_pixmap(
+                                    0,
+                                    0,
+                                    img.as_ref(),
+                                    &PixmapPaint::default(),
+                                    transform.pre_scale(
+                                        b.width() / img.width() as f32,
+                                        b.height() / img.height() as f32,
+                                    ),
+                                    form_mask.as_ref(),
+                                );
+                            } else {
+                                let tree = state.cache.svg(alias, bytes)?;
+                                aiv_assets::draw_svg_tree(
+                                    tree,
+                                    [b.width(), b.height()],
+                                    transform,
+                                    &mut local_tile,
+                                );
+                                if let Some(fm) = form_mask.as_ref() {
+                                    for (px, &ma) in
+                                        local_tile.data_mut().chunks_exact_mut(4).zip(fm.data())
+                                    {
+                                        let m = u16::from(ma);
+                                        for c in px {
+                                            *c = ((u16::from(*c) * m + 127) / 255) as u8;
+                                        }
+                                    }
+                                }
+                            }
                         } else {
-                            let tree = state.cache.svg(alias, bytes)?;
-                            aiv_assets::draw_svg_tree(
-                                tree,
-                                [b.width(), b.height()],
-                                transform,
-                                &mut local_tile,
-                            );
+                            let mut paint = Paint::default();
+                            let [r, g, blue] = rgb(n.color);
+                            if let Some(end) = n.gradient
+                                && b.top() != b.bottom()
+                            {
+                                let [r2, g2, b2] = rgb(end);
+                                paint.shader = LinearGradient::new(
+                                    tiny_skia::Point::from_xy(0., b.top()),
+                                    tiny_skia::Point::from_xy(0., b.bottom()),
+                                    vec![
+                                        GradientStop::new(0., Color::from_rgba8(r, g, blue, 255)),
+                                        GradientStop::new(1., Color::from_rgba8(r2, g2, b2, 255)),
+                                    ],
+                                    SpreadMode::Pad,
+                                    Transform::identity(),
+                                )
+                                .context("invalid gradient")?;
+                            } else {
+                                paint.set_color_rgba8(r, g, blue, 255);
+                            }
+                            local_tile.fill_path(&path, &paint, FillRule::Winding, local_xf, None);
+                            if bold > 0. {
+                                local_tile.stroke_path(
+                                    &path,
+                                    &paint,
+                                    &Stroke {
+                                        width: bold,
+                                        line_join: LineJoin::Round,
+                                        ..Default::default()
+                                    },
+                                    local_xf,
+                                    None,
+                                );
+                            }
                         }
-                    } else {
-                        let mut paint = Paint::default();
-                        let [r, g, blue] = rgb(n.color);
-                        if let Some(end) = n.gradient
-                            && b.top() != b.bottom()
-                        {
-                            let [r2, g2, b2] = rgb(end);
-                            paint.shader = LinearGradient::new(
-                                tiny_skia::Point::from_xy(0., b.top()),
-                                tiny_skia::Point::from_xy(0., b.bottom()),
-                                vec![
-                                    GradientStop::new(0., Color::from_rgba8(r, g, blue, 255)),
-                                    GradientStop::new(1., Color::from_rgba8(r2, g2, b2, 255)),
-                                ],
-                                SpreadMode::Pad,
-                                Transform::identity(),
-                            )
-                            .context("invalid gradient")?;
-                        } else {
-                            paint.set_color_rgba8(r, g, blue, 255);
+                        if n.fx.is_some() || total_blur > 0.0 {
+                            fx::apply(&mut local_tile, n.fx.as_ref(), total_blur, sx_t);
                         }
-                        local_tile.fill_path(&path, &paint, FillRule::Winding, local_xf, None);
-                        if bold > 0. {
-                            local_tile.stroke_path(
-                                &path,
-                                &paint,
-                                &Stroke {
-                                    width: bold,
-                                    line_join: LineJoin::Round,
-                                    ..Default::default()
-                                },
-                                local_xf,
-                                None,
-                            );
-                        }
-                    }
-                    if n.fx.is_some() || total_blur > 0.0 {
-                        fx::apply(&mut local_tile, n.fx.as_ref(), total_blur, sx_t);
-                    }
-                    let bounds_clip = [
-                        min_x.max(c_rect[0]),
-                        min_y.max(c_rect[1]),
-                        max_x.min(c_rect[2]),
-                        max_y.min(c_rect[3]),
-                    ];
-                    let remaining = FRAME_WORK_BUDGET.saturating_sub(state.work);
-                    if let Some((wl, wt, warped)) =
-                        cam3d::warp_tile_to_quad(&local_tile, dst_corners, bounds_clip, remaining)
-                    {
-                        let (wi, hi) = (warped.width(), warped.height());
-                        state.work = state.work.saturating_add(u64::from(wi) * u64::from(hi));
-                        ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
-                        if let Some(style) = &n.shadow {
-                            let alpha: Vec<u8> =
-                                warped.data().chunks_exact(4).map(|v| v[3]).collect();
-                            let mask_opt = n
-                                .mask
-                                .as_deref()
-                                .and_then(|name| state.masks.get(name))
-                                .map(|m| composite::Matte {
-                                    x: m.x,
-                                    y: m.y,
-                                    w: m.w,
-                                    h: m.h,
-                                    alpha: m.alpha.clone(),
-                                });
-                            composite_shadow_from_alpha(
-                                &CompositeShadow {
-                                    alpha: &alpha,
-                                    rect: [wl, wt, wi, hi],
-                                    style,
-                                    opacity,
-                                    clip: bounds_clip,
-                                    mask: mask_opt.as_ref(),
-                                },
-                                ctx,
-                                state,
-                                target,
-                                origin,
-                            )?;
-                        }
-                        let mask_ref = n.mask.as_deref().and_then(|name| state.masks.get(name));
-                        for (i, row) in warped.data().chunks_exact(wi as usize * 4).enumerate() {
-                            let cy = wt + i as u32;
-                            if cy < min_y || cy >= max_y {
+                        let bounds_clip = [
+                            min_x.max(c_rect[0]),
+                            min_y.max(c_rect[1]),
+                            max_x.min(c_rect[2]),
+                            max_y.min(c_rect[3]),
+                        ];
+                        let remaining = FRAME_WORK_BUDGET.saturating_sub(state.work);
+                        if let Some((wl, wt, warped)) = cam3d::warp_tile_camera_quad(
+                            &local_tile,
+                            &cam,
+                            cam_corners,
+                            bounds_clip,
+                            remaining,
+                        ) {
+                            let (wi, hi) = (warped.width(), warped.height());
+                            state.work = state.work.saturating_add(u64::from(wi) * u64::from(hi));
+                            ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
+                            if is_source {
+                                state.mask_bytes = state
+                                    .mask_bytes
+                                    .saturating_add(u64::from(wi) * u64::from(hi));
+                                ensure!(
+                                    state.mask_bytes <= 32 * 1024 * 1024,
+                                    "mask budget exceeded"
+                                );
+                                let alpha = warped
+                                    .data()
+                                    .chunks_exact(4)
+                                    .map(|v| (v[3] as f32 * opacity).round() as u8)
+                                    .collect();
+                                state.masks.insert(
+                                    &n.id,
+                                    composite::Matte {
+                                        x: wl,
+                                        y: wt,
+                                        w: wi,
+                                        h: hi,
+                                        alpha,
+                                    },
+                                );
                                 continue;
                             }
-                            let offset =
-                                4 * (((cy - oy) as usize) * tw as usize + (wl - ox) as usize);
-                            for (px_i, (d, s)) in target.data_mut()[offset..]
-                                .chunks_exact_mut(4)
-                                .zip(row.chunks_exact(4))
-                                .enumerate()
+                            if let Some(style) = &n.shadow {
+                                let alpha: Vec<u8> =
+                                    warped.data().chunks_exact(4).map(|v| v[3]).collect();
+                                let mask_opt = n
+                                    .mask
+                                    .as_deref()
+                                    .and_then(|name| state.masks.get(name))
+                                    .map(|m| composite::Matte {
+                                        x: m.x,
+                                        y: m.y,
+                                        w: m.w,
+                                        h: m.h,
+                                        alpha: m.alpha.clone(),
+                                    });
+                                composite_shadow_from_alpha(
+                                    &CompositeShadow {
+                                        alpha: &alpha,
+                                        rect: [wl, wt, wi, hi],
+                                        style,
+                                        opacity,
+                                        clip: bounds_clip,
+                                        mask: mask_opt.as_ref(),
+                                    },
+                                    ctx,
+                                    state,
+                                    target,
+                                    origin,
+                                )?;
+                            }
+                            let mask_ref = n.mask.as_deref().and_then(|name| state.masks.get(name));
+                            for (i, row) in warped.data().chunks_exact(wi as usize * 4).enumerate()
                             {
-                                if s[3] == 0 {
+                                let cy = wt + i as u32;
+                                if cy < min_y || cy >= max_y {
                                     continue;
                                 }
-                                let mut spx = [s[0], s[1], s[2], s[3]];
-                                if let Some(m) = mask_ref {
-                                    let ma = u16::from(m.at(wl + px_i as u32, cy));
-                                    if ma == 0 {
+                                let offset =
+                                    4 * (((cy - oy) as usize) * tw as usize + (wl - ox) as usize);
+                                for (px_i, (d, s)) in target.data_mut()[offset..]
+                                    .chunks_exact_mut(4)
+                                    .zip(row.chunks_exact(4))
+                                    .enumerate()
+                                {
+                                    if s[3] == 0 {
                                         continue;
                                     }
-                                    for c in &mut spx {
-                                        *c = ((u16::from(*c) * ma + 127) / 255) as u8;
+                                    let mut spx = [s[0], s[1], s[2], s[3]];
+                                    if let Some(m) = mask_ref {
+                                        let ma = u16::from(m.at(wl + px_i as u32, cy));
+                                        if ma == 0 {
+                                            continue;
+                                        }
+                                        for c in &mut spx {
+                                            *c = ((u16::from(*c) * ma + 127) / 255) as u8;
+                                        }
                                     }
+                                    composite::blend(d, &spx, opacity, n.blend.as_deref());
                                 }
-                                composite::blend(d, &spx, opacity, n.blend.as_deref());
                             }
                         }
                     }
                 }
+                continue;
             }
-            continue;
         }
+
+        let zoom = ctx.scale * eff_pose.effective_scale() as f32;
+        let fx_pad = fx::extra_padding(n.fx.as_ref(), blur_val, ctx.scale);
 
         // Offset the silhouette before clipping so a caster outside the canvas
         // can still cast a visible shadow. Only allocate a tile for its bounds.
         for shadow in n.shadow.iter().map(Some).chain(std::iter::once(None)) {
             let [sx, sy] = shadow.map_or([0., 0.], |s| s.offset.map(|v| v as f32 * ctx.scale));
             let blur = shadow.map_or(0, |s| (s.blur as f32 * ctx.scale).round().min(256.) as u32);
-            let world = node_world_transform(ctx, n, pose, [sx, sy]);
+            let world = node_world_transform(ctx, n, eff_pose, [sx, sy]);
             let bounds = b.transform(world).context("invalid transform")?;
             let pad = if shadow.is_some() {
                 blur as f32 + bold * zoom
@@ -1370,6 +1633,14 @@ fn render_level<'a>(
             let local = world.post_translate(-(l as f32), -(top as f32));
             if let Some((alias, bytes)) = image {
                 let transform = local.pre_translate(b.left(), b.top());
+                let form_mask = if image_needs_form_mask {
+                    Mask::new(wi, hi).map(|mut m| {
+                        m.fill_path(&path, FillRule::Winding, true, local);
+                        m
+                    })
+                } else {
+                    None
+                };
                 if aiv_assets::is_png(bytes) {
                     let img = state.cache.png(alias, bytes)?;
                     tile.draw_pixmap(
@@ -1381,7 +1652,7 @@ fn render_level<'a>(
                             b.width() / img.width() as f32,
                             b.height() / img.height() as f32,
                         ),
-                        None,
+                        form_mask.as_ref(),
                     );
                 } else if aiv_assets::footage::is_video(bytes) {
                     let img = state.cache.video(alias, bytes, video_tick)?;
@@ -1394,7 +1665,7 @@ fn render_level<'a>(
                             b.width() / img.width() as f32,
                             b.height() / img.height() as f32,
                         ),
-                        None,
+                        form_mask.as_ref(),
                     );
                 } else if aiv_assets::cel::is_cel(bytes) {
                     let img = state.cache.cel(alias, bytes, video_tick)?;
@@ -1407,11 +1678,19 @@ fn render_level<'a>(
                             b.width() / img.width() as f32,
                             b.height() / img.height() as f32,
                         ),
-                        None,
+                        form_mask.as_ref(),
                     );
                 } else {
                     let tree = state.cache.svg(alias, bytes)?;
                     aiv_assets::draw_svg_tree(tree, [b.width(), b.height()], transform, &mut tile);
+                    if let Some(fm) = form_mask.as_ref() {
+                        for (px, &ma) in tile.data_mut().chunks_exact_mut(4).zip(fm.data()) {
+                            let m = u16::from(ma);
+                            for c in px {
+                                *c = ((u16::from(*c) * m + 127) / 255) as u8;
+                            }
+                        }
+                    }
                 }
             } else {
                 let mut paint = Paint::default();

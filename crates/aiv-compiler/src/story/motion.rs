@@ -102,6 +102,49 @@ fn path(l: &mut Layer, duration: u64, human: bool) -> Result<()> {
     Ok(())
 }
 
+fn parse_story_ease(ease: Option<&str>, path_linear: bool) -> (bool, Option<aiv_ir::Ease>) {
+    if path_linear {
+        return (false, None);
+    }
+    let Some(raw) = ease else {
+        return (true, None);
+    };
+    let low = raw.trim().to_ascii_lowercase();
+    match low.as_str() {
+        "linear" => (false, None),
+        "smooth" => (true, None),
+        "hold" | "step" => (false, Some(aiv_ir::Ease::Hold)),
+        "ease-in" => (true, Some(aiv_ir::Ease::EaseIn)),
+        "ease-out" => (true, Some(aiv_ir::Ease::EaseOut)),
+        "ease-in-out" => (true, Some(aiv_ir::Ease::EaseInOut)),
+        "overshoot" => (true, Some(aiv_ir::Ease::Overshoot)),
+        "bounce" => (true, Some(aiv_ir::Ease::Bounce)),
+        _ => {
+            if let Some(inner) = low
+                .strip_prefix("bezier(")
+                .and_then(|s| s.strip_suffix(')'))
+            {
+                let nums: Vec<f64> = inner
+                    .split(',')
+                    .filter_map(|p| p.trim().parse::<f64>().ok())
+                    .collect();
+                if nums.len() == 4 {
+                    return (
+                        true,
+                        Some(aiv_ir::Ease::Bezier {
+                            x1: nums[0],
+                            y1: nums[1],
+                            x2: nums[2],
+                            y2: nums[3],
+                        }),
+                    );
+                }
+            }
+            (true, None)
+        }
+    }
+}
+
 pub(super) fn sample(l: &Layer, t: f64, default: Point) -> Point {
     let mut a = l.center.unwrap_or(default);
     let mut previous = 0.;
@@ -109,10 +152,9 @@ pub(super) fn sample(l: &Layer, t: f64, default: Point) -> Point {
         let Some(b) = k.center else { continue };
         let at = (k.at * 1000.).round();
         if t < at {
-            let mut u = ((t - previous) / (at - previous)).clamp(0., 1.);
-            if !k.path_linear && k.ease.as_deref() != Some("linear") {
-                u = u * u * (3. - 2. * u);
-            }
+            let raw_u = ((t - previous) / (at - previous)).clamp(0., 1.);
+            let (smooth, ease) = parse_story_ease(k.ease.as_deref(), k.path_linear);
+            let u = aiv_ir::eval_ease(raw_u, smooth, ease.as_ref());
             return [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])];
         }
         a = b;

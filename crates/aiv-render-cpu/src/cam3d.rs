@@ -86,6 +86,13 @@ impl Camera3DView {
         }
     }
 
+    /// True when the camera has no pitch, yaw, or roll rotation.
+    pub fn is_flat_orientation(&self) -> bool {
+        (self.rot[0][0] - 1.0).abs() < 1e-6
+            && (self.rot[1][1] - 1.0).abs() < 1e-6
+            && (self.rot[2][2] - 1.0).abs() < 1e-6
+    }
+
     /// Transform a world point `(wx, wy, wz)` (origin at movie center) into camera space.
     /// Returns `[cx, cy, depth]` where `depth > 0` is in front of the camera.
     pub fn world_to_camera(&self, world: [f64; 3]) -> [f64; 3] {
@@ -99,9 +106,10 @@ impl Camera3DView {
         [c[0], c[1], -c[2]]
     }
 
-    /// Project a world point to output canvas pixels `(sx, sy)` and positive camera depth.
-    pub fn project_world(&self, world: [f64; 3]) -> Option<([f64; 2], f64)> {
-        let [cx, cy, depth] = self.world_to_camera(world);
+    /// Project a camera-space point `[cx, cy, depth]` (with `depth > 0`) to output canvas pixels.
+    #[inline]
+    pub fn project_camera(&self, cam_pt: [f64; 3]) -> Option<([f64; 2], f64)> {
+        let [cx, cy, depth] = cam_pt;
         if depth <= 1.0 {
             return None;
         }
@@ -115,6 +123,11 @@ impl Camera3DView {
             ],
             depth,
         ))
+    }
+
+    /// Project a world point to output canvas pixels `(sx, sy)` and positive camera depth.
+    pub fn project_world(&self, world: [f64; 3]) -> Option<([f64; 2], f64)> {
+        self.project_camera(self.world_to_camera(world))
     }
 
     /// Compute depth-of-field blur radius (in movie pixels) for a given camera depth.
@@ -206,6 +219,48 @@ fn quad_to_rect_homography(dst: [[f64; 2]; 4], sw: f64, sh: f64) -> Option<[f64;
     Some([h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1.0])
 }
 
+#[inline]
+fn sample_tile_bilinear(sdata: &[u8], sw_i: i32, sh_i: i32, u: f64, v: f64) -> [u8; 4] {
+    let x0 = u.floor() as i32;
+    let y0 = v.floor() as i32;
+    let fx = (u - f64::from(x0)) as f32;
+    let fy = (v - f64::from(y0)) as f32;
+    let sample = |ix: i32, iy: i32| -> [f32; 4] {
+        if ix < 0 || iy < 0 || ix >= sw_i || iy >= sh_i {
+            return [0.0; 4];
+        }
+        let off = ((iy as usize) * (sw_i as usize) + (ix as usize)) * 4;
+        [
+            f32::from(sdata[off]),
+            f32::from(sdata[off + 1]),
+            f32::from(sdata[off + 2]),
+            f32::from(sdata[off + 3]),
+        ]
+    };
+    let p00 = sample(x0, y0);
+    let p10 = sample(x0 + 1, y0);
+    let p01 = sample(x0, y0 + 1);
+    let p11 = sample(x0 + 1, y0 + 1);
+    let w00 = (1.0 - fx) * (1.0 - fy);
+    let w10 = fx * (1.0 - fy);
+    let w01 = (1.0 - fx) * fy;
+    let w11 = fx * fy;
+    [
+        (p00[0] * w00 + p10[0] * w10 + p01[0] * w01 + p11[0] * w11)
+            .round()
+            .clamp(0.0, 255.0) as u8,
+        (p00[1] * w00 + p10[1] * w10 + p01[1] * w01 + p11[1] * w11)
+            .round()
+            .clamp(0.0, 255.0) as u8,
+        (p00[2] * w00 + p10[2] * w10 + p01[2] * w01 + p11[2] * w11)
+            .round()
+            .clamp(0.0, 255.0) as u8,
+        (p00[3] * w00 + p10[3] * w10 + p01[3] * w01 + p11[3] * w11)
+            .round()
+            .clamp(0.0, 255.0) as u8,
+    ]
+}
+
 /// Warp a premultiplied RGBA source tile onto a screen quad `(dst_corners)` using
 /// exact projective inverse homography and bilinear interpolation.
 /// Returns `(origin_x, origin_y, warped_pixmap)` clipped to `[min_x, min_y, max_x, max_y]`.
@@ -263,35 +318,157 @@ pub fn warp_tile_to_quad(
             if u < -0.5 || v < -0.5 || u > sw - 0.5 || v > sh - 0.5 {
                 continue;
             }
-            let x0 = u.floor() as i32;
-            let y0 = v.floor() as i32;
-            let fx = (u - f64::from(x0)) as f32;
-            let fy = (v - f64::from(y0)) as f32;
-
-            let sample = |ix: i32, iy: i32| -> [f32; 4] {
-                if ix < 0 || iy < 0 || ix >= sw_i || iy >= sh_i {
-                    return [0.0; 4];
-                }
-                let off = ((iy as usize) * (sw_i as usize) + (ix as usize)) * 4;
-                [
-                    f32::from(sdata[off]),
-                    f32::from(sdata[off + 1]),
-                    f32::from(sdata[off + 2]),
-                    f32::from(sdata[off + 3]),
-                ]
-            };
-            let p00 = sample(x0, y0);
-            let p10 = sample(x0 + 1, y0);
-            let p01 = sample(x0, y0 + 1);
-            let p11 = sample(x0 + 1, y0 + 1);
-            let w00 = (1.0 - fx) * (1.0 - fy);
-            let w10 = fx * (1.0 - fy);
-            let w01 = (1.0 - fx) * fy;
-            let w11 = fx * fy;
+            let rgba = sample_tile_bilinear(sdata, sw_i, sh_i, u, v);
             let off = row_off + (px as usize) * 4;
-            for c in 0..4 {
-                let val = p00[c] * w00 + p10[c] * w10 + p01[c] * w01 + p11[c] * w11;
-                odata[off + c] = val.round().clamp(0.0, 255.0) as u8;
+            odata[off..off + 4].copy_from_slice(&rgba);
+        }
+    }
+    Some((l, t, out))
+}
+
+/// Warp a tile whose 4 corners are given in camera space `[cx, cy, depth]`, cleanly clipping
+/// against the near plane `depth >= 1.0` so layers straddling the camera never pop out.
+pub fn warp_tile_camera_quad(
+    src: &Pixmap,
+    cam: &Camera3DView,
+    cam_corners: [[f64; 3]; 4],
+    clip: [u32; 4],
+    max_work: u64,
+) -> Option<(u32, u32, Pixmap)> {
+    const NEAR: f64 = 1.0;
+    let in_front: [bool; 4] = cam_corners.map(|c| c[2] > NEAR);
+    if in_front.iter().all(|&f| f) {
+        let mut dst = [[0.0; 2]; 4];
+        for i in 0..4 {
+            dst[i] = cam.project_camera(cam_corners[i])?.0;
+        }
+        return warp_tile_to_quad(src, dst, clip, max_work);
+    }
+    if in_front.iter().all(|&f| !f) {
+        return None;
+    }
+
+    // Sutherland-Hodgman clip quad against `depth >= NEAR`, carrying source UV coordinates.
+    let sw = src.width() as f64;
+    let sh = src.height() as f64;
+    let uvs = [[0.0, 0.0], [sw, 0.0], [sw, sh], [0.0, sh]];
+    let mut poly: Vec<([f64; 3], [f64; 2])> = Vec::with_capacity(6);
+    for i in 0..4 {
+        let j = (i + 1) % 4;
+        let a = cam_corners[i];
+        let b = cam_corners[j];
+        let ua = uvs[i];
+        let ub = uvs[j];
+        let a_in = a[2] >= NEAR;
+        let b_in = b[2] >= NEAR;
+        if a_in {
+            poly.push((a, ua));
+        }
+        if a_in != b_in {
+            let t = ((NEAR - a[2]) / (b[2] - a[2])).clamp(0.0, 1.0);
+            let pt = [
+                a[0] + (b[0] - a[0]) * t,
+                a[1] + (b[1] - a[1]) * t,
+                NEAR + 1e-4,
+            ];
+            let uv = [ua[0] + (ub[0] - ua[0]) * t, ua[1] + (ub[1] - ua[1]) * t];
+            poly.push((pt, uv));
+        }
+    }
+    if poly.len() < 3 {
+        return None;
+    }
+
+    struct PVert {
+        scr: [f64; 2],
+        inv_z: f64,
+        u_over_z: f64,
+        v_over_z: f64,
+    }
+    let mut pverts = Vec::with_capacity(poly.len());
+    let mut min_fx = f64::INFINITY;
+    let mut min_fy = f64::INFINITY;
+    let mut max_fx = f64::NEG_INFINITY;
+    let mut max_fy = f64::NEG_INFINITY;
+    for (pt, uv) in poly {
+        let (scr, depth) = cam.project_camera(pt)?;
+        min_fx = min_fx.min(scr[0]);
+        min_fy = min_fy.min(scr[1]);
+        max_fx = max_fx.max(scr[0]);
+        max_fy = max_fy.max(scr[1]);
+        let inv_z = 1.0 / depth;
+        pverts.push(PVert {
+            scr,
+            inv_z,
+            u_over_z: uv[0] * inv_z,
+            v_over_z: uv[1] * inv_z,
+        });
+    }
+
+    let l = (min_fx.floor().max(0.0) as u32).max(clip[0]);
+    let t = (min_fy.floor().max(0.0) as u32).max(clip[1]);
+    let r = (max_fx.ceil().max(0.0) as u32).min(clip[2]);
+    let b = (max_fy.ceil().max(0.0) as u32).min(clip[3]);
+    if r <= l || b <= t {
+        return None;
+    }
+    let wi = r - l;
+    let hi = b - t;
+    if u64::from(wi) * u64::from(hi) > max_work {
+        return None;
+    }
+
+    let mut out = Pixmap::new(wi, hi)?;
+    let sdata = src.data();
+    let sw_i = src.width() as i32;
+    let sh_i = src.height() as i32;
+    let odata = out.data_mut();
+    let edge = |ax: f64, ay: f64, bx: f64, by: f64, px: f64, py: f64| -> f64 {
+        (px - ax) * (by - ay) - (py - ay) * (bx - ax)
+    };
+
+    for k in 1..(pverts.len() - 1) {
+        let v0 = &pverts[0];
+        let v1 = &pverts[k];
+        let v2 = &pverts[k + 1];
+        let area = edge(
+            v0.scr[0], v0.scr[1], v1.scr[0], v1.scr[1], v2.scr[0], v2.scr[1],
+        );
+        if area.abs() < 1e-4 {
+            continue;
+        }
+        let inv_area = 1.0 / area;
+        let x0 = ((v0.scr[0].min(v1.scr[0]).min(v2.scr[0]).floor() as i64) - i64::from(l))
+            .clamp(0, wi as i64 - 1) as u32;
+        let x1 = ((v0.scr[0].max(v1.scr[0]).max(v2.scr[0]).ceil() as i64) - i64::from(l))
+            .clamp(0, wi as i64 - 1) as u32;
+        let y0 = ((v0.scr[1].min(v1.scr[1]).min(v2.scr[1]).floor() as i64) - i64::from(t))
+            .clamp(0, hi as i64 - 1) as u32;
+        let y1 = ((v0.scr[1].max(v1.scr[1]).max(v2.scr[1]).ceil() as i64) - i64::from(t))
+            .clamp(0, hi as i64 - 1) as u32;
+        for py in y0..=y1 {
+            let sy = f64::from(t + py) + 0.5;
+            let row_off = (py as usize) * (wi as usize) * 4;
+            for px in x0..=x1 {
+                let sx = f64::from(l + px) + 0.5;
+                let w0 = edge(v1.scr[0], v1.scr[1], v2.scr[0], v2.scr[1], sx, sy) * inv_area;
+                let w1 = edge(v2.scr[0], v2.scr[1], v0.scr[0], v0.scr[1], sx, sy) * inv_area;
+                let w2 = 1.0 - w0 - w1;
+                if w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4 {
+                    continue;
+                }
+                let inv_z = w0 * v0.inv_z + w1 * v1.inv_z + w2 * v2.inv_z;
+                if inv_z <= 1e-9 {
+                    continue;
+                }
+                let u = (w0 * v0.u_over_z + w1 * v1.u_over_z + w2 * v2.u_over_z) / inv_z - 0.5;
+                let v = (w0 * v0.v_over_z + w1 * v1.v_over_z + w2 * v2.v_over_z) / inv_z - 0.5;
+                if u < -0.5 || v < -0.5 || u > sw - 0.5 || v > sh - 0.5 {
+                    continue;
+                }
+                let rgba = sample_tile_bilinear(sdata, sw_i, sh_i, u, v);
+                let off = row_off + (px as usize) * 4;
+                odata[off..off + 4].copy_from_slice(&rgba);
             }
         }
     }

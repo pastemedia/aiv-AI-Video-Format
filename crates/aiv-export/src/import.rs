@@ -9,13 +9,25 @@ use std::{
 fn run(mut cmd: Command, name: &str) -> Result<()> {
     let mut child = cmd
         .stdin(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .with_context(|| format!("Install FFmpeg and ffprobe for video import ({name})"))?;
     let start = Instant::now();
     loop {
         if let Some(status) = child.try_wait()? {
-            ensure!(status.success(), "Cannot convert this clip with {name}");
+            if !status.success() {
+                use std::io::Read;
+                let mut err = String::new();
+                if let Some(stderr) = child.stderr.take() {
+                    let _ = stderr.take(4096).read_to_string(&mut err);
+                }
+                let detail = err.trim();
+                if detail.is_empty() {
+                    bail!("Cannot convert this clip with {name}");
+                } else {
+                    bail!("Cannot convert this clip with {name}: {detail}");
+                }
+            }
             return Ok(());
         }
         if start.elapsed() > Duration::from_secs(90) {
@@ -28,7 +40,11 @@ fn run(mut cmd: Command, name: &str) -> Result<()> {
 }
 /// Storyboard video is visual only. Avoid decoding an unused audio track.
 pub fn story_asset(bytes: Vec<u8>) -> Result<Vec<u8>> {
-    if bytes.get(4..8) == Some(b"ftyp") || bytes.starts_with(&[26, 69, 223, 163]) {
+    let is_video = matches!(
+        bytes.get(4..8),
+        Some(b"ftyp" | b"moov" | b"mdat" | b"wide" | b"free")
+    ) || bytes.starts_with(&[26, 69, 223, 163]);
+    if is_video {
         return Ok(transcode(&bytes, false)?.0);
     }
     Ok(bytes)
@@ -105,7 +121,7 @@ fn transcode(bytes: &[u8], with_audio: bool) -> Result<(Vec<u8>, Option<Vec<u8>>
     let sound = with_audio && streams.iter().any(|s| s["codec_type"] == "audio");
     let mut cmd = Command::new("ffmpeg");
     cmd.args(&opts).arg("-i").arg(&input)
-       .args(["-map", "0:v:0", "-frames:v", "901"])
+       .args(["-map", "0:v:0", "-frames:v", "900"])
        .arg("-vf").arg("fps=30,scale=w=min(1280\\,iw):h=min(720\\,ih):force_original_aspect_ratio=decrease:force_divisible_by=2")
        .args(["-c:v","mjpeg","-threads","2","-q:v","4","-pix_fmt","yuvj420p"]).arg(path.join("%05d.jpg"));
     if sound {
@@ -128,7 +144,7 @@ fn transcode(bytes: &[u8], with_audio: bool) -> Result<(Vec<u8>, Option<Vec<u8>>
     run(cmd, "ffmpeg")?;
     let mut frames = vec![];
     let mut total = 0;
-    for n in 1..=901 {
+    for n in 1..=900 {
         let f = path.join(format!("{n:05}.jpg"));
         if !f.exists() {
             break;

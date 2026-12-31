@@ -338,9 +338,39 @@ pub(super) fn resolve_and_merge(
             .filter_map(|v| v.as_object()?.get("id")?.as_str().map(str::to_owned))
             .collect();
 
+        // Skip baking heavy procedural/audio library entries (cloth, fluidFx, meshes, sfx, music, tts)
+        // that are not referenced anywhere in the target storyboard or its library components.
+        let lazy_baked = matches!(
+            section,
+            "cloth" | "fluidFx" | "meshes" | "sfx" | "music" | "tts"
+        );
+        let ref_haystack = if lazy_baked {
+            let mut hay = serde_json::to_string(&obj).unwrap_or_default();
+            if let Some(comps) = acc.arrays.get("components") {
+                for (_, c) in comps {
+                    hay.push_str(&serde_json::to_string(c).unwrap_or_default());
+                }
+            }
+            Some(hay)
+        } else {
+            None
+        };
+
         let mut merged = Vec::with_capacity(lib_items.len() + story_items.len());
         for (id, item) in lib_items {
             if !story_ids.contains(&id) {
+                if let Some(hay) = &ref_haystack {
+                    let needle = format!("\"{id}\"");
+                    let mouth_needle = item
+                        .get("mouthAlias")
+                        .and_then(|v| v.as_str())
+                        .map(|m| format!("\"{m}\""));
+                    let used = hay.contains(&needle)
+                        || mouth_needle.as_deref().is_some_and(|m| hay.contains(m));
+                    if !used {
+                        continue;
+                    }
+                }
                 if section == "art" {
                     library_art.insert(id.clone());
                 } else if section == "cels" {
@@ -433,10 +463,13 @@ fn node_to_layer_json(
             map.insert("size".into(), json!([size[0], size[1]]));
             map.insert("color".into(), json!(hex_color(node.color)));
         }
-        Shape::Text { value, size, .. } => {
+        Shape::Text { value, size, font } => {
             map.insert("kind".into(), json!("text"));
             map.insert("text".into(), json!(value));
             map.insert("font".into(), json!(size));
+            if !font.starts_with('@') {
+                map.insert("fontFamily".into(), json!(font));
+            }
             map.insert("color".into(), json!(hex_color(node.color)));
         }
     }
@@ -447,6 +480,12 @@ fn node_to_layer_json(
     map.insert("depth".into(), json!(depth));
     if let Some(g) = node.gradient {
         map.insert("gradient".into(), json!(hex_color(g)));
+    }
+    if let Some(mask) = &node.mask {
+        map.insert("mask".into(), json!(strip_prefix_id(root_group_id, mask)));
+    }
+    if let Some(clip) = node.clip {
+        map.insert("clip".into(), json!(clip));
     }
     if let Some(blend) = &node.blend {
         map.insert("blend".into(), json!(blend));
@@ -484,6 +523,9 @@ fn node_to_layer_json(
         ("shear_x", "shearX", 0.0),
         ("shear_y", "shearY", 0.0),
         ("blur", "blur", 0.0),
+        ("z", "z3d", 0.0),
+        ("rot_x", "rotX", 0.0),
+        ("rot_y", "rotY", 0.0),
     ] {
         if let Some(tr) = node.tracks.get(track_key)
             && (tr.initial - default_val).abs() > 1e-6
@@ -495,14 +537,15 @@ fn node_to_layer_json(
 }
 
 /// Extract a portable, reusable Show Bible JSON from a compiled `.aiv` project.
-/// Includes inline SVG/PNG `art`, lossless `cels`, reconstructed multi-part `components`
+/// Includes inline SVG/PNG `art`, lossless `cels`, 3D `meshes`, reconstructed multi-part `components`
 /// from scene group hierarchies, and scene `looks`.
 pub fn extract_from_project(project: &Project, name: Option<&str>) -> Result<Value> {
     let mut art = Vec::new();
     let mut cels = Vec::new();
+    let mut meshes = Vec::new();
 
     for (alias, bytes) in &project.assets {
-        if alias.starts_with('@') {
+        if alias.starts_with('@') || aiv_assets::is_font(bytes) {
             continue;
         }
         // Skip WAV audio and MJPEG footage.
@@ -512,7 +555,12 @@ pub fn extract_from_project(project: &Project, name: Option<&str>) -> Result<Val
         if aiv_assets::footage::is_video(bytes) {
             continue;
         }
-        if aiv_assets::cel::is_cel(bytes) {
+        if aiv_assets::mesh::is_mesh(bytes) {
+            meshes.push(json!({
+                "id": alias,
+                "aivmesh": STANDARD.encode(bytes),
+            }));
+        } else if aiv_assets::cel::is_cel(bytes) {
             let info = aiv_assets::cel::inspect(bytes)?;
             let mut frames = Vec::with_capacity(info.frames as usize);
             for i in 0..info.frames as usize {
@@ -588,7 +636,7 @@ pub fn extract_from_project(project: &Project, name: Option<&str>) -> Result<Val
                 continue;
             }
 
-            // Collect direct children and any nested descendants in deterministic order.
+            // Collect direct children and any nested descendants preserving true Layer depths.
             let mut layers = Vec::new();
             let mut queue: Vec<(usize, Option<String>)> =
                 direct_children.iter().map(|&idx| (idx, None)).collect();
@@ -598,7 +646,7 @@ pub fn extract_from_project(project: &Project, name: Option<&str>) -> Result<Val
                 qpos += 1;
                 let child = &scene.nodes[idx];
                 if let Some(layer_val) =
-                    node_to_layer_json(child, &node.id, local_parent.as_deref(), (qpos as i32) * 2)
+                    node_to_layer_json(child, &node.id, local_parent.as_deref(), child.layer as i32)
                 {
                     layers.push(layer_val);
                 }
@@ -634,6 +682,9 @@ pub fn extract_from_project(project: &Project, name: Option<&str>) -> Result<Val
     }
     if !cels.is_empty() {
         out.insert("cels".into(), Value::Array(cels));
+    }
+    if !meshes.is_empty() {
+        out.insert("meshes".into(), Value::Array(meshes));
     }
     if !components.is_empty() {
         out.insert("components".into(), Value::Array(components));

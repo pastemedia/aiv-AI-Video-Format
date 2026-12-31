@@ -74,9 +74,9 @@ pub fn text_to_visemes(text: &str, rate: f64) -> Vec<VisemeCue> {
         let ch = chars[i].to_ascii_lowercase();
         let next = chars.get(i + 1).map(|c| c.to_ascii_lowercase());
         let (viseme, dur) = match ch {
-            ' ' | '\t' | '\n' => ("closed", 0.045 / rate),
-            ',' | ';' | ':' => ("closed", 0.14 / rate),
-            '.' | '!' | '?' => ("closed", 0.22 / rate),
+            ' ' | '\t' | '\n' | '\u{3000}' => ("closed", 0.045 / rate),
+            ',' | ';' | ':' | '、' => ("closed", 0.14 / rate),
+            '.' | '!' | '?' | '。' | '！' | '？' => ("closed", 0.22 / rate),
             'a' => ("A", 0.095 / rate),
             'e' => ("E", 0.085 / rate),
             'i' | 'y' => ("I", 0.085 / rate),
@@ -96,6 +96,12 @@ pub fn text_to_visemes(text: &str, rate: f64) -> Vec<VisemeCue> {
                     _ => "E",
                 };
                 (v, 0.048 / rate)
+            }
+            c if c.is_alphabetic() => {
+                // Deterministic syllable cadence for Japanese/CJK/Unicode dialogue
+                const CYCLE: [&str; 5] = ["A", "E", "O", "I", "U"];
+                let v = CYCLE[(c as usize + i) % CYCLE.len()];
+                (v, 0.090 / rate)
             }
             _ => {
                 i += 1;
@@ -169,12 +175,15 @@ fn synthesize_builtin(
     let mut frames = vec![[0.0; 2]; n];
 
     // Exciting question/exclamation intonation contour
-    let is_exclaim = text.trim_end().ends_with('!');
-    let is_question = text.trim_end().ends_with('?');
+    let is_exclaim = text.trim_end().ends_with('!') || text.trim_end().ends_with('！');
+    let is_question = text.trim_end().ends_with('?') || text.trim_end().ends_with('？');
 
-    // Simple 2-pole resonator state for F1, F2, F3
+    // Simple 2-pole resonator state for F1, F2, F3 + smooth formant interpolation
     let mut y1 = [0.0f64; 3];
     let mut y2 = [0.0f64; 3];
+    let mut cur_f = formant_triplet(cues[0].viseme).0;
+    let mut fric_hp = 0.0f64;
+    let mut prev_noise = 0.0f64;
     let mut glot_phase = 0.0;
     let mut cue_idx = 0usize;
     let mut noise_state = 0x517cc1b727220a95u64;
@@ -190,7 +199,10 @@ fn synthesize_builtin(
         let seg_u = ((t - cue.start_sec) / seg_len).clamp(0.0, 1.0);
         let seg_env = (seg_u * 6.0).min(1.0) * ((1.0 - seg_u) * 6.0).min(1.0);
 
-        let (formants, amp) = formant_triplet(cue.viseme);
+        let (target_formants, amp) = formant_triplet(cue.viseme);
+        for k in 0..3 {
+            cur_f[k] += 0.012 * (target_formants[k] - cur_f[k]);
+        }
         let contour = if is_question {
             1.0 + 0.24 * u * u
         } else if is_exclaim {
@@ -200,11 +212,19 @@ fn synthesize_builtin(
         };
         let f0 = profile.base_f0 * contour;
         glot_phase = (glot_phase + f0 / sr) % 1.0;
-        // Soft glottal pulse + slight breathiness
+        // Soft glottal pulse + slight breathiness + consonant onset burst
         noise_state ^= noise_state << 13;
         noise_state ^= noise_state >> 7;
         noise_state ^= noise_state << 17;
-        let breath = (((noise_state >> 11) as f64 / ((1u64 << 53) as f64)) * 2.0 - 1.0) * 0.06;
+        let white = ((noise_state >> 11) as f64 / ((1u64 << 53) as f64)) * 2.0 - 1.0;
+        fric_hp = 0.72 * (fric_hp + white - prev_noise);
+        prev_noise = white;
+        let breath = white * 0.055;
+        let onset_burst = if amp > 0.0 && seg_u < 0.14 {
+            fric_hp * (1.0 - seg_u / 0.14) * 0.20
+        } else {
+            0.0
+        };
         let glottal = if glot_phase < 0.35 {
             (glot_phase / 0.35 * std::f64::consts::PI).sin()
         } else {
@@ -212,9 +232,9 @@ fn synthesize_builtin(
         };
         let exc = (glottal + breath) * amp * seg_env;
 
-        let mut sig = 0.0;
+        let mut sig = onset_burst * 0.35;
         for (k, &bw) in [90.0, 130.0, 210.0].iter().enumerate() {
-            let fk = (formants[k] * profile.formant_scale).clamp(120.0, 6000.0);
+            let fk = (cur_f[k] * profile.formant_scale).clamp(120.0, 6000.0);
             let r = (-std::f64::consts::PI * bw / sr).exp();
             let a1 = -2.0 * r * (TAU * fk / sr).cos();
             let a2 = r * r;
@@ -233,7 +253,12 @@ fn synthesize_builtin(
     Ok((wav, cues))
 }
 
-fn try_external_tts(engine: &str, text: &str, voice: &str) -> Result<Option<(Vec<u8>, String)>> {
+fn try_external_tts(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    rate: f64,
+) -> Result<Option<(Vec<u8>, String)>> {
     let dir = tempfile::tempdir()?;
     let raw_wav = dir.path().join("raw.wav");
     let norm_wav = dir.path().join("norm.wav");
@@ -252,9 +277,11 @@ fn try_external_tts(engine: &str, text: &str, voice: &str) -> Result<Option<(Vec
                 "hero" | "energetic" => "58",
                 _ => "48",
             };
+            let wpm = ((175.0 * rate).round() as i32).clamp(80, 400).to_string();
             let status = Command::new(bin)
-                .args(["-p", pitch, "-w"])
+                .args(["-p", pitch, "-s", &wpm, "-w"])
                 .arg(&raw_wav)
+                .arg("--")
                 .arg(text)
                 .status()?;
             if status.success() && raw_wav.exists() {
@@ -322,7 +349,8 @@ pub fn synthesize(text: &str, voice: &str, engine: &str, rate: f64) -> Result<Tt
     );
     let profile = voice_profile(voice);
     let eng = engine.trim().to_ascii_lowercase();
-    let base_cues = text_to_visemes(trimmed, rate * profile.rate);
+    let eff_rate = (rate * profile.rate).clamp(0.5, 2.0);
+    let base_cues = text_to_visemes(trimmed, eff_rate);
 
     match eng.as_str() {
         "" | "builtin" | "formant" => {
@@ -337,7 +365,7 @@ pub fn synthesize(text: &str, voice: &str, engine: &str, rate: f64) -> Result<Tt
         }
         "auto" => {
             for cand in ["piper", "espeak"] {
-                if let Ok(Some((wav, used))) = try_external_tts(cand, trimmed, voice) {
+                if let Ok(Some((wav, used))) = try_external_tts(cand, trimmed, voice, eff_rate) {
                     let ticks = crate::parse(&wav)?.frames();
                     let dur = ticks as f64 / f64::from(SAMPLE_RATE);
                     return Ok(TtsResult {
@@ -358,7 +386,7 @@ pub fn synthesize(text: &str, voice: &str, engine: &str, rate: f64) -> Result<Tt
             })
         }
         "piper" | "espeak" | "espeak-ng" => {
-            let Some((wav, used)) = try_external_tts(&eng, trimmed, voice)? else {
+            let Some((wav, used)) = try_external_tts(&eng, trimmed, voice, eff_rate)? else {
                 bail!(
                     "TTS engine '{eng}' is not installed (or AIV_PIPER_MODEL not set). Use engine 'builtin' or 'auto'."
                 );

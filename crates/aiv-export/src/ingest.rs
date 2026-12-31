@@ -269,7 +269,7 @@ pub fn ingest_voice(src: &Path, out_wav: &Path, opts: &VoiceIngestOptions) -> Re
                 "color": "#FFF6DC",
                 "depth": 80,
                 "start": c.start,
-                "end": c.end.min(duration_sec.max(c.end)),
+                "end": c.end.min(duration_sec).max(c.start + 0.05),
                 "fade": [((fade * 100.0).round() / 100.0), ((fade * 100.0).round() / 100.0)],
                 "shadow": {"offset": [0, 2], "blur": 6, "color": "#0A0C16", "opacity": 0.85},
                 "typography": {"align": "center"}

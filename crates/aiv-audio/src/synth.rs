@@ -203,7 +203,8 @@ pub fn render_sfx(
                 let freq = (140.0 + 760.0 * u * u) * pitch;
                 phase += TAU * freq / sr;
                 phase2 += TAU * (freq * 1.503) / sr;
-                let trem = 0.65 + 0.35 * (TAU * (8.0 + 22.0 * u) * t).sin();
+                let trem_phase = TAU * (8.0 * t + 11.0 * t * u);
+                let trem = 0.65 + 0.35 * trem_phase.sin();
                 let env = u.powf(0.7) * (1.0 - (u - 0.92).max(0.0) / 0.08);
                 let s = (phase.sin() * 0.55 + phase2.sin() * 0.35 + noise * 0.08) * trem * env;
                 (s, s * 0.97)
@@ -268,13 +269,14 @@ pub fn render_sfx(
                 (s, s)
             }
             _ => {
-                // heartbeat
+                // heartbeat: exact phase integral of (62 * exp(-10*d) + 34) * pitch
                 let beat = |t0: f64| -> f64 {
                     if t < t0 {
                         return 0.0;
                     }
                     let d = t - t0;
-                    (TAU * (62.0 * (-d * 10.0).exp() + 34.0) * pitch * d).sin() * (-d * 14.0).exp()
+                    let ph = TAU * pitch * (6.2 * (1.0 - (-10.0 * d).exp()) + 34.0 * d);
+                    ph.sin() * (-d * 14.0).exp()
                 };
                 let s = beat(0.05) * 0.95 + beat(0.32) * 0.65;
                 (s, s)
@@ -304,54 +306,64 @@ pub fn render_music(mood: &str, bpm: f64, duration_sec: f64, seed: u64) -> Resul
     let beat_sec = 60.0 / bpm;
     let step_sec = beat_sec * 0.5; // 8th-note grid
 
-    // 4-bar chord roots (MIDI), scale degrees, and melody motifs per anime mood.
-    let (chords, melody, energy, has_drums): ([i32; 4], [i32; 16], f64, bool) = match m.as_str() {
-        "pirate-adventure" => (
-            [50, 48, 46, 48], // D minor / Dorian heroic sea shanty progression
-            [
-                62, 65, 69, 69, 70, 69, 65, 62, 60, 64, 67, 69, 67, 65, 64, 62,
-            ],
-            0.95,
-            true,
-        ),
-        "anime-battle" => (
-            [45, 41, 43, 40], // Am - F - G - E driving shonen battle
-            [
-                69, 69, 72, 76, 74, 72, 71, 69, 65, 69, 72, 74, 76, 79, 76, 74,
-            ],
-            1.15,
-            true,
-        ),
-        "emotional" => (
-            [48, 45, 41, 43], // C - Am - F - G warm nostalgic strings & piano
-            [
-                64, 67, 72, 71, 69, 67, 64, 62, 60, 64, 67, 69, 67, 64, 62, 60,
-            ],
-            0.65,
-            false,
-        ),
-        "mystery" => (
-            [45, 46, 45, 43], // Phrygian suspense pulse
-            [
-                57, 58, 64, 58, 57, 60, 58, 57, 62, 64, 60, 58, 57, 55, 57, 57,
-            ],
-            0.60,
-            false,
-        ),
-        _ => (
-            // victory
-            [48, 53, 55, 48], // C - F - G - C bright anime fanfare
-            [
-                72, 74, 76, 79, 76, 79, 84, 84, 79, 76, 74, 72, 74, 76, 79, 84,
-            ],
-            1.0,
-            true,
-        ),
-    };
+    // 4-bar diatonic chords (MIDI root, third semitone interval), melody motifs, energy, drums.
+    let (chords, melody, energy, has_drums): ([(i32, i32); 4], [i32; 16], f64, bool) =
+        match m.as_str() {
+            "pirate-adventure" => (
+                // Dm - C - Bb - C heroic sea shanty progression
+                [(50, 3), (48, 4), (46, 4), (48, 4)],
+                [
+                    62, 65, 69, 69, 70, 69, 65, 62, 60, 64, 67, 69, 67, 65, 64, 62,
+                ],
+                0.95,
+                true,
+            ),
+            "anime-battle" => (
+                // Am - F - G - E driving shonen battle
+                [(45, 3), (41, 4), (43, 4), (40, 4)],
+                [
+                    69, 69, 72, 76, 74, 72, 71, 69, 65, 69, 72, 74, 76, 79, 76, 74,
+                ],
+                1.15,
+                true,
+            ),
+            "emotional" => (
+                // C - Am - F - G warm nostalgic strings & piano
+                [(48, 4), (45, 3), (41, 4), (43, 4)],
+                [
+                    64, 67, 72, 71, 69, 67, 64, 62, 60, 64, 67, 69, 67, 64, 62, 60,
+                ],
+                0.65,
+                false,
+            ),
+            "mystery" => (
+                // Am - Bb - Am - Gm Phrygian suspense pulse
+                [(45, 3), (46, 4), (45, 3), (43, 3)],
+                [
+                    57, 58, 64, 58, 57, 60, 58, 57, 62, 64, 60, 58, 57, 55, 57, 57,
+                ],
+                0.60,
+                false,
+            ),
+            _ => (
+                // victory: C - F - G - C bright anime fanfare
+                [(48, 4), (53, 4), (55, 4), (48, 4)],
+                [
+                    72, 74, 76, 79, 76, 79, 84, 84, 79, 76, 74, 72, 74, 76, 79, 84,
+                ],
+                1.0,
+                true,
+            ),
+        };
 
     let mut buf = vec![[0.0; 2]; n];
     let mut rng = Rng::new(seed);
     let mut snare_lp = 0.0;
+    let mut bass_phase = 0.0;
+    let mut pad_phases = [0.0f64; 3];
+    let mut lead_phase = 0.0;
+    let mut kick_phase = 0.0;
+    let mut prev_step = usize::MAX;
 
     for (i, out) in buf.iter_mut().enumerate() {
         let t = i as f64 / sr;
@@ -361,32 +373,31 @@ pub fn render_music(mood: &str, bpm: f64, duration_sec: f64, seed: u64) -> Resul
         let bar = (step / 8) % 4;
         let step_in_bar = step % 8;
 
-        let root = chords[bar];
-        let third = if m == "victory" || m == "emotional" {
-            root + 4
-        } else {
-            root + 3
-        };
+        if step != prev_step {
+            kick_phase = 0.0;
+            prev_step = step;
+        }
+
+        let (root, third_iv) = chords[bar];
+        let third = root + third_iv;
         let fifth = root + 7;
 
-        // 1. Driving bassline on 8th/quarter notes
+        // 1. Driving bassline on 8th/quarter notes (phase-continuous)
         let bass_f = midi_hz(root - 12);
+        bass_phase = (bass_phase + TAU * bass_f / sr) % TAU;
         let bass_env = (-step_t * (if has_drums { 7.5 } else { 3.0 })).exp();
-        let bass = ((TAU * bass_f * t).sin() * 0.7 + (TAU * bass_f * 2.0 * t).sin() * 0.25)
-            * bass_env
-            * 0.28
-            * energy;
+        let bass =
+            (bass_phase.sin() * 0.7 + (bass_phase * 2.0).sin() * 0.25) * bass_env * 0.28 * energy;
 
-        // 2. Warm brass/string chord pad
+        // 2. Warm brass/string chord pad (diatonic triad, phase-continuous)
         let mut pad_l = 0.0;
         let mut pad_r = 0.0;
         for (idx, &mn) in [root, third, fifth].iter().enumerate() {
             let f = midi_hz(mn + 12);
             let detune = 1.0 + (idx as f64 - 1.0) * 0.0025;
-            let osc = ((TAU * f * detune * t).sin() * 0.6
-                + (TAU * f * 2.0 * detune * t).sin() * 0.22
-                + (TAU * f * 3.0 * detune * t).sin() * 0.1)
-                * 0.11;
+            pad_phases[idx] = (pad_phases[idx] + TAU * f * detune / sr) % TAU;
+            let ph = pad_phases[idx];
+            let osc = (ph.sin() * 0.6 + (ph * 2.0).sin() * 0.22 + (ph * 3.0).sin() * 0.1) * 0.11;
             if idx % 2 == 0 {
                 pad_l += osc;
                 pad_r += osc * 0.85;
@@ -396,15 +407,16 @@ pub fn render_music(mood: &str, bpm: f64, duration_sec: f64, seed: u64) -> Resul
             }
         }
 
-        // 3. Heroic lead melody (brass/plucked synth)
+        // 3. Heroic lead melody (true phase-accumulated FM vibrato)
         let mel_note = melody[step % melody.len()];
         let mel_f = midi_hz(mel_note);
         let mel_att = (step_t / 0.015).min(1.0);
         let mel_dec = (-step_t * (if has_drums { 4.8 } else { 2.8 })).exp();
         let vib = 1.0 + 0.004 * (TAU * 5.5 * t).sin();
-        let lead = ((TAU * mel_f * vib * t).sin() * 0.62
-            + (TAU * mel_f * 2.0 * vib * t).sin() * 0.26
-            + (TAU * mel_f * 3.0 * vib * t).sin() * 0.12)
+        lead_phase = (lead_phase + TAU * mel_f * vib / sr) % TAU;
+        let lead = (lead_phase.sin() * 0.62
+            + (lead_phase * 2.0).sin() * 0.26
+            + (lead_phase * 3.0).sin() * 0.12)
             * mel_att
             * mel_dec
             * 0.22
@@ -417,7 +429,8 @@ pub fn render_music(mood: &str, bpm: f64, duration_sec: f64, seed: u64) -> Resul
             // Kick / taiko on beats 1 & 3 (steps 0, 4, plus syncopated 6 in battle/pirate)
             if step_in_bar == 0 || step_in_bar == 4 || (step_in_bar == 6 && m != "victory") {
                 let kf = 135.0 * (-step_t * 24.0).exp() + 48.0;
-                perc += (TAU * kf * step_t).sin() * (-step_t * 14.0).exp() * 0.42;
+                kick_phase += TAU * kf / sr;
+                perc += kick_phase.sin() * (-step_t * 14.0).exp() * 0.42;
             }
             // Snare on beats 2 & 4 (steps 2, 6)
             if step_in_bar == 2 || step_in_bar == 6 {

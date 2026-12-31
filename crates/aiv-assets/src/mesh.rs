@@ -545,7 +545,18 @@ impl Builder {
 /// and normalize it into `[-1, 1]` local space with computed outward normals.
 pub fn parse_obj(obj_text: &str, mat: MeshMaterial) -> Result<MeshData> {
     let mut positions = Vec::new();
-    let mut faces: Vec<[usize; 3]> = Vec::new();
+    let mut faces: Vec<([usize; 3], u16)> = Vec::new();
+    let mut materials = vec![mat];
+    let mut mat_names: std::collections::BTreeMap<String, u16> = std::collections::BTreeMap::new();
+    let mut current_mat = 0u16;
+    const PALETTE: [[u8; 3]; 6] = [
+        [218, 128, 86],
+        [98, 168, 224],
+        [235, 194, 92],
+        [124, 196, 138],
+        [192, 118, 206],
+        [214, 210, 202],
+    ];
     for raw_line in obj_text.lines() {
         let line = raw_line.split('#').next().unwrap_or("").trim();
         if line.is_empty() {
@@ -568,6 +579,22 @@ pub fn parse_obj(obj_text: &str, mat: MeshMaterial) -> Result<MeshData> {
                     "obj vertex budget exceeded"
                 );
             }
+            Some("usemtl") => {
+                if let Some(mname) = parts.next() {
+                    if mat_names.is_empty() {
+                        mat_names.insert(mname.to_owned(), 0);
+                        current_mat = 0;
+                    } else if let Some(&id) = mat_names.get(mname) {
+                        current_mat = id;
+                    } else if materials.len() < MAX_MATERIALS {
+                        let id = materials.len() as u16;
+                        let rgb = PALETTE[(id as usize - 1) % PALETTE.len()];
+                        materials.push(material_from_rgb(rgb, mat.outline_width, mat.unlit));
+                        mat_names.insert(mname.to_owned(), id);
+                        current_mat = id;
+                    }
+                }
+            }
             Some("f") => {
                 let mut poly = Vec::new();
                 for tok in parts {
@@ -585,8 +612,9 @@ pub fn parse_obj(obj_text: &str, mat: MeshMaterial) -> Result<MeshData> {
                     poly.push(idx);
                 }
                 ensure!(poly.len() >= 3, "obj face needs at least 3 vertices");
+                // Negating Y flips handedness, so reverse winding to preserve outward normals.
                 for k in 1..poly.len() - 1 {
-                    faces.push([poly[0], poly[k], poly[k + 1]]);
+                    faces.push(([poly[0], poly[k + 1], poly[k]], current_mat));
                     ensure!(faces.len() <= MAX_TRIANGLES, "obj triangle budget exceeded");
                 }
             }
@@ -622,7 +650,7 @@ pub fn parse_obj(obj_text: &str, mat: MeshMaterial) -> Result<MeshData> {
         }
     }
     let mut normals = vec![[0.0f32; 3]; positions.len()];
-    for &[i0, i1, i2] in &faces {
+    for &([i0, i1, i2], _) in &faces {
         let n = cross3(
             sub3(positions[i1], positions[i0]),
             sub3(positions[i2], positions[i0]),
@@ -643,13 +671,13 @@ pub fn parse_obj(obj_text: &str, mat: MeshMaterial) -> Result<MeshData> {
         .collect();
     let triangles = faces
         .into_iter()
-        .map(|[a, b, c]| MeshTriangle {
+        .map(|([a, b, c], material)| MeshTriangle {
             indices: [a as u32, b as u32, c as u32],
-            material: 0,
+            material,
         })
         .collect();
     let data = MeshData {
-        materials: vec![mat],
+        materials,
         vertices,
         triangles,
     };

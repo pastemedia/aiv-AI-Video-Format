@@ -85,8 +85,8 @@ pub fn bend_frames(data: &[u8], bend: f64, budget: &mut u32) -> Result<([u32; 2]
         }
         for y in 0..h {
             let v = (y as f64 + 0.5) * 8. / h as f64;
-            let row = v as usize;
-            let t = v.fract();
+            let row = (v as usize).min(7);
+            let t = (v - row as f64).clamp(0.0, 1.0);
             let lerp = |a: f64, b: f64| a + (b - a) * t;
             let mut x = 0;
             for col in 0..4 {
@@ -97,8 +97,13 @@ pub fn bend_frames(data: &[u8], bend: f64, budget: &mut u32) -> Result<([u32; 2]
                 let diagonal = lerp(a, d);
                 while x < w && (x as f64 + 0.5) < lerp(b, d) {
                     let dx = x as f64 + 0.5 - diagonal;
-                    let u = t + dx / if dx < 0. { d - c } else { b - a };
-                    let sx = (((col as f64 + u) * w as f64 / 4.) as u32).min(w - 1);
+                    let denom = if dx < 0. { d - c } else { b - a };
+                    let u = if denom.abs() > 1e-9 {
+                        t + dx / denom
+                    } else {
+                        t
+                    };
+                    let sx = (((col as f64 + u).clamp(0.0, 4.0) * w as f64 / 4.) as u32).min(w - 1);
                     dst.pixels_mut()[(y * w + x) as usize] = src.pixels()[(y * w + sx) as usize];
                     x += 1;
                 }

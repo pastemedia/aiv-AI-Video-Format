@@ -103,7 +103,7 @@ fn gain_to_db(gain: f64) -> f64 {
 struct PreparedMedia {
     media_dir: Option<PathBuf>,
     video_src: String,
-    audio_map: BTreeMap<String, (String, u64)>,
+    audio_map: BTreeMap<String, (String, u64, usize)>,
     video_media: Option<PathBuf>,
     audio_stems: Vec<PathBuf>,
 }
@@ -122,7 +122,7 @@ fn prepare_media(p: &Project, out: &Path, opts: &NleOptions) -> Result<PreparedM
     let video_rel = format!("{stem}_media/{stem}.mp4");
     let video_path = media_dir.join(format!("{stem}.mp4"));
 
-    let mut audio_map: BTreeMap<String, (String, u64)> = BTreeMap::new();
+    let mut audio_map: BTreeMap<String, (String, u64, usize)> = BTreeMap::new();
     let mut audio_stems = Vec::new();
 
     if opts.render_media {
@@ -140,9 +140,12 @@ fn prepare_media(p: &Project, out: &Path, opts: &NleOptions) -> Result<PreparedM
             if bytes.starts_with(b"RIFF") {
                 let wav_path = media_dir.join(format!("{alias}.wav"));
                 fs::write(&wav_path, bytes)?;
-                let frames = aiv_audio::parse(bytes)?.frames();
+                let wave = aiv_audio::parse(bytes)?;
                 let abs = fs::canonicalize(&wav_path).unwrap_or_else(|_| wav_path.clone());
-                audio_map.insert(alias.clone(), (file_url(&abs), frames));
+                audio_map.insert(
+                    alias.clone(),
+                    (file_url(&abs), wave.frames(), wave.channels),
+                );
                 audio_stems.push(wav_path);
             }
         }
@@ -164,8 +167,15 @@ fn prepare_media(p: &Project, out: &Path, opts: &NleOptions) -> Result<PreparedM
     } else {
         for (alias, bytes) in &p.assets {
             if bytes.starts_with(b"RIFF") {
-                let frames = aiv_audio::parse(bytes)?.frames();
-                audio_map.insert(alias.clone(), (format!("{stem}_media/{alias}.wav"), frames));
+                let wave = aiv_audio::parse(bytes)?;
+                audio_map.insert(
+                    alias.clone(),
+                    (
+                        format!("{stem}_media/{alias}.wav"),
+                        wave.frames(),
+                        wave.channels,
+                    ),
+                );
             }
         }
         Ok(PreparedMedia {
@@ -224,12 +234,12 @@ pub fn export_fcpxml(p: &Project, out: &Path, opts: &NleOptions) -> Result<NleEx
     writeln!(xml, "    </asset>")?;
 
     let mut audio_res_ids: BTreeMap<String, String> = BTreeMap::new();
-    for (idx, (alias, (src_url, wav_ticks))) in audio_map.iter().enumerate() {
+    for (idx, (alias, (src_url, wav_ticks, channels))) in audio_map.iter().enumerate() {
         let rid = format!("r{}", idx + 3);
         let dur_str = format!("{}/48000s", (*wav_ticks).max(1));
         writeln!(
             xml,
-            "    <asset id=\"{rid}\" name=\"{}\" start=\"0s\" duration=\"{dur_str}\" hasAudio=\"1\" audioSources=\"1\" audioChannels=\"2\" audioRate=\"48000\">",
+            "    <asset id=\"{rid}\" name=\"{}\" start=\"0s\" duration=\"{dur_str}\" hasAudio=\"1\" audioSources=\"1\" audioChannels=\"{channels}\" audioRate=\"48000\">",
             xml_escape(alias)
         )?;
         writeln!(
@@ -251,6 +261,21 @@ pub fn export_fcpxml(p: &Project, out: &Path, opts: &NleOptions) -> Result<NleEx
         "        <sequence format=\"r1\" duration=\"{total_dur}\" tcStart=\"0s\" tcFormat=\"NDF\" audioLayout=\"stereo\" audioRate=\"48k\">"
     )?;
     writeln!(xml, "          <spine>")?;
+
+    // Map each movie-wide audio clip to the scene containing its start tick (falling back to scene 0).
+    let mut movie_audio_by_scene: BTreeMap<usize, Vec<(usize, &aiv_ir::Clip)>> = BTreeMap::new();
+    for (mi, clip) in p.movie.audio.iter().enumerate() {
+        let host_scene = p
+            .movie
+            .scenes
+            .iter()
+            .position(|s| clip.start >= s.start && clip.start < s.end)
+            .unwrap_or(0);
+        movie_audio_by_scene
+            .entry(host_scene)
+            .or_default()
+            .push((mi, clip));
+    }
 
     let mut audio_clip_count = 0usize;
     for (si, scene) in p.movie.scenes.iter().enumerate() {
@@ -322,9 +347,9 @@ pub fn export_fcpxml(p: &Project, out: &Path, opts: &NleOptions) -> Result<NleEx
             }
         }
 
-        // Attach movie-wide audio stems onto the opening clip on deep negative lanes.
-        if si == 0 {
-            for (mi, clip) in p.movie.audio.iter().enumerate() {
+        // Attach movie-wide audio stems anchored at this scene on deep negative lanes.
+        if let Some(clips) = movie_audio_by_scene.get(&si) {
+            for &(mi, clip) in clips {
                 if let Some(rid) = audio_res_ids.get(&clip.asset) {
                     let c_start = ticks_to_frames(clip.start, fps);
                     let c_dur = ticks_to_frames(clip.end.saturating_sub(clip.start), fps).max(1);
@@ -389,14 +414,14 @@ fn otio_range(start: f64, duration: f64, rate: f64) -> Value {
 fn otio_clip_audio(
     clip: &aiv_ir::Clip,
     timeline_offset_ticks: u64,
-    audio_map: &BTreeMap<String, (String, u64)>,
+    audio_map: &BTreeMap<String, (String, u64, usize)>,
 ) -> Value {
     let dur_ticks = clip.end.saturating_sub(clip.start).max(1) as f64;
     let src_start = clip.offset.unwrap_or(0) as f64;
-    let (target_url, avail_ticks) = audio_map
+    let (target_url, avail_ticks, _) = audio_map
         .get(&clip.asset)
         .cloned()
-        .unwrap_or_else(|| (format!("{}.wav", clip.asset), clip.end.max(1)));
+        .unwrap_or_else(|| (format!("{}.wav", clip.asset), clip.end.max(1), 2));
     let mut meta = json!({
         "gain": clip.gain,
         "gain_db": gain_to_db(clip.gain),
@@ -421,6 +446,63 @@ fn otio_clip_audio(
         "effects": [],
         "markers": [],
     })
+}
+
+/// Pack timed audio clips into the minimum number of non-overlapping OTIO tracks so
+/// simultaneous clips preserve exact timeline synchronization.
+fn pack_otio_audio_lanes(
+    mut clips: Vec<(u64, &aiv_ir::Clip)>,
+    audio_map: &BTreeMap<String, (String, u64, usize)>,
+    base_label: &str,
+    track_index_start: usize,
+) -> (Vec<Value>, usize) {
+    clips.sort_by_key(|(start, _)| *start);
+    let mut lanes: Vec<(u64, Vec<Value>)> = Vec::new();
+    let mut count = 0usize;
+    for (abs_start, clip) in clips {
+        let dur = clip.end.saturating_sub(clip.start).max(1);
+        let lane_idx = lanes
+            .iter()
+            .position(|(cursor, _)| *cursor <= abs_start)
+            .unwrap_or_else(|| {
+                lanes.push((0, Vec::new()));
+                lanes.len() - 1
+            });
+        let (cursor, children) = &mut lanes[lane_idx];
+        if abs_start > *cursor {
+            children.push(json!({
+                "OTIO_SCHEMA": "Gap.1",
+                "name": "gap",
+                "source_range": otio_range(0.0, (abs_start - *cursor) as f64, TICKS),
+            }));
+        }
+        children.push(otio_clip_audio(clip, abs_start, audio_map));
+        *cursor = abs_start.saturating_add(dur);
+        count += 1;
+    }
+    let multi = lanes.len() > 1;
+    let built = lanes
+        .into_iter()
+        .enumerate()
+        .map(|(i, (_, children))| {
+            let num = track_index_start + i;
+            let name = if multi {
+                format!("A{num} - {base_label} #{}", i + 1)
+            } else {
+                format!("A{num} - {base_label}")
+            };
+            json!({
+                "OTIO_SCHEMA": "Track.1",
+                "name": name,
+                "kind": "Audio",
+                "metadata": {},
+                "children": children,
+                "effects": [],
+                "markers": [],
+            })
+        })
+        .collect();
+    (built, count)
 }
 
 /// Export an Omega AIV project to Pixar / ASWF OpenTimelineIO JSON (`.otio`).
@@ -512,66 +594,35 @@ pub fn export_otio(p: &Project, out: &Path, opts: &NleOptions) -> Result<NleExpo
     })];
 
     let mut audio_clip_count = 0usize;
+    let mut next_audio_track = 1usize;
 
-    // Audio Track 1: Movie-level score & ambience (spanning cuts).
+    // Movie-level score & ambience (dynamically split into parallel lanes if clips overlap).
     if !p.movie.audio.is_empty() {
-        let mut cursor = 0u64;
-        let mut children = Vec::new();
-        for clip in &p.movie.audio {
-            if clip.start > cursor {
-                children.push(json!({
-                    "OTIO_SCHEMA": "Gap.1",
-                    "name": "gap",
-                    "source_range": otio_range(0.0, (clip.start - cursor) as f64, TICKS),
-                }));
-            }
-            children.push(otio_clip_audio(clip, clip.start, &audio_map));
-            cursor = cursor.max(clip.end);
-            audio_clip_count += 1;
-        }
-        tracks.push(json!({
-            "OTIO_SCHEMA": "Track.1",
-            "name": "A1 - Movie Score & Ambience",
-            "kind": "Audio",
-            "metadata": {},
-            "children": children,
-            "effects": [],
-            "markers": [],
-        }));
+        let movie_clips: Vec<(u64, &aiv_ir::Clip)> =
+            p.movie.audio.iter().map(|c| (c.start, c)).collect();
+        let (lanes, n) = pack_otio_audio_lanes(
+            movie_clips,
+            &audio_map,
+            "Movie Score & Ambience",
+            next_audio_track,
+        );
+        next_audio_track += lanes.len();
+        audio_clip_count += n;
+        tracks.extend(lanes);
     }
 
-    // Audio Track 2: Scene-level dialogue & SFX cues.
-    let mut scene_audio: Vec<(u64, &aiv_ir::Clip)> = p
+    // Scene-level dialogue & SFX cues (dynamically split into non-overlapping lanes).
+    let scene_audio: Vec<(u64, &aiv_ir::Clip)> = p
         .movie
         .scenes
         .iter()
         .flat_map(|s| s.audio.iter().map(move |c| (s.start + c.start, c)))
         .collect();
-    scene_audio.sort_by_key(|(start, _)| *start);
     if !scene_audio.is_empty() {
-        let mut cursor = 0u64;
-        let mut children = Vec::new();
-        for (abs_start, clip) in scene_audio {
-            if abs_start > cursor {
-                children.push(json!({
-                    "OTIO_SCHEMA": "Gap.1",
-                    "name": "gap",
-                    "source_range": otio_range(0.0, (abs_start - cursor) as f64, TICKS),
-                }));
-            }
-            children.push(otio_clip_audio(clip, abs_start, &audio_map));
-            cursor = cursor.max(abs_start + clip.end.saturating_sub(clip.start));
-            audio_clip_count += 1;
-        }
-        tracks.push(json!({
-            "OTIO_SCHEMA": "Track.1",
-            "name": "A2 - Dialogue & SFX",
-            "kind": "Audio",
-            "metadata": {},
-            "children": children,
-            "effects": [],
-            "markers": [],
-        }));
+        let (lanes, n) =
+            pack_otio_audio_lanes(scene_audio, &audio_map, "Dialogue & SFX", next_audio_track);
+        audio_clip_count += n;
+        tracks.extend(lanes);
     }
 
     let doc = json!({

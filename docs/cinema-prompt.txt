@@ -75,11 +75,19 @@ Cinema 2D Authoring Rules:
    - Transitions from scene 2 onward: `"transition": "dissolve"|"fade"|"wipe"|"slide"|"iris"|"blinds"`, `"transitionDuration": 0.6`.
 8. Expressive Motion:
    - `"stepFrames": 2` on character groups/components for authentic animation "on 2s" while cameras, lights, and cels stay fluid.
-   - Animate `center`, `rotation`, `scale`, `scaleX`, `scaleY`, `shearX`, `shearY`, `opacity`, `blur` in strictly increasing `keys[].at` seconds within visible span.
+   - Animate `center`, `rotation`, `scale` (0–100), `scaleX`, `scaleY` (-100..100 for mirroring), `shearX`, `shearY`, `opacity`, `blur`, and 2.5D/3D `z3d`, `rotX`, `rotY` in strictly increasing `keys[].at` seconds within visible span.
    - Curves (`keys[].ease`): `"smooth"`, `"linear"`, `"hold"`, `"ease-in"`, `"ease-out"`, `"ease-in-out"`, `"overshoot"`, `"bounce"`, or `"bezier(x1,y1,x2,y2)"` (`x1,x2` in `0..1`).
    - Blend modes (`blend`): `"normal"`, `"multiply"`, `"screen"`, `"overlay"`, `"add"`, `"difference"`, `"soft-light"`, `"hard-light"`, `"darken"`, `"lighten"`, `"color-dodge"`.
-9. Movie-Wide Sound & DSP:
+   - Custom embedded fonts on text layers: set `"fontFamily": "<fontAlias>"` (or built-in `"@Latin"`, `"@Bengali"`, `"@Devanagari"`, `"@MeeteiMayek"`).
+9. Movie-Wide Sound, Offline Synth SFX, Music & TTS:
    - Put continuous score/ambience in top-level `"audio"` so it spans cuts seamlessly; put scene-local cues/stings in `scenes[].audio`.
    - Built-in offline sounds: `"pad"`, `"ocean"`, `"wind"`, `"chime"`, `"whoosh"`, `"pop"`, `"click"`.
+   - Procedural SFX (`"sfx": [{"id":"slash1","preset":"sword-slash","pitch":1.0,"seed":1}]`): `sword-slash`, `metal-clash`, `whoosh`, `punch-impact`, `haki-boom`, `explosion`, `energy-charge`, `taiko-hit`, `ocean-waves`, `wind-gust`, `thunder`, `sparkle`, `riser`, `heartbeat`.
+   - Procedural BPM-locked Music (`"music": [{"id":"bgm","mood":"anime-battle","bpm":148,"duration":12,"seed":1}]`): `pirate-adventure`, `anime-battle`, `emotional`, `mystery`, `victory`.
+   - Offline TTS + auto lip-sync (`"tts": [{"id":"line1","text":"Set sail!","voice":"hero","rate":1.0,"mouthAlias":"heroMouth"}]`): voices `hero`, `deep`, `bright`, `narrator` (or `villain`, `captain`, `female`, `shonen`); attach `"lipSync": {"tts":"line1","at":0.5}` to a mouth layer or component part override.
    - DSP & mix fields: `gain` (0–4), `pan` (-1..1), `fade` ([in, out]), `loop` (bool), `duck` (0–1), `voice` (bool, triggers ducking), `reverb` (0–1), `lowpass` (80–20000 Hz), `highpass` (20–12000 Hz, < lowpass), `compress` (0–1).
-10. Depth & Atmosphere: Stack 5+ visual planes with increasing `depth`: sky/moon (0) → drifting clouds (4) → atmospheric-tinted mountains/buildings (8) → water/ground (12) → midground/characters (30) → glowing foreground props/lights (`kind:"light"` or `blend:"screen"`, 45) → soft-blurred foreground bokeh frame element (`blur: 7`, 60) → title card (70).
+10. Native 3D Camera, Toon 3D Meshes & Physics FX:
+    - Add `"camera3d": {"fov": 45, "pos": [0, 0, 900], "rot": [0, 0, 0], "dofFocus": 900, "dofStrength": 0, "keys": [...]}` on scenes for true perspective parallax, dolly, crane, orbit, and depth-of-field; give layers `"z3d"`, `"rotX"`, `"rotY"`.
+    - Declare toon-shaded 3D meshes in top-level `"meshes": [{"id":"ship","preset":"pirate-ship","color":"#8B4513","accent":"#F2C14E","outlineWidth":2.2}]` (presets: `pirate-ship`, `island`, `sword`, `treasure-chest`, `lantern`, `cube`, `sphere`, `cylinder`, `cone`, `torus`, or inline Wavefront `"obj"`) and place with `{"kind":"mesh","asset":"ship","size":[420,360],"z3d":-120,"rotY":25}`.
+    - Bake deterministic cloth & fluid flipbooks in top-level `"cloth"` (capes/banners) and `"fluidFx"` (`fire`, `smoke`, `water-splash`, `haki-aura`, `speed-lines`, `slash-smear`), referenced via `{"kind":"image","asset":"<id>",...}`.
+11. Depth & Atmosphere: Stack 5+ visual planes with increasing `depth` (and/or `z3d`): sky/moon (0) → drifting clouds (4) → atmospheric-tinted mountains/buildings (8) → water/ground (12) → midground/characters/meshes (30) → glowing foreground props/lights (`kind:"light"` or `blend:"screen"`, 45) → soft-blurred foreground bokeh frame element (`blur: 7`, 60) → title card (70).

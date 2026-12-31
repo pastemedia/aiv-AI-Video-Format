@@ -69,6 +69,8 @@ pub fn video(
     }
     let mut proc = ffmpeg
         .args([
+            "-vf",
+            "scale=out_color_matrix=bt709",
             "-c:v",
             "libx264",
             "-preset",
@@ -77,6 +79,12 @@ pub fn video(
             "18",
             "-pix_fmt",
             "yuv420p",
+            "-colorspace",
+            "bt709",
+            "-color_primaries",
+            "bt709",
+            "-color_trc",
+            "bt709",
             "-movflags",
             "+faststart",
         ])
@@ -84,23 +92,103 @@ pub fn video(
         .stdin(Stdio::piped())
         .spawn()
         .context("Install FFmpeg with libx264 on PATH to export MP4")?;
+    let total_frames = p.movie.frames();
     let result = (|| -> Result<()> {
         let mut pipe = proc.stdin.take().context("encoder stdin")?;
-        let mut cache = aiv_render_cpu::Cache::default();
-        for i in 0..p.movie.frames() {
-            progress(i)?;
-            pipe.write_all(
-                aiv_render_cpu::render_cached(
-                    &p.movie,
-                    &p.assets,
-                    p.movie.tick(i),
-                    size,
-                    &mut cache,
-                )?
-                .data(),
-            )?;
+        let workers = std::thread::available_parallelism()
+            .map_or(1, |n| n.get())
+            .min(total_frames.max(1) as usize);
+        if workers <= 1 || total_frames <= 2 {
+            let mut cache = aiv_render_cpu::Cache::default();
+            for i in 0..total_frames {
+                progress(i)?;
+                pipe.write_all(
+                    aiv_render_cpu::render_cached(
+                        &p.movie,
+                        &p.assets,
+                        p.movie.tick(i),
+                        size,
+                        &mut cache,
+                    )?
+                    .data(),
+                )?;
+            }
+            return Ok(());
         }
-        Ok(())
+
+        use std::collections::BTreeMap;
+        use std::sync::{
+            atomic::{AtomicBool, AtomicU64, Ordering},
+            mpsc,
+        };
+
+        let frame_bytes = (w as usize)
+            .saturating_mul(h as usize)
+            .saturating_mul(4)
+            .max(1);
+        let max_inflight = (128 * 1024 * 1024 / frame_bytes).clamp(workers, workers * 3);
+        let next_idx = AtomicU64::new(0);
+        let cancel = AtomicBool::new(false);
+        let (tx, rx) = mpsc::sync_channel::<Result<(u64, Vec<u8>)>>(max_inflight);
+
+        std::thread::scope(|scope| {
+            for _ in 0..workers {
+                let tx = tx.clone();
+                let next_idx = &next_idx;
+                let cancel = &cancel;
+                scope.spawn(move || {
+                    let mut cache = aiv_render_cpu::Cache::default();
+                    while !cancel.load(Ordering::Relaxed) {
+                        let i = next_idx.fetch_add(1, Ordering::Relaxed);
+                        if i >= total_frames {
+                            break;
+                        }
+                        let rendered = aiv_render_cpu::render_cached(
+                            &p.movie,
+                            &p.assets,
+                            p.movie.tick(i),
+                            size,
+                            &mut cache,
+                        )
+                        .map(|pix| (i, pix.take()));
+                        let is_err = rendered.is_err();
+                        if tx.send(rendered).is_err() || is_err {
+                            cancel.store(true, Ordering::Relaxed);
+                            break;
+                        }
+                    }
+                });
+            }
+            drop(tx);
+
+            let mut ready: BTreeMap<u64, Vec<u8>> = BTreeMap::new();
+            let mut next_write = 0u64;
+            let write_res: Result<()> = (|| {
+                for msg in rx {
+                    let (idx, bytes) = msg?;
+                    ready.insert(idx, bytes);
+                    while let Some(buf) = ready.remove(&next_write) {
+                        progress(next_write)?;
+                        pipe.write_all(&buf)?;
+                        next_write += 1;
+                    }
+                }
+                while let Some(buf) = ready.remove(&next_write) {
+                    progress(next_write)?;
+                    pipe.write_all(&buf)?;
+                    next_write += 1;
+                }
+                ensure!(
+                    next_write == total_frames,
+                    "parallel export stopped early at frame {next_write}/{total_frames}"
+                );
+                Ok(())
+            })();
+            if write_res.is_err() {
+                cancel.store(true, Ordering::Relaxed);
+            }
+            write_res
+        })
     })();
     if result.is_err() {
         let _ = proc.kill();
@@ -109,7 +197,7 @@ pub fn video(
     drop(soundtrack);
     result?;
     ensure!(status.success(), "ffmpeg failed");
-    progress(p.movie.frames())?;
+    progress(total_frames)?;
     temp.as_file().sync_all()?;
     temp.persist_noclobber(out)?;
     Ok(())

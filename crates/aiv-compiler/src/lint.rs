@@ -134,15 +134,9 @@ pub struct LintReport {
 
 fn active_scene(movie: &Movie, tick: f64) -> Option<(&Scene, f64)> {
     let clamped = tick.clamp(0.0, movie.duration.saturating_sub(1) as f64);
-    for s in &movie.scenes {
-        if clamped >= s.start as f64 && clamped < s.end as f64 {
-            return Some((s, clamped - s.start as f64));
-        }
-    }
     movie
-        .scenes
-        .last()
-        .map(|s| (s, (s.end.saturating_sub(s.start)) as f64))
+        .scene_at(clamped)
+        .map(|s| (s, clamped - s.start as f64))
 }
 
 fn local_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
@@ -159,7 +153,7 @@ fn local_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
                 .typography
                 .as_ref()
                 .and_then(|t| t.leading)
-                .unwrap_or(1.2);
+                .unwrap_or(1.15);
             let lines: Vec<&str> = value.lines().collect();
             let line_count = lines.len().max(1) as f64;
             let max_chars = lines
@@ -185,7 +179,62 @@ fn local_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
     }
 }
 
-fn node_world_box(node: &Node, pose: &Pose) -> Option<Box2D> {
+fn project_3d_point(
+    cam: &aiv_ir::Camera3DState,
+    canvas: [u32; 2],
+    world: [f64; 3],
+) -> Option<[f64; 2]> {
+    let mw = f64::from(canvas[0]);
+    let mh = f64::from(canvas[1]);
+    let focal = (mh * 0.5) / (cam.fov.clamp(10.0, 150.0) * 0.5).to_radians().tan();
+    let rel = [
+        world[0] - cam.x,
+        world[1] - cam.y,
+        world[2] - (focal + cam.z),
+    ];
+    // Inverse of R_y(yaw) * R_x(pitch) * R_z(roll) = R_z(-roll) * R_x(-pitch) * R_y(-yaw)
+    let (sy, cy) = (-cam.yaw).to_radians().sin_cos();
+    let x1 = cy * rel[0] + sy * rel[2];
+    let y1 = rel[1];
+    let z1 = -sy * rel[0] + cy * rel[2];
+    let (sx, cx) = (-cam.pitch).to_radians().sin_cos();
+    let x2 = x1;
+    let y2 = cx * y1 - sx * z1;
+    let z2 = sx * y1 + cx * z1;
+    let (sr, cr) = (-cam.roll).to_radians().sin_cos();
+    let cx_p = cr * x2 - sr * y2;
+    let cy_p = sr * x2 + cr * y2;
+    let depth = -z2;
+    if depth <= 1.0 {
+        return None;
+    }
+    let inv = focal / depth;
+    Some([cx_p * inv + mw * 0.5, cy_p * inv + mh * 0.5])
+}
+
+fn node_local_to_world_3d(pose: &Pose, canvas: [u32; 2], [lx, ly]: [f64; 2]) -> [f64; 3] {
+    let ax = pose.matrix[0] * lx + pose.matrix[1] * ly;
+    let ay = pose.matrix[2] * lx + pose.matrix[3] * ly;
+    let (sx, cx) = pose.rot_x.to_radians().sin_cos();
+    let (sy, cy) = pose.rot_y.to_radians().sin_cos();
+    let y1 = cx * ay;
+    let z1 = sx * ay;
+    let rx = cy * ax + sy * z1;
+    let ry = y1;
+    let rz = -sy * ax + cy * z1;
+    [
+        pose.joint[0] - f64::from(canvas[0]) * 0.5 + rx,
+        pose.joint[1] - f64::from(canvas[1]) * 0.5 + ry,
+        pose.z + rz,
+    ]
+}
+
+fn node_world_box_projected(
+    node: &Node,
+    pose: &Pose,
+    canvas: [u32; 2],
+    cam3d: Option<&aiv_ir::Camera3DState>,
+) -> Option<Box2D> {
     let (hw, hh, pivot) = local_half_extents(node)?;
     let corners = [
         [-hw - pivot[0], -hh - pivot[1]],
@@ -193,7 +242,17 @@ fn node_world_box(node: &Node, pose: &Pose) -> Option<Box2D> {
         [hw - pivot[0], hh - pivot[1]],
         [-hw - pivot[0], hh - pivot[1]],
     ];
-    let mapped: Vec<[f64; 2]> = corners.iter().map(|&p| pose.map(p)).collect();
+    let mapped: Vec<[f64; 2]> = if let Some(cam) = cam3d {
+        corners
+            .iter()
+            .filter_map(|&p| project_3d_point(cam, canvas, node_local_to_world_3d(pose, canvas, p)))
+            .collect()
+    } else {
+        corners.iter().map(|&p| pose.map(p)).collect()
+    };
+    if mapped.is_empty() {
+        return None;
+    }
     Some(Box2D::from_corners(&mapped))
 }
 
@@ -287,9 +346,19 @@ fn audio_stats(project: &Project) -> AudioStats {
     }
 }
 
-/// Evaluate exact world-space bounding boxes, pivots, visibility, and audio stats at `time_sec`.
-pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
+fn inspect_frame_inner(project: &Project, time_sec: f64, with_audio: bool) -> FrameLayout {
     let movie = &project.movie;
+    let audio = if with_audio {
+        audio_stats(project)
+    } else {
+        AudioStats {
+            has_audio: aiv_audio::has_audio(movie),
+            peak: 0.0,
+            peak_dbfs: -96.0,
+            rms_dbfs: -96.0,
+            clipped_samples: 0,
+        }
+    };
     let tick = (time_sec.max(0.0) * TICKS).min(movie.duration.saturating_sub(1) as f64);
     let Some((scene, local)) = active_scene(movie, tick) else {
         return FrameLayout {
@@ -298,10 +367,18 @@ pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
             scene_local_sec: 0.0,
             canvas: movie.size,
             nodes: vec![],
-            audio: audio_stats(project),
+            audio,
         };
     };
     let poses = scene.poses_with_fps(local, movie.fps).unwrap_or_default();
+    let cam_state = scene.camera3d.as_ref().map(|c| c.at(local)).or_else(|| {
+        (poses.iter().any(Pose::has_3d)
+            || scene
+                .nodes
+                .iter()
+                .any(|n| matches!(n.shape, Shape::Mesh { .. })))
+        .then(|| aiv_ir::Camera3D::default().at(local))
+    });
     let mask_sources: BTreeSet<&str> = scene
         .nodes
         .iter()
@@ -316,10 +393,13 @@ pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
     let mut leaf_boxes: BTreeMap<String, Box2D> = BTreeMap::new();
     for (i, n) in scene.nodes.iter().enumerate() {
         let Some(p) = poses.get(i) else { continue };
+        let use_cam = cam_state.as_ref().filter(|_| {
+            scene.camera3d.is_some() || p.has_3d() || matches!(n.shape, Shape::Mesh { .. })
+        });
         if in_span(n, local)
             && p.opacity > 0.001
             && !mask_sources.contains(n.id.as_str())
-            && let Some(b) = node_world_box(n, p)
+            && let Some(b) = node_world_box_projected(n, p, movie.size, use_cam)
         {
             leaf_boxes.insert(n.id.clone(), b);
         }
@@ -356,6 +436,23 @@ pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
             Shape::Image { asset, .. } | Shape::Mesh { asset, .. } => (None, Some(asset.clone())),
             _ => (None, None),
         };
+        let use_cam = cam_state.as_ref().filter(|_| {
+            scene.camera3d.is_some() || p.has_3d() || matches!(n.shape, Shape::Mesh { .. })
+        });
+        let pivot_pt = if let Some(cam) = use_cam {
+            project_3d_point(
+                cam,
+                movie.size,
+                [
+                    p.joint[0] - f64::from(movie.size[0]) * 0.5,
+                    p.joint[1] - f64::from(movie.size[1]) * 0.5,
+                    p.z,
+                ],
+            )
+            .unwrap_or(p.joint)
+        } else {
+            p.joint
+        };
         nodes.push(NodeLayout {
             id: n.id.clone(),
             kind: shape_kind(n).to_owned(),
@@ -365,8 +462,8 @@ pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
             opacity: (p.opacity * 1000.0).round() / 1000.0,
             composite: n.composite,
             pivot_world: [
-                (p.joint[0] * 10.0).round() / 10.0,
-                (p.joint[1] * 10.0).round() / 10.0,
+                (pivot_pt[0] * 10.0).round() / 10.0,
+                (pivot_pt[1] * 10.0).round() / 10.0,
             ],
             bounds,
             text,
@@ -380,8 +477,18 @@ pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
         scene_local_sec: (local / TICKS * 1000.0).round() / 1000.0,
         canvas: movie.size,
         nodes,
-        audio: audio_stats(project),
+        audio,
     }
+}
+
+/// Evaluate exact world-space bounding boxes, pivots, visibility, and audio stats at `time_sec`.
+pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
+    inspect_frame_inner(project, time_sec, true)
+}
+
+/// Fast frame layout evaluation for interactive hit-testing (skips 6-second audio peak scanning).
+pub fn inspect_frame_layout(project: &Project, time_sec: f64) -> FrameLayout {
+    inspect_frame_inner(project, time_sec, false)
 }
 
 /// Run deterministic spatial, rig-connectivity, framing, and audio linting across the movie.
@@ -457,6 +564,18 @@ pub fn lint(project: &Project) -> LintReport {
             let Ok(poses) = scene.poses_with_fps(local_tick, movie.fps) else {
                 continue;
             };
+            let cam_state = scene
+                .camera3d
+                .as_ref()
+                .map(|c| c.at(local_tick))
+                .or_else(|| {
+                    (poses.iter().any(Pose::has_3d)
+                        || scene
+                            .nodes
+                            .iter()
+                            .any(|n| matches!(n.shape, Shape::Mesh { .. })))
+                    .then(|| aiv_ir::Camera3D::default().at(local_tick))
+                });
 
             let mut boxes: Vec<Option<Box2D>> = Vec::with_capacity(scene.nodes.len());
             for (i, n) in scene.nodes.iter().enumerate() {
@@ -472,7 +591,10 @@ pub fn lint(project: &Project) -> LintReport {
                 if p.opacity > 0.01 {
                     seen_visible_opacity.insert(n.id.clone());
                 }
-                let b = node_world_box(n, p);
+                let use_cam = cam_state.as_ref().filter(|_| {
+                    scene.camera3d.is_some() || p.has_3d() || matches!(n.shape, Shape::Mesh { .. })
+                });
+                let b = node_world_box_projected(n, p, movie.size, use_cam);
                 if let Some(ref bb) = b
                     && bb.intersects(&canvas_box)
                 {

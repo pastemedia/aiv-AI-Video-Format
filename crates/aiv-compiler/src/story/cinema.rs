@@ -393,8 +393,9 @@ pub(super) fn prepare(story: &mut Story) -> Result<()> {
                         layer.composite = true;
                     }
                     let offset = layer.start.unwrap_or(0.0);
+                    let layer_end = layer.end.unwrap_or(scene.duration).min(scene.duration);
                     let t0 = (rf.at - offset).max(0.0);
-                    let t1 = (rf.at + dur - offset).min(scene.duration - offset);
+                    let t1 = (rf.at + dur - offset).min((layer_end - offset).max(0.0));
                     ensure!(
                         t1 > t0,
                         "scenes[{si}].rackFocus pull must fall inside target layer span"

@@ -8,6 +8,7 @@ use super::{Story, ms, num, sim, valid_ease};
 use aiv_assets::Assets;
 use aiv_audio::tts::VisemeCue;
 use anyhow::{Context, Result, bail, ensure};
+use base64::Engine;
 use serde::Deserialize;
 use std::{collections::BTreeMap, fmt::Write};
 
@@ -45,6 +46,7 @@ pub(super) struct MeshDef {
     pub id: String,
     pub preset: Option<String>,
     pub obj: Option<String>,
+    pub aivmesh: Option<String>,
     pub color: Option<String>,
     pub accent: Option<String>,
     #[serde(rename = "outlineWidth")]
@@ -255,27 +257,40 @@ pub(super) fn prepare_generated_assets(
         );
         let primary = mesh_def.color.as_deref().map(parse_rgb).transpose()?;
         let accent = mesh_def.accent.as_deref().map(parse_rgb).transpose()?;
-        let mut data = match (mesh_def.preset.as_deref(), mesh_def.obj.as_deref()) {
-            (Some(p), None) => aiv_assets::mesh::preset(p, primary, accent)
-                .with_context(|| format!("meshes[{i}] preset '{p}'"))?,
-            (None, Some(obj)) => {
-                let mat = aiv_assets::mesh::material_from_rgb(
-                    primary.unwrap_or([220, 198, 168]),
-                    mesh_def.outline_width.unwrap_or(2.0) as f32,
-                    false,
-                );
-                aiv_assets::mesh::parse_obj(obj, mat)
-                    .with_context(|| format!("meshes[{i}] obj '{alias}'"))?
+        let encoded = if let Some(b64) = mesh_def.aivmesh.as_deref() {
+            ensure!(
+                mesh_def.preset.is_none() && mesh_def.obj.is_none(),
+                "meshes[{i}] supply exactly one of preset, obj, or aivmesh"
+            );
+            let raw = base64::engine::general_purpose::STANDARD
+                .decode(b64.trim())
+                .with_context(|| format!("meshes[{i}] invalid base64 aivmesh"))?;
+            aiv_assets::mesh::inspect(&raw)
+                .with_context(|| format!("meshes[{i}] invalid aivmesh payload"))?;
+            raw
+        } else {
+            let mut data = match (mesh_def.preset.as_deref(), mesh_def.obj.as_deref()) {
+                (Some(p), None) => aiv_assets::mesh::preset(p, primary, accent)
+                    .with_context(|| format!("meshes[{i}] preset '{p}'"))?,
+                (None, Some(obj)) => {
+                    let mat = aiv_assets::mesh::material_from_rgb(
+                        primary.unwrap_or([220, 198, 168]),
+                        mesh_def.outline_width.unwrap_or(2.0) as f32,
+                        false,
+                    );
+                    aiv_assets::mesh::parse_obj(obj, mat)
+                        .with_context(|| format!("meshes[{i}] obj '{alias}'"))?
+                }
+                _ => bail!("meshes[{i}] supply exactly one of preset, obj, or aivmesh"),
+            };
+            if let Some(ow) = mesh_def.outline_width {
+                ensure!((0.0..=16.0).contains(&ow), "outlineWidth must be 0..=16");
+                for m in &mut data.materials {
+                    m.outline_width = ow as f32;
+                }
             }
-            _ => bail!("meshes[{i}] supply exactly one of preset or obj"),
+            aiv_assets::mesh::encode(&data)?
         };
-        if let Some(ow) = mesh_def.outline_width {
-            ensure!((0.0..=16.0).contains(&ow), "outlineWidth must be 0..=16");
-            for m in &mut data.materials {
-                m.outline_width = ow as f32;
-            }
-        }
-        let encoded = aiv_assets::mesh::encode(&data)?;
         story.generated.insert(alias, encoded);
     }
 
@@ -283,11 +298,18 @@ pub(super) fn prepare_generated_assets(
 }
 
 /// Emit `Camera3D: {...}` and `Cam3D <prop> from ...` lines for a scene.
-pub(super) fn emit_camera3d(out: &mut String, cam: &Camera3DDef, duration_ms: u64) -> Result<()> {
+pub(super) fn emit_camera3d(
+    out: &mut String,
+    cam: &Camera3DDef,
+    duration_ms: u64,
+    canvas_h: u32,
+) -> Result<()> {
     let fov = cam.fov.unwrap_or(50.0);
     let pos = cam.pos.unwrap_or([0.0, 0.0, 0.0]);
     let rot = cam.rot.unwrap_or([0.0, 0.0, 0.0]);
     let dof_strength = cam.dof_strength.unwrap_or(0.0);
+    let default_focal =
+        (f64::from(canvas_h) * 0.5) / (fov.clamp(10.0, 150.0) * 0.5).to_radians().tan();
     let ir_cam = aiv_ir::Camera3D {
         fov,
         x: pos[0],
@@ -310,7 +332,8 @@ pub(super) fn emit_camera3d(out: &mut String, cam: &Camera3DDef, duration_ms: u6
         rot[1],
         rot[2],
         fov,
-        cam.dof_focus.unwrap_or(772.0),
+        cam.dof_focus
+            .unwrap_or((default_focal * 100.0).round() / 100.0),
         dof_strength,
     ];
     let mut times = [0u64; 9];
@@ -388,8 +411,30 @@ pub(super) fn apply_lip_sync(
                 layer.keys.iter().all(|k| k.scale_y.is_none()),
                 "lipSync cannot be combined with manual scaleY keys on the same layer"
             );
+            let l_start = layer.start.unwrap_or(0.0);
+            let l_end = layer.end.unwrap_or(scene.duration).min(scene.duration);
+            let l_span = (l_end - l_start).max(0.0);
+            if l_span <= 0.01 {
+                continue;
+            }
             layer.scale_y = Some(0.18);
             let mut prev_t = 0.0;
+            let mut push_or_merge = |t_rel: f64, open: f64| {
+                if t_rel <= 0.002 || t_rel > l_span {
+                    return;
+                }
+                if let Some(existing) = layer.keys.iter_mut().find(|k| (k.at - t_rel).abs() < 0.004)
+                {
+                    existing.scale_y = Some(open);
+                } else {
+                    layer.keys.push(super::Key {
+                        at: t_rel,
+                        scale_y: Some(open),
+                        ease: Some("ease-out".into()),
+                        ..Default::default()
+                    });
+                }
+            };
             for cue in cues {
                 let open = match cue.viseme {
                     "A" => 1.25,
@@ -399,15 +444,18 @@ pub(super) fn apply_lip_sync(
                     "I" => 0.48,
                     _ => 0.18,
                 };
-                let t = (ls.at + cue.start_sec + 0.015).min(scene.duration);
-                if t > prev_t + 0.005 && t <= scene.duration {
-                    layer.keys.push(super::Key {
-                        at: t,
-                        scale_y: Some(open),
-                        ease: Some("ease-out".into()),
-                        ..Default::default()
-                    });
-                    prev_t = t;
+                let t_abs = ls.at + cue.start_sec + 0.015;
+                let t_rel = (t_abs - l_start).min(l_span);
+                if t_rel > prev_t + 0.005 && t_rel <= l_span {
+                    push_or_merge(t_rel, open);
+                    prev_t = t_rel;
+                }
+            }
+            // Always close mouth cleanly after the final syllable so it never freezes open.
+            if let Some(last) = cues.last() {
+                let close_rel = (ls.at + last.end_sec + 0.02 - l_start).min(l_span);
+                if close_rel > prev_t + 0.005 {
+                    push_or_merge(close_rel, 0.18);
                 }
             }
             layer

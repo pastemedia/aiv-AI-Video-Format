@@ -9,6 +9,7 @@ const OBJECT_PROPERTIES: &[&str] = &[
     "size",
     "asset",
     "text",
+    "font",
     "fontsize",
     "form",
     "gradient",
@@ -299,8 +300,14 @@ fn px(s: &str) -> Result<f64> {
 fn scalar(name: &str, value: &str) -> Result<f64> {
     let n = number(value)?;
     match name {
-        "scale" | "scale_x" | "scale_y" => {
+        "scale" => {
             ensure!((0.001..=100.).contains(&n), "Scale must be 0.001 to 100")
+        }
+        "scale_x" | "scale_y" => {
+            ensure!(
+                (-100.0..=100.).contains(&n),
+                "ScaleX/ScaleY must be -100 to 100"
+            )
         }
         "shear_x" | "shear_y" => ensure!((-10.0..=10.0).contains(&n), "Shear must be -10 to 10"),
         "blur" => ensure!((0.0..=64.0).contains(&n), "Blur must be 0 to 64"),
@@ -513,14 +520,40 @@ fn object(
                     None,
                 ));
             }
-            let font = text_font(&value);
+            let font = if let Some(font_fv) = p.remove("font") {
+                let raw = font_fv.value.trim();
+                if raw.starts_with('@') {
+                    if !matches!(raw, "@Latin" | "@Bengali" | "@Devanagari" | "@MeeteiMayek") {
+                        return Err(diag_err(
+                            "AIV-E001",
+                            font_fv.line,
+                            font_fv.val_col,
+                            "unsupported built-in font",
+                            None,
+                        ));
+                    }
+                    raw.to_owned()
+                } else {
+                    id(raw).map_err(|e| {
+                        diag_err(
+                            "AIV-E001",
+                            font_fv.line,
+                            font_fv.val_col,
+                            format!("{e:#}"),
+                            None,
+                        )
+                    })?
+                }
+            } else {
+                format!("@{}", text_font(&value))
+            };
             let ffv = get(&mut p, "fontsize")?;
             Shape::Text {
                 value,
                 size: px(ffv.value).map_err(|e| {
                     diag_err("AIV-E001", ffv.line, ffv.val_col, format!("{e:#}"), None)
                 })?,
-                font: format!("@{font}"),
+                font,
             }
         }
         _ => bail!("unknown shape {k}"),
@@ -529,17 +562,22 @@ fn object(
         .remove("form")
         .map(|fv| (fv.value.to_ascii_lowercase(), fv));
     if let Some((form, fv)) = &form
-        && !(k == "rect"
+        && !((k == "rect"
             && matches!(
                 form.as_str(),
                 "rect" | "ellipse" | "pill" | "triangle" | "diamond" | "hexagon" | "star" | "light"
             ))
+            || (k == "image"
+                && matches!(
+                    form.as_str(),
+                    "rect" | "ellipse" | "pill" | "triangle" | "diamond" | "hexagon" | "star"
+                )))
     {
         return Err(diag_err(
             "AIV-E001",
             fv.line,
             fv.val_col,
-            "invalid rect Form",
+            "invalid Form for object kind",
             None,
         ));
     }

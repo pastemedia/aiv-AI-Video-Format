@@ -50,9 +50,10 @@ pub(super) fn blend(dst: &mut [u8], src: &[u8], opacity: f32, mode: Option<&str>
         return over(dst, src, opacity);
     };
     let alpha = opacity * src[3] as f32 / 255.;
+    let inv_s = 1.0 / src[3] as f32;
     for i in 0..3 {
-        let a = linear(dst[i] as f32 / 255.);
-        let b = linear(src[i] as f32 / src[3] as f32);
+        let a = linear_u8(dst[i]);
+        let b = linear(src[i] as f32 * inv_s);
         let c = blend_channel(mode, a, b);
         dst[i] = srgb((a + alpha * (c - a)).clamp(0., 1.));
     }
@@ -83,9 +84,11 @@ fn blend_transparent(dst: &mut [u8], src: &[u8], opacity: f32, mode: Option<&str
     }
     let out_a_u8 = (out_a * 255.).round().clamp(0., 255.) as u8;
     let non_normal = mode.filter(|v| *v != "normal");
+    let inv_d = 1.0 / dst[3] as f32;
+    let inv_s = 1.0 / src[3] as f32;
     for i in 0..3 {
-        let a = linear((dst[i] as f32 / dst[3] as f32).clamp(0., 1.));
-        let b = linear((src[i] as f32 / src[3] as f32).clamp(0., 1.));
+        let a = linear((dst[i] as f32 * inv_d).clamp(0., 1.));
+        let b = linear((src[i] as f32 * inv_s).clamp(0., 1.));
         let blended = if let Some(m) = non_normal {
             blend_channel(m, a, b)
         } else {
@@ -137,7 +140,8 @@ pub(super) fn grade(out: &mut Pixmap, g: &Grade, margin: [u32; 2], frame: u32, s
     let contrast = contrast * g.contrast.unwrap_or(1.) as f32;
     let exposure = (g.exposure as f32).exp2();
     let lut: [f32; 256] =
-        std::array::from_fn(|j| srgb((linear(j as f32 / 255.) * exposure).min(1.)) as f32);
+        std::array::from_fn(|j| srgb((linear_u8(j as u8) * exposure).min(1.)) as f32);
+    let data = out.data_mut();
     for y in y0..h - y0 {
         let ny = (2. * y as f32 + 1. - h as f32) / (h - 2 * y0) as f32;
         for x in x0..w - x0 {
@@ -148,13 +152,13 @@ pub(super) fn grade(out: &mut Pixmap, g: &Grade, margin: [u32; 2], frame: u32, s
             s = (s ^ (s >> 15)).wrapping_mul(0x846ca68b);
             let noise = ((s >> 24) as f32 - 127.5) * 0.24 * g.grain as f32;
             let start = ((y * w + x) * 4) as usize;
-            let d = &mut out.data_mut()[start..start + 3];
-            let c = [d[0], d[1], d[2]].map(|v| lut[v as usize]);
+            let d = &mut data[start..start + 3];
+            let c = [lut[d[0] as usize], lut[d[1] as usize], lut[d[2] as usize]];
             let gray = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
             for i in 0..3 {
                 let v = gray + (c[i] - gray) * sat;
                 let value = ((v - 127.5) * contrast + 127.5) * gain[i] + lift[i];
-                d[i] = (value * shade + noise).round() as u8;
+                d[i] = (value * shade + noise).round().clamp(0.0, 255.0) as u8;
             }
         }
     }

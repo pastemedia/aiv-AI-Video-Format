@@ -80,10 +80,12 @@ pub fn compile(folder: &Path) -> Result<Project> {
     let movie = aiv_language::parse(&source)?;
     let assets = load_assets(&movie, |name, ext| {
         let ext = if ext == "png" {
-            let mut found = ["png", "svg", "aivmj", "aivcel", "aivmesh"]
+            let mut found = ["png", "svg", "aivmj", "aivcel", "aivmesh", "ttf", "otf"]
                 .into_iter()
                 .filter(|e| folder.join("assets").join(format!("{name}.{e}")).exists());
-            let first = found.next().context("missing image, mesh or footage")?;
+            let first = found
+                .next()
+                .context("missing image, mesh, font or footage")?;
             ensure!(found.next().is_none(), "ambiguous asset alias");
             first
         } else {
@@ -141,7 +143,8 @@ impl Project {
         let mut mesh = false;
         for (name, data) in &self.assets {
             let digest = hash(data);
-            let font = name.starts_with('@');
+            let builtin_font = name.starts_with('@');
+            let font = builtin_font || aiv_assets::is_font(data);
             let mime = if font {
                 "font/ttf"
             } else if waves.contains_key(name) {
@@ -194,7 +197,7 @@ impl Project {
                         descriptor["loop"] = json!(true);
                     }
                 }
-            } else {
+            } else if builtin_font {
                 descriptor["license"] = json!("OFL-1.1")
             }
             assets.insert(name, descriptor);

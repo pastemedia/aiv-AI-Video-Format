@@ -633,15 +633,15 @@ fn run(action: Action) -> Result<()> {
                         .context("attach files using --assets DIRECTORY")?
                         .canonicalize()?;
                     let mut found = [
-                        "png", "jpg", "jpeg", "svg", "wav", "aivmj", "aivcel", "mp4", "mov",
-                        "webm", "mkv",
+                        "png", "jpg", "jpeg", "svg", "wav", "aivmj", "aivcel", "aivmesh", "ttf",
+                        "otf", "mp4", "mov", "webm", "mkv",
                     ]
                     .into_iter()
                     .map(|ext| dir.join(format!("{name}.{ext}")))
                     .filter(|p| p.is_file());
                     let path = found
                         .next()
-                        .context("expected a named local image, video, cel or WAV")?
+                        .context("expected a named local image, video, cel, mesh, font or WAV")?
                         .canonicalize()?;
                     ensure!(found.next().is_none(), "ambiguous image alias");
                     ensure!(path.starts_with(&dir), "image outside selected directory");
@@ -726,6 +726,15 @@ fn run(action: Action) -> Result<()> {
             let ext = if bytes.starts_with(b"RIFF") {
                 aiv_audio::parse(&bytes)?;
                 "wav"
+            } else if aiv_assets::mesh::is_mesh(&bytes) {
+                aiv_assets::mesh::decode(&bytes)?;
+                "aivmesh"
+            } else if aiv_assets::is_font(&bytes) {
+                if bytes.starts_with(b"OTTO") {
+                    "otf"
+                } else {
+                    "ttf"
+                }
             } else {
                 aiv_assets::validate_image(&bytes)?;
                 if aiv_assets::footage::is_video(&bytes) {
@@ -747,9 +756,11 @@ fn run(action: Action) -> Result<()> {
             ensure!(dir.canonicalize()?.starts_with(&root), "external directory");
 
             ensure!(
-                ["png", "svg", "wav", "aivmj", "aivcel"]
-                    .iter()
-                    .all(|other| !dir.join(format!("{alias}.{other}")).exists()),
+                [
+                    "png", "svg", "wav", "aivmj", "aivcel", "aivmesh", "ttf", "otf"
+                ]
+                .iter()
+                .all(|other| !dir.join(format!("{alias}.{other}")).exists()),
                 "asset alias already in use"
             );
             save(&dir.join(format!("{alias}.{ext}")), &bytes, false)?;
@@ -1279,10 +1290,7 @@ fn run(action: Action) -> Result<()> {
                 let raw = fs::read_to_string(&file)?;
                 let (patched, new_hash) = aiv_compiler::patch::patch_storyboard(&raw, base, &ops)?;
                 if !dry_run {
-                    if dest.exists() && force {
-                        fs::remove_file(&dest)?;
-                    }
-                    save(&dest, patched.as_bytes(), true)?;
+                    aiv_container::save_with_overwrite(&dest, patched.as_bytes(), false, force)?;
                 }
                 if json {
                     println!(
@@ -1302,8 +1310,14 @@ fn run(action: Action) -> Result<()> {
             }
 
             let sp: aiv_compiler::patch::SemanticPatch = serde_json::from_slice(&patch_raw)?;
+            let loaded = open(&file)?;
+            let notes_path = aiv_compiler::notes::sidecar_path(&file);
+            if notes_path.exists() {
+                let book = aiv_compiler::notes::load(&notes_path)?;
+                book.check_patch_locks_in_movie(&loaded.movie, &sp)?;
+            }
             let mut optional = aiv_compiler::optional_chunks(&file)?;
-            let (updated, outcome) = aiv_compiler::patch::apply(open(&file)?, &sp)?;
+            let (updated, outcome) = aiv_compiler::patch::apply(loaded, &sp)?;
             if !dry_run {
                 let bytes = if optional.is_empty() {
                     updated.encode()?
@@ -1322,10 +1336,7 @@ fn run(action: Action) -> Result<()> {
                         .collect();
                     updated.encode_with_options(3, &refs)?
                 };
-                if dest.exists() && force {
-                    fs::remove_file(&dest)?;
-                }
-                save(&dest, &bytes, true)?;
+                aiv_container::save_with_overwrite(&dest, &bytes, true, force)?;
             }
             if json {
                 println!(
@@ -1530,7 +1541,7 @@ fn run(action: Action) -> Result<()> {
                     )?
                 };
                 let pretty = serde_json::to_string_pretty(&doc)?;
-                save(&out, pretty.as_bytes(), force)?;
+                aiv_container::save_with_overwrite(&out, pretty.as_bytes(), false, force)?;
                 let summary = aiv_compiler::story::library::inspect(&pretty)?;
                 if json {
                     println!(
@@ -1599,7 +1610,7 @@ fn run(action: Action) -> Result<()> {
                 let wav = aiv_audio::synth::render_sfx(&preset, duration, pitch, seed)?;
                 let parsed = aiv_audio::parse(&wav)?;
                 let dur = parsed.frames() as f64 / f64::from(aiv_audio::synth::SAMPLE_RATE);
-                save(&out, &wav, force)?;
+                aiv_container::save_with_overwrite(&out, &wav, false, force)?;
                 if json {
                     println!(
                         "{}",
@@ -1633,7 +1644,7 @@ fn run(action: Action) -> Result<()> {
                 let wav = aiv_audio::synth::render_music(&mood, bpm, duration, seed)?;
                 let parsed = aiv_audio::parse(&wav)?;
                 let dur = parsed.frames() as f64 / f64::from(aiv_audio::synth::SAMPLE_RATE);
-                save(&out, &wav, force)?;
+                aiv_container::save_with_overwrite(&out, &wav, false, force)?;
                 if json {
                     println!(
                         "{}",
@@ -1666,7 +1677,7 @@ fn run(action: Action) -> Result<()> {
                 json,
             } => {
                 let res = aiv_audio::tts::synthesize(&text, &voice, &engine, rate)?;
-                save(&out, &res.wav, force)?;
+                aiv_container::save_with_overwrite(&out, &res.wav, false, force)?;
                 if json {
                     let visemes: Vec<serde_json::Value> = res
                         .visemes
@@ -1730,7 +1741,7 @@ fn run(action: Action) -> Result<()> {
                 };
                 let bytes = aiv_assets::mesh::encode(&mesh)?;
                 let info = aiv_assets::mesh::inspect(&bytes)?;
-                save(&out, &bytes, force)?;
+                aiv_container::save_with_overwrite(&out, &bytes, false, force)?;
                 if json {
                     println!(
                         "{}",

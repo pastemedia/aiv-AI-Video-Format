@@ -1,7 +1,9 @@
 "use strict";
 const $ = (id) => document.getElementById(id),
-  canvas = document.querySelector("canvas"),
-  ctx = canvas.getContext("2d");
+  canvas = $("stageCanvas") || document.querySelector("canvas"),
+  ctx = canvas.getContext("2d"),
+  onionCanvas = $("onion"),
+  onionCtx = onionCanvas ? onionCanvas.getContext("2d") : null;
 const paths = {
   Group: "M3 3h8v8H3zM13 13h8v8h-8zM11 7h6v6",
   plus: "M12 4v16M4 12h16",
@@ -213,6 +215,113 @@ function fit() {
 }
 new ResizeObserver(fit).observe($("stage"));
 let transient = "";
+const frameCache = new Map();
+const frameInflight = new Map();
+let cachedRev = -1;
+const FRAME_CACHE_MAX = 48;
+let waveformData = null;
+
+function clearFrameCache() {
+  frameCache.clear();
+  frameInflight.clear();
+}
+
+function cachePut(key, bytes) {
+  if (frameCache.has(key)) frameCache.delete(key);
+  frameCache.set(key, bytes);
+  while (frameCache.size > FRAME_CACHE_MAX) {
+    frameCache.delete(frameCache.keys().next().value);
+  }
+}
+
+function fetchFrameBytes(f, rev = doc.revision) {
+  const key = rev + ":" + f;
+  if (frameCache.has(key)) return Promise.resolve(frameCache.get(key));
+  if (frameInflight.has(key)) return frameInflight.get(key);
+  const p = api("frame/" + rev + "/" + f)
+    .then((r) => r.arrayBuffer())
+    .then((buf) => {
+      const bytes = new Uint8ClampedArray(buf);
+      if (doc && doc.revision === rev) cachePut(key, bytes);
+      frameInflight.delete(key);
+      return bytes;
+    })
+    .catch((e) => {
+      frameInflight.delete(key);
+      throw e;
+    });
+  frameInflight.set(key, p);
+  return p;
+}
+
+function prefetchAhead() {
+  if (!doc || !m || transient) return;
+  const rev = doc.revision;
+  const total = frames();
+  const lookahead = playing ? 5 : window.onionActive ? 2 : 0;
+  for (let d = 1; d <= lookahead; d++) {
+    const f = frame + d;
+    if (f < total && !frameCache.has(rev + ":" + f) && !frameInflight.has(rev + ":" + f)) {
+      fetchFrameBytes(f, rev).catch(() => {});
+    }
+  }
+  if (!playing && window.onionActive && frame > 0) {
+    const f = frame - 1;
+    if (!frameCache.has(rev + ":" + f) && !frameInflight.has(rev + ":" + f)) {
+      fetchFrameBytes(f, rev).catch(() => {});
+    }
+  }
+}
+
+let onionKey = 0;
+async function renderOnion() {
+  if (!onionCanvas || !onionCtx || !doc) return;
+  const [w, h] = doc.preview;
+  if (onionCanvas.width !== w || onionCanvas.height !== h) {
+    onionCanvas.width = w;
+    onionCanvas.height = h;
+  }
+  onionCtx.clearRect(0, 0, w, h);
+  if (!window.onionActive || playing || transient) return;
+  const myKey = ++onionKey;
+  const rev = doc.revision;
+  const cur = frame;
+  const targets = [];
+  if (cur > 0) targets.push([cur - 1, [56, 189, 248]]); // prev = cyan
+  if (cur + 1 < frames()) targets.push([cur + 1, [244, 114, 182]]); // next = magenta
+  if (!targets.length) return;
+  try {
+    const [curBytes, ...neighbors] = await Promise.all([
+      fetchFrameBytes(cur, rev),
+      ...targets.map(([f]) => fetchFrameBytes(f, rev)),
+    ]);
+    if (myKey !== onionKey || !window.onionActive || playing || doc.revision !== rev) return;
+    const out = new Uint8ClampedArray(w * h * 4);
+    neighbors.forEach((nb, idx) => {
+      const [tr, tg, tb] = targets[idx][1];
+      for (let i = 0; i < nb.length; i += 4) {
+        const diff =
+          Math.abs(nb[i] - curBytes[i]) +
+          Math.abs(nb[i + 1] - curBytes[i + 1]) +
+          Math.abs(nb[i + 2] - curBytes[i + 2]) +
+          Math.abs(nb[i + 3] - curBytes[i + 3]);
+        if (diff < 18) continue;
+        const a = Math.min(96, Math.round((diff / 4) * 0.65));
+        if (a > out[i + 3]) {
+          out[i] = tr;
+          out[i + 1] = tg;
+          out[i + 2] = tb;
+          out[i + 3] = a;
+        }
+      }
+    });
+    onionCtx.putImageData(new ImageData(out, w, h), 0, 0);
+  } catch {
+    // Ignore transient errors while scrubbing.
+  }
+}
+window.renderOnion = renderOnion;
+
 async function paint(draft = "") {
   transient = draft;
   renderKey++;
@@ -223,22 +332,22 @@ async function paint(draft = "") {
       let k = renderKey;
       const [w, h] = doc.preview;
       try {
-        const buf = await (
-          await api(
-            (transient ? "preview/" : "frame/") + doc.revision + "/" + frame,
-            transient,
-          )
-        ).arrayBuffer();
+        const bytes = transient
+          ? new Uint8ClampedArray(
+              await (
+                await api("preview/" + doc.revision + "/" + frame, transient)
+              ).arrayBuffer(),
+            )
+          : await fetchFrameBytes(frame, doc.revision);
         if (k === renderKey) {
           if (canvas.width !== w || canvas.height !== h) {
             canvas.width = w;
             canvas.height = h;
           }
-          ctx.putImageData(
-            new ImageData(new Uint8ClampedArray(buf), w, h),
-            0,
-            0,
-          );
+          ctx.putImageData(new ImageData(bytes, w, h), 0, 0);
+          prefetchAhead();
+          if (window.onionActive) renderOnion();
+          else if (onionCtx) onionCtx.clearRect(0, 0, onionCanvas.width, onionCanvas.height);
         }
       } catch (e) {
         if (k === renderKey) fail(e);
@@ -275,6 +384,7 @@ function pause() {
   playKey++;
   if (audio) audio.pause();
   $("play").replaceChildren(icon("play"));
+  if (window.onionActive) renderOnion();
 }
 function clearAudio() {
   pause();
@@ -292,9 +402,11 @@ async function play() {
   if (guard()) return;
   const key = ++playKey;
   playing = true;
+  if (onionCtx) onionCtx.clearRect(0, 0, onionCanvas.width, onionCanvas.height);
   $("play").replaceChildren(icon("pause"));
   if (frame === frames() - 1) seek(0);
   overlays();
+  prefetchAhead();
   if (doc.audio && !muted) {
     try {
       if (!audio) {
@@ -368,8 +480,28 @@ $("fullscreen").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : $("work").requestFullscreen();
+function fetchWaveforms() {
+  if (!doc?.audio) {
+    waveformData = null;
+    return;
+  }
+  const rev = doc.revision;
+  api("waveform/" + rev + "/240")
+    .then((r) => r.json())
+    .then((wf) => {
+      if (doc && doc.revision === rev) {
+        waveformData = wf;
+        timeline();
+      }
+    })
+    .catch(() => {});
+}
 function load(state, reset = false) {
   clearAudio();
+  if (state.revision !== cachedRev) {
+    clearFrameCache();
+    cachedRev = state.revision;
+  }
   doc = state;
   m = doc.movie;
   invalid = false;
@@ -404,6 +536,7 @@ function load(state, reset = false) {
       doc.autosave !== "Autosaved" &&
       doc.autosave !== "Synced to disk",
   );
+  fetchWaveforms();
   if (window.directorOnLoad) window.directorOnLoad(doc);
 }
 function snapshot() {
@@ -531,6 +664,34 @@ function setProp(a, n, k, value) {
   }
   a.splice(stop, 0, "    " + k + ": " + value);
 }
+const VERB_TO_TRACK = {
+  rotate: "rotation",
+  scale: "scale",
+  opacity: "opacity",
+  scalex: "scale_x",
+  scaley: "scale_y",
+  shearx: "shear_x",
+  sheary: "shear_y",
+  blur: "blur",
+  z: "z",
+  rotx: "rot_x",
+  roty: "rot_y",
+};
+const TRACK_TO_VERB = {
+  rotation: "rotate",
+  scale: "scale",
+  opacity: "opacity",
+  scale_x: "scalex",
+  scale_y: "scaley",
+  shear_x: "shearx",
+  shear_y: "sheary",
+  blur: "blur",
+  z: "z",
+  rot_x: "rotx",
+  rot_y: "roty",
+};
+const ALL_TRACK_VERBS =
+  /^(move|rotate|scale|scalex|scaley|shearx|sheary|opacity|blur|z|rotx|roty)$/i;
 function commands(a, n, fn) {
   const [lo, hi] = range(a);
   for (let i = lo + 1; i < hi; i++) {
@@ -539,7 +700,7 @@ function commands(a, n, fn) {
         .trim()
         .replace(/\s*,\s*/g, ",")
         .split(/\s+/);
-    if (w[1] === n.id && /^(rotate|scale|opacity|move)$/i.test(w[0])) {
+    if (w[1] === n.id && ALL_TRACK_VERBS.test(w[0])) {
       const next = fn(w, w[0].toLowerCase(), i);
       if (next)
         a[i] =
@@ -553,7 +714,7 @@ function prop(n, key, value, preview = false) {
   let a = lines();
   const verb = key === "Rotation" ? "rotate" : key.toLowerCase();
   let done = false;
-  if (["rotate", "scale", "opacity"].includes(verb))
+  if (Object.hasOwn(VERB_TO_TRACK, verb))
     commands(a, n, (w, k) => {
       if (!done && k === verb) {
         w[3] = value;
@@ -793,7 +954,10 @@ $("add").onchange = (e) => {
   const v = e.target.value;
   e.target.selectedIndex = 0;
   if (v === "Image") $("asset").click();
-  else if (v) insert(v);
+  else if (v === "Mesh") {
+    if (window.openOfflineGenDialog) window.openOfflineGenDialog("mesh");
+    else $("asset").click();
+  } else if (v) insert(v);
 };
 $("addScene").onclick = () => {
   let id = 1;
@@ -891,9 +1055,24 @@ function clearField(n, field) {
 }
 function typeControls(p, n, row) {
   const t = n.typography || {};
+  const s = shape(n);
   const update = (patch) =>
     prop(n, "Typography", JSON.stringify({ ...t, ...patch }));
   el("h4", p, "Typography");
+  const fontChoices = [
+    "@Latin",
+    "@Bengali",
+    "@Devanagari",
+    "@MeeteiMayek",
+    ...(doc.assets || []).filter(
+      (a) => !Object.hasOwn(doc.durations || {}, a),
+    ),
+  ];
+  const curFont = s.font || "@Latin";
+  if (!fontChoices.includes(curFont)) fontChoices.push(curFont);
+  options(p, "Font", fontChoices, curFont, (v) =>
+    v === "@Latin" ? clearField(n, "font") : prop(n, "Font", v),
+  );
   const r = row();
   input(r, "Tracking", t.tracking ?? 0, (v) => update({ tracking: v }));
   input(r, "Line height", t.leading ?? 1.15, (v) => update({ leading: v }));
@@ -1166,7 +1345,7 @@ function inspector() {
       form.value = n.form || "rect";
       form.onchange = () => prop(n, "Form", form.value);
     }
-    if (k !== "Image" && k !== "Group" && n.form !== "light") {
+    if (k !== "Image" && k !== "Group" && k !== "Mesh" && n.form !== "light") {
       if (n.gradient != null) {
         input(
           p,
@@ -1199,7 +1378,7 @@ function inspector() {
         );
     }
     if (
-      k !== "Group" &&
+      (k !== "Group" || n.composite) &&
       n.form !== "light" &&
       !scene.nodes.some((v) => v.mask === n.id)
     ) {
@@ -1261,7 +1440,11 @@ function inspector() {
         );
     }
     if (k === "Text") typeControls(p, n, row);
-    if (k !== "Group" && n.form !== "light") compositeControls(p, n, row);
+    if (n.form !== "light") {
+      if (k !== "Group" || n.composite) compositeControls(p, n, row);
+      else if (window.directorLayerCinema)
+        window.directorLayerCinema(p, n, row);
+    }
     el("h4", p, "Hierarchy");
     const parent = el("select", el("label", p, "Parent"));
     el("option", parent, "Scene root").value = "";
@@ -1313,6 +1496,9 @@ function inspector() {
       "ShearX",
       "ShearY",
       "Blur",
+      "Z",
+      "RotX",
+      "RotY",
     ])
       el("option", choice, name);
     button(motion, "Add animation", () => animate(n, choice.value), "plus");
@@ -1360,6 +1546,11 @@ function inspector() {
       for (const label of eases) el("option", ease, label);
       ease.value = eases.includes(curEase) ? curEase : w[11];
       ease.onchange = () => change(11, ease.value);
+      if (window.openBezierEditor) {
+        button(actions, "Curve…", () =>
+          window.openBezierEditor(w[11], (expr) => change(11, expr)),
+        );
+      }
       button(
         actions,
         "Remove",
@@ -1417,6 +1608,7 @@ function inspector() {
   );
 }
 
+const collapsedLayers = new Set();
 function panels() {
   const scenes = $("scenes"),
     layers = $("layers"),
@@ -1444,16 +1636,54 @@ function panels() {
     el("small", b, fmt((s.end - s.start) / 48000) + "s");
   }
   const nodes = scene?.nodes || [];
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const childrenOf = new Map();
+  const roots = [];
   for (const n of nodes.slice().reverse()) {
+    if (n.parent && byId.has(n.parent)) {
+      if (!childrenOf.has(n.parent)) childrenOf.set(n.parent, []);
+      childrenOf.get(n.parent).push(n);
+    } else {
+      roots.push(n);
+    }
+  }
+  const visited = new Set();
+  function renderLayerRow(n, depth) {
+    if (visited.has(n.id)) return;
+    visited.add(n.id);
+    const kids = childrenOf.get(n.id) || [];
+    const hasKids = kids.length > 0;
+    const isCollapsed = collapsedLayers.has(n.id);
     const locked = window.isLocked?.(scene.id, n.id);
+    const wrap = el("div", layers, undefined, "layerRow");
+    if (depth > 0) wrap.style.paddingLeft = Math.min(depth, 5) * 14 + "px";
+    if (hasKids) {
+      const tog = el("button", wrap, isCollapsed ? "▸" : "▾", "treeToggle");
+      tog.title = isCollapsed ? "Expand children" : "Collapse children";
+      tog.onclick = (ev) => {
+        ev.stopPropagation();
+        if (collapsedLayers.has(n.id)) collapsedLayers.delete(n.id);
+        else collapsedLayers.add(n.id);
+        panels();
+      };
+    } else if (depth > 0) {
+      el("span", wrap, "", "treeSpacer");
+    }
     let b = button(
-      layers,
+      wrap,
       (locked ? "🔒 " : "") + n.id,
       () => choose(n.id),
       kind(n),
       n === node,
     );
     el("small", b, n.layer);
+    if (hasKids && !isCollapsed) {
+      for (const kid of kids) renderLayerRow(kid, depth + 1);
+    }
+  }
+  for (const r of roots) renderLayerRow(r, 0);
+  for (const n of nodes.slice().reverse()) {
+    if (!visited.has(n.id)) renderLayerRow(n, 0);
   }
   for (const id of ["delete", "up", "down", "copy"]) $(id).disabled = !node;
   if (
@@ -1475,23 +1705,22 @@ function panels() {
   timeline();
 }
 function animate(n, verb) {
-  const trackMap = {
-    Rotate: "rotation",
-    ScaleX: "scale_x",
-    ScaleY: "scale_y",
-    ShearX: "shear_x",
-    ShearY: "shear_y",
-  };
-  const name = trackMap[verb] || verb.toLowerCase();
-  const track = n.tracks?.[name],
-    prev = (verb === "Move" ? n.moves : track?.keys)?.at(-1);
+  const name = VERB_TO_TRACK[verb.toLowerCase()] || verb.toLowerCase();
+  const tr = n.tracks?.[name],
+    prev = (verb === "Move" ? n.moves : tr?.keys)?.at(-1);
   const defaultInit =
-    verb === "Rotate" || verb === "ShearX" || verb === "ShearY" || verb === "Blur"
+    verb === "Rotate" ||
+    verb === "ShearX" ||
+    verb === "ShearY" ||
+    verb === "Blur" ||
+    verb === "Z" ||
+    verb === "RotX" ||
+    verb === "RotY"
       ? 0
       : 1;
   const from =
     prev?.to ??
-    (verb === "Move" ? n.center : (track?.initial ?? defaultInit));
+    (verb === "Move" ? n.center : (tr?.initial ?? defaultInit));
   const length = scene.end - scene.start,
     start = prev?.end ?? 0;
   if (start >= length) {
@@ -1503,17 +1732,19 @@ function animate(n, verb) {
   const target =
     verb === "Move"
       ? [+fmt(from[0] + m.size[0] * 0.1), from[1]]
-      : verb === "Rotate"
+      : verb === "Rotate" || verb === "RotX" || verb === "RotY"
         ? +fmt(from + 20)
-        : verb === "Scale" || verb === "ScaleX" || verb === "ScaleY"
-          ? +fmt(from >= 1.5 ? 1 : from * 1.15)
-          : verb === "ShearX" || verb === "ShearY"
-            ? +fmt(from === 0 ? 0.15 : 0)
-            : verb === "Blur"
-              ? +fmt(from > 0 ? 0 : 8)
-              : from > 0.5
-                ? 0
-                : 1;
+        : verb === "Z"
+          ? +fmt(from - 120)
+          : verb === "Scale" || verb === "ScaleX" || verb === "ScaleY"
+            ? +fmt(from >= 1.5 ? 1 : from * 1.15)
+            : verb === "ShearX" || verb === "ShearY"
+              ? +fmt(from === 0 ? 0.15 : 0)
+              : verb === "Blur"
+                ? +fmt(from > 0 ? 0 : 8)
+                : from > 0.5
+                  ? 0
+                  : 1;
   const b = lines();
   b.splice(
     range(b)[1],
@@ -1579,14 +1810,14 @@ function transitionPanel(p) {
 }
 function splitKey(n, w, i) {
   const verb = w[0].toLowerCase(),
-    prop = verb === "rotate" ? "rotation" : verb;
+    propName = VERB_TO_TRACK[verb] || verb;
   const t = Math.round(tick() - scene.start);
   const parse = (s) =>
     Math.round(parseFloat(s) * (/ms$/i.test(s) ? 48 : 48000));
   if (t <= parse(w[7]) || t >= parse(w[9]))
     return fail(Error("Place the playhead inside this animation."));
   const val =
-    verb === "move" ? center(n).map(fmt).join(",") : fmt(track(n, prop, 0));
+    verb === "move" ? center(n).map(fmt).join(",") : fmt(track(n, propName, 0));
   const a = lines(),
     second = w.slice();
   second[3] = val;
@@ -1743,6 +1974,43 @@ function trimHandles(c, n, audioIndex) {
   }
 }
 
+function renderWaveformSvg(clipEl, clipObj, color) {
+  const wf = waveformData?.assets?.[clipObj.asset];
+  if (!wf || !wf.peaks?.length || !wf.ticks) return;
+  const peaks = wf.peaks;
+  const srcTicks = wf.ticks;
+  const clipLen = Math.max(1, clipObj.end - clipObj.start);
+  const offset = clipObj.offset || 0;
+  const looping = !!clipObj.mix?.loop;
+  const samples = Math.min(160, Math.max(24, peaks.length));
+  let d = "";
+  for (let i = 0; i < samples; i++) {
+    const t = offset + (i / (samples - 1)) * clipLen;
+    let srcT = t;
+    if (looping && srcTicks > 0) srcT = t % srcTicks;
+    const amp =
+      srcT >= 0 && srcT <= srcTicks
+        ? peaks[Math.min(peaks.length - 1, Math.floor((srcT / srcTicks) * peaks.length))] || 0
+        : 0;
+    const x = ((i / (samples - 1)) * 100).toFixed(2);
+    const h = Math.max(1.5, Math.min(9.5, amp * 9.5));
+    d += `M${x} ${(10 - h).toFixed(2)}V${(10 + h).toFixed(2)}`;
+  }
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 100 20");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("class", "waveSvg");
+  const path = document.createElementNS(svgNS, "path");
+  path.setAttribute("d", d);
+  path.setAttribute("stroke", color);
+  path.setAttribute("stroke-width", "0.75");
+  path.setAttribute("vector-effect", "non-scaling-stroke");
+  path.setAttribute("opacity", "0.82");
+  svg.append(path);
+  clipEl.append(svg);
+}
+
 function timeline() {
   const rail = $("rail");
   rail.replaceChildren();
@@ -1778,6 +2046,16 @@ function timeline() {
     c.title = s.id;
     c.style.background = s === scene ? "#3e6474" : "#30394c";
   }
+  for (const [movieAudioIdx, a] of (m.audio || []).entries()) {
+    const lane = row("♪ " + a.asset, "audio audioMovie", "sound", () => {
+      pause();
+      seek(atTick(a.start));
+      audioSheet(movieAudioIdx, true);
+    });
+    const c = clip(lane, a.start, a.end);
+    c.title = `${a.asset} (movie-wide audio)`;
+    renderWaveformSvg(c, a, "#d6bcfa");
+  }
   if (scene) {
     for (const n of scene.nodes
       .slice()
@@ -1798,7 +2076,7 @@ function timeline() {
       const tracks = [
         ["move", n.moves],
         ...Object.entries(n.tracks || {}).map(([name, t]) => [
-          name === "rotation" ? "rotate" : name,
+          TRACK_TO_VERB[name] || name,
           t.keys,
         ]),
       ];
@@ -1820,13 +2098,11 @@ function timeline() {
       const lane = row(a.asset, "audio", "sound", () => {
         pause();
         seek(atTick(scene.start + a.start));
-        audioSheet(audioIndex);
+        audioSheet(audioIndex, false);
       });
-      trimHandles(
-        clip(lane, scene.start + a.start, scene.start + a.end),
-        a,
-        audioIndex,
-      );
+      const c = clip(lane, scene.start + a.start, scene.start + a.end);
+      renderWaveformSvg(c, a, "#fde68a");
+      trimHandles(c, a, audioIndex);
     }
   }
   const needle = el("div", rail);
@@ -1945,7 +2221,28 @@ $("asset").onchange = async (e) => {
   }
 };
 function placeAsset(alias, info) {
-  if (info.duration) {
+  if (info.vertices !== undefined) {
+    if (window.insertMeshObjectInScene) window.insertMeshObjectInScene(alias);
+    else {
+      const a = lines(),
+        id = unique(alias);
+      a.splice(
+        range(a)[1],
+        0,
+        "  Object " + id + " mesh",
+        "    Asset: " + alias,
+        "    Center: " + m.size.map((v) => Math.round(v / 2)).join(", "),
+        "    Size: 360, 360",
+        "    Layer: " + ((scene.nodes.at(-1)?.layer || 0) + 1),
+        "  End",
+      );
+      edit(join(a), { selection: id });
+    }
+  } else if (info.ext === "ttf" || info.ext === "otf") {
+    status(
+      `Imported font '${alias}' — select it in any Text layer's Font dropdown`,
+    );
+  } else if (info.duration) {
     const [w, h] = info.size,
       scale = Math.min(m.size[0] / w, m.size[1] / h);
     const length = Math.min(scene.end - scene.start, info.duration);
@@ -1976,7 +2273,7 @@ function placeAsset(alias, info) {
       Math.max(1, Math.round(w * s)),
       Math.max(1, Math.round(h * s)),
     ]);
-  } else {
+  } else if (info.ticks) {
     let a = lines();
     a.splice(
       range(a)[1],

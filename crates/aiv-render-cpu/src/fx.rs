@@ -1,6 +1,6 @@
 //! Real-time 2D cinema compositing effects: separable Gaussian-approximated blur,
 //! alpha-locked directional rim light & cel shading, silhouette outline, tint, and bloom/glow.
-use super::{linear, srgb};
+use super::{linear, linear_u8, srgb};
 use aiv_ir::Fx;
 use tiny_skia::Pixmap;
 
@@ -97,25 +97,26 @@ pub(super) fn blur_rgba(data: &mut [u8], width: usize, height: usize, radius: us
 /// Compute extra tile pixel padding required around artwork bounds for all active FX.
 pub(super) fn extra_padding(fx: Option<&Fx>, track_blur: f64, scale: f32) -> f32 {
     let total_blur = (fx.map_or(0.0, |f| f.blur) + track_blur).clamp(0.0, 64.0);
-    let mut pad = (total_blur as f32 * scale * 1.5 + 2.0).min(256.0);
-    if total_blur <= 0.0 {
-        pad = 0.0;
-    }
+    let mut pad = if total_blur > 0.0 {
+        (total_blur as f32 * scale * 1.5 + 2.0).min(256.0)
+    } else {
+        0.0
+    };
     if let Some(f) = fx {
         if let Some(g) = &f.glow {
-            pad = pad.max((g.radius as f32 * scale * 1.6 + 2.0).min(256.0));
+            pad += (g.radius as f32 * scale * 1.6 + 2.0).min(256.0);
         }
         if let Some(o) = &f.outline {
-            pad = pad.max((o.width as f32 * scale + 2.0).min(128.0));
+            pad += (o.width as f32 * scale + 2.0).min(128.0);
         }
     }
-    pad.ceil()
+    pad.min(320.0).ceil()
 }
 
 /// Apply all enabled per-layer / per-composite-group cinema FX in cinematic order:
-/// 1. Silhouette ink outline (behind original art)
-/// 2. Directional alpha-locked cel shadow (`shade`)
-/// 3. Directional alpha-locked rim light (`rim`)
+/// 1. Directional alpha-locked cel shadow (`shade`) on original artwork
+/// 2. Directional alpha-locked rim light (`rim`) on original artwork
+/// 3. Silhouette ink outline (`outline`) painted cleanly behind the shaded/lit artwork
 /// 4. Atmospheric tint (`tint`)
 /// 5. Glow / halation (`glow`)
 /// 6. Dynamic blur / depth-of-field (`blur`)
@@ -127,64 +128,16 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
     }
 
     if let Some(f) = fx {
-        // 1. Silhouette outline (dilated alpha painted underneath the artwork)
-        if let Some(outline) = &f.outline {
-            let rad = (outline.width as f32 * scale).round().clamp(1.0, 96.0) as usize;
-            let [or, og, ob] = parse_hex(&outline.color);
-            let op = outline.opacity as f32;
-            let src_alpha: Vec<u8> = tile.data().chunks_exact(4).map(|p| p[3]).collect();
-            let dilated = dilate_alpha(&src_alpha, w, h, rad);
-            for (px, &da) in tile.data_mut().chunks_exact_mut(4).zip(&dilated) {
-                if da == 0 || px[3] == 255 {
-                    continue;
-                }
-                let oa = (da as f32 / 255.0) * op;
-                let sa = px[3] as f32 / 255.0;
-                let out_a = sa + oa * (1.0 - sa);
-                if out_a > 0.0 {
-                    // Composite outline underneath existing premultiplied src pixel
-                    let inv = 1.0 - sa;
-                    let src_c = [
-                        if px[3] > 0 {
-                            linear(px[0] as f32 / px[3] as f32)
-                        } else {
-                            0.0
-                        },
-                        if px[3] > 0 {
-                            linear(px[1] as f32 / px[3] as f32)
-                        } else {
-                            0.0
-                        },
-                        if px[3] > 0 {
-                            linear(px[2] as f32 / px[3] as f32)
-                        } else {
-                            0.0
-                        },
-                    ];
-                    let out_c = [
-                        linear(or as f32 / 255.0),
-                        linear(og as f32 / 255.0),
-                        linear(ob as f32 / 255.0),
-                    ];
-                    let a_u8 = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
-                    for c in 0..3 {
-                        let straight = (src_c[c] * sa + out_c[c] * oa * inv) / out_a;
-                        let s = srgb(straight.clamp(0.0, 1.0)) as f32;
-                        px[c] = ((s * a_u8 as f32 + 127.0) / 255.0).round().min(a_u8 as f32) as u8;
-                    }
-                    px[3] = a_u8;
-                }
-            }
-        }
+        // Capture base silhouette alpha BEFORE outline dilation so cel shade & rim light
+        // never paint over the dark ink outline.
+        let base_alpha: Option<Vec<u8>> =
+            if f.shade.is_some() || f.rim.is_some() || f.outline.is_some() {
+                Some(tile.data().chunks_exact(4).map(|p| p[3]).collect())
+            } else {
+                None
+            };
 
-        // Capture base silhouette alpha once for alpha-locked cel shading and rim lighting
-        let base_alpha: Option<Vec<u8>> = if f.shade.is_some() || f.rim.is_some() {
-            Some(tile.data().chunks_exact(4).map(|p| p[3]).collect())
-        } else {
-            None
-        };
-
-        // 2. Directional alpha-locked cel shading (core shadow on side opposite key light)
+        // 1. Directional alpha-locked cel shading (core shadow on side opposite key light)
         if let (Some(shade), Some(alpha)) = (&f.shade, &base_alpha) {
             let (sin, cos) = (shade.angle as f32).to_radians().sin_cos();
             let dist = (shade.width as f32 * scale).clamp(0.5, 256.0);
@@ -196,11 +149,7 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                 blur_alpha(&mut mask, w, h, soft);
             }
             let [sr, sg, sb] = parse_hex(&shade.color);
-            let shade_lin = [
-                linear(sr as f32 / 255.0),
-                linear(sg as f32 / 255.0),
-                linear(sb as f32 / 255.0),
-            ];
+            let shade_lin = [linear_u8(sr), linear_u8(sg), linear_u8(sb)];
             let op = shade.opacity as f32;
             for ((px, &a), &m) in tile.data_mut().chunks_exact_mut(4).zip(alpha).zip(&mask) {
                 if a == 0 || m == 0 {
@@ -208,8 +157,9 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                 }
                 let weight = (m as f32 / 255.0) * op;
                 let a_f = a as f32;
+                let inv_a = 1.0 / a_f;
                 for c in 0..3 {
-                    let base = linear((px[c] as f32 / a_f).clamp(0.0, 1.0));
+                    let base = linear((px[c] as f32 * inv_a).clamp(0.0, 1.0));
                     // Multiply-tinted shadow blend preserves local color hue in shadows
                     let shadowed = base * (0.25 + 0.75 * shade_lin[c]) * (1.0 - 0.35 * weight)
                         + shade_lin[c] * 0.15 * weight;
@@ -220,7 +170,7 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
             }
         }
 
-        // 3. Directional alpha-locked Klaus-style rim lighting
+        // 2. Directional alpha-locked Klaus-style rim lighting
         if let (Some(rim), Some(alpha)) = (&f.rim, &base_alpha) {
             let (sin, cos) = (rim.angle as f32).to_radians().sin_cos();
             let dist = (rim.width as f32 * scale).clamp(0.5, 256.0);
@@ -232,11 +182,7 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                 blur_alpha(&mut mask, w, h, soft);
             }
             let [rr, rg, rb] = parse_hex(&rim.color);
-            let rim_lin = [
-                linear(rr as f32 / 255.0),
-                linear(rg as f32 / 255.0),
-                linear(rb as f32 / 255.0),
-            ];
+            let rim_lin = [linear_u8(rr), linear_u8(rg), linear_u8(rb)];
             let intensity = rim.intensity as f32;
             for ((px, &a), &m) in tile.data_mut().chunks_exact_mut(4).zip(alpha).zip(&mask) {
                 if a == 0 || m == 0 {
@@ -244,12 +190,50 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                 }
                 let weight = (m as f32 / 255.0) * intensity;
                 let a_f = a as f32;
+                let inv_a = 1.0 / a_f;
                 for c in 0..3 {
-                    let base = linear((px[c] as f32 / a_f).clamp(0.0, 1.0));
+                    let base = linear((px[c] as f32 * inv_a).clamp(0.0, 1.0));
                     // Screen/additive hybrid rim for luminous highlight without harsh clipping
                     let lit = (base + rim_lin[c] * weight * (1.0 - 0.35 * base)).min(1.0);
                     let straight = srgb(lit) as f32;
                     px[c] = ((straight * a_f + 127.0) / 255.0).round().min(a_f) as u8;
+                }
+            }
+        }
+
+        // 3. Silhouette outline (dilated alpha painted cleanly underneath the shaded/lit artwork)
+        if let (Some(outline), Some(src_alpha)) = (&f.outline, &base_alpha) {
+            let rad = (outline.width as f32 * scale).round().clamp(1.0, 96.0) as usize;
+            let [or, og, ob] = parse_hex(&outline.color);
+            let out_c = [linear_u8(or), linear_u8(og), linear_u8(ob)];
+            let op = outline.opacity as f32;
+            let dilated = dilate_alpha(src_alpha, w, h, rad);
+            for (px, &da) in tile.data_mut().chunks_exact_mut(4).zip(&dilated) {
+                if da == 0 || px[3] == 255 {
+                    continue;
+                }
+                let oa = (da as f32 / 255.0) * op;
+                let sa = px[3] as f32 / 255.0;
+                let out_a = sa + oa * (1.0 - sa);
+                if out_a > 0.0 {
+                    let inv = 1.0 - sa;
+                    let src_c = if px[3] > 0 {
+                        let inv_s = 1.0 / px[3] as f32;
+                        [
+                            linear(px[0] as f32 * inv_s),
+                            linear(px[1] as f32 * inv_s),
+                            linear(px[2] as f32 * inv_s),
+                        ]
+                    } else {
+                        [0.0; 3]
+                    };
+                    let a_u8 = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
+                    for c in 0..3 {
+                        let straight = (src_c[c] * sa + out_c[c] * oa * inv) / out_a;
+                        let s = srgb(straight.clamp(0.0, 1.0)) as f32;
+                        px[c] = ((s * a_u8 as f32 + 127.0) / 255.0).round().min(a_u8 as f32) as u8;
+                    }
+                    px[3] = a_u8;
                 }
             }
         }
@@ -259,11 +243,7 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
             && tint.amount > 0.0
         {
             let [tr, tg, tb] = parse_hex(&tint.color);
-            let tint_lin = [
-                linear(tr as f32 / 255.0),
-                linear(tg as f32 / 255.0),
-                linear(tb as f32 / 255.0),
-            ];
+            let tint_lin = [linear_u8(tr), linear_u8(tg), linear_u8(tb)];
             let amt = tint.amount as f32;
             for px in tile.data_mut().chunks_exact_mut(4) {
                 let a = px[3];
@@ -271,8 +251,9 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                     continue;
                 }
                 let a_f = a as f32;
+                let inv_a = 1.0 / a_f;
                 for c in 0..3 {
-                    let base = linear((px[c] as f32 / a_f).clamp(0.0, 1.0));
+                    let base = linear((px[c] as f32 * inv_a).clamp(0.0, 1.0));
                     let mixed = base + amt * (tint_lin[c] - base);
                     let straight = srgb(mixed.clamp(0.0, 1.0)) as f32;
                     px[c] = ((straight * a_f + 127.0) / 255.0).round().min(a_f) as u8;
@@ -288,11 +269,7 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
             let thresh = glow.threshold as f32;
             let tint = glow.color.as_deref().map(|c| {
                 let [r, g, b] = parse_hex(c);
-                [
-                    linear(r as f32 / 255.0),
-                    linear(g as f32 / 255.0),
-                    linear(b as f32 / 255.0),
-                ]
+                [linear_u8(r), linear_u8(g), linear_u8(b)]
             });
             let mut halo = vec![0u8; tile.data().len()];
             for (dst, src) in halo.chunks_exact_mut(4).zip(tile.data().chunks_exact(4)) {
@@ -301,10 +278,11 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                     continue;
                 }
                 let a_f = a as f32;
+                let inv_a = 1.0 / a_f;
                 let lin = [
-                    linear((src[0] as f32 / a_f).clamp(0.0, 1.0)),
-                    linear((src[1] as f32 / a_f).clamp(0.0, 1.0)),
-                    linear((src[2] as f32 / a_f).clamp(0.0, 1.0)),
+                    linear((src[0] as f32 * inv_a).clamp(0.0, 1.0)),
+                    linear((src[1] as f32 * inv_a).clamp(0.0, 1.0)),
+                    linear((src[2] as f32 * inv_a).clamp(0.0, 1.0)),
                 ];
                 let lum = lin[0] * 0.2126 + lin[1] * 0.7152 + lin[2] * 0.0722;
                 if lum <= thresh {
@@ -340,16 +318,18 @@ pub(super) fn apply(tile: &mut Pixmap, fx: Option<&Fx>, track_blur: f64, scale: 
                 if out_a <= 0.0 {
                     continue;
                 }
+                let inv_ha = 1.0 / ha as f32;
                 let h_lin = [
-                    linear((hpx[0] as f32 / ha as f32).clamp(0.0, 1.0)) * ha_f,
-                    linear((hpx[1] as f32 / ha as f32).clamp(0.0, 1.0)) * ha_f,
-                    linear((hpx[2] as f32 / ha as f32).clamp(0.0, 1.0)) * ha_f,
+                    linear((hpx[0] as f32 * inv_ha).clamp(0.0, 1.0)) * ha_f,
+                    linear((hpx[1] as f32 * inv_ha).clamp(0.0, 1.0)) * ha_f,
+                    linear((hpx[2] as f32 * inv_ha).clamp(0.0, 1.0)) * ha_f,
                 ];
                 let d_lin = if dst[3] > 0 {
+                    let inv_da = 1.0 / dst[3] as f32;
                     [
-                        linear((dst[0] as f32 / dst[3] as f32).clamp(0.0, 1.0)) * da_f,
-                        linear((dst[1] as f32 / dst[3] as f32).clamp(0.0, 1.0)) * da_f,
-                        linear((dst[2] as f32 / dst[3] as f32).clamp(0.0, 1.0)) * da_f,
+                        linear((dst[0] as f32 * inv_da).clamp(0.0, 1.0)) * da_f,
+                        linear((dst[1] as f32 * inv_da).clamp(0.0, 1.0)) * da_f,
+                        linear((dst[2] as f32 * inv_da).clamp(0.0, 1.0)) * da_f,
                     ]
                 } else {
                     [0.0; 3]
@@ -406,7 +386,7 @@ fn sample_alpha_bilinear(
     x: f32,
     y: f32,
 ) -> f32 {
-    if x < -0.5 || y < -0.5 || x >= wf - 0.5 || y >= hf - 0.5 {
+    if x < -1.0 || y < -1.0 || x >= wf || y >= hf {
         return 0.0;
     }
     let x0 = x.floor() as isize;
@@ -440,7 +420,7 @@ fn dilate_alpha(src: &[u8], w: usize, h: usize, radius: usize) -> Vec<u8> {
             }
         }
     }
-    // For larger radii (> 6 px), use separable 2-pass max filter + 1-px soften for speed.
+    // For larger radii (> 6 px), use separable 2-pass max filter for speed.
     if radius > 6 {
         let mut horiz = vec![0u8; src.len()];
         for y in 0..h {
@@ -507,7 +487,8 @@ fn dilate_alpha(src: &[u8], w: usize, h: usize, radius: usize) -> Vec<u8> {
     out
 }
 
-/// Scene-wide half-resolution cinematic bloom pass in linear light.
+/// Scene-wide half-resolution cinematic bloom pass in linear light with 2x2 box downsample
+/// and bilinear upsampling (flicker-free, halo-smooth).
 pub(super) fn scene_bloom(
     out: &mut Pixmap,
     margin: [u32; 2],
@@ -528,18 +509,31 @@ pub(super) fn scene_bloom(
     let bw = (cw / 2).max(1);
     let bh = (ch / 2).max(1);
     let mut buf = vec![0u8; bw * bh * 4];
+    let src_data = out.data();
+    let stride = w as usize;
+    let inv_thresh = 1.0 / (1.0 - threshold).max(0.01);
+    // 2x2 box filter downsample in linear light eliminates 1px highlight shimmer/flicker
     for by in 0..bh {
-        let sy = y0 as usize + (by * 2).min(ch - 1);
+        let sy0 = y0 as usize + (by * 2).min(ch - 1);
+        let sy1 = y0 as usize + (by * 2 + 1).min(ch - 1);
         for bx in 0..bw {
-            let sx = x0 as usize + (bx * 2).min(cw - 1);
-            let idx = 4 * (sy * w as usize + sx);
-            let d = &out.data()[idx..idx + 3];
-            let r = linear(d[0] as f32 / 255.0);
-            let g = linear(d[1] as f32 / 255.0);
-            let b = linear(d[2] as f32 / 255.0);
+            let sx0 = x0 as usize + (bx * 2).min(cw - 1);
+            let sx1 = x0 as usize + (bx * 2 + 1).min(cw - 1);
+            let mut r = 0.0f32;
+            let mut g = 0.0f32;
+            let mut b = 0.0f32;
+            for (sy, sx) in [(sy0, sx0), (sy0, sx1), (sy1, sx0), (sy1, sx1)] {
+                let idx = 4 * (sy * stride + sx);
+                r += linear_u8(src_data[idx]);
+                g += linear_u8(src_data[idx + 1]);
+                b += linear_u8(src_data[idx + 2]);
+            }
+            r *= 0.25;
+            g *= 0.25;
+            b *= 0.25;
             let lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
             if lum > threshold {
-                let knee = ((lum - threshold) / (1.0 - threshold).max(0.01)).clamp(0.0, 1.0);
+                let knee = ((lum - threshold) * inv_thresh).clamp(0.0, 1.0);
                 let bi = 4 * (by * bw + bx);
                 buf[bi] = srgb((r * knee).clamp(0.0, 1.0));
                 buf[bi + 1] = srgb((g * knee).clamp(0.0, 1.0));
@@ -550,29 +544,54 @@ pub(super) fn scene_bloom(
     }
     let rad = (radius * 0.5).round().clamp(1.0, 64.0) as usize;
     blur_rgba(&mut buf, bw, bh, rad);
+    let dst_data = out.data_mut();
+    // Bilinear upsample eliminates 2x2 blocky bloom halos
     for y in 0..ch {
-        let by = (y / 2).min(bh - 1);
+        let fy_full = (y as f32 + 0.5) * 0.5 - 0.5;
+        let by0 = fy_full.floor().clamp(0.0, (bh - 1) as f32) as usize;
+        let by1 = (by0 + 1).min(bh - 1);
+        let wy = (fy_full - by0 as f32).clamp(0.0, 1.0);
         let sy = y0 as usize + y;
+        let row0 = by0 * bw;
+        let row1 = by1 * bw;
         for x in 0..cw {
-            let bx = (x / 2).min(bw - 1);
-            let bi = 4 * (by * bw + bx);
-            let br = buf[bi];
-            let bg = buf[bi + 1];
-            let bb = buf[bi + 2];
-            if (br | bg | bb) == 0 {
+            let fx_full = (x as f32 + 0.5) * 0.5 - 0.5;
+            let bx0 = fx_full.floor().clamp(0.0, (bw - 1) as f32) as usize;
+            let bx1 = (bx0 + 1).min(bw - 1);
+            let wx = (fx_full - bx0 as f32).clamp(0.0, 1.0);
+            let i00 = 4 * (row0 + bx0);
+            let i10 = 4 * (row0 + bx1);
+            let i01 = 4 * (row1 + bx0);
+            let i11 = 4 * (row1 + bx1);
+            if (buf[i00]
+                | buf[i00 + 1]
+                | buf[i00 + 2]
+                | buf[i10]
+                | buf[i10 + 1]
+                | buf[i10 + 2]
+                | buf[i01]
+                | buf[i01 + 1]
+                | buf[i01 + 2]
+                | buf[i11]
+                | buf[i11 + 1]
+                | buf[i11 + 2])
+                == 0
+            {
                 continue;
             }
-            let idx = 4 * (sy * w as usize + x0 as usize + x);
-            let d = &mut out.data_mut()[idx..idx + 3];
-            let add = [
-                linear(br as f32 / 255.0) * strength,
-                linear(bg as f32 / 255.0) * strength,
-                linear(bb as f32 / 255.0) * strength,
-            ];
+            let w00 = (1.0 - wx) * (1.0 - wy);
+            let w10 = wx * (1.0 - wy);
+            let w01 = (1.0 - wx) * wy;
+            let w11 = wx * wy;
+            let idx = 4 * (sy * stride + x0 as usize + x);
+            let d = &mut dst_data[idx..idx + 3];
             for c in 0..3 {
-                let cur = linear(d[c] as f32 / 255.0);
-                // Soft filmic shoulder avoids clipped flat white patches
-                let combined = cur + add[c] * (1.0 - 0.25 * cur);
+                let b_lin = linear_u8(buf[i00 + c]) * w00
+                    + linear_u8(buf[i10 + c]) * w10
+                    + linear_u8(buf[i01 + c]) * w01
+                    + linear_u8(buf[i11 + c]) * w11;
+                let cur = linear_u8(d[c]);
+                let combined = cur + b_lin * strength * (1.0 - 0.25 * cur);
                 d[c] = srgb(combined.min(1.0));
             }
         }

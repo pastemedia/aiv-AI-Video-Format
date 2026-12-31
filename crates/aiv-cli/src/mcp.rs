@@ -73,6 +73,32 @@ fn resolve_path(root: &Path, raw: &str) -> Result<PathBuf> {
         raw,
         root.display()
     );
+    // Resolve symlinks on the target or its deepest existing ancestor to prevent symlink escapes.
+    let mut ancestor = clean.as_path();
+    let mut tail = Vec::new();
+    while !ancestor.exists() {
+        let Some(name) = ancestor.file_name() else {
+            break;
+        };
+        tail.push(name.to_os_string());
+        let Some(parent) = ancestor.parent() else {
+            break;
+        };
+        ancestor = parent;
+    }
+    if ancestor.exists() {
+        let mut real = ancestor.canonicalize()?;
+        for seg in tail.into_iter().rev() {
+            real.push(seg);
+        }
+        ensure!(
+            real.starts_with(root),
+            "path '{}' resolves outside MCP root '{}' via symlink",
+            raw,
+            root.display()
+        );
+        return Ok(real);
+    }
     Ok(clean)
 }
 
@@ -562,10 +588,19 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                         .as_deref()
                         .context("storyboard references external asset; pass assets_dir")?;
                     let alias = aiv_language::id(alias)?;
-                    for ext in ["aivcel", "png", "svg", "wav", "mp4", "mkv", "webm", "mov"] {
+                    for ext in [
+                        "aivcel", "aivmesh", "aivmj", "png", "jpg", "jpeg", "svg", "ttf", "otf",
+                        "wav", "mp4", "mkv", "webm", "mov",
+                    ] {
                         let candidate = dir.join(format!("{alias}.{ext}"));
-                        if candidate.exists() {
-                            return bounded(&candidate, 64 * MIB);
+                        if candidate.is_file() {
+                            let real = candidate.canonicalize()?;
+                            ensure!(
+                                real.starts_with(root),
+                                "asset '{alias}' resolves outside MCP root '{}'",
+                                root.display()
+                            );
+                            return aiv_export::import::story_asset(bounded(&real, 64 * MIB)?);
                         }
                     }
                     bail!("asset alias '{alias}' not found in {}", dir.display())
@@ -620,9 +655,30 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                     .context("missing file")?,
             )?;
             let strict = args.get("strict").and_then(Value::as_bool).unwrap_or(true);
-            let checked = aiv_compiler::check(&file, strict)?;
+            let checked = aiv_compiler::check(&file, false)?;
+            if strict {
+                for (name, b) in &checked.project.assets {
+                    if aiv_assets::footage::is_video(b) {
+                        let (_, duration) = aiv_assets::footage::inspect(b)?;
+                        for tick in (0..duration).step_by(1600) {
+                            aiv_assets::footage::frame(b, tick)
+                                .with_context(|| format!("Decode {name} at tick {tick}"))?;
+                        }
+                    } else if aiv_assets::cel::is_cel(b) {
+                        let info = aiv_assets::cel::inspect(b)?;
+                        for i in 0..info.frames as usize {
+                            aiv_assets::cel::frame_by_index(b, i)
+                                .with_context(|| format!("Decode cel {name} frame {i}"))?;
+                        }
+                    } else if aiv_assets::mesh::is_mesh(b) {
+                        aiv_assets::mesh::decode(b)
+                            .with_context(|| format!("Decode 3D mesh {name}"))?;
+                    }
+                }
+            }
             let res = json!({
                 "valid": true,
+                "strict": strict,
                 "source_sha256": hash(checked.project.source.as_bytes()),
                 "compiler": checked.compiler,
                 "scenes": checked.project.movie.scenes.len(),
@@ -832,18 +888,33 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                 base_source_sha256: base.to_owned(),
                 ops,
             };
+            let loaded = open(&file)?;
             let notes_path = aiv_compiler::notes::sidecar_path(&file);
             if notes_path.exists() {
                 let book = aiv_compiler::notes::load(&notes_path)?;
-                book.check_patch_locks(&sp)?;
+                book.check_patch_locks_in_movie(&loaded.movie, &sp)?;
             }
-            let orig_extras = aiv_compiler::optional_chunks(&file)?;
-            let loaded = open(&file)?;
+            let mut orig_extras = aiv_compiler::optional_chunks(&file)?;
             let (updated, outcome) = patch::apply(loaded, &sp)?;
             if !dry_run {
                 let encoded = if orig_extras.is_empty() {
                     updated.encode()?
                 } else {
+                    if orig_extras.iter().any(|(k, _)| k == "POST") {
+                        let [w, h] = updated.movie.size;
+                        let factor = (640. / f64::from(w)).min(360. / f64::from(h)).min(1.);
+                        let sz = [w, h].map(|n| ((f64::from(n) * factor).round() as u32).max(1));
+                        let mid = updated.movie.frames() / 2;
+                        let png =
+                            render(&updated.movie, &updated.assets, updated.movie.tick(mid), sz)?
+                                .encode_png()?;
+                        aiv_compiler::validate_optional("POST", &png)?;
+                        for (k, v) in &mut orig_extras {
+                            if k == "POST" {
+                                *v = png.clone();
+                            }
+                        }
+                    }
                     let refs: Vec<(&str, Vec<u8>)> = orig_extras
                         .iter()
                         .map(|(k, v)| (k.as_str(), v.clone()))
@@ -941,9 +1012,6 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                     .and_then(Value::as_str)
                     .context("missing out")?,
             )?;
-            if out_path.exists() {
-                fs::remove_file(&out_path)?;
-            }
             let p = open(&file)?;
             let sz = match args.get("size").and_then(Value::as_str) {
                 Some(s) => parse_size(s)?,
@@ -953,10 +1021,23 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                 .get("timeline_only")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
+            let ext = out_path.extension().and_then(|e| e.to_str()).unwrap_or("");
+            ensure!(
+                matches!(ext, "mp4" | "wav" | "fcpxml" | "otio"),
+                "aiv_export supports .mp4, .wav, .fcpxml, or .otio"
+            );
+            if let Some(parent) = out_path.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                fs::create_dir_all(parent)?;
+            }
+            if out_path.exists() {
+                fs::remove_file(&out_path)?;
+            }
             let mut extra = json!({});
-            match out_path.extension().and_then(|e| e.to_str()) {
-                Some("mp4") => aiv_export::video(&p, sz, &out_path, |_| Ok(()))?,
-                Some("wav") => {
+            match ext {
+                "mp4" => aiv_export::video(&p, sz, &out_path, |_| Ok(()))?,
+                "wav" => {
                     let parent = out_path
                         .parent()
                         .filter(|p| !p.as_os_str().is_empty())
@@ -964,9 +1045,9 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                     let mut wav = tempfile::NamedTempFile::new_in(parent)?;
                     aiv_audio::write_wav(&p.movie, &p.assets, &mut wav)?;
                     wav.as_file().sync_all()?;
-                    wav.persist_noclobber(&out_path)?;
+                    wav.persist(&out_path).map_err(|e| e.error)?;
                 }
-                Some("fcpxml") => {
+                "fcpxml" => {
                     let r = aiv_export::nle::export_fcpxml(
                         &p,
                         &out_path,
@@ -982,7 +1063,7 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                         "media_dir": r.media_dir.map(|d| d.display().to_string()),
                     });
                 }
-                Some("otio") => {
+                "otio" => {
                     let r = aiv_export::nle::export_otio(
                         &p,
                         &out_path,

@@ -46,33 +46,64 @@ pub fn validate_image(data: &[u8]) -> Result<[u32; 2]> {
     }
     Ok(size)
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum AssetKind {
+    Image,
+    Mesh,
+    Font,
+}
+
+/// True when `data` begins with a TrueType or OpenType font header.
+pub fn is_font(data: &[u8]) -> bool {
+    matches!(
+        data.get(..4),
+        Some([0x00, 0x01, 0x00, 0x00] | b"OTTO" | b"true" | b"ttcf")
+    )
+}
+
 pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> Result<Assets> {
     let mut assets = Assets::new();
     let mut total = 0;
     let mut pixels = 0u64;
     for node in movie.scenes.iter().flat_map(|s| &s.nodes) {
-        let (name, is_mesh_node) = match &node.shape {
-            Shape::Image { asset, .. } => (asset, false),
-            Shape::Mesh { asset, .. } => (asset, true),
-            Shape::Text { font, .. } => (font, false),
+        let (name, kind) = match &node.shape {
+            Shape::Image { asset, .. } => (asset, AssetKind::Image),
+            Shape::Mesh { asset, .. } => (asset, AssetKind::Mesh),
+            Shape::Text { font, .. } => (font, AssetKind::Font),
             _ => continue,
         };
         if !assets.contains_key(name) {
-            let bytes = if name.starts_with('@') {
-                font(name)?.to_vec()
-            } else if is_mesh_node {
-                let bytes = load(name).with_context(|| format!("missing mesh asset {name}"))?;
-                mesh::inspect(&bytes).with_context(|| format!("invalid mesh asset {name}"))?;
-                bytes
-            } else {
-                let bytes = load(name).with_context(|| format!("missing asset {name}"))?;
-                let [w, h] = image_size(&bytes)?;
-                pixels = pixels.saturating_add(u64::from(w) * u64::from(h));
-                ensure!(pixels <= 256 * 1024 * 1024, "pixel budget exceeded");
-                if is_png(&bytes) {
-                    tiny_skia::Pixmap::decode_png(&bytes).context("invalid PNG")?;
+            let bytes = match kind {
+                AssetKind::Font => {
+                    if name.starts_with('@') {
+                        font(name)?.to_vec()
+                    } else {
+                        let bytes = load(name)
+                            .with_context(|| format!("missing custom font asset {name}"))?;
+                        ensure!(
+                            bytes.len() <= 16 * 1024 * 1024 && is_font(&bytes),
+                            "invalid TTF/OTF font asset {name}"
+                        );
+                        rustybuzz::Face::from_slice(&bytes, 0)
+                            .with_context(|| format!("corrupt font asset {name}"))?;
+                        bytes
+                    }
                 }
-                bytes
+                AssetKind::Mesh => {
+                    let bytes = load(name).with_context(|| format!("missing mesh asset {name}"))?;
+                    mesh::inspect(&bytes).with_context(|| format!("invalid mesh asset {name}"))?;
+                    bytes
+                }
+                AssetKind::Image => {
+                    let bytes = load(name).with_context(|| format!("missing asset {name}"))?;
+                    let [w, h] = image_size(&bytes)?;
+                    pixels = pixels.saturating_add(u64::from(w) * u64::from(h));
+                    ensure!(pixels <= 256 * 1024 * 1024, "pixel budget exceeded");
+                    if is_png(&bytes) {
+                        tiny_skia::Pixmap::decode_png(&bytes).context("invalid PNG")?;
+                    }
+                    bytes
+                }
             };
             total += bytes.len();
             ensure!(total <= 384 * 1024 * 1024, "asset budget exceeded");
@@ -297,23 +328,33 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
                 "unsupported SVG attribute {}",
                 a.name()
             );
-            let low = a.value().to_ascii_lowercase();
-            if low.contains("url") {
-                let trimmed = a.value().trim();
-                let target = trimmed
-                    .strip_prefix("url(#")
-                    .and_then(|s| s.strip_suffix(')'))
-                    .context("only local url(#id) references are allowed in SVG")?;
+            if a.name() != "id" {
+                let low = a.value().to_ascii_lowercase();
                 ensure!(
-                    is_local_id(target)
-                        && match a.name() {
-                            "fill" | "stroke" => local_paints.contains(target),
-                            "clip-path" => local_clips.contains(target),
-                            _ => false,
-                        },
-                    "unresolved or disallowed SVG reference {}",
-                    a.value()
+                    !low.contains("http:")
+                        && !low.contains("https:")
+                        && !low.contains("file:")
+                        && !low.contains("data:"),
+                    "external URI disallowed in SVG attribute {}",
+                    a.name()
                 );
+                if low.contains("url(") {
+                    let trimmed = a.value().trim();
+                    let target = trimmed
+                        .strip_prefix("url(#")
+                        .and_then(|s| s.strip_suffix(')'))
+                        .context("only local url(#id) references are allowed in SVG")?;
+                    ensure!(
+                        is_local_id(target)
+                            && match a.name() {
+                                "fill" | "stroke" => local_paints.contains(target),
+                                "clip-path" => local_clips.contains(target),
+                                _ => false,
+                            },
+                        "unresolved or disallowed SVG reference {}",
+                        a.value()
+                    );
+                }
             }
         }
     }

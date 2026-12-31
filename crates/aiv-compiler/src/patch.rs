@@ -67,9 +67,41 @@ pub struct PatchOutcome {
     pub diff: String,
 }
 
+fn format_shadow_value(v: &Value) -> Result<String> {
+    match v {
+        Value::String(s) => Ok(s.trim().to_owned()),
+        Value::Object(map) => {
+            let off = map
+                .get("offset")
+                .and_then(|x| x.as_array())
+                .filter(|a| a.len() == 2)
+                .context("Shadow.offset expects [dx,dy]")?;
+            let dx = off[0].as_f64().context("Shadow.offset[0] number")?;
+            let dy = off[1].as_f64().context("Shadow.offset[1] number")?;
+            let blur = map
+                .get("blur")
+                .and_then(|x| x.as_f64())
+                .context("Shadow.blur number")?;
+            let color = map
+                .get("color")
+                .and_then(|x| x.as_str())
+                .context("Shadow.color #RRGGBB")?;
+            let opacity = map
+                .get("opacity")
+                .and_then(|x| x.as_f64())
+                .context("Shadow.opacity number")?;
+            Ok(format!("{dx},{dy} {blur} {color} {opacity}"))
+        }
+        _ => {
+            bail!("Shadow expects \"dx,dy blur #RRGGBB opacity\" or {{offset,blur,color,opacity}}")
+        }
+    }
+}
+
 fn format_prop_value(prop: &str, v: &Value) -> Result<String> {
     match prop {
-        "Fx" | "Grade" | "Typography" | "Shadow" | "Clip" => Ok(serde_json::to_string(v)?),
+        "Fx" | "Grade" | "Typography" | "Clip" | "Camera3D" => Ok(serde_json::to_string(v)?),
+        "Shadow" => format_shadow_value(v),
         "Text" | "Title" => match v {
             Value::String(s) => Ok(serde_json::to_string(s)?),
             _ => bail!("property '{prop}' expects a JSON string"),
@@ -97,7 +129,7 @@ fn format_prop_value(prop: &str, v: &Value) -> Result<String> {
     }
 }
 
-fn canonical_object_prop(name: &str) -> Result<&'static str> {
+fn canonical_object_prop(name: &str, value: Option<&Value>) -> Result<&'static str> {
     match name.trim().to_ascii_lowercase().as_str() {
         "color" => Ok("Color"),
         "gradient" => Ok("Gradient"),
@@ -105,8 +137,19 @@ fn canonical_object_prop(name: &str) -> Result<&'static str> {
         "pivot" => Ok("Pivot"),
         "size" => Ok("Size"),
         "radius" => Ok("Radius"),
+        "layer" => Ok("Layer"),
+        "form" => Ok("Form"),
         "text" => Ok("Text"),
-        "fontsize" | "font" | "font_size" => Ok("FontSize"),
+        "fontsize" | "font_size" => Ok("FontSize"),
+        "fontfamily" | "font_family" => Ok("Font"),
+        "font" => match value {
+            Some(Value::String(s))
+                if !s.trim_end().ends_with("px") && s.trim().parse::<f64>().is_err() =>
+            {
+                Ok("Font")
+            }
+            _ => Ok("FontSize"),
+        },
         "rotation" => Ok("Rotation"),
         "scale" => Ok("Scale"),
         "scalex" | "scale_x" => Ok("ScaleX"),
@@ -115,6 +158,9 @@ fn canonical_object_prop(name: &str) -> Result<&'static str> {
         "sheary" | "shear_y" => Ok("ShearY"),
         "opacity" => Ok("Opacity"),
         "blur" => Ok("Blur"),
+        "z" | "z3d" => Ok("Z"),
+        "rotx" | "rot_x" => Ok("RotX"),
+        "roty" | "rot_y" => Ok("RotY"),
         "blend" => Ok("Blend"),
         "step" | "stepframes" | "step_frames" => Ok("Step"),
         "composite" => Ok("Composite"),
@@ -135,6 +181,7 @@ fn canonical_scene_prop(name: &str) -> Result<&'static str> {
         "background" => Ok("Background"),
         "grade" => Ok("Grade"),
         "transition" => Ok("Transition"),
+        "camera3d" | "camera_3d" => Ok("Camera3D"),
         other => bail!("unsupported scene property '{other}'"),
     }
 }
@@ -150,27 +197,65 @@ fn canonical_track_cmd(name: &str) -> Result<&'static str> {
         "sheary" | "shear_y" => Ok("ShearY"),
         "opacity" => Ok("Opacity"),
         "blur" => Ok("Blur"),
+        "z" | "z3d" => Ok("Z"),
+        "rotx" | "rot_x" => Ok("RotX"),
+        "roty" | "rot_y" => Ok("RotY"),
         other => bail!("unsupported track property '{other}'"),
     }
+}
+
+fn strip_line_comment(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    let mut in_str = false;
+    let mut esc = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if in_str {
+            if esc {
+                esc = false;
+            } else if b == b'\\' {
+                esc = true;
+            } else if b == b'"' {
+                in_str = false;
+            }
+        } else if b == b'"' {
+            in_str = true;
+        } else if b == b'/' && bytes.get(i + 1) == Some(&b'/') {
+            return line[..i].trim();
+        }
+        i += 1;
+    }
+    line.trim()
+}
+
+fn prop_key_matches(line: &str, key: &str) -> bool {
+    let clean = strip_line_comment(line);
+    clean
+        .split_once(':')
+        .is_some_and(|(k, _)| k.trim().eq_ignore_ascii_case(key))
 }
 
 fn find_scene_span(lines: &[String], scene_id: &str) -> Result<(usize, usize)> {
     let mut start = None;
     let mut depth = 0usize;
     for (idx, line) in lines.iter().enumerate() {
-        let t = line.trim();
+        let t = strip_line_comment(line);
+        if t.is_empty() {
+            continue;
+        }
+        let mut parts = t.split_whitespace();
+        let head = parts.next().unwrap_or("");
         if let Some(s0) = start {
-            if t.starts_with("Object ") {
+            if head.eq_ignore_ascii_case("Object") {
                 depth += 1;
-            } else if t == "End" {
+            } else if head.eq_ignore_ascii_case("End") && parts.next().is_none() {
                 depth = depth.saturating_sub(1);
                 if depth == 0 {
                     return Ok((s0, idx));
                 }
             }
-        } else if let Some(rest) = t.strip_prefix("Scene ")
-            && rest.split_whitespace().next() == Some(scene_id)
-        {
+        } else if head.eq_ignore_ascii_case("Scene") && parts.next() == Some(scene_id) {
             start = Some(idx);
             depth = 1;
         }
@@ -186,12 +271,18 @@ fn find_object_span(
 ) -> Result<(usize, usize)> {
     let mut i = scene_start + 1;
     while i < scene_end {
-        let t = lines[i].trim();
-        if let Some(rest) = t.strip_prefix("Object ") {
-            let name = rest.split_whitespace().next();
+        let t = strip_line_comment(&lines[i]);
+        let mut parts = t.split_whitespace();
+        let head = parts.next().unwrap_or("");
+        if head.eq_ignore_ascii_case("Object") {
+            let name = parts.next();
             let obj_start = i;
             i += 1;
-            while i < scene_end && lines[i].trim() != "End" {
+            while i < scene_end {
+                let ct = strip_line_comment(&lines[i]);
+                if ct.eq_ignore_ascii_case("End") {
+                    break;
+                }
                 i += 1;
             }
             if name == Some(obj_id) {
@@ -212,9 +303,8 @@ fn apply_op(lines: &mut Vec<String>, op: &PatchOp) -> Result<()> {
                 other => bail!("unsupported movie property '{other}' (use Title or FPS)"),
             };
             let formatted = format_prop_value(key, value)?;
-            let prefix = format!("{key}:");
             for line in lines.iter_mut() {
-                if line.trim_start().starts_with(&prefix) {
+                if prop_key_matches(line, key) {
                     *line = format!("{key}: {formatted}");
                     return Ok(());
                 }
@@ -229,23 +319,27 @@ fn apply_op(lines: &mut Vec<String>, op: &PatchOp) -> Result<()> {
             let key = canonical_scene_prop(property)?;
             let formatted = format_prop_value(key, value)?;
             let (s0, s1) = find_scene_span(lines, scene)?;
-            let prefix = format!("{key}:");
             let mut in_obj = false;
             let mut insert_at = s0 + 1;
             for (idx, line) in lines.iter_mut().enumerate().take(s1).skip(s0 + 1) {
-                let t = line.trim();
-                if t.starts_with("Object ") {
+                let t = strip_line_comment(line);
+                if t.is_empty() {
+                    continue;
+                }
+                let head = t.split_whitespace().next().unwrap_or("");
+                if head.eq_ignore_ascii_case("Object") {
                     in_obj = true;
-                } else if t == "End" {
+                } else if t.eq_ignore_ascii_case("End") {
                     in_obj = false;
                 } else if !in_obj {
-                    if t.starts_with(&prefix) {
+                    if prop_key_matches(line, key) {
                         *line = format!("  {key}: {formatted}");
                         return Ok(());
                     }
-                    if t.starts_with("Background:")
-                        || t.starts_with("Grade:")
-                        || t.starts_with("Transition:")
+                    if prop_key_matches(line, "Background")
+                        || prop_key_matches(line, "Grade")
+                        || prop_key_matches(line, "Transition")
+                        || prop_key_matches(line, "Camera3D")
                     {
                         insert_at = idx + 1;
                     }
@@ -260,13 +354,12 @@ fn apply_op(lines: &mut Vec<String>, op: &PatchOp) -> Result<()> {
             property,
             value,
         } => {
-            let key = canonical_object_prop(property)?;
+            let key = canonical_object_prop(property, Some(value))?;
             let formatted = format_prop_value(key, value)?;
             let (s0, s1) = find_scene_span(lines, scene)?;
             let (o0, o1) = find_object_span(lines, s0, s1, object)?;
-            let prefix = format!("{key}:");
             for line in lines.iter_mut().take(o1).skip(o0 + 1) {
-                if line.trim_start().starts_with(&prefix) {
+                if prop_key_matches(line, key) {
                     *line = format!("    {key}: {formatted}");
                     return Ok(());
                 }
@@ -279,12 +372,11 @@ fn apply_op(lines: &mut Vec<String>, op: &PatchOp) -> Result<()> {
             object,
             property,
         } => {
-            let key = canonical_object_prop(property)?;
+            let key = canonical_object_prop(property, None)?;
             let (s0, s1) = find_scene_span(lines, scene)?;
             let (o0, o1) = find_object_span(lines, s0, s1, object)?;
-            let prefix = format!("{key}:");
             let pos = ((o0 + 1)..o1)
-                .find(|&idx| lines[idx].trim_start().starts_with(&prefix))
+                .find(|&idx| prop_key_matches(&lines[idx], key))
                 .with_context(|| format!("property '{key}' not present on {scene}.{object}"))?;
             lines.remove(pos);
             Ok(())
@@ -323,34 +415,44 @@ fn apply_op(lines: &mut Vec<String>, op: &PatchOp) -> Result<()> {
             let mut idx = s0 + 1;
             let mut end = s1;
             while idx < end {
-                let t = lines[idx].trim();
-                if t.starts_with("Object ") {
+                let t = strip_line_comment(&lines[idx]);
+                if t.is_empty() {
+                    idx += 1;
+                    continue;
+                }
+                let mut parts = t.split_whitespace();
+                let head = parts.next().unwrap_or("");
+                if head.eq_ignore_ascii_case("Object") {
                     in_obj = true;
                     idx += 1;
                     continue;
                 }
-                if t == "End" {
+                if t.eq_ignore_ascii_case("End") {
                     in_obj = false;
                     idx += 1;
                     continue;
                 }
                 if !in_obj {
-                    let mut parts = t.split_whitespace();
-                    let cmd = parts.next().unwrap_or("");
                     let target = parts.next().unwrap_or("");
-                    let is_track = matches!(
-                        cmd,
-                        "Move"
-                            | "Rotate"
-                            | "Scale"
-                            | "ScaleX"
-                            | "ScaleY"
-                            | "ShearX"
-                            | "ShearY"
-                            | "Opacity"
-                            | "Blur"
-                    );
-                    if is_track && target == object && filter_cmd.is_none_or(|wanted| wanted == cmd)
+                    let low = head.to_ascii_lowercase();
+                    let canon = match low.as_str() {
+                        "move" => Some("Move"),
+                        "rotate" => Some("Rotate"),
+                        "scale" => Some("Scale"),
+                        "scalex" => Some("ScaleX"),
+                        "scaley" => Some("ScaleY"),
+                        "shearx" => Some("ShearX"),
+                        "sheary" => Some("ShearY"),
+                        "opacity" => Some("Opacity"),
+                        "blur" => Some("Blur"),
+                        "z" => Some("Z"),
+                        "rotx" => Some("RotX"),
+                        "roty" => Some("RotY"),
+                        _ => None,
+                    };
+                    if let Some(cmd) = canon
+                        && target == object
+                        && filter_cmd.is_none_or(|wanted| wanted == cmd)
                     {
                         lines.remove(idx);
                         end -= 1;
@@ -408,37 +510,20 @@ pub fn apply(mut p: Project, patch: &SemanticPatch) -> Result<(Project, PatchOut
         new_source.push('\n');
     }
     let movie = aiv_language::parse(&new_source).context("patched source validation failed")?;
-    // Ensure all referenced assets still exist in the container's embedded pool.
-    for s in &movie.scenes {
-        for n in &s.nodes {
-            if let aiv_ir::Shape::Image { asset, .. } | aiv_ir::Shape::Mesh { asset, .. } = &n.shape
-            {
-                ensure!(
-                    p.assets.contains_key(asset),
-                    "patched source references missing asset '{asset}'"
-                );
-            }
-        }
-        for c in &s.audio {
-            ensure!(
-                p.assets.contains_key(&c.asset),
-                "patched source references missing audio '{}'",
-                c.asset
-            );
-        }
-    }
-    for c in &movie.audio {
-        ensure!(
-            p.assets.contains_key(&c.asset),
-            "patched source references missing movie audio '{}'",
-            c.asset
-        );
-    }
+    // Rebuild the exact referenced asset pool (including any newly required built-in @ fonts
+    // and pruning unreferenced assets) so MANF stays 100% consistent with open().
+    let assets = super::load_assets(&movie, |alias, _| {
+        p.assets
+            .get(alias)
+            .cloned()
+            .with_context(|| format!("patched source references missing asset '{alias}'"))
+    })?;
 
     let (changed_lines, diff) = compact_diff(&p.source, &new_source);
     let new_hash = hash(new_source.as_bytes());
     p.source = new_source;
     p.movie = movie;
+    p.assets = assets;
     Ok((
         p,
         PatchOutcome {

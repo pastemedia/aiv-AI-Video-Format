@@ -523,12 +523,13 @@ fn nle_fcpxml_and_otio_export() {
     let tracks = otio["tracks"]["children"].as_array().unwrap();
     assert_eq!(
         tracks.len(),
-        3,
-        "expected V1 + A1 movie score + A2 scene SFX"
+        4,
+        "expected V1 + A1/A2 overlapping movie audio + A3 scene SFX"
     );
     assert_eq!(tracks[0]["kind"], "Video");
     assert_eq!(tracks[1]["kind"], "Audio");
     assert_eq!(tracks[2]["kind"], "Audio");
+    assert_eq!(tracks[3]["kind"], "Audio");
     assert!(
         tracks[0]["children"]
             .as_array()

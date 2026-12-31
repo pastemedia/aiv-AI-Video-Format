@@ -146,13 +146,12 @@ impl Editor {
         self.notes_path = Some(notes_path);
         Ok(())
     }
-    fn persist_watch(&mut self) -> Result<()> {
+    fn persist_watch_bytes(&mut self, bytes: &[u8]) -> Result<()> {
         let Some(path) = self.watch_path.clone() else {
             return Ok(());
         };
-        let bytes = self.encode()?;
-        aiv_container::save_with_overwrite(&path, &bytes, true, true)?;
-        self.watch_hash = Some(aiv_container::hash(&bytes));
+        aiv_container::save_with_overwrite(&path, bytes, true, true)?;
+        self.watch_hash = Some(aiv_container::hash(bytes));
         Ok(())
     }
     fn persist_notes(&mut self) -> Result<()> {
@@ -166,35 +165,39 @@ impl Editor {
     fn commit_project(&mut self, next: Project) {
         self.job = None;
         self.project = next;
-        let watch_note = if self.watch_path.is_some() {
-            match self.persist_watch() {
-                Ok(()) => Some("Synced to disk".to_owned()),
-                Err(e) => Some(format!("Sync failed: {e}")),
+        let need_watch = self.watch_path.is_some();
+        let need_rec = self.recovery.is_some();
+        if !need_watch && !need_rec {
+            self.autosave = "Autosave unavailable".into();
+            return;
+        }
+        let encoded = self.encode();
+        match encoded {
+            Ok(bytes) => {
+                if need_rec && let Some(rec) = self.recovery.as_mut() {
+                    let rec_res = rec.save_bytes(&bytes);
+                    if !need_watch {
+                        self.autosave = match rec_res {
+                            Ok(()) => "Autosaved".into(),
+                            Err(e) => format!("Autosave failed: {e}"),
+                        };
+                    }
+                }
+                if need_watch {
+                    self.autosave = match self.persist_watch_bytes(&bytes) {
+                        Ok(()) => "Synced to disk".into(),
+                        Err(e) => format!("Sync failed: {e}"),
+                    };
+                }
             }
-        } else {
-            None
-        };
-        self.autosave = if let Some(msg) = watch_note {
-            if self.recovery.is_some()
-                && let Ok(bytes) = self.encode()
-                && let Some(rec) = self.recovery.as_mut()
-            {
-                let _ = rec.save_bytes(&bytes);
+            Err(e) => {
+                self.autosave = if need_watch {
+                    format!("Sync failed: {e}")
+                } else {
+                    format!("Autosave failed: {e}")
+                };
             }
-            msg
-        } else if self.recovery.is_some() {
-            match self.encode().and_then(|bytes| {
-                self.recovery
-                    .as_mut()
-                    .context("recovery")?
-                    .save_bytes(&bytes)
-            }) {
-                Ok(()) => "Autosaved".into(),
-                Err(e) => format!("Autosave failed: {e}"),
-            }
-        } else {
-            "Autosave unavailable".into()
-        };
+        }
     }
     fn sync_from_disk(&mut self) -> Result<serde_json::Value> {
         let mut movie_changed = false;
@@ -285,15 +288,55 @@ impl Editor {
             }
         };
         ensure!(upload.files.len() <= 32, "attach up to 32 files");
-        let (project, plan) = aiv_compiler::story::compile_with_plan(&upload.story, |alias| {
-            if let Some(encoded) = upload.files.get(alias) {
-                return video::story_asset(STANDARD.decode(encoded)?);
-            }
-            self.pool
-                .get(alias)
-                .cloned()
-                .context("attach an image, video or WAV with this name")
-        })?;
+        let watch_dir = self
+            .watch_path
+            .as_ref()
+            .and_then(|p| p.parent())
+            .and_then(|d| d.canonicalize().ok());
+        let (project, plan) = aiv_compiler::story::compile_with_libraries(
+            &upload.story,
+            &[],
+            |alias| {
+                if let Some(encoded) = upload.files.get(alias) {
+                    return video::story_asset(STANDARD.decode(encoded)?);
+                }
+                self.pool
+                    .get(alias)
+                    .cloned()
+                    .context("attach an image, video, mesh, font or WAV with this name")
+            },
+            |lib_name| {
+                let stem = lib_name.strip_suffix(".json").unwrap_or(lib_name);
+                if let Some(encoded) = upload
+                    .files
+                    .get(lib_name)
+                    .or_else(|| upload.files.get(stem))
+                {
+                    let raw = STANDARD.decode(encoded)?;
+                    return String::from_utf8(raw).context("library must be UTF-8 JSON");
+                }
+                if let Some(dir) = &watch_dir {
+                    for cand in [lib_name.to_owned(), format!("{stem}.json")] {
+                        if cand.contains(['/', '\\']) || cand.starts_with('.') {
+                            continue;
+                        }
+                        let path = dir.join(&cand);
+                        if path.is_file() {
+                            let real = path.canonicalize()?;
+                            ensure!(real.starts_with(dir), "library outside watched directory");
+                            let raw = aiv_compiler::bounded(
+                                &real,
+                                aiv_compiler::story::library::MAX_LIBRARY_BYTES,
+                            )?;
+                            return String::from_utf8(raw).context("library must be UTF-8 JSON");
+                        }
+                    }
+                }
+                bail!(
+                    "Show Bible library '{lib_name}' not attached (attach its JSON file or open Studio in its folder)"
+                )
+            },
+        )?;
         let mut bytes = self.pool.values().map(Vec::len).sum::<usize>();
         for (alias, data) in &project.assets {
             if alias.starts_with('@') {
@@ -725,7 +768,7 @@ impl Editor {
             "semantic-patch" => {
                 let patch: aiv_compiler::patch::SemanticPatch =
                     serde_json::from_slice(&content(req, 256 * 1024)?)?;
-                self.notes.check_patch_locks(&patch)?;
+                self.notes.check_patch_locks_in_movie(&p.movie, &patch)?;
                 let (next, outcome) = aiv_compiler::patch::apply(
                     compile_source(p.source.clone(), &self.pool)?,
                     &patch,
@@ -741,7 +784,7 @@ impl Editor {
             "preview-semantic-patch" => {
                 let patch: aiv_compiler::patch::SemanticPatch =
                     serde_json::from_slice(&content(req, 256 * 1024)?)?;
-                self.notes.check_patch_locks(&patch)?;
+                self.notes.check_patch_locks_in_movie(&p.movie, &patch)?;
                 let (next, outcome) = aiv_compiler::patch::apply(
                     compile_source(p.source.clone(), &self.pool)?,
                     &patch,
@@ -782,7 +825,7 @@ impl Editor {
                 } else {
                     arg.parse().context("expected seconds")?
                 };
-                let layout = aiv_compiler::lint::inspect_frame(p, sec);
+                let layout = aiv_compiler::lint::inspect_frame_layout(p, sec);
                 return Ok((json, serde_json::to_vec(&layout)?));
             }
             "sheet" => {
@@ -813,6 +856,8 @@ impl Editor {
                 } else if aiv_assets::mesh::is_mesh(b) {
                     let mi = aiv_assets::mesh::inspect(b)?;
                     json!({"vertices":mi.vertices,"triangles":mi.triangles,"materials":mi.materials,"ext":"aivmesh"})
+                } else if aiv_assets::is_font(b) {
+                    json!({"bytes":b.len(),"ext":if b.starts_with(b"OTTO"){"otf"}else{"ttf"}})
                 } else {
                     json!({"size":aiv_assets::image_size(b)?,"ext":if aiv_assets::is_png(b){"png"}else{"svg"}})
                 };
@@ -853,6 +898,11 @@ impl Editor {
                 aiv_audio::write_wav(&p.movie, &p.assets, &mut b)?;
                 return Ok(("audio/wav", b));
             }
+            "waveform" => {
+                let bins = arg.parse::<usize>().unwrap_or(240);
+                let wf = collab::audio_waveforms(p, &self.pool, bins);
+                return Ok((json, serde_json::to_vec(&wf)?));
+            }
             "notes" => match arg {
                 "add" => {
                     #[derive(serde::Deserialize)]
@@ -867,7 +917,7 @@ impl Editor {
                         text: String,
                     }
                     let input: AddNote = serde_json::from_slice(&content(req, 64 * 1024)?)?;
-                    let layout = aiv_compiler::lint::inspect_frame(p, input.time_sec);
+                    let layout = aiv_compiler::lint::inspect_frame_layout(p, input.time_sec);
                     let (object_id, object_bounds) = if let Some(oid) = input.object_id {
                         let bounds = layout
                             .nodes
@@ -1078,6 +1128,8 @@ impl Editor {
                     aiv_assets::cel::inspect(&bytes)?;
                 } else if aiv_assets::mesh::is_mesh(&bytes) {
                     aiv_assets::mesh::decode(&bytes)?;
+                } else if aiv_assets::is_font(&bytes) {
+                    ensure!(bytes.len() <= 16 * MIB, "font exceeds 16 MiB");
                 } else {
                     aiv_assets::validate_image(&bytes)?;
                 }
@@ -1103,6 +1155,7 @@ impl Editor {
                     let v = u32::from_str_radix(h, 16)?;
                     Ok([(v >> 16) as u8, (v >> 8) as u8, v as u8])
                 };
+                let mut extra_asset: Option<(String, Vec<u8>)> = None;
                 let (bytes, payload_extra) = match arg {
                     "sfx" => {
                         let preset = body
@@ -1168,6 +1221,18 @@ impl Editor {
                             .unwrap_or("builtin");
                         let res = aiv_audio::tts::synthesize(text, voice, engine, rate)?;
                         let ticks = aiv_audio::parse(&res.wav)?.frames();
+                        let duration_sec = ticks as f64 / 48000.0;
+                        let mouth_alias = body
+                            .get("mouthAlias")
+                            .and_then(serde_json::Value::as_str)
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .map(aiv_language::id)
+                            .transpose()?;
+                        if let Some(ref ma) = mouth_alias {
+                            let cel = collab::bake_mouth_cel(&res.visemes, duration_sec)?;
+                            extra_asset = Some((ma.clone(), cel));
+                        }
                         let visemes: Vec<serde_json::Value> = res
                             .visemes
                             .iter()
@@ -1185,7 +1250,8 @@ impl Editor {
                                 "kind": "tts",
                                 "engine": res.engine_used,
                                 "ticks": ticks,
-                                "duration_sec": ticks as f64 / 48000.0,
+                                "duration_sec": duration_sec,
+                                "mouthAlias": mouth_alias,
                                 "visemes": visemes,
                             }),
                         )
@@ -1222,14 +1288,26 @@ impl Editor {
                     }
                     _ => bail!("Unknown gen kind '{arg}' (use sfx, music, tts, or mesh)"),
                 };
-                let old_len = self.pool.get(&alias).map_or(0, Vec::len);
+                let old_len = self.pool.get(&alias).map_or(0, Vec::len)
+                    + extra_asset
+                        .as_ref()
+                        .and_then(|(k, _)| self.pool.get(k))
+                        .map_or(0, Vec::len);
+                let new_len = bytes.len() + extra_asset.as_ref().map_or(0, |(_, b)| b.len());
                 let total = self.pool.values().map(Vec::len).sum::<usize>();
                 ensure!(
-                    total.saturating_sub(old_len) + bytes.len() <= 384 * MIB,
+                    total.saturating_sub(old_len) + new_len <= 384 * MIB,
                     "Asset budget exceeded"
                 );
                 self.pool.insert(alias.clone(), bytes);
-                if self.project.assets.contains_key(&alias) {
+                let extra_referenced = if let Some((ma, cel)) = extra_asset {
+                    let r = self.project.assets.contains_key(&ma);
+                    self.pool.insert(ma, cel);
+                    r
+                } else {
+                    false
+                };
+                if self.project.assets.contains_key(&alias) || extra_referenced {
                     let next = compile_source(self.project.source.clone(), &self.pool)?;
                     self.commit_project(next);
                 } else {
@@ -1292,7 +1370,7 @@ impl Editor {
                 } else if op == "apply-semantic-patch" {
                     let patch: aiv_compiler::patch::SemanticPatch =
                         serde_json::from_slice(&content(req, 256 * 1024)?)?;
-                    self.notes.check_patch_locks(&patch)?;
+                    self.notes.check_patch_locks_in_movie(&p.movie, &patch)?;
                     aiv_compiler::patch::apply(
                         compile_source(p.source.clone(), &self.pool)?,
                         &patch,
@@ -1361,6 +1439,9 @@ impl Editor {
                 } else if aiv_assets::mesh::is_mesh(&bytes) {
                     let info = aiv_assets::mesh::inspect(&bytes)?;
                     json!({"vertices":info.vertices,"triangles":info.triangles,"materials":info.materials})
+                } else if aiv_assets::is_font(&bytes) {
+                    ensure!(bytes.len() <= 16 * MIB, "font exceeds 16 MiB");
+                    json!({"bytes":bytes.len(),"ext":if bytes.starts_with(b"OTTO"){"otf"}else{"ttf"}})
                 } else {
                     json!({"size":aiv_assets::validate_image(&bytes)?})
                 };
@@ -1395,9 +1476,48 @@ impl Editor {
                 if let Some(r) = &mut recovery {
                     r.reset();
                 }
+                let keep_watch = op == "recover";
+                let prev_watch = if keep_watch {
+                    self.watch_path.take()
+                } else {
+                    None
+                };
+                let prev_watch_hash = if keep_watch {
+                    self.watch_hash.take()
+                } else {
+                    None
+                };
+                let prev_notes_path = if keep_watch {
+                    self.notes_path.take()
+                } else {
+                    None
+                };
+                let prev_notes_hash = if keep_watch {
+                    self.notes_hash.take()
+                } else {
+                    None
+                };
+                let prev_notes = if keep_watch {
+                    Some(self.notes.clone())
+                } else {
+                    None
+                };
+                let prev_components = if matches!(op, "open" | "recover") {
+                    std::mem::take(&mut self.imported_components)
+                } else {
+                    BTreeMap::new()
+                };
                 *self = Self::with_optional(next, optional);
                 self.recovery = recovery;
                 self.revision = rev;
+                self.watch_path = prev_watch;
+                self.watch_hash = prev_watch_hash;
+                self.notes_path = prev_notes_path;
+                self.notes_hash = prev_notes_hash;
+                if let Some(n) = prev_notes {
+                    self.notes = n;
+                }
+                self.imported_components = prev_components;
             }
             _ => bail!("Unknown operation"),
         }
@@ -1920,6 +2040,77 @@ mod tests {
                 r#"{"alias":"bad_m","preset":"cube","color":"not-hex"}"#
             )
             .is_err()
+        );
+    }
+
+    #[test]
+    fn studio_waveforms_tts_mouth_and_mesh_component_placement() {
+        let mut e = Editor::new(demo().unwrap());
+
+        // 1. TTS with mouthAlias bakes both WAV and .aivcel flipbook into pool
+        let tts: serde_json::Value = serde_json::from_slice(
+            &post(
+                &mut e,
+                "/gen/0/tts",
+                r#"{"alias":"hero_say","text":"Anchor aweigh!","voice":"hero","engine":"builtin","mouthAlias":"hero_mouth"}"#,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(tts["revision"], 1);
+        assert!(e.pool.contains_key("hero_say"));
+        assert!(e.pool.contains_key("hero_mouth"));
+        assert!(aiv_assets::cel::is_cel(&e.pool["hero_mouth"]));
+
+        // 2. Attach audio clip in source and verify /waveform endpoint returns normalized peaks
+        let with_clip =
+            e.project
+                .source
+                .replacen("\nEnd\n", "\n  Clip hero_say from 0ms to 800ms\nEnd\n", 1);
+        let req_src: &'static str = Box::leak(with_clip.into_boxed_str());
+        post(&mut e, "/edit/1", req_src).unwrap();
+        let wf: serde_json::Value =
+            serde_json::from_slice(&post(&mut e, "/waveform/2/64", "").unwrap()).unwrap();
+        let peaks = wf["assets"]["hero_say"]["peaks"].as_array().unwrap();
+        assert_eq!(peaks.len(), 64);
+        assert!(
+            peaks.iter().any(|v| v.as_f64().unwrap() > 0.05),
+            "waveform peaks must capture non-silent TTS energy"
+        );
+
+        // 3. Import Show Bible with a 3D mesh + mesh component and place it cleanly in the scene
+        let bible_json = r##"{
+            "name": "ShipBible",
+            "meshes": [{"id": "brig", "preset": "cube", "color": "#AA6633"}],
+            "components": [{
+                "id": "shipRig",
+                "layers": [{
+                    "id": "hull",
+                    "kind": "mesh",
+                    "asset": "brig",
+                    "center": [0, 0],
+                    "size": [220, 220],
+                    "z3d": -50,
+                    "rotY": 30
+                }]
+            }]
+        }"##;
+        let imp: serde_json::Value =
+            serde_json::from_slice(&post(&mut e, "/library/2/import", bible_json).unwrap())
+                .unwrap();
+        assert_eq!(imp["imported"]["imported_meshes"], 1);
+        assert!(e.pool.contains_key("brig"));
+
+        let scene_id = e.project.movie.scenes[0].id.clone();
+        let place_body: &'static str =
+            Box::leak(format!(r#"{{"scene_id":"{scene_id}"}}"#).into_boxed_str());
+        let placed: serde_json::Value =
+            serde_json::from_slice(&post(&mut e, "/library/3/place/shipRig", place_body).unwrap())
+                .unwrap();
+        assert_eq!(placed["revision"], 4);
+        assert!(
+            e.project.source.contains("Object shipRig__hull mesh"),
+            "mesh component part must emit Object <id> mesh, not invalid rect Form: mesh"
         );
     }
 }

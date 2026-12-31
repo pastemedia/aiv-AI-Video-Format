@@ -35,6 +35,14 @@ pub(super) struct PartOverride {
     #[serde(rename = "shearY")]
     pub shear_y: Option<f64>,
     pub blur: Option<f64>,
+    #[serde(rename = "z3d")]
+    pub z3d: Option<f64>,
+    #[serde(rename = "rotX")]
+    pub rot_x: Option<f64>,
+    #[serde(rename = "rotY")]
+    pub rot_y: Option<f64>,
+    #[serde(rename = "lipSync")]
+    pub lip_sync: Option<anime3d::LipSyncDef>,
     pub opacity: Option<f64>,
     pub start: Option<f64>,
     pub end: Option<f64>,
@@ -201,6 +209,18 @@ fn merge_part_override(target: &mut PartOverride, incoming: &PartOverride) {
     if incoming.blur.is_some() {
         target.blur = incoming.blur;
     }
+    if incoming.z3d.is_some() {
+        target.z3d = incoming.z3d;
+    }
+    if incoming.rot_x.is_some() {
+        target.rot_x = incoming.rot_x;
+    }
+    if incoming.rot_y.is_some() {
+        target.rot_y = incoming.rot_y;
+    }
+    if incoming.lip_sync.is_some() {
+        target.lip_sync = incoming.lip_sync.clone();
+    }
     if incoming.opacity.is_some() {
         target.opacity = incoming.opacity;
     }
@@ -346,6 +366,18 @@ fn apply_overrides(
             }
             if let Some(v) = ov.blur {
                 layer.blur = Some(v);
+            }
+            if let Some(v) = ov.z3d {
+                layer.z3d = Some(v);
+            }
+            if let Some(v) = ov.rot_x {
+                layer.rot_x = Some(v);
+            }
+            if let Some(v) = ov.rot_y {
+                layer.rot_y = Some(v);
+            }
+            if let Some(v) = &ov.lip_sync {
+                layer.lip_sync = Some(v.clone());
             }
             if let Some(v) = ov.opacity {
                 layer.opacity = Some(v);

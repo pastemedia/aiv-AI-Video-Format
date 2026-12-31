@@ -352,6 +352,8 @@ struct Layer {
     radius: Option<f64>,
     text: Option<String>,
     font: Option<f64>,
+    #[serde(rename = "fontFamily")]
+    font_family: Option<String>,
     typography: Option<aiv_ir::Typography>,
     mask: Option<String>,
     clip: Option<[f64; 4]>,
@@ -445,7 +447,11 @@ fn pair([x, y]: [f64; 2]) -> Result<String> {
 }
 fn scalar(index: usize, v: f64) -> Result<String> {
     match index {
-        2 | 4 | 5 => ensure!((0.001..=100.).contains(&v), "scale must be 0.001 to 100"),
+        2 => ensure!((0.001..=100.).contains(&v), "scale must be 0.001 to 100"),
+        4 | 5 => ensure!(
+            (-100.0..=100.).contains(&v),
+            "scaleX/scaleY must be -100 to 100"
+        ),
         3 => ensure!((0.0..=1.).contains(&v), "opacity must be 0 to 1"),
         6 | 7 => ensure!((-10.0..=10.).contains(&v), "shear must be -10 to 10"),
         8 => ensure!((0.0..=64.).contains(&v), "blur must be 0 to 64"),
@@ -555,8 +561,9 @@ impl Layer {
             writeln!(out, "    Pivot: {}", pair(pivot)?)?;
         }
         ensure!(
-            kind == "text" || (self.text.is_none() && self.font.is_none()),
-            "text and font require kind text"
+            kind == "text"
+                || (self.text.is_none() && self.font.is_none() && self.font_family.is_none()),
+            "text, font, and fontFamily require kind text"
         );
         ensure!(
             kind == "circle" || self.radius.is_none(),
@@ -575,15 +582,29 @@ impl Layer {
                 self.color.is_none() && self.gradient.is_none(),
                 "groups have no fill"
             ),
-            "text" => writeln!(
-                out,
-                "    Text: {}\n    FontSize: {}px",
-                templates::text(
-                    self.text.as_deref().context("missing text")?,
-                    self.typography.is_some()
-                )?,
-                positive(self.font.unwrap_or(48.))?
-            )?,
+            "text" => {
+                writeln!(
+                    out,
+                    "    Text: {}\n    FontSize: {}px",
+                    templates::text(
+                        self.text.as_deref().context("missing text")?,
+                        self.typography.is_some()
+                    )?,
+                    positive(self.font.unwrap_or(48.))?
+                )?;
+                if let Some(fam) = &self.font_family {
+                    let trimmed = fam.trim();
+                    if let Some(tail) = trimmed.strip_prefix('@') {
+                        ensure!(
+                            matches!(tail, "Latin" | "Bengali" | "Devanagari" | "MeeteiMayek"),
+                            "unsupported built-in font @{tail}"
+                        );
+                        writeln!(out, "    Font: @{tail}")?;
+                    } else {
+                        writeln!(out, "    Font: {}", aiv_language::id(trimmed)?)?;
+                    }
+                }
+            }
             "circle" => writeln!(
                 out,
                 "    Radius: {}px",
@@ -970,7 +991,10 @@ pub fn compile_with_libraries(
             Some(b) => b,
             None => load(alias)?,
         };
-        if aiv_assets::cel::is_cel(&bytes) || aiv_assets::mesh::is_mesh(&bytes) {
+        if aiv_assets::cel::is_cel(&bytes)
+            || aiv_assets::mesh::is_mesh(&bytes)
+            || aiv_assets::is_font(&bytes)
+        {
             return Ok(bytes);
         }
         let still = aiv_assets::still_image(bytes)?;
@@ -1114,7 +1138,7 @@ fn source(
             writeln!(body, "  Grade: {}", serde_json::to_string(g)?)?;
         }
         if let Some(cam) = &s.camera3d {
-            anime3d::emit_camera3d(&mut body, cam, duration)
+            anime3d::emit_camera3d(&mut body, cam, duration, size[1])
                 .with_context(|| format!("scenes[{index}].camera3d"))?;
         }
         if let Some(tr) = &s.transition {

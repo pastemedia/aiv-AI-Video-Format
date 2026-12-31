@@ -146,6 +146,8 @@ fn cubic_bezier(u: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
     if u >= 1.0 {
         return 1.0;
     }
+    let x1 = x1.clamp(0.0, 1.0);
+    let x2 = x2.clamp(0.0, 1.0);
     let mut lo = 0.0;
     let mut hi = 1.0;
     let mut t = u;
@@ -717,9 +719,26 @@ impl Scene {
                 } else {
                     base.local_opacity
                 };
+                let local_pos = n.position(eval_t);
+                let (joint, world_z) = if base.rot_x.abs() > 1e-6 || base.rot_y.abs() > 1e-6 {
+                    let ax = base.matrix[0] * local_pos[0] + base.matrix[1] * local_pos[1];
+                    let ay = base.matrix[2] * local_pos[0] + base.matrix[3] * local_pos[1];
+                    let az = z * base.scale;
+                    let (sx_r, cx_r) = base.rot_x.to_radians().sin_cos();
+                    let (sy_r, cy_r) = base.rot_y.to_radians().sin_cos();
+                    // Apply RotX then RotY (matches Camera3DView::node_local_to_world: R_y * R_x)
+                    let y1 = cx_r * ay - sx_r * az;
+                    let z1 = sx_r * ay + cx_r * az;
+                    let rx = cy_r * ax + sy_r * z1;
+                    let ry = y1;
+                    let rz = -sy_r * ax + cy_r * z1;
+                    ([base.joint[0] + rx, base.joint[1] + ry], base.z + rz)
+                } else {
+                    (base.map(local_pos), base.z + z * base.scale)
+                };
                 base = Pose {
-                    joint: base.map(n.position(eval_t)),
-                    z: base.z + z * base.scale,
+                    joint,
+                    z: world_z,
                     angle: base.angle + angle,
                     rot_x: base.rot_x + rot_x,
                     rot_y: base.rot_y + rot_y,
@@ -732,8 +751,9 @@ impl Scene {
                 let eff = base.effective_scale();
                 anyhow::ensure!(
                     eff.is_finite()
-                        && (1e-8..=1e6).contains(&eff)
-                        && (1e-8..=1e6).contains(&base.scale),
+                        && base.scale.is_finite()
+                        && eff <= 1e6
+                        && base.scale.abs() <= 1e6,
                     "combined scale out of bounds for {}",
                     n.id
                 );
