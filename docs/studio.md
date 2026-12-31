@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview crossing paths
+
+Choose **AI story → Path demo → Preview**. Scrub Crosswind to 1.5 seconds
+to see Stella pass behind Jo, then to 7 seconds to see Pip beside the gift.
+Change `Prop gift at 90%` to `Prop gift at 85%` and preview again.
+Choose **Apply storyboard** to edit the resulting layers and timeline.
+
 ## Preview a walking conversation
 
 Choose **AI story → Walk demo → Preview**. Scrub Promenade from

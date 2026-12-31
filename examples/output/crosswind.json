@@ -1,0 +1,202 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Stella"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Jo"
+    },
+    {
+      "human": {
+        "hair": "bob",
+        "outfit": "tee",
+        "shirt": "#E7AB37"
+      },
+      "id": "Pip"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_harbor_sunset",
+      "landscape": "harbor",
+      "seed": 17,
+      "time": "sunset"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "actingGroup": [
+        "Stella",
+        "Jo",
+        "Pip"
+      ],
+      "blocking": [
+        {
+          "actor": "Stella",
+          "at": 0.0,
+          "duration": 3.0,
+          "kind": "crosses",
+          "value": "Jo"
+        },
+        {
+          "actor": "Pip",
+          "at": 3.0,
+          "duration": 1.5,
+          "kind": "approaches",
+          "value": "Stella"
+        },
+        {
+          "actor": "Pip",
+          "at": 5.0,
+          "duration": 2.0,
+          "kind": "approaches",
+          "value": "gift"
+        },
+        {
+          "actor": "Pip",
+          "at": 8.0,
+          "duration": 2.0,
+          "kind": "departs",
+          "value": "right"
+        }
+      ],
+      "camera": {
+        "shots": "auto"
+      },
+      "duration": 10.0,
+      "environment": "setting_harbor_sunset",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            1152.0,
+            554.7555555555556
+          ],
+          "id": "object_gift",
+          "kind": "prop",
+          "prop": "gift",
+          "size": [
+            71.11111111111111,
+            56.888888888888886
+          ]
+        },
+        {
+          "center": [
+            375.4666666666667,
+            593.6554954954955
+          ],
+          "color": "#0F0B25",
+          "id": "subject0Shadow",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            161.57981981981982,
+            17.15891891891892
+          ]
+        },
+        {
+          "center": [
+            375.4666666666667,
+            442.8
+          ],
+          "character": "Stella",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.714954954954955
+        },
+        {
+          "center": [
+            640.0,
+            593.6554954954955
+          ],
+          "color": "#0F0B25",
+          "id": "subject1Shadow",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            161.57981981981982,
+            17.15891891891892
+          ]
+        },
+        {
+          "center": [
+            640.0,
+            442.8
+          ],
+          "character": "Jo",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.714954954954955
+        },
+        {
+          "center": [
+            904.5333333333332,
+            593.6554954954955
+          ],
+          "color": "#0F0B25",
+          "id": "subject2Shadow",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            161.57981981981982,
+            17.15891891891892
+          ]
+        },
+        {
+          "center": [
+            904.5333333333332,
+            442.8
+          ],
+          "character": "Pip",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject2",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.714954954954955
+        }
+      ],
+      "performances": [
+        {
+          "action": "surprises",
+          "actor": "Stella",
+          "at": 1.6,
+          "partner": "Pip",
+          "text": "Pip, I saved this star for you.",
+          "voice": "gift"
+        },
+        {
+          "action": "thanks",
+          "actor": "Pip",
+          "partner": "Stella",
+          "text": "For me? Wow. Thank you, Stella!",
+          "voice": "thanks"
+        }
+      ]
+    }
+  ],
+  "title": "Crosswind"
+}

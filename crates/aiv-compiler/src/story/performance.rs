@@ -288,7 +288,7 @@ pub(super) fn prepare(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
         next = at + cue.response + 750;
     }
     for (&i, targets) in order.iter().zip(focus) {
-        if group {
+        if group || scene.blocking.iter().any(|m| m.kind == "crosses") {
             direct_attention(scene, i, &targets, duration)?;
         } else {
             let target = &scene.layers[targets[0].1];
@@ -332,12 +332,25 @@ fn direct_attention(
     }
     let samples = duration.div_ceil(50).min(128);
     let mut gaze = Vec::new();
+    let crossing = scene.blocking.iter().any(|m| m.kind == "crosses");
+    if crossing {
+        points.clear();
+    }
     for step in 0..=samples {
         let t = step * duration / samples;
-        let n = points.partition_point(|(at, _)| *at <= t).saturating_sub(1);
+        let n = targets
+            .partition_point(|(at, _)| *at <= t)
+            .saturating_sub(1);
         let target = &scene.layers[targets[n].1];
         let [px, py] = motion::sample(actor, t as f64, [x, y]);
         let [tx, ty] = motion::sample(target, t as f64, [x, y]);
+        if crossing
+            && (points.is_empty()
+                || ((tx - px).abs() > 1.
+                    && points.last().unwrap().1[0].signum() != (tx - px).signum()))
+        {
+            points.push((t, [tx - px, ty - py]));
+        }
         gaze.push([
             (tx - px) / scale,
             (ty - py - 120. * target.scale.unwrap_or(1.)) / scale,
@@ -353,7 +366,7 @@ fn direct_attention(
         if old.signum() == p[0].signum() {
             continue;
         }
-        for (t, dx) in [(at, old), (at + 160, p[0])] {
+        for (t, dx) in [(at, old), ((at + 160).min(duration), p[0])] {
             let head = Some(facing(dx));
             let time = t as f64 / 1000.;
             match l.beats.binary_search_by(|b| b.at.total_cmp(&time)) {

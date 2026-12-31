@@ -99,6 +99,38 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Independent movement
+
+Use these lines inside `directions` with a pair or a Group.
+
+```text
+Scene forest at sunset for 9s
+Prop gift at 90%
+Mira crosses Kai for 3s
+At 3s Kai approaches Mira for 2s
+At 5s Mira approaches gift for 2s
+Mira asks Kai: Did you see that?
+Kai reassures Mira: It's for you.
+Camera auto
+```
+
+The first acting cue sets the initial pair order. Group order is explicit.
+A crossing swaps adjacent actors. One takes a lane farther from the viewer,
+so their silhouettes can briefly overlap. For a solo walk use
+`Kai moves to 25% for 2s`. Positions use whole percentages of scene width
+from 5% to 95%. Approaches stop short of a named performer or a floor prop
+(gift, book, cup, apple or box). Use each prop name once. Props stay put.
+Use `At 7s Kai departs left for 2s` for a final exit from the outer edge
+after reactions. Check the current order after each swap.
+
+Allow one movement at a time, up to 12 per scene. Put formations and group
+walks first. If another performer blocks the route, cross that neighbor
+before continuing. Allow more time for longer walks. Camera auto frames
+the group during individual walks. Camera group tracks them continuously.
+In expanded JSON, use blocking kinds `moves`, `crosses`, `approaches` or
+`departs` with actor, value, at and duration. Prop targets use the layer ID
+`object_<name>` and the bare name in value.
+
 ## Walking conversations
 
 Start with [On the way](../examples/quick-walk.json). Movement and

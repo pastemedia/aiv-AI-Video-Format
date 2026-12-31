@@ -1,5 +1,8 @@
-Omega AIV Desktop 1.0 RC54 is a test build for offline 2D projects.
-Includes Studio, the native player, CLI, fifty-seven compiled examples and guides.
+Omega AIV Desktop 1.0 RC55 is a test build for offline 2D projects.
+Includes Studio, the native player, CLI, fifty-eight compiled examples and guides.
+Choose Path demo for Crosswind. Stella and Jo swap places before Pip walks
+to Stella, then to a gift and offstage.
+
 Choose Walk demo for Promenade. Stella enters, talks with Pip as the cast
 walks, then the group gathers before Pip exits.
 
@@ -82,7 +85,7 @@ supported English phrases, review the suggested shots and expand them into
 editable scenes. Dialogue has captions and mouth animation without recorded speech.
 Choose Dance demo for Ripple. Stage up to six characters, stagger a sequence
 of moves, and add a camera sweep or push. Customize human characters with
-glasses, a swinging scarf and an artwork badge. RC54 opens RC53 projects.
+glasses, a swinging scarf and an artwork badge. RC55 opens RC54 projects.
 Use the CLI to check required features, recover damaged compiled instructions
 and time maps, or benchmark frame rendering. Try examples/output/focus.aiv
 for a two-hour timer. See docs/recovery.md for limits and commands.
@@ -125,7 +128,7 @@ mouth shapes and a tracking camera. Text-only lines animate silently.
 Choose Voice demo for a custom character with audio-driven lip sync, walking,
 eye tracking and two-link arm motion. Use a local 48 kHz PCM16 WAV for your own dialogue.
 Choose Character demo in AI story for a rigged SVG character, expressions,
-reusable scenery and two animated camera shots. Use RC54 to open these files.
+reusable scenery and two animated camera shots. Use RC55 to open these files.
 
 Use AI story in Studio to copy instructions into your preferred text model
 and preview its JSON response locally. Try Paper flight for reusable SVGs. Attach PNG, JPEG or SVG files with Add media. Edit vector forms

@@ -6,9 +6,30 @@ use super::*;
 pub(super) struct Move {
     pub kind: String,
     pub at: f64,
-    duration: f64,
+    pub duration: f64,
     value: String,
     actor: Option<String>,
+}
+
+pub(super) fn percent(value: &str) -> Result<u8> {
+    let n = value
+        .strip_suffix('%')
+        .context("use a percentage like 70%")?
+        .parse::<u8>()?;
+    ensure!(
+        (5..=95).contains(&n) && value == format!("{n}%"),
+        "use 5% to 95%"
+    );
+    Ok(n)
+}
+
+impl Move {
+    pub(super) fn individual(&self) -> bool {
+        matches!(
+            self.kind.as_str(),
+            "moves" | "approaches" | "crosses" | "departs"
+        )
+    }
 }
 
 pub(super) fn opening(scene: &Scene) -> Result<u64> {
@@ -56,6 +77,15 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
     let mut previous = 0;
     let mut paths = vec![vec![]; order.len()];
     let mut initial: Vec<_> = base.iter().map(|x| width / 2. + offset + x).collect();
+    let mut positions = initial.clone();
+    let slot_of = |id: &str| {
+        order
+            .iter()
+            .position(|&i| scene.layers[i].character.as_deref() == Some(id))
+    };
+    let scale = |i: usize| scene.layers[order[i]].scale.unwrap_or(1.);
+    let gap = |i, j| 110. * (scale(i) + scale(j));
+    let mut individual = false;
     for (n, m) in scene.blocking.iter().enumerate() {
         let start = ms(m.at)?;
         let end = start + ms(m.duration)?;
@@ -64,9 +94,14 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             "order movements, allow 0.4s each and keep them inside the scene"
         );
         previous = end;
-        let mut exit = None;
+        let mut from = positions.clone();
+        let mut passing = None;
         match m.kind.as_str() {
             "walk" | "formation" => {
+                ensure!(
+                    !individual,
+                    "put group walks and formations before individual movements"
+                );
                 ensure!(m.actor.is_none(), "walk and formation move the whole cast");
                 if m.kind == "walk" {
                     let new = side(&m.value)? * width * 0.16;
@@ -81,10 +116,75 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
                     ensure!(new != spacing, "formation is already {}", m.value);
                     spacing = new;
                 }
+                for (x, base) in positions.iter_mut().zip(&base) {
+                    *x = width / 2. + offset + spacing * base;
+                }
             }
-            "enter" | "exit" => {
+            "moves" | "approaches" | "crosses" => {
+                individual = true;
+                let i = slot_of(m.actor.as_deref().context("missing mover")?)
+                    .context("unknown mover")?;
+                let target = slot_of(&m.value);
+                ensure!(target != Some(i), "choose a different target");
+                if m.kind == "moves" {
+                    positions[i] = width * f64::from(percent(&m.value)?) / 100.;
+                } else if m.kind == "crosses" {
+                    let j = target.context("cross with another performer")?;
+                    positions.swap(i, j);
+                    passing = Some(order[i].min(order[j]));
+                } else {
+                    let id = format!("object_{}", m.value);
+                    let prop = scene.layers.iter().find(|l| l.id.as_ref() == Some(&id));
+                    let (x, stop) = match (target, prop) {
+                        (Some(j), None) => (from[j], gap(i, j)),
+                        (None, Some(l)) => {
+                            ensure!(
+                                l.kind == "image"
+                                    && l.keys.is_empty()
+                                    && l.parent.is_none()
+                                    && !l.fixed
+                                    && l.start.is_none()
+                                    && l.end.is_none(),
+                                "approach a stationary floor prop"
+                            );
+                            (
+                                l.center.context("place the prop first")?[0],
+                                110. * scale(i)
+                                    + l.size.context("missing prop size")?[0]
+                                        * l.scale.unwrap_or(1.)
+                                        / 2.,
+                            )
+                        }
+                        _ => bail!("unknown or ambiguous destination {}", m.value),
+                    };
+                    ensure!((x - from[i]).abs() > stop + 1., "already near {}", m.value);
+                    positions[i] = x - (x - from[i]).signum() * stop;
+                }
+                ensure!(
+                    (positions[i] - from[i]).abs() > 0.001,
+                    "actor is already there"
+                );
+                for j in 0..order.len() {
+                    if j == i {
+                        continue;
+                    }
+                    ensure!(
+                        (positions[i] - positions[j]).abs() + 0.001 >= gap(i, j),
+                        "leave more room between performers"
+                    );
+                    if m.kind != "crosses" || Some(j) != target {
+                        ensure!(
+                            (from[i] - from[j]) * (positions[i] - positions[j]) > 0.,
+                            "cross the adjacent performer first"
+                        );
+                    }
+                }
+            }
+            "enter" | "exit" | "departs" => {
                 let sign = side(&m.value)?;
-                let slot = if sign < 0. { 0 } else { order.len() - 1 };
+                let slot = (0..order.len())
+                    .max_by(|&i, &j| (positions[i] * sign).total_cmp(&(positions[j] * sign)))
+                    .unwrap();
                 let actor = &scene.layers[order[slot]];
                 ensure!(
                     m.actor.is_some() && actor.character == m.actor,
@@ -97,24 +197,21 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
                         "enter must be the first movement at zero"
                     );
                     initial[slot] = outside;
+                    from[slot] = outside;
                 } else {
                     ensure!(
                         n + 1 == scene.blocking.len() && start >= finish,
                         "exit after the last reaction and other movements"
                     );
-                    exit = Some((slot, outside));
+                    positions[slot] = outside;
                 }
             }
             _ => bail!("unknown movement {}", m.kind),
         }
         for (slot, path) in paths.iter_mut().enumerate() {
-            let x = match exit {
-                Some((i, x)) if slot == i => x,
-                _ => width / 2. + offset + spacing * base[slot],
-            };
-            let from = path.last().map_or(initial[slot], |&(_, _, x)| x);
-            if (from - x).abs() > 0.001 {
-                path.push((start, end, x));
+            let x = positions[slot];
+            if (from[slot] - x).abs() > 0.001 {
+                path.push((start, end, x, passing == Some(order[slot])));
             }
         }
     }
@@ -134,7 +231,7 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             ease: Some("linear".into()),
             ..Default::default()
         };
-        for (a, b, x) in path {
+        for (a, b, x, pass) in path {
             if a > last {
                 keys.push(key(a, point));
             }
@@ -147,6 +244,18 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             count += cycles * 8 + usize::from(a > last);
             ensure!(count <= 128, "split long walks into shorter scenes");
             actor.drive.walks.push((a, b, cycles));
+            // The back layer takes the far lane. Keep horizontal velocity
+            // constant for the foot solver and return to the baseline.
+            if pass {
+                for quarter in [1, 3] {
+                    let t = a + (b - a) * quarter / 4;
+                    let u = (t - a) as f64 / (b - a) as f64;
+                    keys.push(key(
+                        t,
+                        [point[0] + (x - point[0]) * u, point[1] - 92. * scale],
+                    ));
+                }
+            }
             point[0] = x;
             keys.push(key(b, point));
             last = b;
@@ -165,7 +274,7 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             let p = shadow.center.as_mut().context("missing shadow center")?;
             p[0] = initial[slot];
             for k in &mut keys {
-                k.center.as_mut().unwrap()[1] = p[1];
+                k.center.as_mut().unwrap()[1] += p[1] - point[1];
             }
             shadow.keys = keys;
         }

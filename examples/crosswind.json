@@ -1,0 +1,18 @@
+{
+  "title": "Crosswind",
+  "fps": 24,
+  "voices": {
+    "Stella": [
+      "gift"
+    ],
+    "Pip": [
+      "thanks"
+    ]
+  },
+  "recipes": {
+    "route": "Prop gift at 90%\nStella crosses Jo for 3s\nAt 3s Pip approaches Stella for 1.5s\nAt 5s Pip approaches gift for 2s\nAt 8s Pip departs right for 2s",
+    "wish": "At 1.6s Stella surprises Pip: Pip, I saved this star for you.\nPip thanks Stella: For me? Wow. Thank you, Stella!",
+    "shots": "Camera auto"
+  },
+  "directions": "Scene harbor at sunset for 10s\nGroup Stella Jo Pip\nUse route\nUse wish\nUse shots"
+}

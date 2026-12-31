@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.55
+
+Adds individual destinations, adjacent crossings, approaches to performers
+and floor props, and departures. Gaze, shadows and automatic framing follow
+the route. Studio includes Crosswind in Path demo.
+
 ## 1.0.0-rc.54
 
 Adds timed entrances, exits, formation changes, walking during dialogue

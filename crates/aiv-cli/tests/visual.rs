@@ -2008,3 +2008,58 @@ fn paired_walk_supports_return_and_rejects_conflicting_routes() {
         compile(json!({"title":"Invalid","directions":"Scene forest\nWalk right for 3s"})).is_err()
     );
 }
+
+#[test]
+fn crossing_and_approaching_keep_routes_on_reopen() {
+    let load = |id: &str| {
+        Ok(match id {
+            "gift" => include_bytes!("../../../examples/gift.wav").to_vec(),
+            "thanks" => include_bytes!("../../../examples/thanks.wav").to_vec(),
+            _ => panic!("unexpected asset {id}"),
+        })
+    };
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/crosswind.json"), load).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(
+        bytes,
+        story::compile(&plan.unwrap().storyboard, load)
+            .unwrap()
+            .encode()
+            .unwrap()
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("crosswind.aiv");
+    std::fs::write(&file, bytes).unwrap();
+    let q = open(&file).unwrap();
+    for at in [9.9, 1.5, 0., 3., 4.5, 7., 1.75] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+
+#[test]
+fn individual_routes_respect_neighbors_and_final_order() {
+    compile(serde_json::from_str(include_str!("../../../examples/quick-approach.json")).unwrap())
+        .unwrap();
+    let route = |s: &str| json!({"title":"Route","directions":format!("Scene city for 10s\nGroup Mira Kai Jo\nMira asks Kai: Ready?\n{s}\nCamera auto")});
+    compile(route(
+        "Kai crosses Mira for 3s\nAt 3s Mira moves to 55% for 2s\nAt 7s Kai departs left for 3s",
+    ))
+    .unwrap();
+    for s in [
+        "Kai crosses Kai for 2s",
+        "Mira crosses Jo for 4s",
+        "Sam approaches Mira for 2s",
+        "Mira moves to 50% for 3s",
+        "Mira moves to 90% for 4s",
+        "Jo moves to 96% for 2s",
+        "Kai approaches gift for 2s",
+        "Prop box at 90%\nProp box at 85%",
+        "Kai crosses Jo for 3s\nAt 2s Mira approaches Jo for 2s",
+        "Kai crosses Jo for 3s\nAt 7s Jo departs right for 3s",
+        "Kai crosses Jo for 3s\nAt 3s Formation close for 2s",
+    ] {
+        assert!(compile(route(s)).is_err(), "{s}");
+    }
+}

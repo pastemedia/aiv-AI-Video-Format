@@ -155,6 +155,20 @@ impl Reader {
         if first.eq_ignore_ascii_case("camera") {
             return shot.camera(0, rest);
         }
+        if first.eq_ignore_ascii_case("prop") && rest.len() == 3 {
+            let id = rest[0];
+            ensure!(
+                matches!(id, "gift" | "box" | "cup" | "apple" | "book")
+                    && rest[1].eq_ignore_ascii_case("at"),
+                "use Prop gift at 85%"
+            );
+            let x = blocking::percent(rest[2])?;
+            ensure!(
+                shot.landmarks.insert(id.into(), x).is_none(),
+                "duplicate prop {id}"
+            );
+            return Ok(());
+        }
         if shot.movement(0, first, rest)? {
             return Ok(());
         }
@@ -323,6 +337,7 @@ struct Shot {
     title: Option<String>,
     subtitle: Option<String>,
     blocking: Vec<Value>,
+    landmarks: BTreeMap<String, u8>,
     group: Vec<String>,
     checking_recipe: bool,
     performances: Vec<Value>,
@@ -346,12 +361,33 @@ fn ensure_actor(cast: &mut Vec<Value>, id: &str) {
 }
 impl Shot {
     fn movement(&mut self, at: u64, cmd: &str, words: &[&str]) -> Result<bool> {
-        let kind = cmd.to_ascii_lowercase();
+        let mut kind = cmd.to_ascii_lowercase();
+        let verb = words
+            .first()
+            .copied()
+            .unwrap_or_default()
+            .to_ascii_lowercase();
         let (actor, args) = match kind.as_str() {
             "walk" | "formation" => (None, words),
             "enter" | "exit" => {
                 let (actor, args) = words.split_first().context("use Enter Mira left for 2s")?;
                 (Some(name(Some(actor), "", 0)?), args)
+            }
+            _ if matches!(
+                verb.as_str(),
+                "moves" | "approaches" | "crosses" | "departs"
+            ) && !matches!(kind.as_str(), "title" | "subtitle") =>
+            {
+                let mut args = &words[1..];
+                if verb == "moves" {
+                    ensure!(
+                        args.first().is_some_and(|s| s.eq_ignore_ascii_case("to")),
+                        "use Mira moves to 70% for 3s"
+                    );
+                    args = &args[1..];
+                }
+                kind = verb;
+                (Some(name(Some(cmd), "", 0)?), args)
             }
             _ => return Ok(false),
         };
@@ -366,7 +402,15 @@ impl Shot {
             .strip_suffix('s')
             .context("use seconds like 2s")?
             .parse()?)?;
-        let mut cue = json!({"kind":kind,"at":at as f64/1000.,"duration":duration as f64/1000.,"value":value.to_ascii_lowercase()});
+        let value = if matches!(kind.as_str(), "approaches" | "crosses") {
+            name(Some(value), "", 0)?
+        } else {
+            value.to_ascii_lowercase()
+        };
+        if kind == "moves" {
+            blocking::percent(&value)?;
+        }
+        let mut cue = json!({"kind":kind,"at":at as f64/1000.,"duration":duration as f64/1000.,"value":value});
         if let Some(id) = actor {
             cue["actor"] = json!(id);
         }
@@ -543,6 +587,10 @@ impl Shot {
         if !self.furniture.is_empty() {
             scene["customFurniture"] = json!(true);
             layers = layout::emit(self.furniture, w, h, cast);
+        }
+        for (id, percent) in self.landmarks {
+            let unit = (h / 810.).min(w / 1100.);
+            layers.push(json!({"kind":"prop","prop":id,"id":format!("object_{id}"),"size":[80.*unit,64.*unit],"center":[w*f64::from(percent)/100.,h*0.81-32.*unit]}));
         }
         let lane = w * if moving { 0.62 } else { 0.88 } / self.subjects.len().max(1) as f64;
         for (i, subject) in self.subjects.into_iter().enumerate() {
