@@ -1,0 +1,617 @@
+namespace blood_aiv.rig3d
+
+// Primitive kinds:
+// 0 = sphere (p0=center, radius)
+// 1 = box (p0=center, p1=half_extents)
+// 2 = plane (p0=point, p1=normal)
+// 3 = cylinder (p0=center, radius, half_h)
+// 4 = oriented capsule (p0=endpoint A, p1=endpoint B, radius)
+//
+// Material kinds:
+// 0 = diffuse (fabric/matte)
+// 1 = metal (metallic reflection)
+// 2 = glass (dielectric refraction)
+// 3 = emissive (self-lit)
+// 4 = wet_asphalt (dark ground with procedural reflective rain puddles)
+// 5 = skin (warm wrap-lit organic skin with soft specular sheen)
+// 6 = skyline (dark building with procedural lit city window strips)
+pub struct Prim {
+    pub kind_id: u32,
+    pub p0: blood_aiv.math3d.Vec3,
+    pub p1: blood_aiv.math3d.Vec3,
+    pub radius: f64,
+    pub half_h: f64,
+    pub mat_id: u32,
+    pub albedo: blood_aiv.math3d.Vec3,
+    pub albedo2: blood_aiv.math3d.Vec3,
+    pub roughness: f64,
+    pub ior: f64,
+    pub emission: blood_aiv.math3d.Vec3,
+    pub scale: f64,
+}
+
+// Bounding sphere group for fast ray culling (e.g. skip ~35 actor primitives with 1 sphere test)
+pub struct PrimGroup {
+    pub bound_center: blood_aiv.math3d.Vec3,
+    pub bound_radius: f64,
+    pub has_bound: bool,
+    pub prims: Vec<Prim>,
+}
+
+// Analytical lights used for Next Event Estimation (direct soft shadows + specular)
+@derive(Copy)
+pub struct SceneLight {
+    pub is_directional: bool,
+    pub pos_or_dir: blood_aiv.math3d.Vec3, // for directional: normalized dir TO light; for point: world pos
+    pub color: blood_aiv.math3d.Vec3,
+    pub radius: f64, // soft shadow disk / source radius
+}
+
+pub struct ShotWorld {
+    pub groups: Vec<PrimGroup>,
+    pub lights: Vec<SceneLight>,
+    pub sky_zenith: blood_aiv.math3d.Vec3,
+    pub sky_horizon: blood_aiv.math3d.Vec3,
+    pub fog_color: blood_aiv.math3d.Vec3,
+    pub fog_density: f64,
+    pub lightning_strength: f64,
+    pub rain_density: f64,
+    pub exposure: f64,
+}
+
+fn v3(x: f64, y: f64, z: f64) -> blood_aiv.math3d.Vec3 {
+    blood_aiv.math3d.vec3(x, y, z)
+}
+
+fn rot_y(p: blood_aiv.math3d.Vec3, yaw_rad: f64) -> blood_aiv.math3d.Vec3 {
+    let (s, c) = std.f64.sin_cos(yaw_rad)
+    v3(p.x * c + p.z * s, p.y, (0.0 - p.x) * s + p.z * c)
+}
+
+fn rot_x(p: blood_aiv.math3d.Vec3, pitch_rad: f64) -> blood_aiv.math3d.Vec3 {
+    let (s, c) = std.f64.sin_cos(pitch_rad)
+    v3(p.x, p.y * c - p.z * s, p.y * s + p.z * c)
+}
+
+fn to_world(base: blood_aiv.math3d.Vec3, local: blood_aiv.math3d.Vec3, yaw_rad: f64, hscale: f64) -> blood_aiv.math3d.Vec3 {
+    let scaled = blood_aiv.math3d.scale(local, hscale)
+    blood_aiv.math3d.add(base, rot_y(scaled, yaw_rad))
+}
+
+fn prim_sphere(c: blood_aiv.math3d.Vec3, r: f64, mat: u32, col: blood_aiv.math3d.Vec3, rough: f64, emis: blood_aiv.math3d.Vec3) -> Prim {
+    Prim {
+        kind_id: 0u32,
+        p0: c,
+        p1: blood_aiv.math3d.zero(),
+        radius: r,
+        half_h: 0.0,
+        mat_id: mat,
+        albedo: col,
+        albedo2: col,
+        roughness: rough,
+        ior: 1.5,
+        emission: emis,
+        scale: 1.0,
+    }
+}
+
+fn prim_capsule(a: blood_aiv.math3d.Vec3, b: blood_aiv.math3d.Vec3, r: f64, mat: u32, col: blood_aiv.math3d.Vec3, rough: f64) -> Prim {
+    Prim {
+        kind_id: 4u32,
+        p0: a,
+        p1: b,
+        radius: r,
+        half_h: 0.0,
+        mat_id: mat,
+        albedo: col,
+        albedo2: col,
+        roughness: rough,
+        ior: 1.5,
+        emission: blood_aiv.math3d.zero(),
+        scale: 1.0,
+    }
+}
+
+fn prim_box(c: blood_aiv.math3d.Vec3, half: blood_aiv.math3d.Vec3, mat: u32, col: blood_aiv.math3d.Vec3, col2: blood_aiv.math3d.Vec3, rough: f64, emis: blood_aiv.math3d.Vec3, sc: f64) -> Prim {
+    Prim {
+        kind_id: 1u32,
+        p0: c,
+        p1: half,
+        radius: 0.0,
+        half_h: 0.0,
+        mat_id: mat,
+        albedo: col,
+        albedo2: col2,
+        roughness: rough,
+        ior: 1.5,
+        emission: emis,
+        scale: sc,
+    }
+}
+
+fn prim_cyl(c: blood_aiv.math3d.Vec3, r: f64, half_h: f64, mat: u32, col: blood_aiv.math3d.Vec3, rough: f64) -> Prim {
+    Prim {
+        kind_id: 3u32,
+        p0: c,
+        p1: blood_aiv.math3d.zero(),
+        radius: r,
+        half_h: half_h,
+        mat_id: mat,
+        albedo: col,
+        albedo2: col,
+        roughness: rough,
+        ior: 1.5,
+        emission: blood_aiv.math3d.zero(),
+        scale: 1.0,
+    }
+}
+
+fn prim_plane(pt: blood_aiv.math3d.Vec3, n: blood_aiv.math3d.Vec3, mat: u32, col: blood_aiv.math3d.Vec3, col2: blood_aiv.math3d.Vec3, rough: f64, sc: f64) -> Prim {
+    Prim {
+        kind_id: 2u32,
+        p0: pt,
+        p1: n,
+        radius: 0.0,
+        half_h: 0.0,
+        mat_id: mat,
+        albedo: col,
+        albedo2: col2,
+        roughness: rough,
+        ior: 1.5,
+        emission: blood_aiv.math3d.zero(),
+        scale: sc,
+    }
+}
+
+pub fn lightning_pulse(lightning_at: f64, local_t: f64) -> f64 {
+    if (lightning_at < 0.0) {
+        return 0.0
+    }
+    let dt = local_t - lightning_at
+    if (dt < 0.0 || dt > 0.45) {
+        return 0.0
+    }
+    // Crisp double-peak cinematic lightning strike
+    let p1 = std.f64.exp(0.0 - std.f64.abs(dt - 0.03) * 28.0)
+    let p2 = 0.65 * std.f64.exp(0.0 - std.f64.abs(dt - 0.16) * 18.0)
+    blood_aiv.math3d.clamp01(p1 + p2)
+}
+
+fn find_actor(actors: [blood_aiv.drama.DramaActor], id: str) -> Option<u64> {
+    for i in 0..actors.len() {
+        if (actors[i].id == id) {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+fn build_actor_group(
+    actor: blood_aiv.drama.DramaActor,
+    blk: blood_aiv.drama.ActorBlocking,
+    shot_dur: f64,
+    local_t: f64,
+    global_t: f64,
+) -> PrimGroup {
+    let u = if (shot_dur <= 1e-6) { 0.0 } else { blood_aiv.math3d.clamp01(local_t / shot_dur) }
+    let e = blood_aiv.math3d.eval_ease(u, blk.ease)
+    let p_start = blood_aiv.scene.to_vec3(blk.pos_start.view_of())
+    let p_end = blood_aiv.scene.to_vec3(blk.pos_end.view_of())
+    let base = blood_aiv.math3d.lerp_v(p_start, p_end, e)
+    let yaw_deg = blk.yaw_start_deg + (blk.yaw_end_deg - blk.yaw_start_deg) * e
+    let yaw = blood_aiv.math3d.deg_to_rad(yaw_deg)
+    let hs = actor.height_scale
+
+    let skin = blood_aiv.scene.to_vec3(actor.skin_color.view_of())
+    let coat = blood_aiv.scene.to_vec3(actor.coat_color.view_of())
+    let coat_dark = blood_aiv.math3d.scale(coat, 0.62)
+    let accent = blood_aiv.scene.to_vec3(actor.accent_color.view_of())
+    let hair = blood_aiv.scene.to_vec3(actor.hair_color.view_of())
+    let iris = blood_aiv.scene.to_vec3(actor.eye_color.view_of())
+    let boot = v3(0.04, 0.04, 0.05)
+
+    let bw = if (actor.build == "broad") {
+        1.16
+    } else if (actor.build == "slim") {
+        0.92
+    } else {
+        1.0
+    }
+
+    // Subtle organic breathing + walk stride
+    let breath = std.f64.sin(global_t * 2.1) * 0.008
+    let walk_phase = global_t * 6.2
+    let stride = if (blk.pose == "walk") { std.f64.sin(walk_phase) * 0.16 } else { 0.0 }
+    let bob = if (blk.pose == "walk") { std.f64.abs(std.f64.cos(walk_phase)) * 0.025 } else { 0.0 }
+
+    let prims = Vec.with_capacity<Prim>(44)
+
+    // Legs & boots (local space: +Z faces camera/forward, +Y up)
+    let l_hip = v3(-0.095 * bw, 0.84 + bob, 0.0)
+    let r_hip = v3(0.095 * bw, 0.84 + bob, 0.0)
+    let l_foot = v3(-0.105 * bw, 0.07, stride)
+    let r_foot = v3(0.105 * bw, 0.07, 0.0 - stride)
+    let l_knee = v3(-0.10 * bw, 0.46 + bob * 0.5, stride * 0.45 + 0.02)
+    let r_knee = v3(0.10 * bw, 0.46 + bob * 0.5, (0.0 - stride) * 0.45 + 0.02)
+
+    prims.push(prim_capsule(to_world(base, l_hip, yaw, hs), to_world(base, l_knee, yaw, hs), 0.068 * bw * hs, 0u32, coat_dark, 0.85))
+    prims.push(prim_capsule(to_world(base, l_knee, yaw, hs), to_world(base, l_foot, yaw, hs), 0.056 * bw * hs, 0u32, coat_dark, 0.80))
+    prims.push(prim_capsule(to_world(base, r_hip, yaw, hs), to_world(base, r_knee, yaw, hs), 0.068 * bw * hs, 0u32, coat_dark, 0.85))
+    prims.push(prim_capsule(to_world(base, r_knee, yaw, hs), to_world(base, r_foot, yaw, hs), 0.056 * bw * hs, 0u32, coat_dark, 0.80))
+    // Boots
+    prims.push(prim_capsule(to_world(base, l_foot, yaw, hs), to_world(base, v3(l_foot.x, 0.05, l_foot.z + 0.11), yaw, hs), 0.052 * hs, 1u32, boot, 0.35))
+    prims.push(prim_capsule(to_world(base, r_foot, yaw, hs), to_world(base, v3(r_foot.x, 0.05, r_foot.z + 0.11), yaw, hs), 0.052 * hs, 1u32, boot, 0.35))
+
+    // Trenchcoat skirt (flared lower silhouette) + sculpted torso
+    prims.push(prim_capsule(to_world(base, v3(0.0, 0.58 + bob, -0.01), yaw, hs), to_world(base, v3(0.0, 0.96 + bob, 0.0), yaw, hs), 0.172 * bw * hs, 0u32, coat, 0.72))
+    prims.push(prim_capsule(to_world(base, v3(0.0, 0.98 + bob, 0.0), yaw, hs), to_world(base, v3(0.0, 1.24 + bob + breath, 0.01), yaw, hs), 0.146 * bw * hs, 0u32, coat, 0.68))
+    // Shoulder bar (gives crisp dramatic trenchcoat silhouette)
+    let sh_y = 1.34 + bob + breath
+    let l_sh = v3(-0.205 * bw, sh_y, 0.0)
+    let r_sh = v3(0.205 * bw, sh_y, 0.0)
+    prims.push(prim_capsule(to_world(base, l_sh, yaw, hs), to_world(base, r_sh, yaw, hs), 0.064 * hs, 0u32, coat, 0.62))
+
+    // Popped trenchcoat collar & vibrant dramatic scarf draped cleanly outside torso
+    prims.push(prim_capsule(to_world(base, v3(-0.10 * bw, 1.40 + bob + breath, -0.06), yaw, hs), to_world(base, v3(0.10 * bw, 1.40 + bob + breath, -0.06), yaw, hs), 0.058 * hs, 0u32, coat_dark, 0.65))
+    // Scarf wrapped around neck + trailing dramatic ribbon down chest/shoulder
+    prims.push(prim_capsule(to_world(base, v3(-0.088 * bw, 1.39 + bob + breath, 0.048), yaw, hs), to_world(base, v3(0.088 * bw, 1.39 + bob + breath, 0.048), yaw, hs), 0.042 * hs, 0u32, accent, 0.78))
+    let wind_sway = std.f64.sin(global_t * 3.8 + yaw_deg) * 0.04
+    prims.push(prim_capsule(to_world(base, v3(0.055 * bw, 1.36 + bob + breath, 0.105), yaw, hs), to_world(base, v3(0.095 * bw + wind_sway * 0.5, 1.10 + bob, 0.165 * bw), yaw, hs), 0.028 * hs, 0u32, accent, 0.80))
+    prims.push(prim_capsule(to_world(base, v3(-0.05 * bw, 1.37 + bob + breath, -0.075), yaw, hs), to_world(base, v3(-0.13 * bw + wind_sway, 1.15 + bob, -0.22), yaw, hs), 0.026 * hs, 0u32, accent, 0.80))
+
+    // Expressive arm poses
+    let l_elb = v3(-0.24 * bw, 1.10 + bob, 0.02)
+    let l_hand = v3(-0.22 * bw, 0.86 + bob, 0.06)
+    let r_elb = v3(0.24 * bw, 1.10 + bob, 0.02)
+    let r_hand = v3(0.22 * bw, 0.86 + bob, 0.06)
+    if (blk.pose == "walk") {
+        l_elb = v3(-0.25 * bw, 1.10 + bob, 0.0 - stride * 0.5)
+        l_hand = v3(-0.23 * bw, 0.88 + bob, 0.04 - stride * 1.1)
+        r_elb = v3(0.25 * bw, 1.10 + bob, stride * 0.5)
+        r_hand = v3(0.23 * bw, 0.88 + bob, 0.04 + stride * 1.1)
+    } else if (blk.pose == "reach") {
+        r_elb = v3(0.26 * bw, 1.24 + bob, 0.22)
+        r_hand = v3(0.20 * bw, 1.28 + bob, 0.48)
+        l_elb = v3(-0.25 * bw, 1.12 + bob, 0.05)
+        l_hand = v3(-0.20 * bw, 0.92 + bob, 0.14)
+    } else if (blk.pose == "confront") {
+        l_elb = v3(-0.27 * bw, 1.16 + bob, 0.12)
+        l_hand = v3(-0.18 * bw, 1.06 + bob, 0.26)
+        r_elb = v3(0.28 * bw, 1.20 + bob, 0.16)
+        r_hand = v3(0.16 * bw, 1.18 + bob, 0.34)
+    } else if (blk.pose == "turn_reveal") {
+        l_elb = v3(-0.26 * bw, 1.15 + bob, 0.10)
+        l_hand = v3(-0.16 * bw, 1.26 + bob, 0.22)
+        r_elb = v3(0.24 * bw, 1.12 + bob, 0.08)
+        r_hand = v3(0.28 * bw, 1.20 + bob, 0.28)
+    } else if (blk.pose == "recoil") {
+        l_elb = v3(-0.29 * bw, 1.24 + bob, 0.14)
+        l_hand = v3(-0.20 * bw, 1.38 + bob, 0.26)
+        r_elb = v3(0.29 * bw, 1.24 + bob, 0.14)
+        r_hand = v3(0.22 * bw, 1.36 + bob, 0.26)
+    } else if (blk.pose == "hold_umbrella") {
+        r_elb = v3(0.26 * bw, 1.24 + bob, 0.14)
+        r_hand = v3(0.18 * bw, 1.44 + bob, 0.20)
+        // Umbrella shaft + canopy
+        let u_bot = v3(0.18 * bw, 1.40 + bob, 0.20)
+        let u_top = v3(0.14 * bw, 2.08 + bob, 0.12)
+        prims.push(prim_capsule(to_world(base, u_bot, yaw, hs), to_world(base, u_top, yaw, hs), 0.012 * hs, 1u32, v3(0.7, 0.72, 0.75), 0.25))
+        prims.push(prim_sphere(to_world(base, v3(0.14 * bw, 1.98 + bob, 0.12), yaw, hs), 0.42 * hs, 0u32, v3(0.05, 0.06, 0.09), 0.45, blood_aiv.math3d.zero()))
+    }
+
+    prims.push(prim_capsule(to_world(base, l_sh, yaw, hs), to_world(base, l_elb, yaw, hs), 0.050 * bw * hs, 0u32, coat, 0.68))
+    prims.push(prim_capsule(to_world(base, l_elb, yaw, hs), to_world(base, l_hand, yaw, hs), 0.044 * bw * hs, 0u32, coat, 0.68))
+    prims.push(prim_sphere(to_world(base, l_hand, yaw, hs), 0.040 * hs, 5u32, skin, 0.55, blood_aiv.math3d.zero()))
+    prims.push(prim_capsule(to_world(base, r_sh, yaw, hs), to_world(base, r_elb, yaw, hs), 0.050 * bw * hs, 0u32, coat, 0.68))
+    prims.push(prim_capsule(to_world(base, r_elb, yaw, hs), to_world(base, r_hand, yaw, hs), 0.044 * bw * hs, 0u32, coat, 0.68))
+    prims.push(prim_sphere(to_world(base, r_hand, yaw, hs), 0.040 * hs, 5u32, skin, 0.55, blood_aiv.math3d.zero()))
+
+    // Neck + oriented Head frame
+    let neck_bot = v3(0.0, 1.38 + bob + breath, 0.0)
+    let neck_top = v3(0.0, 1.48 + bob + breath, 0.01)
+    prims.push(prim_capsule(to_world(base, neck_bot, yaw, hs), to_world(base, neck_top, yaw, hs), 0.050 * hs, 5u32, skin, 0.58))
+
+    let head_center_local = v3(0.0, 1.565 + bob + breath, 0.015)
+    let head_center = to_world(base, head_center_local, yaw, hs)
+    let head_yaw = yaw + blood_aiv.math3d.deg_to_rad(blk.head_yaw_deg)
+    let pitch_extra = if (blk.pose == "bow_head") { 16.0 } else { 0.0 }
+    let head_pitch = blood_aiv.math3d.deg_to_rad(blk.head_pitch_deg + pitch_extra)
+
+    // Helper inline math: transform head-local point -> world
+    let hp_jaw = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, -0.052, 0.024), head_pitch), head_yaw), hs))
+    let hp_cranium = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, 0.024, 0.0), head_pitch), head_yaw), hs))
+    prims.push(prim_sphere(hp_cranium, 0.116 * hs, 5u32, skin, 0.50, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(hp_jaw, 0.086 * hs, 5u32, skin, 0.52, blood_aiv.math3d.zero()))
+
+    // Nose bridge (slimmer, sculpted)
+    let nose_a = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, 0.018, 0.100), head_pitch), head_yaw), hs))
+    let nose_b = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, -0.022, 0.116), head_pitch), head_yaw), hs))
+    prims.push(prim_capsule(nose_a, nose_b, 0.012 * hs, 5u32, skin, 0.48))
+
+    // Eyes: white sclera + colored iris + dark pupil + subtle natural catchlight
+    let sclera = v3(0.90, 0.89, 0.88)
+    let pupil = v3(0.02, 0.02, 0.03)
+    let catchlight = v3(1.25, 1.32, 1.45)
+    let eye_scale = if (blk.expression == "shock") { 1.16 } else { 1.0 }
+    let eye_l_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.042, 0.018, 0.098), head_pitch), head_yaw), hs))
+    let eye_r_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.042, 0.018, 0.098), head_pitch), head_yaw), hs))
+    let iris_l_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.042, 0.018, 0.109), head_pitch), head_yaw), hs))
+    let iris_r_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.042, 0.018, 0.109), head_pitch), head_yaw), hs))
+    let pup_l_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.042, 0.018, 0.116), head_pitch), head_yaw), hs))
+    let pup_r_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.042, 0.018, 0.116), head_pitch), head_yaw), hs))
+    let gl_l_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.038, 0.023, 0.122), head_pitch), head_yaw), hs))
+    let gl_r_pos = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.046, 0.023, 0.122), head_pitch), head_yaw), hs))
+
+    prims.push(prim_sphere(eye_l_pos, 0.0165 * eye_scale * hs, 0u32, sclera, 0.2, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(eye_r_pos, 0.0165 * eye_scale * hs, 0u32, sclera, 0.2, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(iris_l_pos, 0.0115 * eye_scale * hs, 0u32, iris, 0.15, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(iris_r_pos, 0.0115 * eye_scale * hs, 0u32, iris, 0.15, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(pup_l_pos, 0.0065 * hs, 0u32, pupil, 0.1, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(pup_r_pos, 0.0065 * hs, 0u32, pupil, 0.1, blood_aiv.math3d.zero()))
+    prims.push(prim_sphere(gl_l_pos, 0.0028 * hs, 3u32, v3(1.0, 1.0, 1.0), 0.1, catchlight))
+    prims.push(prim_sphere(gl_r_pos, 0.0028 * hs, 3u32, v3(1.0, 1.0, 1.0), 0.1, catchlight))
+
+    // Expressive eyebrows driven by expression
+    let b_out_dy: f64 = 0.0
+    let b_in_dy: f64 = 0.0
+    if (blk.expression == "angry") {
+        b_out_dy = 0.012
+        b_in_dy = -0.012
+    } else if (blk.expression == "determined") {
+        b_out_dy = 0.007
+        b_in_dy = -0.008
+    } else if (blk.expression == "sad") {
+        b_out_dy = -0.011
+        b_in_dy = 0.011
+    } else if (blk.expression == "shock") {
+        b_out_dy = 0.018
+        b_in_dy = 0.020
+    } else if (blk.expression == "smirk") {
+        b_out_dy = 0.006
+        b_in_dy = 0.0
+    }
+    let bl_o = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.066, 0.044 + b_out_dy, 0.102), head_pitch), head_yaw), hs))
+    let bl_i = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.016, 0.044 + b_in_dy, 0.108), head_pitch), head_yaw), hs))
+    let br_i = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.016, 0.044 + b_in_dy, 0.108), head_pitch), head_yaw), hs))
+    let br_o = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.066, 0.044 + b_out_dy, 0.102), head_pitch), head_yaw), hs))
+    prims.push(prim_capsule(bl_o, bl_i, 0.007 * hs, 0u32, hair, 0.85))
+    prims.push(prim_capsule(br_i, br_o, 0.007 * hs, 0u32, hair, 0.85))
+
+    // Mouth / animated speaking viseme (slimmer, natural lips positioned cleanly on front of jaw)
+    let talk_open = if (blk.speaking) { (0.5 + 0.5 * std.f64.sin(global_t * 15.0)) * 0.007 } else { 0.0 }
+    let m_dy = if (blk.expression == "smirk") { 0.006 } else if (blk.expression == "sad") { -0.006 } else { 0.0 }
+    let ml = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.023, -0.064, 0.110), head_pitch), head_yaw), hs))
+    let mr = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.023, -0.064 + m_dy, 0.110), head_pitch), head_yaw), hs))
+    let mouth_col = if ((blk.speaking && talk_open > 0.0038) || blk.expression == "shock") { v3(0.16, 0.06, 0.07) } else { v3(0.42, 0.20, 0.19) }
+    prims.push(prim_capsule(ml, mr, (0.0065 + talk_open * 0.60) * hs, 0u32, mouth_col, 0.55))
+
+    // Distinct Hair / Hood styles pushed back in -Z so the face and eyes stay completely clear
+    let h_crown = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, 0.068, -0.036), head_pitch), head_yaw), hs))
+    let h_back = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, 0.008, -0.062), head_pitch), head_yaw), hs))
+    if (actor.hair_style == "hood") {
+        prims.push(prim_sphere(h_crown, 0.138 * hs, 0u32, coat_dark, 0.72, blood_aiv.math3d.zero()))
+        prims.push(prim_sphere(h_back, 0.140 * hs, 0u32, coat_dark, 0.76, blood_aiv.math3d.zero()))
+        // Subtle dark hood arch behind the temples framing the face cleanly
+        let h_rim_l = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.128, -0.02, -0.015), head_pitch), head_yaw), hs))
+        let h_rim_r = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.128, -0.02, -0.015), head_pitch), head_yaw), hs))
+        let h_rim_t = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.0, 0.148, -0.010), head_pitch), head_yaw), hs))
+        prims.push(prim_capsule(h_rim_l, h_rim_t, 0.024 * hs, 0u32, coat, 0.65))
+        prims.push(prim_capsule(h_rim_r, h_rim_t, 0.024 * hs, 0u32, coat, 0.65))
+    } else if (actor.hair_style == "bob") {
+        prims.push(prim_sphere(h_crown, 0.128 * hs, 0u32, hair, 0.42, blood_aiv.math3d.zero()))
+        let bl = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.106, 0.05, -0.025), head_pitch), head_yaw), hs))
+        let bl_end = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.114, -0.10, -0.030), head_pitch), head_yaw), hs))
+        let br = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.106, 0.05, -0.025), head_pitch), head_yaw), hs))
+        let br_end = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.114, -0.10, -0.030), head_pitch), head_yaw), hs))
+        prims.push(prim_capsule(bl, bl_end, 0.038 * hs, 0u32, hair, 0.38))
+        prims.push(prim_capsule(br, br_end, 0.038 * hs, 0u32, hair, 0.38))
+        prims.push(prim_sphere(h_back, 0.122 * hs, 0u32, hair, 0.42, blood_aiv.math3d.zero()))
+    } else if (actor.hair_style == "long") {
+        prims.push(prim_sphere(h_crown, 0.128 * hs, 0u32, hair, 0.42, blood_aiv.math3d.zero()))
+        let ll = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.108, 0.03, -0.025), head_pitch), head_yaw), hs))
+        let ll_end = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(-0.128, -0.28, -0.055), head_pitch), head_yaw), hs))
+        let lr = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.108, 0.03, -0.025), head_pitch), head_yaw), hs))
+        let lr_end = blood_aiv.math3d.add(head_center, blood_aiv.math3d.scale(rot_y(rot_x(v3(0.128, -0.28, -0.055), head_pitch), head_yaw), hs))
+        prims.push(prim_capsule(ll, ll_end, 0.044 * hs, 0u32, hair, 0.38))
+        prims.push(prim_capsule(lr, lr_end, 0.044 * hs, 0u32, hair, 0.38))
+        prims.push(prim_sphere(h_back, 0.126 * hs, 0u32, hair, 0.42, blood_aiv.math3d.zero()))
+    } else {
+        // Short crop
+        prims.push(prim_sphere(h_crown, 0.122 * hs, 0u32, hair, 0.55, blood_aiv.math3d.zero()))
+        prims.push(prim_sphere(h_back, 0.114 * hs, 0u32, hair, 0.55, blood_aiv.math3d.zero()))
+    }
+
+    let bound_r = if (blk.pose == "hold_umbrella") { 1.65 * hs } else { 1.25 * hs }
+    PrimGroup {
+        bound_center: blood_aiv.math3d.add(base, v3(0.0, 0.96 * hs, 0.0)),
+        bound_radius: bound_r,
+        has_bound: true,
+        prims: move prims,
+    }
+}
+
+pub fn build_shot_world(
+    reel: blood_aiv.drama.DramaReelDoc,
+    shot_idx: u64,
+    local_t: f64,
+    global_t: f64,
+) -> ShotWorld {
+    let sh = reel.shots[shot_idx]
+    let at = sh.atmosphere
+    let neon_a = blood_aiv.scene.to_vec3(at.neon_color_a.view_of())
+    let neon_b = blood_aiv.scene.to_vec3(at.neon_color_b.view_of())
+    let key_dir = blood_aiv.math3d.normalize(blood_aiv.scene.to_vec3(at.key_light_dir.view_of()))
+    let key_col = blood_aiv.scene.to_vec3(at.key_light_color.view_of())
+    let rim_col = blood_aiv.scene.to_vec3(at.rim_light_color.view_of())
+    let fog_col = blood_aiv.scene.to_vec3(at.fog_color.view_of())
+    let l_pulse = lightning_pulse(at.lightning_at_sec, local_t)
+
+    let groups = Vec.new<PrimGroup>()
+    let lights = Vec.new<SceneLight>()
+
+    // Primary key directional light + dynamic lightning boost
+    let boosted_key = blood_aiv.math3d.add(key_col, blood_aiv.math3d.scale(v3(4.5, 5.2, 7.5), l_pulse))
+    lights.push(SceneLight {
+        is_directional: true,
+        pos_or_dir: key_dir,
+        color: boosted_key,
+        radius: 0.08,
+    })
+
+    // Strong dramatic rim backlight to separate dark silhouettes
+    let rim_dir = blood_aiv.math3d.normalize(v3(-0.35, 0.35, -0.87))
+    lights.push(SceneLight {
+        is_directional: true,
+        pos_or_dir: rim_dir,
+        color: rim_col,
+        radius: 0.14,
+    })
+
+    // Environment group (no tight bounding sphere since it holds infinite ground plane & skyline)
+    let env_prims = Vec.new<Prim>()
+    let sky_z = v3(0.02, 0.04, 0.10)
+    let sky_h = v3(0.08, 0.14, 0.28)
+
+    if (sh.location == "rain_rooftop") {
+        sky_z = blood_aiv.math3d.add(v3(0.02, 0.03, 0.09), blood_aiv.math3d.scale(v3(0.35, 0.45, 0.85), l_pulse))
+        sky_h = blood_aiv.math3d.add(v3(0.09, 0.12, 0.24), blood_aiv.math3d.scale(v3(0.55, 0.65, 1.0), l_pulse))
+
+        // Wet reflective dark asphalt rooftop with rain puddles
+        env_prims.push(prim_plane(v3(0.0, 0.0, 0.0), v3(0.0, 1.0, 0.0), 4u32, v3(0.045, 0.052, 0.068), v3(0.022, 0.028, 0.038), 0.14, 1.2))
+        // Rooftop parapet wall behind actors
+        env_prims.push(prim_box(v3(0.0, 0.42, -2.65), v3(8.0, 0.42, 0.22), 0u32, v3(0.06, 0.07, 0.10), v3(0.06, 0.07, 0.10), 0.72, blood_aiv.math3d.zero(), 1.0))
+        // Tall concrete edge pillar + glowing neon strip left & right
+        env_prims.push(prim_box(v3(-1.85, 1.8, -2.55), v3(0.30, 1.8, 0.30), 1u32, v3(0.08, 0.09, 0.13), v3(0.08, 0.09, 0.13), 0.42, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_box(v3(1.85, 1.8, -2.55), v3(0.30, 1.8, 0.30), 1u32, v3(0.08, 0.09, 0.13), v3(0.08, 0.09, 0.13), 0.42, blood_aiv.math3d.zero(), 1.0))
+        // Vertical glowing neon strips framing vertical 9:16 composition
+        let na_emis = blood_aiv.math3d.scale(neon_a, 5.2)
+        let nb_emis = blood_aiv.math3d.scale(neon_b, 5.0)
+        env_prims.push(prim_box(v3(-1.42, 1.75, -2.18), v3(0.09, 1.45, 0.06), 3u32, neon_a, neon_a, 0.1, na_emis, 1.0))
+        env_prims.push(prim_box(v3(1.42, 1.85, -2.18), v3(0.09, 1.55, 0.06), 3u32, neon_b, neon_b, 0.1, nb_emis, 1.0))
+        // Glowing rooftop horizon bar
+        env_prims.push(prim_box(v3(0.0, 0.90, -2.42), v3(1.45, 0.04, 0.04), 3u32, neon_a, neon_a, 0.1, blood_aiv.math3d.scale(neon_a, 3.0), 1.0))
+
+        // Distant dramatic city skyline skyscrapers with lit window strips
+        env_prims.push(prim_box(v3(-3.8, 4.2, -11.0), v3(1.6, 5.0, 1.4), 6u32, v3(0.03, 0.04, 0.08), neon_a, 0.6, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_box(v3(-1.4, 5.2, -13.5), v3(1.5, 6.2, 1.4), 6u32, v3(0.03, 0.04, 0.09), v3(1.0, 0.72, 0.32), 0.6, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_box(v3(1.5, 4.8, -12.5), v3(1.6, 5.8, 1.4), 6u32, v3(0.03, 0.04, 0.09), neon_b, 0.6, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_box(v3(4.0, 4.4, -10.8), v3(1.6, 5.2, 1.4), 6u32, v3(0.03, 0.04, 0.08), v3(0.95, 0.65, 0.28), 0.6, blood_aiv.math3d.zero(), 1.0))
+
+        // Practical point lights matching neon signs so actors & puddles get colored bounce!
+        lights.push(SceneLight {
+            is_directional: false,
+            pos_or_dir: v3(-1.45, 1.85, -1.2),
+            color: blood_aiv.math3d.scale(neon_a, 5.5),
+            radius: 0.35,
+        })
+        lights.push(SceneLight {
+            is_directional: false,
+            pos_or_dir: v3(1.45, 1.85, -1.2),
+            color: blood_aiv.math3d.scale(neon_b, 5.2),
+            radius: 0.35,
+        })
+    } else if (sh.location == "neon_alley") {
+        sky_z = v3(0.03, 0.02, 0.08)
+        sky_h = v3(0.12, 0.06, 0.18)
+        env_prims.push(prim_plane(v3(0.0, 0.0, 0.0), v3(0.0, 1.0, 0.0), 4u32, v3(0.04, 0.04, 0.055), v3(0.02, 0.022, 0.03), 0.10, 1.6))
+        // Flanking narrow alley walls
+        env_prims.push(prim_box(v3(-2.35, 3.0, -3.0), v3(0.5, 3.2, 8.0), 0u32, v3(0.07, 0.065, 0.09), v3(0.07, 0.065, 0.09), 0.78, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_box(v3(2.35, 3.0, -3.0), v3(0.5, 3.2, 8.0), 0u32, v3(0.07, 0.065, 0.09), v3(0.07, 0.065, 0.09), 0.78, blood_aiv.math3d.zero(), 1.0))
+        // Back wall with glowing amber exit portal
+        env_prims.push(prim_box(v3(0.0, 3.0, -8.5), v3(3.0, 3.2, 0.4), 0u32, v3(0.05, 0.05, 0.07), v3(0.05, 0.05, 0.07), 0.85, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_box(v3(0.0, 1.15, -8.02), v3(0.68, 1.15, 0.06), 3u32, v3(1.0, 0.62, 0.25), v3(1.0, 0.62, 0.25), 0.1, v3(2.2, 1.3, 0.55), 1.0))
+        // Repeating neon sign bars along alley walls
+        env_prims.push(prim_box(v3(-1.80, 2.0, -1.8), v3(0.08, 1.25, 0.18), 3u32, neon_a, neon_a, 0.1, blood_aiv.math3d.scale(neon_a, 5.5), 1.0))
+        env_prims.push(prim_box(v3(1.80, 2.2, -3.2), v3(0.08, 1.35, 0.18), 3u32, neon_b, neon_b, 0.1, blood_aiv.math3d.scale(neon_b, 5.5), 1.0))
+        env_prims.push(prim_box(v3(-1.80, 2.3, -5.2), v3(0.08, 1.15, 0.18), 3u32, neon_b, neon_b, 0.1, blood_aiv.math3d.scale(neon_b, 4.5), 1.0))
+        env_prims.push(prim_box(v3(1.80, 1.85, -1.4), v3(0.08, 1.0, 0.12), 3u32, neon_a, neon_a, 0.1, blood_aiv.math3d.scale(neon_a, 4.0), 1.0))
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(-1.25, 2.0, -1.4), color: blood_aiv.math3d.scale(neon_a, 5.2), radius: 0.3 })
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(1.25, 2.1, -2.0), color: blood_aiv.math3d.scale(neon_b, 5.0), radius: 0.3 })
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(0.0, 1.5, -5.5), color: v3(3.2, 1.8, 0.9), radius: 0.45 })
+    } else if (sh.location == "golden_balcony" || sh.location == "harbor_pier") {
+        sky_z = v3(0.18, 0.30, 0.62)
+        sky_h = v3(1.05, 0.56, 0.28)
+        env_prims.push(prim_plane(v3(0.0, 0.0, 0.0), v3(0.0, 1.0, 0.0), 4u32, v3(0.12, 0.09, 0.07), v3(0.08, 0.06, 0.05), 0.24, 0.9))
+        // Balustrade / pier railing
+        env_prims.push(prim_box(v3(0.0, 0.85, -2.1), v3(6.5, 0.06, 0.10), 0u32, v3(0.24, 0.18, 0.14), v3(0.24, 0.18, 0.14), 0.65, blood_aiv.math3d.zero(), 1.0))
+        env_prims.push(prim_cyl(v3(-1.1, 0.45, -2.1), 0.09, 0.45, 0u32, v3(0.22, 0.17, 0.13), 0.72))
+        env_prims.push(prim_cyl(v3(1.1, 0.45, -2.1), 0.09, 0.45, 0u32, v3(0.22, 0.17, 0.13), 0.72))
+        // Warm brass lantern orbs on railing
+        env_prims.push(prim_sphere(v3(-1.1, 1.08, -2.1), 0.15, 3u32, v3(1.0, 0.8, 0.4), 0.1, v3(5.2, 3.0, 1.0)))
+        env_prims.push(prim_sphere(v3(1.1, 1.08, -2.1), 0.15, 3u32, v3(1.0, 0.8, 0.4), 0.1, v3(5.2, 3.0, 1.0)))
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(-1.1, 1.2, -1.8), color: v3(4.2, 2.5, 0.9), radius: 0.25 })
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(1.1, 1.2, -1.8), color: v3(4.2, 2.5, 0.9), radius: 0.25 })
+    } else {
+        // studio_dark
+        sky_z = v3(0.02, 0.025, 0.05)
+        sky_h = v3(0.06, 0.07, 0.11)
+        env_prims.push(prim_plane(v3(0.0, 0.0, 0.0), v3(0.0, 1.0, 0.0), 4u32, v3(0.05, 0.05, 0.06), v3(0.03, 0.03, 0.04), 0.16, 1.0))
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(-2.0, 2.4, 0.8), color: blood_aiv.math3d.scale(neon_a, 4.5), radius: 0.4 })
+        lights.push(SceneLight { is_directional: false, pos_or_dir: v3(2.0, 2.0, -1.0), color: blood_aiv.math3d.scale(neon_b, 4.0), radius: 0.4 })
+    }
+
+    // Add shot custom props + auto-register emissive props as analytical lights!
+    for i in 0..sh.props.len() {
+        let po = sh.props[i]
+        let (pos, sz) = blood_aiv.scene.eval_object_transform(po, local_t)
+        let m = po.material
+        let alb = blood_aiv.scene.to_vec3(m.albedo.view_of())
+        let alb2 = blood_aiv.scene.to_vec3(m.albedo2.view_of())
+        let emis = blood_aiv.scene.to_vec3(m.emission.view_of())
+        let mid = if (m.kind == "metal") {
+            1u32
+        } else if (m.kind == "glass") {
+            2u32
+        } else if (m.kind == "emissive") {
+            3u32
+        } else {
+            0u32
+        }
+        if (po.kind == "sphere") {
+            // Subtle dramatic vertical hover pulse for glowing orbs
+            let float_y = if (mid == 3u32) { std.f64.sin(global_t * 3.2) * 0.035 } else { 0.0 }
+            let p_pos = v3(pos.x, pos.y + float_y, pos.z)
+            env_prims.push(prim_sphere(p_pos, sz.x, mid, alb, m.roughness, emis))
+            if (mid == 3u32) {
+                lights.push(SceneLight {
+                    is_directional: false,
+                    pos_or_dir: p_pos,
+                    color: blood_aiv.math3d.scale(emis, 0.95),
+                    radius: sz.x,
+                })
+            }
+        } else if (po.kind == "box") {
+            env_prims.push(prim_box(pos, sz, mid, alb, alb2, m.roughness, emis, 1.0))
+        } else if (po.kind == "cylinder") {
+            env_prims.push(prim_cyl(pos, sz.x, sz.y, mid, alb, m.roughness))
+        }
+    }
+
+    groups.push(PrimGroup {
+        bound_center: blood_aiv.math3d.zero(),
+        bound_radius: 1000.0,
+        has_bound: false,
+        prims: move env_prims,
+    })
+
+    // Add articulated 3D cast actors
+    for i in 0..sh.cast_blocking.len() {
+        let blk = sh.cast_blocking[i]
+        let .Some(aidx) = find_actor(reel.actors.view_of(), blk.actor_id) else {
+            continue
+        }
+        groups.push(build_actor_group(reel.actors[aidx], blk, sh.duration_sec, local_t, global_t))
+    }
+
+    ShotWorld {
+        groups: move groups,
+        lights: move lights,
+        sky_zenith: sky_z,
+        sky_horizon: sky_h,
+        fog_color: blood_aiv.math3d.add(fog_col, blood_aiv.math3d.scale(v3(0.22, 0.28, 0.45), l_pulse)),
+        fog_density: at.fog_density,
+        lightning_strength: l_pulse,
+        rain_density: at.rain_density,
+        exposure: at.exposure,
+    }
+}

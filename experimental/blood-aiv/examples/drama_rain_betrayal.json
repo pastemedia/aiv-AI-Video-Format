@@ -1,0 +1,860 @@
+{
+  "title": "THE LAST SIGNAL",
+  "subtitle": "A Rain-Soaked Neon Thriller Reel",
+  "aspect": "9:16",
+  "width": 360,
+  "height": 640,
+  "fps": 24,
+  "samples": 6,
+  "max_bounces": 4,
+  "grade": "noir_neon",
+  "letterbox": 0.055,
+  "bloom_intensity": 0.52,
+  "grain_amount": 0.026,
+  "vignette_amount": 0.52,
+  "chromatic_aberration": 0.0035,
+  "caption_style": "reels_bold",
+  "music_mood": "dark_thriller",
+  "actors": [
+    {
+      "id": "mira",
+      "name": "MIRA",
+      "skin_color": [
+        0.78,
+        0.58,
+        0.47
+      ],
+      "coat_color": [
+        0.07,
+        0.09,
+        0.14
+      ],
+      "accent_color": [
+        0.86,
+        0.14,
+        0.22
+      ],
+      "hair_color": [
+        0.05,
+        0.05,
+        0.08
+      ],
+      "eye_color": [
+        0.18,
+        0.58,
+        0.72
+      ],
+      "height_scale": 0.98,
+      "build": "slim",
+      "hair_style": "bob"
+    },
+    {
+      "id": "kai",
+      "name": "KAI",
+      "skin_color": [
+        0.68,
+        0.5,
+        0.39
+      ],
+      "coat_color": [
+        0.14,
+        0.16,
+        0.22
+      ],
+      "accent_color": [
+        0.16,
+        0.74,
+        0.88
+      ],
+      "hair_color": [
+        0.04,
+        0.04,
+        0.06
+      ],
+      "eye_color": [
+        0.28,
+        0.38,
+        0.48
+      ],
+      "height_scale": 1.05,
+      "build": "broad",
+      "hair_style": "hood"
+    }
+  ],
+  "shots": [
+    {
+      "id": "rooftop_hook",
+      "duration_sec": 2.4,
+      "location": "rain_rooftop",
+      "render_mode": "cinematic",
+      "transition_in": "cut",
+      "transition_sec": 0.0,
+      "camera": {
+        "pos_start": [
+          0.75,
+          2.3,
+          4.75
+        ],
+        "pos_end": [
+          0.32,
+          1.62,
+          3.45
+        ],
+        "target_start": [
+          0.05,
+          1.05,
+          0.0
+        ],
+        "target_end": [
+          0.02,
+          1.18,
+          0.05
+        ],
+        "fov_start": 48.0,
+        "fov_end": 42.0,
+        "roll_start_deg": -2.0,
+        "roll_end_deg": 0.0,
+        "aperture": 0.05,
+        "focus_start": 4.7,
+        "focus_end": 3.4,
+        "shake": 0.015,
+        "ease": "ease-out"
+      },
+      "atmosphere": {
+        "rain_density": 1.05,
+        "fog_density": 0.042,
+        "fog_color": [
+          0.08,
+          0.14,
+          0.28
+        ],
+        "lightning_at_sec": -1.0,
+        "neon_color_a": [
+          0.15,
+          0.86,
+          1.0
+        ],
+        "neon_color_b": [
+          1.0,
+          0.18,
+          0.56
+        ],
+        "key_light_dir": [
+          0.55,
+          0.48,
+          0.68
+        ],
+        "key_light_color": [
+          2.8,
+          2.1,
+          1.5
+        ],
+        "rim_light_color": [
+          0.6,
+          2.8,
+          3.8
+        ],
+        "exposure": 1.26
+      },
+      "cast_blocking": [
+        {
+          "actor_id": "mira",
+          "pos_start": [
+            -0.22,
+            0.0,
+            -0.1
+          ],
+          "pos_end": [
+            -0.18,
+            0.0,
+            -0.05
+          ],
+          "yaw_start_deg": 24.0,
+          "yaw_end_deg": 10.0,
+          "head_yaw_deg": -10.0,
+          "head_pitch_deg": -4.0,
+          "pose": "reach",
+          "expression": "determined",
+          "speaking": false,
+          "ease": "ease-in-out"
+        }
+      ],
+      "props": [
+        {
+          "id": "vault_base",
+          "kind": "box",
+          "position": [
+            0.36,
+            0.46,
+            0.2
+          ],
+          "size": [
+            0.18,
+            0.46,
+            0.18
+          ],
+          "material": {
+            "kind": "metal",
+            "albedo": [
+              0.14,
+              0.16,
+              0.2
+            ],
+            "albedo2": [
+              0.14,
+              0.16,
+              0.2
+            ],
+            "roughness": 0.28,
+            "ior": 1.5,
+            "emission": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "checker_scale": 1.0
+          },
+          "keyframes": []
+        },
+        {
+          "id": "vault_orb",
+          "kind": "sphere",
+          "position": [
+            0.36,
+            1.08,
+            0.2
+          ],
+          "size": [
+            0.15,
+            0.15,
+            0.15
+          ],
+          "material": {
+            "kind": "emissive",
+            "albedo": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "albedo2": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "roughness": 0.2,
+            "ior": 1.5,
+            "emission": [
+              7.5,
+              4.6,
+              1.4
+            ],
+            "checker_scale": 1.0
+          },
+          "keyframes": []
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "MIRA",
+          "text": "SHE NEVER MEANT TO OPEN THE VAULT.",
+          "start_sec": 0.45,
+          "end_sec": 2.25,
+          "sfx": "boom"
+        }
+      ],
+      "title_card": {
+        "headline": "THE LAST SIGNAL",
+        "subline": "EPISODE 01",
+        "start_sec": 0.1,
+        "end_sec": 1.55,
+        "style": "hook"
+      }
+    },
+    {
+      "id": "kai_entrance",
+      "duration_sec": 2.4,
+      "location": "neon_alley",
+      "render_mode": "cinematic",
+      "transition_in": "dissolve",
+      "transition_sec": 0.35,
+      "camera": {
+        "pos_start": [
+          -0.36,
+          1.46,
+          2.75
+        ],
+        "pos_end": [
+          -0.22,
+          1.52,
+          2.08
+        ],
+        "target_start": [
+          0.08,
+          1.32,
+          -0.65
+        ],
+        "target_end": [
+          0.04,
+          1.46,
+          -0.1
+        ],
+        "fov_start": 42.0,
+        "fov_end": 38.0,
+        "roll_start_deg": 2.5,
+        "roll_end_deg": 1.0,
+        "aperture": 0.045,
+        "focus_start": 3.1,
+        "focus_end": 2.15,
+        "shake": 0.025,
+        "ease": "ease-in-out"
+      },
+      "atmosphere": {
+        "rain_density": 1.15,
+        "fog_density": 0.036,
+        "fog_color": [
+          0.08,
+          0.07,
+          0.2
+        ],
+        "lightning_at_sec": -1.0,
+        "neon_color_a": [
+          1.0,
+          0.16,
+          0.58
+        ],
+        "neon_color_b": [
+          0.14,
+          0.88,
+          1.0
+        ],
+        "key_light_dir": [
+          0.32,
+          0.38,
+          0.87
+        ],
+        "key_light_color": [
+          1.8,
+          2.2,
+          3.0
+        ],
+        "rim_light_color": [
+          0.5,
+          3.0,
+          4.0
+        ],
+        "exposure": 1.28
+      },
+      "cast_blocking": [
+        {
+          "actor_id": "kai",
+          "pos_start": [
+            0.12,
+            0.0,
+            -1.35
+          ],
+          "pos_end": [
+            0.04,
+            0.0,
+            -0.15
+          ],
+          "yaw_start_deg": -12.0,
+          "yaw_end_deg": -4.0,
+          "head_yaw_deg": 0.0,
+          "head_pitch_deg": 0.0,
+          "pose": "walk",
+          "expression": "angry",
+          "speaking": true,
+          "ease": "ease-out"
+        }
+      ],
+      "props": [],
+      "dialogue": [
+        {
+          "speaker": "KAI",
+          "text": "YOU BROUGHT THE KEY HERE?",
+          "start_sec": 0.28,
+          "end_sec": 2.25,
+          "sfx": "riser"
+        }
+      ],
+      "title_card": null
+    },
+    {
+      "id": "ots_revelation",
+      "duration_sec": 2.4,
+      "location": "rain_rooftop",
+      "render_mode": "cinematic",
+      "transition_in": "cut",
+      "transition_sec": 0.0,
+      "camera": {
+        "pos_start": [
+          0.28,
+          1.56,
+          1.72
+        ],
+        "pos_end": [
+          0.22,
+          1.58,
+          1.48
+        ],
+        "target_start": [
+          -0.02,
+          1.56,
+          0.0
+        ],
+        "target_end": [
+          0.0,
+          1.58,
+          0.06
+        ],
+        "fov_start": 35.0,
+        "fov_end": 32.0,
+        "roll_start_deg": 3.2,
+        "roll_end_deg": 4.5,
+        "aperture": 0.045,
+        "focus_start": 1.25,
+        "focus_end": 1.48,
+        "shake": 0.032,
+        "ease": "ease-in-out"
+      },
+      "atmosphere": {
+        "rain_density": 1.25,
+        "fog_density": 0.032,
+        "fog_color": [
+          0.06,
+          0.11,
+          0.24
+        ],
+        "lightning_at_sec": 1.05,
+        "neon_color_a": [
+          0.12,
+          0.85,
+          1.0
+        ],
+        "neon_color_b": [
+          1.0,
+          0.22,
+          0.5
+        ],
+        "key_light_dir": [
+          0.58,
+          0.36,
+          0.72
+        ],
+        "key_light_color": [
+          2.2,
+          2.4,
+          3.0
+        ],
+        "rim_light_color": [
+          3.4,
+          0.7,
+          1.6
+        ],
+        "exposure": 1.28
+      },
+      "cast_blocking": [
+        {
+          "actor_id": "kai",
+          "pos_start": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pos_end": [
+            0.0,
+            0.0,
+            0.08
+          ],
+          "yaw_start_deg": 6.0,
+          "yaw_end_deg": 2.0,
+          "head_yaw_deg": -3.0,
+          "head_pitch_deg": 2.0,
+          "pose": "confront",
+          "expression": "shock",
+          "speaking": true,
+          "ease": "ease-in-out"
+        },
+        {
+          "actor_id": "mira",
+          "pos_start": [
+            -0.48,
+            0.0,
+            0.98
+          ],
+          "pos_end": [
+            -0.46,
+            0.0,
+            0.98
+          ],
+          "yaw_start_deg": 152.0,
+          "yaw_end_deg": 152.0,
+          "head_yaw_deg": 0.0,
+          "head_pitch_deg": 0.0,
+          "pose": "stand",
+          "expression": "neutral",
+          "speaking": false,
+          "ease": "linear"
+        }
+      ],
+      "props": [],
+      "dialogue": [
+        {
+          "speaker": "KAI",
+          "text": "THEY LIED TO BOTH OF US.",
+          "start_sec": 0.25,
+          "end_sec": 2.2,
+          "sfx": "thunder"
+        }
+      ],
+      "title_card": null
+    },
+    {
+      "id": "mira_twist_closeup",
+      "duration_sec": 2.4,
+      "location": "rain_rooftop",
+      "render_mode": "cinematic",
+      "transition_in": "flash_cut",
+      "transition_sec": 0.3,
+      "camera": {
+        "pos_start": [
+          -0.3,
+          1.5,
+          1.92
+        ],
+        "pos_end": [
+          -0.2,
+          1.52,
+          1.58
+        ],
+        "target_start": [
+          0.02,
+          1.48,
+          0.02
+        ],
+        "target_end": [
+          0.0,
+          1.5,
+          0.05
+        ],
+        "fov_start": 36.0,
+        "fov_end": 31.0,
+        "roll_start_deg": -5.5,
+        "roll_end_deg": -8.0,
+        "aperture": 0.04,
+        "focus_start": 1.92,
+        "focus_end": 1.58,
+        "shake": 0.032,
+        "ease": "ease-out"
+      },
+      "atmosphere": {
+        "rain_density": 1.3,
+        "fog_density": 0.028,
+        "fog_color": [
+          0.08,
+          0.08,
+          0.2
+        ],
+        "lightning_at_sec": -1.0,
+        "neon_color_a": [
+          1.0,
+          0.38,
+          0.18
+        ],
+        "neon_color_b": [
+          0.12,
+          0.86,
+          1.0
+        ],
+        "key_light_dir": [
+          0.72,
+          0.32,
+          0.62
+        ],
+        "key_light_color": [
+          2.8,
+          1.65,
+          0.85
+        ],
+        "rim_light_color": [
+          0.6,
+          3.0,
+          3.8
+        ],
+        "exposure": 1.22
+      },
+      "cast_blocking": [
+        {
+          "actor_id": "mira",
+          "pos_start": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pos_end": [
+            0.0,
+            0.0,
+            0.05
+          ],
+          "yaw_start_deg": 32.0,
+          "yaw_end_deg": -6.0,
+          "head_yaw_deg": 4.0,
+          "head_pitch_deg": -3.0,
+          "pose": "turn_reveal",
+          "expression": "determined",
+          "speaking": true,
+          "ease": "ease-out"
+        }
+      ],
+      "props": [
+        {
+          "id": "mira_orb_glow",
+          "kind": "sphere",
+          "position": [
+            0.52,
+            1.02,
+            0.3
+          ],
+          "size": [
+            0.11,
+            0.11,
+            0.11
+          ],
+          "material": {
+            "kind": "emissive",
+            "albedo": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "albedo2": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "roughness": 0.2,
+            "ior": 1.5,
+            "emission": [
+              3.6,
+              2.0,
+              0.65
+            ],
+            "checker_scale": 1.0
+          },
+          "keyframes": []
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "MIRA",
+          "text": "THEN TONIGHT... EVERYTHING BURNS.",
+          "start_sec": 0.2,
+          "end_sec": 2.25,
+          "sfx": "heartbeat"
+        }
+      ],
+      "title_card": null
+    },
+    {
+      "id": "standoff_cliffhanger",
+      "duration_sec": 2.4,
+      "location": "rain_rooftop",
+      "render_mode": "cinematic",
+      "transition_in": "dip_black",
+      "transition_sec": 0.4,
+      "camera": {
+        "pos_start": [
+          0.0,
+          1.38,
+          3.65
+        ],
+        "pos_end": [
+          0.0,
+          1.56,
+          4.95
+        ],
+        "target_start": [
+          0.0,
+          1.15,
+          0.0
+        ],
+        "target_end": [
+          0.0,
+          1.1,
+          0.0
+        ],
+        "fov_start": 42.0,
+        "fov_end": 48.0,
+        "roll_start_deg": 0.0,
+        "roll_end_deg": 0.0,
+        "aperture": 0.04,
+        "focus_start": 3.65,
+        "focus_end": 4.95,
+        "shake": 0.012,
+        "ease": "ease-in-out"
+      },
+      "atmosphere": {
+        "rain_density": 1.25,
+        "fog_density": 0.036,
+        "fog_color": [
+          0.06,
+          0.1,
+          0.22
+        ],
+        "lightning_at_sec": 1.35,
+        "neon_color_a": [
+          0.14,
+          0.88,
+          1.0
+        ],
+        "neon_color_b": [
+          1.0,
+          0.16,
+          0.56
+        ],
+        "key_light_dir": [
+          0.0,
+          0.45,
+          -0.89
+        ],
+        "key_light_color": [
+          2.4,
+          2.0,
+          1.5
+        ],
+        "rim_light_color": [
+          1.4,
+          2.4,
+          3.8
+        ],
+        "exposure": 1.28
+      },
+      "cast_blocking": [
+        {
+          "actor_id": "mira",
+          "pos_start": [
+            -0.56,
+            0.0,
+            0.0
+          ],
+          "pos_end": [
+            -0.62,
+            0.0,
+            -0.04
+          ],
+          "yaw_start_deg": 82.0,
+          "yaw_end_deg": 86.0,
+          "head_yaw_deg": 0.0,
+          "head_pitch_deg": -2.0,
+          "pose": "confront",
+          "expression": "determined",
+          "speaking": false,
+          "ease": "ease-in-out"
+        },
+        {
+          "actor_id": "kai",
+          "pos_start": [
+            0.62,
+            0.0,
+            0.0
+          ],
+          "pos_end": [
+            0.68,
+            0.0,
+            -0.04
+          ],
+          "yaw_start_deg": -82.0,
+          "yaw_end_deg": -86.0,
+          "head_yaw_deg": 0.0,
+          "head_pitch_deg": 0.0,
+          "pose": "confront",
+          "expression": "angry",
+          "speaking": false,
+          "ease": "ease-in-out"
+        }
+      ],
+      "props": [
+        {
+          "id": "vault_base_end",
+          "kind": "box",
+          "position": [
+            0.0,
+            0.42,
+            0.0
+          ],
+          "size": [
+            0.16,
+            0.42,
+            0.16
+          ],
+          "material": {
+            "kind": "metal",
+            "albedo": [
+              0.14,
+              0.16,
+              0.2
+            ],
+            "albedo2": [
+              0.14,
+              0.16,
+              0.2
+            ],
+            "roughness": 0.28,
+            "ior": 1.5,
+            "emission": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "checker_scale": 1.0
+          },
+          "keyframes": []
+        },
+        {
+          "id": "vault_orb_end",
+          "kind": "sphere",
+          "position": [
+            0.0,
+            1.02,
+            0.0
+          ],
+          "size": [
+            0.16,
+            0.16,
+            0.16
+          ],
+          "material": {
+            "kind": "emissive",
+            "albedo": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "albedo2": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "roughness": 0.2,
+            "ior": 1.5,
+            "emission": [
+              6.2,
+              3.8,
+              1.2
+            ],
+            "checker_scale": 1.0
+          },
+          "keyframes": []
+        }
+      ],
+      "dialogue": [],
+      "title_card": {
+        "headline": "THE LAST SIGNAL",
+        "subline": "PART 2 TOMORROW",
+        "start_sec": 0.7,
+        "end_sec": 2.38,
+        "style": "cliffhanger"
+      }
+    }
+  ]
+}

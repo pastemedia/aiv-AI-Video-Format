@@ -1,0 +1,718 @@
+namespace blood_aiv
+
+pub struct CliError {
+    pub message: str,
+}
+
+impl std.Show for CliError {
+    pub fn show(e: CliError, mut s: str) {
+        s.push(e.message)
+    }
+}
+
+fn cli_err(msg: str) -> CliError {
+    CliError { message: msg.clone() }
+}
+
+const MAX_INPUT_BYTES: u64 = 268435456
+
+fn print_out(s: str) needs { std.sys.Stdio } fails { CliError } {
+    std.sys.Stdio.write_out(s) catch {
+        _ => fail cli_err("stdout write failed")
+    }
+}
+
+fn usage_text() -> str {
+    let u = "blood_aiv - Blood 2D/2.5D/3D/Photorealistic & AI Reels Drama Studio\n\n"
+    u.push("Container & Scene Commands:\n")
+    u.push("  inspect <file.aiv>\n")
+    u.push("  validate <file.aiv>\n")
+    u.push("  pack <scene.json> --out <file.aiv> [--force]\n")
+    u.push("  render <scene.json|file.aiv> --out <out.png> [--at SEC] [--width W] [--height H] [--samples N] [--force]\n")
+    u.push("  render-seq <scene.json|file.aiv> --out-dir <dir> [--frames N] [--fps F] [--width W] [--height H] [--samples N]\n")
+    u.push("  demo <2d|25d|3d|photoreal> --out <out.png> [--at SEC] [--width W] [--height H] [--samples N] [--force]\n")
+    u.push("  export-demos <dir>\n\n")
+    u.push("AI Reels Drama Studio Commands:\n")
+    u.push("  drama-prompt\n")
+    u.push("  drama-export-demos <dir>\n")
+    u.push("  drama-pack <reel.json> --out <reel.aiv> [--poster <png>] [--audio <wav>] [--force]\n")
+    u.push("  drama-demo <rain_betrayal|golden_reunion> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]\n")
+    u.push("  drama-render <reel.json|reel.aiv> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]\n")
+    u
+}
+
+fn file_exists(path: str) -> bool needs { std.sys.Fs } {
+    let st: Option<std.sys.Stat> = try std.sys.Fs.lstat(path)
+    st.is_some()
+}
+
+fn ensure_writable(path: str, force: bool) needs { std.sys.Fs } fails { CliError } {
+    if (!force && file_exists(path)) {
+        fail cli_err("refusing to overwrite existing file '${path}' (pass --force)")
+    }
+}
+
+fn ensure_dir(path: str) needs { std.sys.Fs } fails { CliError } {
+    if (!file_exists(path)) {
+        std.sys.Fs.create_dir(path) catch {
+            e => fail cli_err("failed to create directory '${path}': ${std.text.show(e)}")
+        }
+    }
+}
+
+fn read_file_bytes(path: str) -> Vec<u8> needs { std.sys.Fs } fails { CliError } {
+    let b = std.sys.Fs.read_regular_bounded(path, MAX_INPUT_BYTES) catch {
+        e => fail cli_err("failed to read '${path}': ${std.text.show(e)}")
+    }
+    std.bytes.Bytes.into_vec(move b)
+}
+
+fn write_file_bytes(path: str, data: [u8]) needs { std.sys.Fs } fails { CliError } {
+    std.sys.Fs.write_atomic(path, data) catch {
+        e => fail cli_err("failed to write '${path}': ${std.text.show(e)}")
+    }
+}
+
+fn is_aiv_magic(bytes: [u8]) -> bool {
+    bytes.len() >= 8 && bytes[0] == 0x41u8 && bytes[1] == 0x49u8 && bytes[2] == 0x56u8 && bytes[3] == 0x00u8
+}
+
+fn load_scene_input(path: str) -> blood_aiv.scene.SceneDoc needs { std.sys.Fs } fails { CliError } {
+    let raw = read_file_bytes(path)?
+    let text = if (is_aiv_magic(raw.view_of()) || path.ends_with(".aiv")) {
+        let doc = blood_aiv.container.open_bytes(move raw) catch {
+            e => fail cli_err("container error: ${e.message}")
+        }
+        let ir_bytes = blood_aiv.container.read_by_kind(doc, "IRJS") catch {
+            e => fail cli_err("missing IRJS chunk: ${e.message}")
+        }
+        std.text.from_utf8(ir_bytes) catch {
+            _ => fail cli_err("IRJS chunk is not valid UTF-8")
+        }
+    } else {
+        std.text.from_utf8(raw) catch {
+            _ => fail cli_err("scene file is not valid UTF-8")
+        }
+    }
+    blood_aiv.scene.decode_scene(text) catch {
+        e => fail cli_err("scene error: ${e.message}")
+    }
+}
+
+fn load_drama_input(path: str) -> blood_aiv.drama.DramaReelDoc needs { std.sys.Fs } fails { CliError } {
+    let raw = read_file_bytes(path)?
+    let text = if (is_aiv_magic(raw.view_of()) || path.ends_with(".aiv")) {
+        let doc = blood_aiv.container.open_bytes(move raw) catch {
+            e => fail cli_err("container error: ${e.message}")
+        }
+        let ir_bytes = blood_aiv.container.read_by_kind(doc, "IRJS") catch {
+            e => fail cli_err("missing IRJS chunk: ${e.message}")
+        }
+        std.text.from_utf8(ir_bytes) catch {
+            _ => fail cli_err("IRJS chunk is not valid UTF-8")
+        }
+    } else {
+        std.text.from_utf8(raw) catch {
+            _ => fail cli_err("drama reel file is not valid UTF-8")
+        }
+    }
+    blood_aiv.drama.decode_drama_reel(text) catch {
+        e => fail cli_err("drama reel error: ${e.message}")
+    }
+}
+
+fn parse_u32_arg(s: str, flag: str) -> u32 fails { CliError } {
+    let v = std.num.parse_u64(s) catch {
+        _ => fail cli_err("invalid integer for ${flag}: '${s}'")
+    }
+    if (v == 0u64 || v > 8192u64) {
+        fail cli_err("value out of range for ${flag}: '${s}'")
+    }
+    v.to_u32()
+}
+
+fn parse_f64_arg(s: str, flag: str) -> f64 fails { CliError } {
+    let v = std.num.parse_f64(s) catch {
+        _ => fail cli_err("invalid number for ${flag}: '${s}'")
+    }
+    if (!std.f64.is_finite(v) || v < 0.0) {
+        fail cli_err("value must be finite and non-negative for ${flag}: '${s}'")
+    }
+    v
+}
+
+fn pad4(n: u64) -> str {
+    let s = std.text.show(n)
+    if (s.len() == 1) {
+        "000${s}"
+    } else if (s.len() == 2) {
+        "00${s}"
+    } else if (s.len() == 3) {
+        "0${s}"
+    } else {
+        s
+    }
+}
+
+fn duration_ticks(doc: blood_aiv.scene.SceneDoc) -> u64 {
+    let t = doc.duration_sec * blood_aiv.scene.TICKS_PER_SEC.to_f64()
+    std.f64.round(std.f64.max(1.0, t)).to_u64()
+}
+
+@derive(std.Json)
+struct BuildInfo {
+    compiler: str,
+    source_sha256: str,
+    assets_sha256: str,
+}
+
+@derive(std.Json, Copy)
+struct Rational {
+    numerator: u32,
+    denominator: u32,
+}
+
+@derive(std.Json)
+struct CanvasInfo {
+    width: u32,
+    height: u32,
+    color: str,
+}
+
+@derive(std.Json)
+struct PrototypeManifest {
+    format: str,
+    version: str,
+    state: str,
+    profile: str,
+    title: str,
+    mode: str,
+    timebase: Rational,
+    fps: Rational,
+    duration_ticks: str,
+    canvas: CanvasInfo,
+    source_chunk: str,
+    ir_chunk: str,
+    time_map_chunk: str,
+    build: BuildInfo,
+}
+
+@derive(std.Json)
+struct TimeMapEntry {
+    id: str,
+    start: str,
+    end: str,
+}
+
+fn cmd_inspect(path: str) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    let raw = read_file_bytes(path)?
+    let size = raw.len()
+    let doc = blood_aiv.container.open_bytes(move raw) catch {
+        e => fail cli_err("invalid container: ${e.message}")
+    }
+    blood_aiv.container.verify_all(doc) catch {
+        e => fail cli_err("verification failed: ${e.message}")
+    }
+    let out = "AIV container: ${path}\n"
+    out.push("size_bytes: ${std.text.show(size)}\n")
+    out.push("header_flags: ${std.text.show(doc.flags)}\n")
+    out.push("chunks (${std.text.show(doc.entries.len())}):\n")
+    for i in 0..doc.entries.len() {
+        let e = doc.entries[i].entry
+        let sha_short = e.sha256[0..12]
+        out.push("  #${e.id} ${e.kind} offset=${e.offset} enc=${e.encoded_length} dec=${e.decoded_length} codec=${std.text.show(e.codec)} flags=${std.text.show(e.flags)} sha256=${sha_short}...\n")
+    }
+    let manf_bytes = blood_aiv.container.read_by_kind(doc, "MANF") catch {
+        e => fail cli_err("failed to read MANF: ${e.message}")
+    }
+    let manf_str = std.text.from_utf8(manf_bytes) catch {
+        _ => fail cli_err("MANF is not valid UTF-8")
+    }
+    let pretty = std.json.format_pretty(manf_str) catch {
+        e => fail cli_err("MANF is not valid JSON: ${e.format()}")
+    }
+    out.push("manifest:\n${pretty}\n")
+    print_out(out)?
+}
+
+fn cmd_validate(path: str) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    let raw = read_file_bytes(path)?
+    let doc = blood_aiv.container.open_bytes(move raw) catch {
+        e => fail cli_err("invalid container: ${e.message}")
+    }
+    blood_aiv.container.verify_all(doc) catch {
+        e => fail cli_err("verification failed: ${e.message}")
+    }
+    print_out("OK ${path} (${std.text.show(doc.entries.len())} chunks verified)\n")?
+}
+
+fn cmd_pack(scene_path: str, out_path: str, force: bool) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    ensure_writable(out_path, force)?
+    let src_bytes = read_file_bytes(scene_path)?
+    let src_sha = std.enc.hex_32(std.crypto.sha256(src_bytes.view_of()))
+    let src_text = std.text.from_utf8(src_bytes) catch {
+        _ => fail cli_err("scene file is not valid UTF-8")
+    }
+    let scene_doc = blood_aiv.scene.decode_scene(src_text) catch {
+        e => fail cli_err("scene validation failed: ${e.message}")
+    }
+    let ir_json = blood_aiv.scene.encode_scene(scene_doc)
+    let ir_bytes = std.bytes.of_str(ir_json)
+    let ticks = duration_ticks(scene_doc)
+    let empty_vec = Vec.new<u8>()
+    let empty_sha = std.enc.hex_32(std.crypto.sha256(empty_vec.view_of()))
+
+    let profile = if (scene_doc.mode == "2d") {
+        "core2d"
+    } else if (scene_doc.mode == "2.5d") {
+        "core25d"
+    } else if (scene_doc.mode == "3d") {
+        "core3d"
+    } else {
+        "photoreal-pt"
+    }
+    let manifest = PrototypeManifest {
+        format: "AIV",
+        version: "1.0",
+        state: "published",
+        profile: profile.clone(),
+        title: scene_doc.title.clone(),
+        mode: scene_doc.mode.clone(),
+        timebase: Rational { numerator: 1u32, denominator: 48000u32 },
+        fps: Rational { numerator: scene_doc.fps, denominator: 1u32 },
+        duration_ticks: std.text.show(ticks),
+        canvas: CanvasInfo { width: scene_doc.width, height: scene_doc.height, color: "srgb" },
+        source_chunk: "2",
+        ir_chunk: "3",
+        time_map_chunk: "4",
+        build: BuildInfo {
+            compiler: "blood-aiv-0.1.0",
+            source_sha256: src_sha,
+            assets_sha256: empty_sha,
+        },
+    }
+    let manf_bytes = std.bytes.of_str(std.json.encode(manifest))
+
+    let tmap = Vec.new<TimeMapEntry>()
+    tmap.push(TimeMapEntry { id: "scene_1", start: "0", end: std.text.show(ticks) })
+    let tmap_bytes = std.bytes.of_str(std.json.encode(tmap))
+
+    let chunks = Vec.new<blood_aiv.container.ChunkInput>()
+    chunks.push(blood_aiv.container.ChunkInput { kind: "MANF", data: move manf_bytes, critical: true })
+    chunks.push(blood_aiv.container.ChunkInput { kind: "SRCE", data: move src_bytes, critical: true })
+    chunks.push(blood_aiv.container.ChunkInput { kind: "IRJS", data: move ir_bytes, critical: true })
+    chunks.push(blood_aiv.container.ChunkInput { kind: "TMAP", data: move tmap_bytes, critical: true })
+
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of()) catch {
+        e => fail cli_err("pack failed: ${e.message}")
+    }
+    write_file_bytes(out_path, packed.view_of())?
+    print_out("packed ${out_path} (${std.text.show(packed.len())} bytes, profile=${profile}, mode=${scene_doc.mode})\n")?
+}
+
+fn cmd_render_doc(
+    doc: blood_aiv.scene.SceneDoc,
+    out_path: str,
+    at_sec: f64,
+    width_opt: Option<u32>,
+    height_opt: Option<u32>,
+    samples_opt: Option<u32>,
+    force: bool,
+) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    ensure_writable(out_path, force)?
+    let w = width_opt ?? doc.width
+    let h = height_opt ?? doc.height
+    let spp = samples_opt ?? doc.samples
+    let frame_idx = std.f64.round(at_sec * doc.fps.to_f64()).to_u64()
+    let png = blood_aiv.renderer.render_png(doc, at_sec, frame_idx, w, h, spp)
+    if (!blood_aiv.png.has_png_signature(png.view_of())) {
+        fail cli_err("internal error: generated invalid PNG signature")
+    }
+    write_file_bytes(out_path, png.view_of())?
+    print_out("rendered ${out_path} (${std.text.show(w)}x${std.text.show(h)}, mode=${doc.mode}, spp=${std.text.show(spp)}, t=${std.text.show(at_sec)}s, ${std.text.show(png.len())} bytes)\n")?
+}
+
+fn cmd_render_seq(
+    doc: blood_aiv.scene.SceneDoc,
+    out_dir: str,
+    frames_opt: Option<u32>,
+    fps_opt: Option<u32>,
+    width_opt: Option<u32>,
+    height_opt: Option<u32>,
+    samples_opt: Option<u32>,
+) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    ensure_dir(out_dir)?
+    let w = width_opt ?? doc.width
+    let h = height_opt ?? doc.height
+    let spp = samples_opt ?? doc.samples
+    let fps = fps_opt ?? doc.fps
+    let default_frames = std.f64.max(1.0, std.f64.round(doc.duration_sec * fps.to_f64())).to_u64()
+    let frames = match frames_opt {
+        .Some(n) => n.to_u64(),
+        .None => default_frames,
+    }
+    for f in 0..frames {
+        let t_sec = f.to_f64() / fps.to_f64()
+        let png = blood_aiv.renderer.render_png(doc, t_sec, f, w, h, spp)
+        let fname = std.path.join(out_dir, "frame_${pad4(f)}.png")
+        write_file_bytes(fname, png.view_of())?
+    }
+    print_out("rendered ${std.text.show(frames)} frames into ${out_dir} (${std.text.show(w)}x${std.text.show(h)}, fps=${std.text.show(fps)}, mode=${doc.mode}, spp=${std.text.show(spp)})\n")?
+}
+
+fn cmd_export_demos(dir: str) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    ensure_dir(dir)?
+    let names = Vec.new<str>()
+    names.push("2d")
+    names.push("25d")
+    names.push("3d")
+    names.push("photoreal")
+    for i in 0..names.len() {
+        let kind = names[i]
+        let doc = blood_aiv.scene.demo_scene(kind)
+        let raw = blood_aiv.scene.encode_scene(doc)
+        let pretty = std.json.format_pretty(raw) catch {
+            e => fail cli_err("failed to format demo JSON '${kind}': ${e.format()}")
+        }
+        let path = std.path.join(dir, "demo_${kind}.json")
+        let bytes = std.bytes.of_str(pretty)
+        write_file_bytes(path, bytes.view_of())?
+        print_out("wrote ${path}\n")?
+    }
+}
+
+fn cmd_drama_export_demos(dir: str) needs { std.sys.Fs, std.sys.Stdio } fails { CliError } {
+    ensure_dir(dir)?
+    let names = Vec.new<str>()
+    names.push("rain_betrayal")
+    names.push("golden_reunion")
+    for i in 0..names.len() {
+        let kind = names[i]
+        let reel = blood_aiv.drama.demo_drama_reel(kind)
+        blood_aiv.drama.validate_drama_reel(reel) catch {
+            e => fail cli_err("drama demo '${kind}' failed validation: ${e.message}")
+        }
+        let raw = blood_aiv.drama.encode_drama_reel(reel)
+        let pretty = std.json.format_pretty(raw) catch {
+            e => fail cli_err("failed to format drama JSON '${kind}': ${e.format()}")
+        }
+        let path = std.path.join(dir, "drama_${kind}.json")
+        let bytes = std.bytes.of_str(pretty)
+        write_file_bytes(path, bytes.view_of())?
+        print_out("wrote ${path}\n")?
+    }
+}
+
+fn encode_mp4_with_ffmpeg(frames_dir: str, audio_wav_path: str, fps: u32, mp4_path: str) needs { std.sys.Process } fails { CliError } {
+    let cmd = std.sys.command("ffmpeg")
+    std.sys.arg(mut cmd, "-y")
+    std.sys.arg(mut cmd, "-framerate")
+    std.sys.arg(mut cmd, std.text.show(fps))
+    std.sys.arg(mut cmd, "-i")
+    std.sys.arg(mut cmd, std.path.join(frames_dir, "frame_%04d.png"))
+    std.sys.arg(mut cmd, "-i")
+    std.sys.arg(mut cmd, audio_wav_path)
+    std.sys.arg(mut cmd, "-c:v")
+    std.sys.arg(mut cmd, "libx264")
+    std.sys.arg(mut cmd, "-pix_fmt")
+    std.sys.arg(mut cmd, "yuv420p")
+    std.sys.arg(mut cmd, "-crf")
+    std.sys.arg(mut cmd, "19")
+    std.sys.arg(mut cmd, "-preset")
+    std.sys.arg(mut cmd, "fast")
+    std.sys.arg(mut cmd, "-c:a")
+    std.sys.arg(mut cmd, "aac")
+    std.sys.arg(mut cmd, "-b:a")
+    std.sys.arg(mut cmd, "192k")
+    std.sys.arg(mut cmd, "-movflags")
+    std.sys.arg(mut cmd, "+faststart")
+    std.sys.arg(mut cmd, "-shortest")
+    std.sys.arg(mut cmd, mp4_path)
+    let _ = std.sys.Process.run(cmd) catch {
+        _ => fail cli_err("ffmpeg failed to encode '${mp4_path}'")
+    }
+}
+
+fn cmd_drama_render_impl(
+    reel: blood_aiv.drama.DramaReelDoc,
+    src_bytes: [u8],
+    out_dir: str,
+    width_opt: Option<u32>,
+    height_opt: Option<u32>,
+    fps_opt: Option<u32>,
+    samples_opt: Option<u32>,
+    mp4_opt: str,
+    aiv_opt: str,
+    sheet_opt: str,
+    sheet_only: bool,
+) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.tasks.Tasks } fails { CliError } {
+    ensure_dir(out_dir)?
+    let w = width_opt ?? reel.width
+    let h = height_opt ?? reel.height
+    let fps = fps_opt ?? reel.fps
+    let spp = samples_opt ?? reel.samples
+    let total_sec = blood_aiv.drama.total_duration_sec(reel)
+
+    // 1. Always synthesize synchronized 48 kHz stereo soundtrack + SFX
+    let wav = blood_aiv.audio.synthesize_reel_wav(reel)
+    let wav_path = std.path.join(out_dir, "audio.wav")
+    write_file_bytes(wav_path, wav.view_of())?
+    print_out("synthesized ${wav_path} (48kHz stereo, ${std.text.show(wav.len())} bytes, ${std.text.show(total_sec)}s)\n")?
+
+    // 2. Render per-shot keyframes & optional contact sheet
+    let poster_png = Vec.new<u8>()
+    let shot_frames = Vec.with_capacity<Vec<u8>>(reel.shots.len())
+    let acc_t = 0.0
+    for si in 0..reel.shots.len() {
+        let sh = reel.shots[si]
+        let sample_local = sh.duration_sec * 0.55
+        if (sample_local < sh.transition_sec + 0.08 && sh.duration_sec > sh.transition_sec + 0.16) {
+            sample_local = sh.transition_sec + 0.16
+        }
+        let sample_t = acc_t + sample_local
+        let f_idx = std.f64.round(sample_t * fps.to_f64()).to_u64()
+        let rgba = blood_aiv.drama_pipeline.render_reel_frame_rgba(reel, sample_t, f_idx, w, h, spp)
+        let kf_png = blood_aiv.png.encode_rgba(w, h, rgba.view_of())
+        let kf_path = std.path.join(out_dir, "shot_${pad4(si)}_${sh.id}.png")
+        write_file_bytes(kf_path, kf_png.view_of())?
+        print_out("rendered keyframe ${kf_path} (${std.text.show(w)}x${std.text.show(h)}, spp=${std.text.show(spp)})\n")?
+        if (si == 0) {
+            poster_png = move kf_png
+        }
+        shot_frames.push(move rgba)
+        acc_t = acc_t + sh.duration_sec
+    }
+
+    if (!sheet_opt.is_empty()) {
+        let (sw, sh_h, s_rgba) = blood_aiv.textfx.build_contact_sheet(shot_frames.view_of(), w, h, 10u32)
+        let s_png = blood_aiv.png.encode_rgba(sw, sh_h, s_rgba.view_of())
+        write_file_bytes(sheet_opt, s_png.view_of())?
+        print_out("wrote contact sheet ${sheet_opt} (${std.text.show(sw)}x${std.text.show(sh_h)})\n")?
+    }
+
+    // 3. Optional AIV 1.0 container packaging (with embedded POST poster & ASST WAV audio!)
+    if (!aiv_opt.is_empty()) {
+        let packed = blood_aiv.drama_pipeline.pack_drama_reel_aiv(reel, src_bytes, poster_png.view_of(), wav.view_of()) catch {
+            e => fail cli_err("drama pack failed: ${e.message}")
+        }
+        write_file_bytes(aiv_opt, packed.view_of())?
+        print_out("packed drama AIV ${aiv_opt} (${std.text.show(packed.len())} bytes, shots=${std.text.show(reel.shots.len())}, poster+audio embedded)\n")?
+    }
+
+    if (sheet_only) {
+        return
+    }
+
+    // 4. Render complete frame sequence for MP4 assembly
+    let total_frames = std.f64.max(1.0, std.f64.round(total_sec * fps.to_f64())).to_u64()
+    print_out("rendering ${std.text.show(total_frames)} frames (${std.text.show(w)}x${std.text.show(h)}, ${std.text.show(fps)} fps, ${std.text.show(spp)} spp)...\n")?
+    for f in 0..total_frames {
+        let t_sec = f.to_f64() / fps.to_f64()
+        let png = blood_aiv.drama_pipeline.render_reel_frame_png(reel, t_sec, f, w, h, spp)
+        let fname = std.path.join(out_dir, "frame_${pad4(f)}.png")
+        write_file_bytes(fname, png.view_of())?
+    }
+    print_out("rendered all ${std.text.show(total_frames)} frames to ${out_dir}\n")?
+
+    // 5. Optional MP4 mux via FFmpeg (H.264 + AAC 48kHz stereo)
+    if (!mp4_opt.is_empty()) {
+        encode_mp4_with_ffmpeg(out_dir, wav_path, fps, mp4_opt)?
+        print_out("encoded MP4 ${mp4_opt} (H.264 + AAC 48kHz stereo)\n")?
+    }
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { CliError } {
+    let args = std.os.args()
+    if (args.len() == 0) {
+        print_out(usage_text())?
+        return
+    }
+    let cmd = args[0]
+    if (cmd == "-h" || cmd == "--help" || cmd == "help") {
+        print_out(usage_text())?
+        return
+    }
+    if (cmd == "inspect") {
+        if (args.len() < 2) { fail cli_err("usage: inspect <file.aiv>") }
+        cmd_inspect(args[1])?
+        return
+    }
+    if (cmd == "validate") {
+        if (args.len() < 2) { fail cli_err("usage: validate <file.aiv>") }
+        cmd_validate(args[1])?
+        return
+    }
+    if (cmd == "export-demos") {
+        if (args.len() < 2) { fail cli_err("usage: export-demos <dir>") }
+        cmd_export_demos(args[1])?
+        return
+    }
+    if (cmd == "drama-prompt") {
+        print_out(blood_aiv.drama.drama_authoring_prompt())?
+        return
+    }
+    if (cmd == "drama-export-demos") {
+        if (args.len() < 2) { fail cli_err("usage: drama-export-demos <dir>") }
+        cmd_drama_export_demos(args[1])?
+        return
+    }
+    if (cmd == "drama-pack") {
+        if (args.len() < 2) { fail cli_err("usage: drama-pack <reel.json> --out <reel.aiv> [--poster <png>] [--audio <wav>] [--force]") }
+        let reel_path = args[1]
+        let out_path = ""
+        let poster_path = ""
+        let audio_path = ""
+        let force = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out" && i + 1 < args.len()) { out_path = args[i + 1]; i = i + 2 }
+            else if (a == "--poster" && i + 1 < args.len()) { poster_path = args[i + 1]; i = i + 2 }
+            else if (a == "--audio" && i + 1 < args.len()) { audio_path = args[i + 1]; i = i + 2 }
+            else if (a == "--force") { force = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_path.is_empty()) { fail cli_err("missing required --out <reel.aiv>") }
+        ensure_writable(out_path, force)?
+        let src_bytes = read_file_bytes(reel_path)?
+        let src_text = std.text.from_utf8(src_bytes) catch {
+            _ => fail cli_err("reel file is not valid UTF-8")
+        }
+        let reel = blood_aiv.drama.decode_drama_reel(src_text) catch {
+            e => fail cli_err("drama validation failed: ${e.message}")
+        }
+        let poster_bytes = if (poster_path.is_empty()) { Vec.new<u8>() } else { read_file_bytes(poster_path)? }
+        let audio_bytes = if (audio_path.is_empty()) { Vec.new<u8>() } else { read_file_bytes(audio_path)? }
+        let packed = blood_aiv.drama_pipeline.pack_drama_reel_aiv(reel, src_bytes.view_of(), poster_bytes.view_of(), audio_bytes.view_of()) catch {
+            e => fail cli_err("drama pack failed: ${e.message}")
+        }
+        write_file_bytes(out_path, packed.view_of())?
+        print_out("packed drama reel ${out_path} (${std.text.show(packed.len())} bytes, grade=${reel.grade}, shots=${std.text.show(reel.shots.len())})\n")?
+        return
+    }
+    if (cmd == "drama-demo" || cmd == "drama-render") {
+        if (args.len() < 2) {
+            fail cli_err("usage: ${cmd} <target> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]")
+        }
+        let target = args[1]
+        let out_dir = ""
+        let width_opt: Option<u32> = .None
+        let height_opt: Option<u32> = .None
+        let fps_opt: Option<u32> = .None
+        let samples_opt: Option<u32> = .None
+        let mp4_path = ""
+        let aiv_path = ""
+        let sheet_path = ""
+        let sheet_only = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out-dir" && i + 1 < args.len()) { out_dir = args[i + 1]; i = i + 2 }
+            else if (a == "--width" && i + 1 < args.len()) { width_opt = .Some(parse_u32_arg(args[i + 1], "--width")?); i = i + 2 }
+            else if (a == "--height" && i + 1 < args.len()) { height_opt = .Some(parse_u32_arg(args[i + 1], "--height")?); i = i + 2 }
+            else if (a == "--fps" && i + 1 < args.len()) { fps_opt = .Some(parse_u32_arg(args[i + 1], "--fps")?); i = i + 2 }
+            else if (a == "--samples" && i + 1 < args.len()) { samples_opt = .Some(parse_u32_arg(args[i + 1], "--samples")?); i = i + 2 }
+            else if (a == "--mp4" && i + 1 < args.len()) { mp4_path = args[i + 1]; i = i + 2 }
+            else if (a == "--aiv" && i + 1 < args.len()) { aiv_path = args[i + 1]; i = i + 2 }
+            else if (a == "--contact-sheet" && i + 1 < args.len()) { sheet_path = args[i + 1]; i = i + 2 }
+            else if (a == "--sheet-only") { sheet_only = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_dir.is_empty()) { fail cli_err("missing required --out-dir <dir>") }
+        if (cmd == "drama-demo") {
+            if (target != "rain_betrayal" && target != "golden_reunion") {
+                fail cli_err("unknown drama demo '${target}': expected rain_betrayal or golden_reunion")
+            }
+            let reel = blood_aiv.drama.demo_drama_reel(target)
+            let src_bytes = std.bytes.of_str(blood_aiv.drama.encode_drama_reel(reel))
+            provide { std.tasks.PoolTasks } {
+                cmd_drama_render_impl(reel, src_bytes.view_of(), out_dir, width_opt, height_opt, fps_opt, samples_opt, mp4_path, aiv_path, sheet_path, sheet_only)?
+            }
+        } else {
+            let raw = read_file_bytes(target)?
+            let reel = load_drama_input(target)?
+            provide { std.tasks.PoolTasks } {
+                cmd_drama_render_impl(reel, raw.view_of(), out_dir, width_opt, height_opt, fps_opt, samples_opt, mp4_path, aiv_path, sheet_path, sheet_only)?
+            }
+        }
+        return
+    }
+    if (cmd == "pack") {
+        if (args.len() < 2) { fail cli_err("usage: pack <scene.json> --out <file.aiv> [--force]") }
+        let scene_path = args[1]
+        let out_path = ""
+        let force = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out" && i + 1 < args.len()) { out_path = args[i + 1]; i = i + 2 }
+            else if (a == "--force") { force = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_path.is_empty()) { fail cli_err("missing required --out <file.aiv>") }
+        cmd_pack(scene_path, out_path, force)?
+        return
+    }
+    if (cmd == "render" || cmd == "demo") {
+        if (args.len() < 2) {
+            fail cli_err("usage: ${cmd} <input> --out <out.png> [--at SEC] [--width W] [--height H] [--samples N] [--force]")
+        }
+        let target = args[1]
+        let out_path = ""
+        let at_sec = 0.0
+        let width_opt: Option<u32> = .None
+        let height_opt: Option<u32> = .None
+        let samples_opt: Option<u32> = .None
+        let force = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out" && i + 1 < args.len()) { out_path = args[i + 1]; i = i + 2 }
+            else if (a == "--at" && i + 1 < args.len()) { at_sec = parse_f64_arg(args[i + 1], "--at")?; i = i + 2 }
+            else if (a == "--width" && i + 1 < args.len()) { width_opt = .Some(parse_u32_arg(args[i + 1], "--width")?); i = i + 2 }
+            else if (a == "--height" && i + 1 < args.len()) { height_opt = .Some(parse_u32_arg(args[i + 1], "--height")?); i = i + 2 }
+            else if (a == "--samples" && i + 1 < args.len()) { samples_opt = .Some(parse_u32_arg(args[i + 1], "--samples")?); i = i + 2 }
+            else if (a == "--force") { force = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_path.is_empty()) { fail cli_err("missing required --out <out.png>") }
+        let doc = if (cmd == "demo") {
+            if (target != "2d" && target != "25d" && target != "2.5d" && target != "3d" && target != "photoreal") {
+                fail cli_err("unknown demo '${target}': expected 2d, 25d, 3d, or photoreal")
+            }
+            blood_aiv.scene.demo_scene(target)
+        } else {
+            load_scene_input(target)?
+        }
+        cmd_render_doc(doc, out_path, at_sec, width_opt, height_opt, samples_opt, force)?
+        return
+    }
+    if (cmd == "render-seq") {
+        if (args.len() < 2) {
+            fail cli_err("usage: render-seq <scene.json|file.aiv> --out-dir <dir> [--frames N] [--fps F] [--width W] [--height H] [--samples N]")
+        }
+        let target = args[1]
+        let out_dir = ""
+        let frames_opt: Option<u32> = .None
+        let fps_opt: Option<u32> = .None
+        let width_opt: Option<u32> = .None
+        let height_opt: Option<u32> = .None
+        let samples_opt: Option<u32> = .None
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out-dir" && i + 1 < args.len()) { out_dir = args[i + 1]; i = i + 2 }
+            else if (a == "--frames" && i + 1 < args.len()) { frames_opt = .Some(parse_u32_arg(args[i + 1], "--frames")?); i = i + 2 }
+            else if (a == "--fps" && i + 1 < args.len()) { fps_opt = .Some(parse_u32_arg(args[i + 1], "--fps")?); i = i + 2 }
+            else if (a == "--width" && i + 1 < args.len()) { width_opt = .Some(parse_u32_arg(args[i + 1], "--width")?); i = i + 2 }
+            else if (a == "--height" && i + 1 < args.len()) { height_opt = .Some(parse_u32_arg(args[i + 1], "--height")?); i = i + 2 }
+            else if (a == "--samples" && i + 1 < args.len()) { samples_opt = .Some(parse_u32_arg(args[i + 1], "--samples")?); i = i + 2 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_dir.is_empty()) { fail cli_err("missing required --out-dir <dir>") }
+        let doc = load_scene_input(target)?
+        cmd_render_seq(doc, out_dir, frames_opt, fps_opt, width_opt, height_opt, samples_opt)?
+        return
+    }
+    fail cli_err("unknown command '${cmd}'\n${usage_text()}")
+}

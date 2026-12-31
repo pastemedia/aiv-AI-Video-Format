@@ -1,0 +1,394 @@
+{
+  "title": "Omega Blood Photorealistic Path-Traced Demo",
+  "mode": "photoreal",
+  "width": 640,
+  "height": 360,
+  "fps": 30,
+  "duration_sec": 4.0,
+  "samples": 24,
+  "max_bounces": 8,
+  "exposure": 1.25,
+  "background": [
+    0.08,
+    0.1,
+    0.18
+  ],
+  "sky_zenith": [
+    0.14,
+    0.34,
+    0.78
+  ],
+  "sky_horizon": [
+    0.96,
+    0.72,
+    0.5
+  ],
+  "sun_dir": [
+    0.62,
+    0.72,
+    0.42
+  ],
+  "sun_color": [
+    5.5,
+    4.4,
+    3.2
+  ],
+  "camera": {
+    "position": [
+      -0.9,
+      1.72,
+      5.2
+    ],
+    "target": [
+      0.0,
+      0.9,
+      -0.5
+    ],
+    "up": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "fov_deg": 38.0,
+    "aperture": 0.09,
+    "focus_dist": 5.25,
+    "keyframes": [
+      {
+        "at_sec": 4.0,
+        "position": [
+          1.9,
+          1.85,
+          5.1
+        ],
+        "target": [
+          0.0,
+          0.9,
+          -0.5
+        ],
+        "fov_deg": 38.0,
+        "focus_dist": 5.3,
+        "ease": "ease-in-out"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "ground",
+      "kind": "plane",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "material": {
+        "kind": "checker",
+        "albedo": [
+          0.14,
+          0.16,
+          0.2
+        ],
+        "albedo2": [
+          0.76,
+          0.74,
+          0.7
+        ],
+        "roughness": 0.85,
+        "ior": 1.5,
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "checker_scale": 1.1
+      },
+      "keyframes": []
+    },
+    {
+      "id": "glass_hero",
+      "kind": "sphere",
+      "position": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "material": {
+        "kind": "glass",
+        "albedo": [
+          0.98,
+          0.99,
+          1.0
+        ],
+        "albedo2": [
+          0.98,
+          0.99,
+          1.0
+        ],
+        "roughness": 0.01,
+        "ior": 1.5,
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": []
+    },
+    {
+      "id": "coral_sphere",
+      "kind": "sphere",
+      "position": [
+        -2.1,
+        0.85,
+        -0.6
+      ],
+      "size": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "material": {
+        "kind": "diffuse",
+        "albedo": [
+          0.84,
+          0.26,
+          0.18
+        ],
+        "albedo2": [
+          0.84,
+          0.26,
+          0.18
+        ],
+        "roughness": 0.9,
+        "ior": 1.5,
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": [
+        {
+          "at_sec": 2.0,
+          "position": [
+            -2.1,
+            1.15,
+            -0.45
+          ],
+          "size": [
+            0.85,
+            0.85,
+            0.85
+          ],
+          "ease": "ease-in-out"
+        },
+        {
+          "at_sec": 4.0,
+          "position": [
+            -2.1,
+            0.85,
+            -0.6
+          ],
+          "size": [
+            0.85,
+            0.85,
+            0.85
+          ],
+          "ease": "bounce"
+        }
+      ]
+    },
+    {
+      "id": "gold_metal",
+      "kind": "sphere",
+      "position": [
+        2.15,
+        0.9,
+        -0.5
+      ],
+      "size": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "material": {
+        "kind": "metal",
+        "albedo": [
+          0.92,
+          0.72,
+          0.34
+        ],
+        "albedo2": [
+          0.92,
+          0.72,
+          0.34
+        ],
+        "roughness": 0.08,
+        "ior": 1.5,
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": []
+    },
+    {
+      "id": "slate_block",
+      "kind": "box",
+      "position": [
+        -1.1,
+        0.55,
+        -2.5
+      ],
+      "size": [
+        0.65,
+        0.55,
+        0.65
+      ],
+      "material": {
+        "kind": "metal",
+        "albedo": [
+          0.45,
+          0.55,
+          0.72
+        ],
+        "albedo2": [
+          0.45,
+          0.55,
+          0.72
+        ],
+        "roughness": 0.22,
+        "ior": 1.5,
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": []
+    },
+    {
+      "id": "marble_column",
+      "kind": "cylinder",
+      "position": [
+        1.35,
+        0.85,
+        -2.65
+      ],
+      "size": [
+        0.5,
+        0.85,
+        0.5
+      ],
+      "material": {
+        "kind": "diffuse",
+        "albedo": [
+          0.22,
+          0.62,
+          0.56
+        ],
+        "albedo2": [
+          0.22,
+          0.62,
+          0.56
+        ],
+        "roughness": 0.9,
+        "ior": 1.5,
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": []
+    },
+    {
+      "id": "key_lantern",
+      "kind": "sphere",
+      "position": [
+        1.6,
+        3.6,
+        1.8
+      ],
+      "size": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "material": {
+        "kind": "emissive",
+        "albedo": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "albedo2": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 1.0,
+        "ior": 1.5,
+        "emission": [
+          7.5,
+          5.2,
+          3.0
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": []
+    },
+    {
+      "id": "cyan_rim",
+      "kind": "sphere",
+      "position": [
+        -3.1,
+        1.8,
+        -2.3
+      ],
+      "size": [
+        0.35,
+        0.35,
+        0.35
+      ],
+      "material": {
+        "kind": "emissive",
+        "albedo": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "albedo2": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 1.0,
+        "ior": 1.5,
+        "emission": [
+          1.4,
+          4.2,
+          6.5
+        ],
+        "checker_scale": 1.0
+      },
+      "keyframes": []
+    }
+  ],
+  "layers": []
+}

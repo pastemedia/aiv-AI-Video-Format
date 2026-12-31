@@ -1,0 +1,525 @@
+namespace blood_aiv.container
+
+pub const MIB: u64 = 1048576
+pub const MAX_MANF_BYTES: u64 = 4 * MIB
+pub const MAX_SRCE_BYTES: u64 = 16 * MIB
+pub const MAX_CHUNK_BYTES: u64 = 64 * MIB
+pub const MAX_DOC_BYTES: u64 = 512 * MIB
+pub const MAX_INDEX_ENTRIES: u64 = 100000
+
+pub struct ContainerError {
+    pub message: str,
+}
+
+impl std.Show for ContainerError {
+    pub fn show(e: ContainerError, mut s: str) {
+        s.push(e.message)
+    }
+}
+
+fn fail_msg(msg: str) -> ContainerError {
+    ContainerError { message: msg.clone() }
+}
+
+@derive(std.Json)
+pub struct IndexEntry {
+    pub id: str,
+    @std.Json(rename: "type")
+    pub kind: str,
+    pub offset: str,
+    pub encoded_length: str,
+    pub decoded_length: str,
+    pub codec: u16,
+    pub flags: u16,
+    pub sha256: str,
+}
+
+pub struct ChunkRecord {
+    pub entry: IndexEntry,
+    pub id_num: u64,
+    pub offset_num: u64,
+    pub encoded_num: u64,
+    pub decoded_num: u64,
+}
+
+pub struct Document {
+    pub raw: Vec<u8>,
+    pub flags: u32,
+    pub entries: Vec<ChunkRecord>,
+}
+
+pub struct ChunkInput {
+    pub kind: str,
+    pub data: Vec<u8>,
+    pub critical: bool,
+}
+
+fn is_ascii_graphic(b: u8) -> bool {
+    b >= 33 && b <= 126
+}
+
+fn is_critical_kind(kind: str) -> bool {
+    kind == "MANF" || kind == "SRCE" || kind == "IRJS" || kind == "TMAP" || kind == "ASST" || kind == "INDX"
+}
+
+fn is_uncompressed_only_kind(kind: str) -> bool {
+    kind == "INDX" || kind == "MANF"
+}
+
+fn chunk_limit(kind: str) -> u64 {
+    if (kind == "MANF") {
+        MAX_MANF_BYTES
+    } else if (kind == "SRCE") {
+        MAX_SRCE_BYTES
+    } else {
+        MAX_CHUNK_BYTES
+    }
+}
+
+fn align8_checked(at: u64, encoded_len: u64) -> u64 fails { ContainerError } {
+    if (at > std.u64.MAX - 71) {
+        fail fail_msg("offset overflow")
+    }
+    let s = at + 71
+    if (s > std.u64.MAX - encoded_len) {
+        fail fail_msg("offset overflow")
+    }
+    let total = s + encoded_len
+    total & (std.u64.MAX - 7)
+}
+
+fn bytes_eq_slice(a: [u8], b: [u8]) -> bool {
+    if (a.len() != b.len()) {
+        return false
+    }
+    for i in 0..a.len() {
+        if (a[i] != b[i]) {
+            return false
+        }
+    }
+    true
+}
+
+fn digest_of_slice(data: [u8]) -> [u8; 32] {
+    std.crypto.sha256(data)
+}
+
+fn digest_hex_of_slice(data: [u8]) -> str {
+    let d = std.crypto.sha256(data)
+    std.enc.hex_32(d)
+}
+
+fn eq_digest(raw: [u8], start: u64, expected: [u8; 32]) -> bool {
+    if (raw.len() < start + 32) {
+        return false
+    }
+    for i in 0..32 {
+        if (raw[start + i] != expected[i]) {
+            return false
+        }
+    }
+    true
+}
+
+fn check_magic_header(raw: [u8]) -> bool {
+    if (raw.len() < 64) {
+        return false
+    }
+    raw[0] == 0x41 && raw[1] == 0x49 && raw[2] == 0x56 && raw[3] == 0x00 && raw[4] == 0x0D && raw[5] == 0x0A && raw[6] == 0x1A && raw[7] == 0x0A
+}
+
+fn check_footer_magic(raw: [u8], base: u64) -> bool {
+    if (raw.len() < base + 8) {
+        return false
+    }
+    raw[base] == 0x41 && raw[base + 1] == 0x49 && raw[base + 2] == 0x56 && raw[base + 3] == 0x45 && raw[base + 4] == 0x4E && raw[base + 5] == 0x44 && raw[base + 6] == 0x31 && raw[base + 7] == 0x30
+}
+
+fn check_zero_padding(raw: [u8], next: u64, encoded_len: u64) fails { ContainerError } {
+    let rem = encoded_len % 8
+    let pad = if (rem == 0) { 0u64 } else { 8u64 - rem }
+    if (pad == 0) {
+        return
+    }
+    if (next < pad || next > raw.len()) {
+        fail fail_msg("padding out of bounds")
+    }
+    let start = next - pad
+    for i in 0..pad {
+        if (raw[start + i] != 0) {
+            fail fail_msg("nonzero padding")
+        }
+    }
+}
+
+fn parse_chunk_header(raw: [u8], at: u64) -> ChunkRecord fails { ContainerError } {
+    if (at > raw.len() || raw.len() - at < 64) {
+        fail fail_msg("truncated chunk header")
+    }
+    for i in 0..4 {
+        if (!is_ascii_graphic(raw[at + i])) {
+            fail fail_msg("invalid chunk type")
+        }
+    }
+    let kind_bytes = raw[at..(at + 4)]
+    let kind = std.text.from_utf8_slice(kind_bytes) catch {
+        _ => fail fail_msg("invalid chunk type utf8")
+    }
+    let flags = std.bytes.load_u16_le(raw, at + 4)
+    let codec = std.bytes.load_u16_le(raw, at + 6)
+    let encoded_len = std.bytes.load_u64_le(raw, at + 8)
+    let decoded_len = std.bytes.load_u64_le(raw, at + 16)
+    let id = std.bytes.load_u64_le(raw, at + 24)
+    if (flags > 1 || id == 0) {
+        fail fail_msg("invalid flags or id")
+    }
+    if (flags == 1 && !is_critical_kind(kind)) {
+        fail fail_msg("unsupported critical chunk ${kind}")
+    }
+    if (codec > 1 || (codec == 0 && encoded_len != decoded_len)) {
+        fail fail_msg("invalid codec or length")
+    }
+    if (decoded_len > chunk_limit(kind) || encoded_len > MAX_CHUNK_BYTES) {
+        fail fail_msg("chunk budget exceeded")
+    }
+    if (is_uncompressed_only_kind(kind) && codec != 0) {
+        fail fail_msg("compressed metadata")
+    }
+    let digest_slice = raw[(at + 32)..(at + 64)]
+    let sha_hex = std.enc.hex_str(digest_slice)
+    let entry = IndexEntry {
+        id: std.text.show(id),
+        kind: kind.clone(),
+        offset: std.text.show(at),
+        encoded_length: std.text.show(encoded_len),
+        decoded_length: std.text.show(decoded_len),
+        codec: codec,
+        flags: flags,
+        sha256: sha_hex,
+    }
+    ChunkRecord {
+        entry: entry,
+        id_num: id,
+        offset_num: at,
+        encoded_num: encoded_len,
+        decoded_num: decoded_len,
+    }
+}
+
+fn entry_matches(a: IndexEntry, b: IndexEntry) -> bool {
+    a.id == b.id && a.kind == b.kind && a.offset == b.offset && a.encoded_length == b.encoded_length && a.decoded_length == b.decoded_length && a.codec == b.codec && a.flags == b.flags && a.sha256 == b.sha256
+}
+
+fn check_zstd_single_frame(encoded: [u8], expected_len: u64) -> Vec<u8> fails { ContainerError } {
+    if (encoded.len() < 4) {
+        fail fail_msg("invalid zstd frame")
+    }
+    if (encoded[0] != 40 || encoded[1] != 181 || encoded[2] != 47 || encoded[3] != 253) {
+        fail fail_msg("invalid zstd magic")
+    }
+    let (_info, frame_len) = std.compress.zstd.scan_frame(encoded) catch {
+        _ => fail fail_msg("invalid zstd frame header")
+    }
+    if (frame_len != encoded.len()) {
+        fail fail_msg("trailing bytes in zstd frame")
+    }
+    let opts = std.compress.zstd.DecodeOptions.strict_window(expected_len, 67108864)
+    let out = Vec.new<u8>()
+    let dec = std.compress.zstd.Decoder.with_options(opts)
+    dec.push(encoded, mut out) catch {
+        _ => fail fail_msg("zstd decode failed")
+    }
+    dec.finish(mut out) catch {
+        _ => fail fail_msg("zstd finish failed")
+    }
+    out
+}
+
+fn read_chunk_payload(raw: [u8], rec: ChunkRecord) -> Vec<u8> fails { ContainerError } {
+    let start = rec.offset_num + 64
+    if (start > raw.len() || raw.len() - start < rec.encoded_num) {
+        fail fail_msg("truncated chunk payload")
+    }
+    let encoded = raw[start..(start + rec.encoded_num)]
+    let data = if (rec.entry.codec == 1u16) {
+        check_zstd_single_frame(encoded, rec.decoded_num)?
+    } else {
+        encoded.to_vec()
+    }
+    if (data.len() != rec.decoded_num) {
+        fail fail_msg("${rec.entry.kind} length mismatch")
+    }
+    let actual_hex = digest_hex_of_slice(data.view_of())
+    if (actual_hex != rec.entry.sha256) {
+        fail fail_msg("${rec.entry.kind} digest mismatch")
+    }
+    data
+}
+
+pub fn open_bytes(move raw: Vec<u8>) -> Document fails { ContainerError } {
+    let bytes = raw.view_of()
+    let len = bytes.len()
+    if (len < 256) {
+        fail fail_msg("short file")
+    }
+    if (!check_magic_header(bytes)) {
+        fail fail_msg("bad AIV header magic")
+    }
+    if (bytes[8] != 1 || bytes[9] != 0 || bytes[10] != 0 || bytes[11] != 0) {
+        fail fail_msg("unsupported AIV version")
+    }
+    if (bytes[12] != 64 || bytes[13] != 0 || bytes[14] != 0 || bytes[15] != 0) {
+        fail fail_msg("bad AIV header size")
+    }
+    let h_flags = std.bytes.load_u64_le(bytes, 16)
+    let h_file_len = std.bytes.load_u64_le(bytes, 24)
+    let h_manf_off = std.bytes.load_u64_le(bytes, 32)
+    let h_idx_off = std.bytes.load_u64_le(bytes, 40)
+    let h_idx_len = std.bytes.load_u64_le(bytes, 48)
+    let h_reserved = std.bytes.load_u64_le(bytes, 56)
+    if (h_flags > 1 || h_manf_off != 64 || h_reserved != 0) {
+        fail fail_msg("bad AIV header fields")
+    }
+
+    let foot = len - 64
+    if (!check_footer_magic(bytes, foot)) {
+        fail fail_msg("bad footer magic")
+    }
+    let idx_at = std.bytes.load_u64_le(bytes, foot + 8)
+    let idx_size = std.bytes.load_u64_le(bytes, foot + 16)
+    let foot_len = std.bytes.load_u64_le(bytes, foot + 24)
+    if (foot_len != len || idx_at < 64 || (idx_at % 8) != 0 || (idx_size % 8) != 0) {
+        fail fail_msg("bad footer")
+    }
+    if (idx_at > std.u64.MAX - idx_size || idx_at + idx_size != foot) {
+        fail fail_msg("bad footer index range")
+    }
+    let streaming = bytes[16] == 1
+    if (h_file_len != len && !(streaming && h_file_len == 0)) {
+        fail fail_msg("header/footer file length mismatch")
+    }
+    if (h_idx_off != idx_at && !(streaming && h_idx_off == 0)) {
+        fail fail_msg("header/footer index offset mismatch")
+    }
+    if (h_idx_len != idx_size && !(streaming && h_idx_len == 0)) {
+        fail fail_msg("header/footer index length mismatch")
+    }
+
+    let idx_rec = parse_chunk_header(bytes, idx_at)?
+    if (idx_rec.entry.kind != "INDX" || idx_rec.entry.flags != 1u16) {
+        fail fail_msg("bad index chunk")
+    }
+    let idx_end = align8_checked(idx_at, idx_rec.encoded_num)?
+    if (idx_end != foot) {
+        fail fail_msg("index end mismatch")
+    }
+    if (!bytes_eq_slice(bytes[(idx_at + 32)..(idx_at + 64)], bytes[(foot + 32)..len])) {
+        fail fail_msg("index footer digest mismatch")
+    }
+    let idx_bytes = read_chunk_payload(bytes, idx_rec)?
+    let brace_count: u64 = 0
+    for i in 0..idx_bytes.len() {
+        if (idx_bytes[i] == 0x7B) {
+            brace_count = brace_count + 1
+        }
+    }
+    if (brace_count > MAX_INDEX_ENTRIES) {
+        fail fail_msg("index budget exceeded")
+    }
+    let idx_entries: Vec<IndexEntry> = std.json.decode_bytes<Vec<IndexEntry>>(idx_bytes.view_of()) catch {
+        _ => fail fail_msg("invalid index json")
+    }
+
+    let next: u64 = 64
+    let total_decoded: u64 = 0
+    let seen_ids = Set.new<u64>()
+    let records = Vec.new<ChunkRecord>()
+    let manf_count: u64 = 0
+    let srce_count: u64 = 0
+    let irjs_count: u64 = 0
+    let tmap_count: u64 = 0
+
+    for i in 0..idx_entries.len() {
+        let e = idx_entries[i]
+        let rec = parse_chunk_header(bytes, next)?
+        if (!entry_matches(rec.entry, e)) {
+            fail fail_msg("index mismatch")
+        }
+        if (rec.entry.kind == "INDX" || rec.id_num == idx_rec.id_num) {
+            fail fail_msg("duplicate or nested INDX")
+        }
+        if (!seen_ids.insert(rec.id_num)) {
+            fail fail_msg("duplicate chunk ID")
+        }
+        if (total_decoded > MAX_DOC_BYTES || rec.decoded_num > MAX_DOC_BYTES - total_decoded) {
+            fail fail_msg("document budget exceeded")
+        }
+        total_decoded = total_decoded + rec.decoded_num
+        next = align8_checked(next, rec.encoded_num)?
+        if (next > idx_at) {
+            fail fail_msg("chunk overlap")
+        }
+        check_zero_padding(bytes, next, rec.encoded_num)?
+        if (rec.entry.kind == "MANF") {
+            manf_count = manf_count + 1
+        } else if (rec.entry.kind == "SRCE") {
+            srce_count = srce_count + 1
+        } else if (rec.entry.kind == "IRJS") {
+            irjs_count = irjs_count + 1
+        } else if (rec.entry.kind == "TMAP") {
+            tmap_count = tmap_count + 1
+        }
+        records.push(rec)
+    }
+    check_zero_padding(bytes, foot, idx_rec.encoded_num)?
+    if (next != idx_at || records.is_empty() || records[0].entry.kind != "MANF") {
+        fail fail_msg("bad layout")
+    }
+    if (manf_count != 1 || srce_count != 1 || irjs_count != 1 || tmap_count != 1) {
+        fail fail_msg("missing or duplicate required metadata chunk")
+    }
+
+    Document {
+        raw: move raw,
+        flags: h_flags.to_u32(),
+        entries: move records,
+    }
+}
+
+pub fn read_by_kind(doc: Document, kind: str) -> Vec<u8> fails { ContainerError } {
+    for i in 0..doc.entries.len() {
+        if (doc.entries[i].entry.kind == kind) {
+            return read_chunk_payload(doc.raw.view_of(), doc.entries[i])?
+        }
+    }
+    fail fail_msg("missing chunk ${kind}")
+}
+
+pub fn verify_all(doc: Document) fails { ContainerError } {
+    for i in 0..doc.entries.len() {
+        let _ = read_chunk_payload(doc.raw.view_of(), doc.entries[i])?
+    }
+}
+
+fn push_zeros(mut out: std.bytes.Bytes, count: u64) {
+    for _ in 0..count {
+        out.push_byte(0u8)
+    }
+}
+
+fn write_chunk(mut out: std.bytes.Bytes, kind: str, id: u64, flags: u16, data: [u8]) -> IndexEntry fails { ContainerError } {
+    if (kind.len() != 4 || data.len() > chunk_limit(kind)) {
+        fail fail_msg("bad chunk type or size")
+    }
+    let at = out.len()
+    let codec: u16 = 0u16
+    let encoded = Vec.new<u8>()
+    let use_zstd = !is_uncompressed_only_kind(kind) && data.len() > 128
+    if (use_zstd) {
+        let comp = std.compress.zstd.compress(data)
+        if (comp.len() < data.len()) {
+            codec = 1u16
+            encoded = move comp
+        } else {
+            encoded = data.to_vec()
+        }
+    } else {
+        encoded = data.to_vec()
+    }
+    let digest = digest_of_slice(data)
+    out.push_str(kind)
+    out.push_u16_le(flags)
+    out.push_u16_le(codec)
+    out.push_u64_le(encoded.len())
+    out.push_u64_le(data.len())
+    out.push_u64_le(id)
+    out.push_bytes(digest)
+    out.push_bytes(encoded.view_of())
+    let rem = out.len() % 8
+    if (rem != 0) {
+        push_zeros(mut out, 8 - rem)
+    }
+    IndexEntry {
+        id: std.text.show(id),
+        kind: kind.clone(),
+        offset: std.text.show(at),
+        encoded_length: std.text.show(encoded.len()),
+        decoded_length: std.text.show(data.len()),
+        codec: codec,
+        flags: flags,
+        sha256: std.enc.hex_32(digest),
+    }
+}
+
+pub fn pack_aiv(chunks: [ChunkInput]) -> Vec<u8> fails { ContainerError } {
+    if (chunks.len() > MAX_INDEX_ENTRIES) {
+        fail fail_msg("document chunk count exceeded")
+    }
+    let total_decoded: u64 = 0
+    for i in 0..chunks.len() {
+        let dlen = chunks[i].data.len()
+        if (total_decoded > MAX_DOC_BYTES || dlen > MAX_DOC_BYTES - total_decoded) {
+            fail fail_msg("document budget exceeded")
+        }
+        total_decoded = total_decoded + dlen
+    }
+    let out = std.bytes.Bytes.new()
+    // 64-byte file header placeholder
+    out.push_byte(0x41u8)
+    out.push_byte(0x49u8)
+    out.push_byte(0x56u8)
+    out.push_byte(0x00u8)
+    out.push_byte(0x0Du8)
+    out.push_byte(0x0Au8)
+    out.push_byte(0x1Au8)
+    out.push_byte(0x0Au8)
+    out.push_byte(1u8)
+    out.push_byte(0u8)
+    out.push_byte(0u8)
+    out.push_byte(0u8)
+    out.push_byte(64u8)
+    out.push_byte(0u8)
+    out.push_byte(0u8)
+    out.push_byte(0u8)
+    // flags, reserved, file_len(placeholder), manf_off=64, idx_off(placeholder), idx_len(placeholder), reserved
+    out.push_u64_le(0u64)
+    out.push_u64_le(0u64)
+    out.push_u64_le(64u64)
+    out.push_u64_le(0u64)
+    out.push_u64_le(0u64)
+    out.push_u64_le(0u64)
+
+    let entries = Vec.new<IndexEntry>()
+    for i in 0..chunks.len() {
+        let c = chunks[i]
+        let fl: u16 = if (c.critical) { 1u16 } else { 0u16 }
+        let e = write_chunk(mut out, c.kind, 1 + i, fl, c.data.view_of())?
+        entries.push(e)
+    }
+
+    let idx_at = out.len()
+    let idx_json = std.json.encode(entries)
+    let idx_bytes = std.bytes.of_str(idx_json)
+    let idx_digest = digest_of_slice(idx_bytes.view_of())
+    let _ = write_chunk(mut out, "INDX", chunks.len() + 1, 1u16, idx_bytes.view_of())?
+    let idx_size = out.len() - idx_at
+    let total_len = idx_at + idx_size + 64
+
+    // Footer (64 bytes)
+    out.push_str("AIVEND10")
+    out.push_u64_le(idx_at)
+    out.push_u64_le(idx_size)
+    out.push_u64_le(total_len)
+    out.push_bytes(idx_digest)
+
+    // Backfill header fields
+    out.put_u64_le(24, total_len)
+    out.put_u64_le(40, idx_at)
+    out.put_u64_le(48, idx_size)
+
+    let packed = std.bytes.Bytes.into_vec(move out)
+    // Self-verify round-trip
+    let doc = open_bytes(packed.clone())?
+    verify_all(doc)?
+    packed
+}

@@ -1,0 +1,877 @@
+namespace blood_aiv.scene
+
+pub const TICKS_PER_SEC: u64 = 48000
+pub const MAX_CANVAS_SIDE: u32 = 8192
+pub const MAX_CANVAS_PIXELS: u64 = 16777216
+pub const MAX_FPS: u32 = 240
+pub const MAX_SAMPLES: u32 = 2048
+pub const MAX_BOUNCES: u32 = 32
+
+pub struct SceneError {
+    pub message: str,
+}
+
+impl std.Show for SceneError {
+    pub fn show(e: SceneError, mut s: str) {
+        s.push(e.message)
+    }
+}
+
+fn err(msg: str) -> SceneError {
+    SceneError { message: msg.clone() }
+}
+
+pub fn f3(x: f64, y: f64, z: f64) -> Vec<f64> {
+    let v = Vec.with_capacity<f64>(3)
+    v.push(x)
+    v.push(y)
+    v.push(z)
+    v
+}
+
+pub fn to_vec3(v: [f64]) -> blood_aiv.math3d.Vec3 {
+    if (v.len() >= 3) {
+        blood_aiv.math3d.vec3(v[0], v[1], v[2])
+    } else {
+        blood_aiv.math3d.zero()
+    }
+}
+
+@derive(std.Json)
+pub struct CameraKeyframe {
+    pub at_sec: f64,
+    pub position: Vec<f64>,
+    pub target: Vec<f64>,
+    pub fov_deg: f64,
+    pub focus_dist: f64,
+    pub ease: str,
+}
+
+@derive(std.Json)
+pub struct Camera3D {
+    pub position: Vec<f64>,
+    pub target: Vec<f64>,
+    pub up: Vec<f64>,
+    pub fov_deg: f64,
+    pub aperture: f64,
+    pub focus_dist: f64,
+    pub keyframes: Vec<CameraKeyframe>,
+}
+
+@derive(std.Json)
+pub struct Material {
+    pub kind: str,
+    pub albedo: Vec<f64>,
+    pub albedo2: Vec<f64>,
+    pub roughness: f64,
+    pub ior: f64,
+    pub emission: Vec<f64>,
+    pub checker_scale: f64,
+}
+
+@derive(std.Json)
+pub struct ObjectKeyframe {
+    pub at_sec: f64,
+    pub position: Vec<f64>,
+    pub size: Vec<f64>,
+    pub ease: str,
+}
+
+@derive(std.Json)
+pub struct Object3D {
+    pub id: str,
+    pub kind: str,
+    pub position: Vec<f64>,
+    pub size: Vec<f64>,
+    pub material: Material,
+    pub keyframes: Vec<ObjectKeyframe>,
+}
+
+@derive(std.Json)
+pub struct LayerKeyframe {
+    pub at_sec: f64,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub opacity: f64,
+    pub ease: str,
+}
+
+@derive(std.Json)
+pub struct Layer2D {
+    pub id: str,
+    pub kind: str,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub width: f64,
+    pub height: f64,
+    pub radius: f64,
+    pub color: Vec<f64>,
+    pub color2: Vec<f64>,
+    pub opacity: f64,
+    pub keyframes: Vec<LayerKeyframe>,
+}
+
+@derive(std.Json)
+pub struct SceneDoc {
+    pub title: str,
+    pub mode: str,
+    pub width: u32,
+    pub height: u32,
+    pub fps: u32,
+    pub duration_sec: f64,
+    pub samples: u32,
+    pub max_bounces: u32,
+    pub exposure: f64,
+    pub background: Vec<f64>,
+    pub sky_zenith: Vec<f64>,
+    pub sky_horizon: Vec<f64>,
+    pub sun_dir: Vec<f64>,
+    pub sun_color: Vec<f64>,
+    pub camera: Camera3D,
+    pub objects: Vec<Object3D>,
+    pub layers: Vec<Layer2D>,
+}
+
+fn is_valid_mode(mode: str) -> bool {
+    mode == "2d" || mode == "2.5d" || mode == "3d" || mode == "photoreal"
+}
+
+fn is_valid_material_kind(kind: str) -> bool {
+    kind == "diffuse" || kind == "metal" || kind == "glass" || kind == "emissive" || kind == "checker"
+}
+
+fn is_valid_object_kind(kind: str) -> bool {
+    kind == "sphere" || kind == "box" || kind == "plane" || kind == "cylinder"
+}
+
+fn is_valid_layer_kind(kind: str) -> bool {
+    kind == "rect" || kind == "circle"
+}
+
+fn is_finite_v3(a: [f64]) -> bool {
+    a.len() == 3 && std.f64.is_finite(a[0]) && std.f64.is_finite(a[1]) && std.f64.is_finite(a[2])
+}
+
+fn is_nonneg_v3(a: [f64]) -> bool {
+    is_finite_v3(a) && a[0] >= 0.0 && a[1] >= 0.0 && a[2] >= 0.0
+}
+
+pub fn validate_scene(doc: SceneDoc) fails { SceneError } {
+    if (doc.title.is_empty()) {
+        fail err("scene title must not be empty")
+    }
+    if (!is_valid_mode(doc.mode)) {
+        fail err("invalid mode '${doc.mode}': expected 2d, 2.5d, 3d, or photoreal")
+    }
+    if (doc.width == 0u32 || doc.height == 0u32) {
+        fail err("canvas dimensions must be positive")
+    }
+    if (doc.width > MAX_CANVAS_SIDE || doc.height > MAX_CANVAS_SIDE) {
+        fail err("canvas side exceeds maximum (${std.text.show(MAX_CANVAS_SIDE)})")
+    }
+    let pixels = doc.width.to_u64() * doc.height.to_u64()
+    if (pixels > MAX_CANVAS_PIXELS) {
+        fail err("canvas pixel budget exceeded")
+    }
+    if (doc.fps == 0u32 || doc.fps > MAX_FPS) {
+        fail err("fps must be in 1..=${std.text.show(MAX_FPS)}")
+    }
+    if (!std.f64.is_finite(doc.duration_sec) || doc.duration_sec <= 0.0 || doc.duration_sec > 86400.0) {
+        fail err("duration_sec must be finite and in (0, 86400]")
+    }
+    if (doc.samples == 0u32 || doc.samples > MAX_SAMPLES) {
+        fail err("samples must be in 1..=${std.text.show(MAX_SAMPLES)}")
+    }
+    if (doc.max_bounces == 0u32 || doc.max_bounces > MAX_BOUNCES) {
+        fail err("max_bounces must be in 1..=${std.text.show(MAX_BOUNCES)}")
+    }
+    if (!std.f64.is_finite(doc.exposure) || doc.exposure <= 0.0 || doc.exposure > 100.0) {
+        fail err("exposure must be finite and in (0, 100]")
+    }
+    if (!is_nonneg_v3(doc.background.view_of()) || !is_nonneg_v3(doc.sky_zenith.view_of()) || !is_nonneg_v3(doc.sky_horizon.view_of()) || !is_nonneg_v3(doc.sun_color.view_of())) {
+        fail err("color fields must be [r, g, b], finite and non-negative")
+    }
+    if (!is_finite_v3(doc.sun_dir.view_of())) {
+        fail err("sun_dir must be [x, y, z] and finite")
+    }
+    if (!is_finite_v3(doc.camera.position.view_of()) || !is_finite_v3(doc.camera.target.view_of()) || !is_finite_v3(doc.camera.up.view_of())) {
+        fail err("camera vectors must be [x, y, z] and finite")
+    }
+    if (!std.f64.is_finite(doc.camera.fov_deg) || doc.camera.fov_deg < 1.0 || doc.camera.fov_deg > 170.0) {
+        fail err("camera fov_deg must be in [1, 170]")
+    }
+    if (!std.f64.is_finite(doc.camera.aperture) || doc.camera.aperture < 0.0 || doc.camera.aperture > 10.0) {
+        fail err("camera aperture must be in [0, 10]")
+    }
+    if (!std.f64.is_finite(doc.camera.focus_dist) || doc.camera.focus_dist <= 0.0) {
+        fail err("camera focus_dist must be positive")
+    }
+
+    let prev_cam_t = -1.0
+    for i in 0..doc.camera.keyframes.len() {
+        let k = doc.camera.keyframes[i]
+        if (!std.f64.is_finite(k.at_sec) || k.at_sec < 0.0 || k.at_sec < prev_cam_t) {
+            fail err("camera keyframes must be ordered and non-negative")
+        }
+        if (!is_finite_v3(k.position.view_of()) || !is_finite_v3(k.target.view_of())) {
+            fail err("camera keyframe vectors must be [x, y, z] and finite")
+        }
+        prev_cam_t = k.at_sec
+        if (!std.f64.is_finite(k.fov_deg) || k.fov_deg < 1.0 || k.fov_deg > 170.0 || !std.f64.is_finite(k.focus_dist) || k.focus_dist <= 0.0) {
+            fail err("invalid camera keyframe optics")
+        }
+    }
+
+    for i in 0..doc.objects.len() {
+        let obj = doc.objects[i]
+        if (obj.id.is_empty()) {
+            fail err("object id must not be empty")
+        }
+        if (!is_valid_object_kind(obj.kind)) {
+            fail err("invalid object kind '${obj.kind}' on '${obj.id}'")
+        }
+        if (!is_finite_v3(obj.position.view_of()) || !is_finite_v3(obj.size.view_of())) {
+            fail err("object position and size must be [x, y, z] and finite on '${obj.id}'")
+        }
+        if (obj.kind == "sphere") {
+            if (obj.size[0] <= 0.0) {
+                fail err("sphere radius must be positive on '${obj.id}'")
+            }
+        } else if (obj.kind == "box") {
+            if (obj.size[0] <= 0.0 || obj.size[1] <= 0.0 || obj.size[2] <= 0.0) {
+                fail err("box half-extents must be positive on '${obj.id}'")
+            }
+        } else if (obj.kind == "cylinder") {
+            if (obj.size[0] <= 0.0 || obj.size[1] <= 0.0) {
+                fail err("cylinder radius and half-height must be positive on '${obj.id}'")
+            }
+        }
+        let m = obj.material
+        if (!is_valid_material_kind(m.kind)) {
+            fail err("invalid material kind '${m.kind}' on '${obj.id}'")
+        }
+        if (!is_nonneg_v3(m.albedo.view_of()) || !is_nonneg_v3(m.albedo2.view_of()) || !is_nonneg_v3(m.emission.view_of())) {
+            fail err("material colors must be [r, g, b], finite and non-negative on '${obj.id}'")
+        }
+        if (!std.f64.is_finite(m.roughness) || m.roughness < 0.0 || m.roughness > 1.0) {
+            fail err("material roughness must be in [0, 1] on '${obj.id}'")
+        }
+        if (!std.f64.is_finite(m.ior) || m.ior <= 0.0 || m.ior > 10.0) {
+            fail err("material ior must be in (0, 10] on '${obj.id}'")
+        }
+        let prev_t = -1.0
+        for j in 0..obj.keyframes.len() {
+            let kf = obj.keyframes[j]
+            if (!std.f64.is_finite(kf.at_sec) || kf.at_sec < 0.0 || kf.at_sec < prev_t) {
+                fail err("object keyframes must be ordered and non-negative on '${obj.id}'")
+            }
+            if (!is_finite_v3(kf.position.view_of()) || !is_finite_v3(kf.size.view_of())) {
+                fail err("object keyframe vectors must be [x, y, z] and finite on '${obj.id}'")
+            }
+            prev_t = kf.at_sec
+        }
+    }
+
+    for i in 0..doc.layers.len() {
+        let l = doc.layers[i]
+        if (l.id.is_empty()) {
+            fail err("layer id must not be empty")
+        }
+        if (!is_valid_layer_kind(l.kind)) {
+            fail err("invalid layer kind '${l.kind}' on '${l.id}'")
+        }
+        if (!std.f64.is_finite(l.x) || !std.f64.is_finite(l.y) || !std.f64.is_finite(l.z)) {
+            fail err("layer coordinates must be finite on '${l.id}'")
+        }
+        if (l.kind == "rect" && (l.width <= 0.0 || l.height <= 0.0)) {
+            fail err("rect layer dimensions must be positive on '${l.id}'")
+        }
+        if (l.kind == "circle" && l.radius <= 0.0) {
+            fail err("circle layer radius must be positive on '${l.id}'")
+        }
+        if (!is_nonneg_v3(l.color.view_of()) || !is_nonneg_v3(l.color2.view_of())) {
+            fail err("layer colors must be [r, g, b], finite and non-negative on '${l.id}'")
+        }
+        if (!std.f64.is_finite(l.opacity) || l.opacity < 0.0 || l.opacity > 1.0) {
+            fail err("layer opacity must be in [0, 1] on '${l.id}'")
+        }
+        let prev_lt = -1.0
+        for j in 0..l.keyframes.len() {
+            let lk = l.keyframes[j]
+            if (!std.f64.is_finite(lk.at_sec) || lk.at_sec < 0.0 || lk.at_sec < prev_lt) {
+                fail err("layer keyframes must be ordered and non-negative on '${l.id}'")
+            }
+            prev_lt = lk.at_sec
+        }
+    }
+}
+
+pub fn decode_scene(json_text: str) -> SceneDoc fails { SceneError } {
+    let doc: SceneDoc = std.json.decode<SceneDoc>(json_text) catch {
+        e => fail err("invalid scene json: ${e.format()}")
+    }
+    validate_scene(doc)?
+    doc
+}
+
+pub fn encode_scene(doc: SceneDoc) -> str {
+    std.json.encode(doc)
+}
+
+pub struct EvalCamera {
+    pub position: blood_aiv.math3d.Vec3,
+    pub target: blood_aiv.math3d.Vec3,
+    pub up: blood_aiv.math3d.Vec3,
+    pub fov_deg: f64,
+    pub aperture: f64,
+    pub focus_dist: f64,
+}
+
+pub fn eval_camera(cam: Camera3D, t_sec: f64) -> EvalCamera {
+    let pos = to_vec3(cam.position.view_of())
+    let tgt = to_vec3(cam.target.view_of())
+    let up = to_vec3(cam.up.view_of())
+    let fov = cam.fov_deg
+    let focus = cam.focus_dist
+    let n = cam.keyframes.len()
+    if (n > 0) {
+        let prev_t = 0.0
+        let prev_pos = pos
+        let prev_tgt = tgt
+        let prev_fov = fov
+        let prev_focus = focus
+        let found = false
+        for i in 0..n {
+            let k = cam.keyframes[i]
+            let kp = to_vec3(k.position.view_of())
+            let kt = to_vec3(k.target.view_of())
+            if (!found && t_sec <= k.at_sec) {
+                let span = k.at_sec - prev_t
+                let u = if (span <= 1e-9) { 1.0 } else { blood_aiv.math3d.clamp01((t_sec - prev_t) / span) }
+                let e = blood_aiv.math3d.eval_ease(u, k.ease)
+                pos = blood_aiv.math3d.lerp_v(prev_pos, kp, e)
+                tgt = blood_aiv.math3d.lerp_v(prev_tgt, kt, e)
+                fov = prev_fov + (k.fov_deg - prev_fov) * e
+                focus = prev_focus + (k.focus_dist - prev_focus) * e
+                found = true
+            } else if (!found) {
+                prev_t = k.at_sec
+                prev_pos = kp
+                prev_tgt = kt
+                prev_fov = k.fov_deg
+                prev_focus = k.focus_dist
+            }
+        }
+        if (!found) {
+            pos = prev_pos
+            tgt = prev_tgt
+            fov = prev_fov
+            focus = prev_focus
+        }
+    }
+    EvalCamera {
+        position: pos,
+        target: tgt,
+        up: up,
+        fov_deg: fov,
+        aperture: cam.aperture,
+        focus_dist: focus,
+    }
+}
+
+pub fn eval_object_transform(obj: Object3D, t_sec: f64) -> (blood_aiv.math3d.Vec3, blood_aiv.math3d.Vec3) {
+    let pos = to_vec3(obj.position.view_of())
+    let sz = to_vec3(obj.size.view_of())
+    let n = obj.keyframes.len()
+    if (n == 0) {
+        return (pos, sz)
+    }
+    let prev_t = 0.0
+    let prev_pos = pos
+    let prev_sz = sz
+    for i in 0..n {
+        let k = obj.keyframes[i]
+        let kp = to_vec3(k.position.view_of())
+        let ks = to_vec3(k.size.view_of())
+        if (t_sec <= k.at_sec) {
+            let span = k.at_sec - prev_t
+            let u = if (span <= 1e-9) { 1.0 } else { blood_aiv.math3d.clamp01((t_sec - prev_t) / span) }
+            let e = blood_aiv.math3d.eval_ease(u, k.ease)
+            return (blood_aiv.math3d.lerp_v(prev_pos, kp, e), blood_aiv.math3d.lerp_v(prev_sz, ks, e))
+        }
+        prev_t = k.at_sec
+        prev_pos = kp
+        prev_sz = ks
+    }
+    (prev_pos, prev_sz)
+}
+
+@derive(Copy)
+pub struct EvalLayerState {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub opacity: f64,
+}
+
+pub fn eval_layer_state(l: Layer2D, t_sec: f64) -> EvalLayerState {
+    let x = l.x
+    let y = l.y
+    let z = l.z
+    let op = l.opacity
+    let n = l.keyframes.len()
+    if (n == 0) {
+        return EvalLayerState { x: x, y: y, z: z, opacity: op }
+    }
+    let prev_t = 0.0
+    let px = x
+    let py = y
+    let pz = z
+    let po = op
+    for i in 0..n {
+        let k = l.keyframes[i]
+        if (t_sec <= k.at_sec) {
+            let span = k.at_sec - prev_t
+            let u = if (span <= 1e-9) { 1.0 } else { blood_aiv.math3d.clamp01((t_sec - prev_t) / span) }
+            let e = blood_aiv.math3d.eval_ease(u, k.ease)
+            return EvalLayerState {
+                x: px + (k.x - px) * e,
+                y: py + (k.y - py) * e,
+                z: pz + (k.z - pz) * e,
+                opacity: blood_aiv.math3d.clamp01(po + (k.opacity - po) * e),
+            }
+        }
+        prev_t = k.at_sec
+        px = k.x
+        py = k.y
+        pz = k.z
+        po = k.opacity
+    }
+    EvalLayerState { x: px, y: py, z: pz, opacity: blood_aiv.math3d.clamp01(po) }
+}
+
+fn mat_diffuse(r: f64, g: f64, b: f64) -> Material {
+    Material {
+        kind: "diffuse",
+        albedo: f3(r, g, b),
+        albedo2: f3(r, g, b),
+        roughness: 0.9,
+        ior: 1.5,
+        emission: f3(0.0, 0.0, 0.0),
+        checker_scale: 1.0,
+    }
+}
+
+fn mat_metal(r: f64, g: f64, b: f64, rough: f64) -> Material {
+    Material {
+        kind: "metal",
+        albedo: f3(r, g, b),
+        albedo2: f3(r, g, b),
+        roughness: rough,
+        ior: 1.5,
+        emission: f3(0.0, 0.0, 0.0),
+        checker_scale: 1.0,
+    }
+}
+
+fn mat_glass(ior: f64, rough: f64, r: f64, g: f64, b: f64) -> Material {
+    Material {
+        kind: "glass",
+        albedo: f3(r, g, b),
+        albedo2: f3(r, g, b),
+        roughness: rough,
+        ior: ior,
+        emission: f3(0.0, 0.0, 0.0),
+        checker_scale: 1.0,
+    }
+}
+
+fn mat_emissive(r: f64, g: f64, b: f64) -> Material {
+    Material {
+        kind: "emissive",
+        albedo: f3(1.0, 1.0, 1.0),
+        albedo2: f3(1.0, 1.0, 1.0),
+        roughness: 1.0,
+        ior: 1.5,
+        emission: f3(r, g, b),
+        checker_scale: 1.0,
+    }
+}
+
+fn mat_checker(move c1: Vec<f64>, move c2: Vec<f64>, scale: f64) -> Material {
+    Material {
+        kind: "checker",
+        albedo: move c1,
+        albedo2: move c2,
+        roughness: 0.85,
+        ior: 1.5,
+        emission: f3(0.0, 0.0, 0.0),
+        checker_scale: scale,
+    }
+}
+
+fn default_camera(move pos: Vec<f64>, move tgt: Vec<f64>, fov: f64, aperture: f64, focus: f64) -> Camera3D {
+    Camera3D {
+        position: move pos,
+        target: move tgt,
+        up: f3(0.0, 1.0, 0.0),
+        fov_deg: fov,
+        aperture: aperture,
+        focus_dist: focus,
+        keyframes: Vec.new<CameraKeyframe>(),
+    }
+}
+
+fn demo_3d_objects() -> Vec<Object3D> {
+    let objs = Vec.new<Object3D>()
+    objs.push(Object3D {
+        id: "ground",
+        kind: "plane",
+        position: f3(0.0, 0.0, 0.0),
+        size: f3(0.0, 1.0, 0.0),
+        material: mat_checker(f3(0.14, 0.16, 0.20), f3(0.76, 0.74, 0.70), 1.1),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    objs.push(Object3D {
+        id: "glass_hero",
+        kind: "sphere",
+        position: f3(0.0, 1.0, 0.0),
+        size: f3(1.0, 1.0, 1.0),
+        material: mat_glass(1.5, 0.01, 0.98, 0.99, 1.0),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    let coral_kfs = Vec.new<ObjectKeyframe>()
+    coral_kfs.push(ObjectKeyframe {
+        at_sec: 2.0,
+        position: f3(-2.1, 1.15, -0.45),
+        size: f3(0.85, 0.85, 0.85),
+        ease: "ease-in-out",
+    })
+    coral_kfs.push(ObjectKeyframe {
+        at_sec: 4.0,
+        position: f3(-2.1, 0.85, -0.6),
+        size: f3(0.85, 0.85, 0.85),
+        ease: "bounce",
+    })
+    objs.push(Object3D {
+        id: "coral_sphere",
+        kind: "sphere",
+        position: f3(-2.1, 0.85, -0.6),
+        size: f3(0.85, 0.85, 0.85),
+        material: mat_diffuse(0.84, 0.26, 0.18),
+        keyframes: move coral_kfs,
+    })
+    objs.push(Object3D {
+        id: "gold_metal",
+        kind: "sphere",
+        position: f3(2.15, 0.9, -0.5),
+        size: f3(0.9, 0.9, 0.9),
+        material: mat_metal(0.92, 0.72, 0.34, 0.08),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    objs.push(Object3D {
+        id: "slate_block",
+        kind: "box",
+        position: f3(-1.1, 0.55, -2.5),
+        size: f3(0.65, 0.55, 0.65),
+        material: mat_metal(0.45, 0.55, 0.72, 0.22),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    objs.push(Object3D {
+        id: "marble_column",
+        kind: "cylinder",
+        position: f3(1.35, 0.85, -2.65),
+        size: f3(0.5, 0.85, 0.5),
+        material: mat_diffuse(0.22, 0.62, 0.56),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    objs.push(Object3D {
+        id: "key_lantern",
+        kind: "sphere",
+        position: f3(1.6, 3.6, 1.8),
+        size: f3(0.65, 0.65, 0.65),
+        material: mat_emissive(7.5, 5.2, 3.0),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    objs.push(Object3D {
+        id: "cyan_rim",
+        kind: "sphere",
+        position: f3(-3.1, 1.8, -2.3),
+        size: f3(0.35, 0.35, 0.35),
+        material: mat_emissive(1.4, 4.2, 6.5),
+        keyframes: Vec.new<ObjectKeyframe>(),
+    })
+    objs
+}
+
+pub fn demo_scene(kind: str) -> SceneDoc {
+    if (kind == "2d") {
+        let layers = Vec.new<Layer2D>()
+        let sun_kf = Vec.new<LayerKeyframe>()
+        sun_kf.push(LayerKeyframe { at_sec: 4.0, x: 0.72, y: 0.24, z: 1.0, opacity: 1.0, ease: "ease-in-out" })
+        layers.push(Layer2D {
+            id: "sky_band",
+            kind: "rect",
+            x: 0.5,
+            y: 0.5,
+            z: 1.0,
+            width: 1.0,
+            height: 1.0,
+            radius: 0.0,
+            color: f3(0.09, 0.14, 0.34),
+            color2: f3(0.95, 0.45, 0.24),
+            opacity: 1.0,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        layers.push(Layer2D {
+            id: "sun_disc",
+            kind: "circle",
+            x: 0.30,
+            y: 0.38,
+            z: 1.0,
+            width: 0.0,
+            height: 0.0,
+            radius: 0.14,
+            color: f3(1.0, 0.88, 0.42),
+            color2: f3(1.0, 0.48, 0.16),
+            opacity: 0.96,
+            keyframes: move sun_kf,
+        })
+        layers.push(Layer2D {
+            id: "horizon_ground",
+            kind: "rect",
+            x: 0.5,
+            y: 0.82,
+            z: 1.0,
+            width: 1.0,
+            height: 0.38,
+            radius: 0.0,
+            color: f3(0.10, 0.17, 0.22),
+            color2: f3(0.04, 0.06, 0.10),
+            opacity: 1.0,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        SceneDoc {
+            title: "Omega Blood 2D Demo",
+            mode: "2d",
+            width: 640u32,
+            height: 360u32,
+            fps: 30u32,
+            duration_sec: 4.0,
+            samples: 2u32,
+            max_bounces: 4u32,
+            exposure: 1.0,
+            background: f3(0.06, 0.08, 0.14),
+            sky_zenith: f3(0.12, 0.24, 0.58),
+            sky_horizon: f3(0.95, 0.58, 0.36),
+            sun_dir: f3(0.4, 0.5, 0.6),
+            sun_color: f3(1.0, 0.85, 0.65),
+            camera: default_camera(f3(0.0, 0.0, 5.0), f3(0.0, 0.0, 0.0), 45.0, 0.0, 5.0),
+            objects: Vec.new<Object3D>(),
+            layers: move layers,
+        }
+    } else if (kind == "2.5d" || kind == "25d") {
+        let cam_kfs = Vec.new<CameraKeyframe>()
+        cam_kfs.push(CameraKeyframe {
+            at_sec: 4.0,
+            position: f3(0.35, 0.08, 4.6),
+            target: f3(0.0, 0.0, 0.0),
+            fov_deg: 46.0,
+            focus_dist: 4.2,
+            ease: "ease-in-out",
+        })
+        let cam = Camera3D {
+            position: f3(-0.35, 0.0, 5.0),
+            target: f3(0.0, 0.0, 0.0),
+            up: f3(0.0, 1.0, 0.0),
+            fov_deg: 46.0,
+            aperture: 0.12,
+            focus_dist: 4.2,
+            keyframes: move cam_kfs,
+        }
+        let layers = Vec.new<Layer2D>()
+        layers.push(Layer2D {
+            id: "far_moon",
+            kind: "circle",
+            x: 0.68,
+            y: 0.28,
+            z: 9.0,
+            width: 0.0,
+            height: 0.0,
+            radius: 0.13,
+            color: f3(1.0, 0.90, 0.68),
+            color2: f3(0.95, 0.52, 0.30),
+            opacity: 0.95,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        layers.push(Layer2D {
+            id: "far_ridge",
+            kind: "rect",
+            x: 0.5,
+            y: 0.68,
+            z: 7.0,
+            width: 1.5,
+            height: 0.36,
+            radius: 0.0,
+            color: f3(0.18, 0.22, 0.38),
+            color2: f3(0.10, 0.12, 0.22),
+            opacity: 0.95,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        let mid_kf = Vec.new<LayerKeyframe>()
+        mid_kf.push(LayerKeyframe { at_sec: 4.0, x: 0.48, y: 0.44, z: 4.2, opacity: 1.0, ease: "ease-in-out" })
+        layers.push(Layer2D {
+            id: "mid_lantern_a",
+            kind: "circle",
+            x: 0.36,
+            y: 0.50,
+            z: 4.2,
+            width: 0.0,
+            height: 0.0,
+            radius: 0.10,
+            color: f3(1.0, 0.72, 0.25),
+            color2: f3(0.92, 0.28, 0.12),
+            opacity: 0.98,
+            keyframes: move mid_kf,
+        })
+        layers.push(Layer2D {
+            id: "mid_pillar",
+            kind: "rect",
+            x: 0.64,
+            y: 0.64,
+            z: 4.1,
+            width: 0.18,
+            height: 0.46,
+            radius: 0.0,
+            color: f3(0.28, 0.38, 0.46),
+            color2: f3(0.12, 0.18, 0.24),
+            opacity: 0.98,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        layers.push(Layer2D {
+            id: "fg_bokeh",
+            kind: "circle",
+            x: 0.20,
+            y: 0.72,
+            z: 1.9,
+            width: 0.0,
+            height: 0.0,
+            radius: 0.16,
+            color: f3(0.95, 0.42, 0.28),
+            color2: f3(0.45, 0.12, 0.16),
+            opacity: 0.72,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        layers.push(Layer2D {
+            id: "fg_column",
+            kind: "rect",
+            x: 0.88,
+            y: 0.62,
+            z: 1.6,
+            width: 0.16,
+            height: 0.76,
+            radius: 0.0,
+            color: f3(0.06, 0.07, 0.12),
+            color2: f3(0.03, 0.04, 0.08),
+            opacity: 0.88,
+            keyframes: Vec.new<LayerKeyframe>(),
+        })
+        SceneDoc {
+            title: "Omega Blood 2.5D Parallax Demo",
+            mode: "2.5d",
+            width: 640u32,
+            height: 360u32,
+            fps: 30u32,
+            duration_sec: 4.0,
+            samples: 1u32,
+            max_bounces: 4u32,
+            exposure: 1.0,
+            background: f3(0.05, 0.07, 0.14),
+            sky_zenith: f3(0.08, 0.14, 0.34),
+            sky_horizon: f3(0.85, 0.38, 0.26),
+            sun_dir: f3(0.4, 0.3, 0.5),
+            sun_color: f3(1.0, 0.8, 0.5),
+            camera: move cam,
+            objects: Vec.new<Object3D>(),
+            layers: move layers,
+        }
+    } else if (kind == "3d") {
+        let cam_kfs = Vec.new<CameraKeyframe>()
+        cam_kfs.push(CameraKeyframe {
+            at_sec: 4.0,
+            position: f3(2.4, 2.1, 4.9),
+            target: f3(0.0, 0.85, -0.5),
+            fov_deg: 40.0,
+            focus_dist: 5.2,
+            ease: "ease-in-out",
+        })
+        let cam = Camera3D {
+            position: f3(-1.8, 1.9, 5.2),
+            target: f3(0.0, 0.85, -0.5),
+            up: f3(0.0, 1.0, 0.0),
+            fov_deg: 40.0,
+            aperture: 0.0,
+            focus_dist: 5.2,
+            keyframes: move cam_kfs,
+        }
+        SceneDoc {
+            title: "Omega Blood 3D Raycast Demo",
+            mode: "3d",
+            width: 640u32,
+            height: 360u32,
+            fps: 30u32,
+            duration_sec: 4.0,
+            samples: 2u32,
+            max_bounces: 4u32,
+            exposure: 1.15,
+            background: f3(0.08, 0.12, 0.20),
+            sky_zenith: f3(0.16, 0.38, 0.78),
+            sky_horizon: f3(0.92, 0.74, 0.58),
+            sun_dir: f3(0.65, 0.75, 0.45),
+            sun_color: f3(3.2, 2.7, 2.1),
+            camera: move cam,
+            objects: demo_3d_objects(),
+            layers: Vec.new<Layer2D>(),
+        }
+    } else {
+        let cam_kfs = Vec.new<CameraKeyframe>()
+        cam_kfs.push(CameraKeyframe {
+            at_sec: 4.0,
+            position: f3(1.9, 1.85, 5.1),
+            target: f3(0.0, 0.90, -0.5),
+            fov_deg: 38.0,
+            focus_dist: 5.3,
+            ease: "ease-in-out",
+        })
+        let cam = Camera3D {
+            position: f3(-0.9, 1.72, 5.2),
+            target: f3(0.0, 0.90, -0.5),
+            up: f3(0.0, 1.0, 0.0),
+            fov_deg: 38.0,
+            aperture: 0.09,
+            focus_dist: 5.25,
+            keyframes: move cam_kfs,
+        }
+        SceneDoc {
+            title: "Omega Blood Photorealistic Path-Traced Demo",
+            mode: "photoreal",
+            width: 640u32,
+            height: 360u32,
+            fps: 30u32,
+            duration_sec: 4.0,
+            samples: 24u32,
+            max_bounces: 8u32,
+            exposure: 1.25,
+            background: f3(0.08, 0.10, 0.18),
+            sky_zenith: f3(0.14, 0.34, 0.78),
+            sky_horizon: f3(0.96, 0.72, 0.50),
+            sun_dir: f3(0.62, 0.72, 0.42),
+            sun_color: f3(5.5, 4.4, 3.2),
+            camera: move cam,
+            objects: demo_3d_objects(),
+            layers: Vec.new<Layer2D>(),
+        }
+    }
+}

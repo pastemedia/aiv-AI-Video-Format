@@ -1,0 +1,128 @@
+namespace blood_aiv.render_tests
+
+fn bytes_equal(a: [u8], b: [u8]) -> bool {
+    if (a.len() != b.len()) {
+        return false
+    }
+    for i in 0..a.len() {
+        if (a[i] != b[i]) {
+            return false
+        }
+    }
+    true
+}
+
+fn png_be_u32(bytes: [u8], at: u64) -> u32 {
+    (bytes[at].to_u32() << 24) | (bytes[at + 1].to_u32() << 16) | (bytes[at + 2].to_u32() << 8) | bytes[at + 3].to_u32()
+}
+
+fn try_validate_fails(doc: blood_aiv.scene.SceneDoc) -> bool {
+    let res = try blood_aiv.scene.validate_scene(doc)
+    res.is_err()
+}
+
+test "scene demos validate and json roundtrip" {
+    let modes = Vec.new<str>()
+    modes.push("2d")
+    modes.push("25d")
+    modes.push("3d")
+    modes.push("photoreal")
+    for i in 0..modes.len() {
+        let doc = blood_aiv.scene.demo_scene(modes[i])
+        blood_aiv.scene.validate_scene(doc)?
+        let json = blood_aiv.scene.encode_scene(doc)
+        let decoded = blood_aiv.scene.decode_scene(json)?
+        assert decoded.title == doc.title
+        assert decoded.mode == doc.mode
+    }
+}
+
+test "renderer deterministic pixels and valid png for all modes" {
+    let modes = Vec.new<str>()
+    modes.push("2d")
+    modes.push("25d")
+    modes.push("3d")
+    modes.push("photoreal")
+    for i in 0..modes.len() {
+        let doc = blood_aiv.scene.demo_scene(modes[i])
+        let r1 = blood_aiv.renderer.render_rgba(doc, 0.5, 15u64, 32u32, 18u32, 2u32)
+        let r2 = blood_aiv.renderer.render_rgba(doc, 0.5, 15u64, 32u32, 18u32, 2u32)
+        assert r1.len() == 32 * 18 * 4
+        assert bytes_equal(r1.view_of(), r2.view_of())
+
+        let png = blood_aiv.png.encode_rgba(32u32, 18u32, r1.view_of())
+        assert blood_aiv.png.has_png_signature(png.view_of())
+        assert png_be_u32(png.view_of(), 16) == 32u32
+        assert png_be_u32(png.view_of(), 20) == 18u32
+    }
+}
+
+test "renderer animation changes pixels over time" {
+    let d_ph = blood_aiv.scene.demo_scene("photoreal")
+    let f0 = blood_aiv.renderer.render_rgba(d_ph, 0.0, 0u64, 32u32, 18u32, 2u32)
+    let f1 = blood_aiv.renderer.render_rgba(d_ph, 2.0, 60u64, 32u32, 18u32, 2u32)
+    assert !bytes_equal(f0.view_of(), f1.view_of())
+
+    let d_25 = blood_aiv.scene.demo_scene("25d")
+    let g0 = blood_aiv.renderer.render_rgba(d_25, 0.0, 0u64, 32u32, 18u32, 1u32)
+    let g1 = blood_aiv.renderer.render_rgba(d_25, 2.0, 60u64, 32u32, 18u32, 1u32)
+    assert !bytes_equal(g0.view_of(), g1.view_of())
+}
+
+test "scene rejects invalid mode" {
+    let d = blood_aiv.scene.demo_scene("3d")
+    d.mode = "4d"
+    assert try_validate_fails(d)
+}
+
+test "scene rejects zero dimensions" {
+    let d = blood_aiv.scene.demo_scene("2d")
+    d.width = 0u32
+    assert try_validate_fails(d)
+}
+
+test "scene rejects oversized canvas" {
+    let d = blood_aiv.scene.demo_scene("2d")
+    d.width = 9000u32
+    d.height = 9000u32
+    assert try_validate_fails(d)
+}
+
+test "scene rejects zero fps" {
+    let d = blood_aiv.scene.demo_scene("3d")
+    d.fps = 0u32
+    assert try_validate_fails(d)
+}
+
+test "scene rejects nonpositive duration" {
+    let d = blood_aiv.scene.demo_scene("3d")
+    d.duration_sec = 0.0
+    assert try_validate_fails(d)
+}
+
+test "scene rejects negative sphere radius" {
+    let d = blood_aiv.scene.demo_scene("photoreal")
+    // object index 1 is hero sphere
+    d.objects[1].size[0] = -1.0
+    assert try_validate_fails(d)
+}
+
+test "scene rejects invalid material ior" {
+    let d = blood_aiv.scene.demo_scene("photoreal")
+    d.objects[1].material.ior = 0.0
+    assert try_validate_fails(d)
+}
+
+test "scene rejects out of order keyframes" {
+    let d = blood_aiv.scene.demo_scene("photoreal")
+    d.camera.keyframes.push(blood_aiv.scene.CameraKeyframe {
+        at_sec: 1.0,
+        position: blood_aiv.scene.f3(0.0, 2.0, 5.0),
+        target: blood_aiv.scene.f3(0.0, 1.0, 0.0),
+        fov_deg: 40.0,
+        focus_dist: 5.0,
+        ease: "linear",
+    })
+    // Demo already has a camera keyframe at 4.0s, so 1.0s is out of order
+    assert try_validate_fails(d)
+}

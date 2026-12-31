@@ -1,0 +1,719 @@
+namespace blood_aiv.renderer
+
+struct EvalObj {
+    kind_id: u32, // 0=sphere, 1=box, 2=plane, 3=cylinder
+    pos: blood_aiv.math3d.Vec3,
+    size: blood_aiv.math3d.Vec3,
+    mat_id: u32, // 0=diffuse, 1=metal, 2=glass, 3=emissive, 4=checker
+    albedo: blood_aiv.math3d.Vec3,
+    albedo2: blood_aiv.math3d.Vec3,
+    roughness: f64,
+    ior: f64,
+    emission: blood_aiv.math3d.Vec3,
+    checker_scale: f64,
+}
+
+struct Hit {
+    t: f64,
+    point: blood_aiv.math3d.Vec3,
+    normal: blood_aiv.math3d.Vec3,
+    front_face: bool,
+    obj_idx: u64,
+}
+
+struct CamBasis {
+    origin: blood_aiv.math3d.Vec3,
+    lower_left: blood_aiv.math3d.Vec3,
+    horizontal: blood_aiv.math3d.Vec3,
+    vertical: blood_aiv.math3d.Vec3,
+    u: blood_aiv.math3d.Vec3,
+    v: blood_aiv.math3d.Vec3,
+    lens_radius: f64,
+}
+
+fn kind_to_id(kind: str) -> u32 {
+    if (kind == "sphere") {
+        0u32
+    } else if (kind == "box") {
+        1u32
+    } else if (kind == "plane") {
+        2u32
+    } else {
+        3u32
+    }
+}
+
+fn mat_to_id(kind: str) -> u32 {
+    if (kind == "diffuse") {
+        0u32
+    } else if (kind == "metal") {
+        1u32
+    } else if (kind == "glass") {
+        2u32
+    } else if (kind == "emissive") {
+        3u32
+    } else {
+        4u32
+    }
+}
+
+fn build_eval_objects(doc: blood_aiv.scene.SceneDoc, t_sec: f64) -> Vec<EvalObj> {
+    let out = Vec.with_capacity<EvalObj>(doc.objects.len())
+    for i in 0..doc.objects.len() {
+        let obj = doc.objects[i]
+        let (pos, sz) = blood_aiv.scene.eval_object_transform(obj, t_sec)
+        let m = obj.material
+        out.push(EvalObj {
+            kind_id: kind_to_id(obj.kind),
+            pos: pos,
+            size: sz,
+            mat_id: mat_to_id(m.kind),
+            albedo: blood_aiv.scene.to_vec3(m.albedo.view_of()),
+            albedo2: blood_aiv.scene.to_vec3(m.albedo2.view_of()),
+            roughness: m.roughness,
+            ior: m.ior,
+            emission: blood_aiv.scene.to_vec3(m.emission.view_of()),
+            checker_scale: if (m.checker_scale <= 1e-6) { 1.0 } else { m.checker_scale },
+        })
+    }
+    out
+}
+
+fn build_camera_basis(cam: blood_aiv.scene.EvalCamera, aspect: f64) -> CamBasis {
+    let theta = blood_aiv.math3d.deg_to_rad(cam.fov_deg)
+    let h = blood_aiv.math3d.tan_f64(theta * 0.5)
+    let viewport_height = 2.0 * h
+    let viewport_width = aspect * viewport_height
+    let w = blood_aiv.math3d.normalize(blood_aiv.math3d.sub(cam.position, cam.target))
+    let u = blood_aiv.math3d.normalize(blood_aiv.math3d.cross(cam.up, w))
+    let v = blood_aiv.math3d.cross(w, u)
+    let horizontal = blood_aiv.math3d.scale(u, cam.focus_dist * viewport_width)
+    let vertical = blood_aiv.math3d.scale(v, cam.focus_dist * viewport_height)
+    let half_h = blood_aiv.math3d.scale(horizontal, 0.5)
+    let half_v = blood_aiv.math3d.scale(vertical, 0.5)
+    let fwd = blood_aiv.math3d.scale(w, cam.focus_dist)
+    let lower_left = blood_aiv.math3d.sub(blood_aiv.math3d.sub(blood_aiv.math3d.sub(cam.position, half_h), half_v), fwd)
+    CamBasis {
+        origin: cam.position,
+        lower_left: lower_left,
+        horizontal: horizontal,
+        vertical: vertical,
+        u: u,
+        v: v,
+        lens_radius: cam.aperture * 0.5,
+    }
+}
+
+fn camera_ray(cb: CamBasis, s: f64, t: f64, mut rng: blood_aiv.math3d.Rng) -> blood_aiv.math3d.Ray {
+    let offset = if (cb.lens_radius > 1e-6) {
+        let rd = blood_aiv.math3d.scale(blood_aiv.math3d.random_in_unit_disk(mut rng), cb.lens_radius)
+        blood_aiv.math3d.add(blood_aiv.math3d.scale(cb.u, rd.x), blood_aiv.math3d.scale(cb.v, rd.y))
+    } else {
+        blood_aiv.math3d.zero()
+    }
+    let origin = blood_aiv.math3d.add(cb.origin, offset)
+    let p = blood_aiv.math3d.add(blood_aiv.math3d.add(cb.lower_left, blood_aiv.math3d.scale(cb.horizontal, s)), blood_aiv.math3d.scale(cb.vertical, t))
+    let dir = blood_aiv.math3d.normalize(blood_aiv.math3d.sub(p, origin))
+    blood_aiv.math3d.ray(origin, dir)
+}
+
+fn make_hit(r: blood_aiv.math3d.Ray, t: f64, outward_n: blood_aiv.math3d.Vec3, obj_idx: u64) -> Hit {
+    let p = blood_aiv.math3d.ray_at(r, t)
+    let n_unit = blood_aiv.math3d.normalize(outward_n)
+    let front = blood_aiv.math3d.dot(r.dir, n_unit) < 0.0
+    let normal = if (front) { n_unit } else { blood_aiv.math3d.neg(n_unit) }
+    Hit { t: t, point: p, normal: normal, front_face: front, obj_idx: obj_idx }
+}
+
+fn hit_sphere(r: blood_aiv.math3d.Ray, center: blood_aiv.math3d.Vec3, radius: f64, t_min: f64, t_max: f64, obj_idx: u64) -> Option<Hit> {
+    let oc = blood_aiv.math3d.sub(r.origin, center)
+    let a = blood_aiv.math3d.len_sq(r.dir)
+    let half_b = blood_aiv.math3d.dot(oc, r.dir)
+    let c = blood_aiv.math3d.len_sq(oc) - radius * radius
+    let disc = half_b * half_b - a * c
+    if (disc < 0.0) {
+        return .None
+    }
+    let sqrtd = std.f64.sqrt(disc)
+    let root = (0.0 - half_b - sqrtd) / a
+    if (root < t_min || root > t_max) {
+        root = (0.0 - half_b + sqrtd) / a
+        if (root < t_min || root > t_max) {
+            return .None
+        }
+    }
+    let p = blood_aiv.math3d.ray_at(r, root)
+    let outward = blood_aiv.math3d.scale(blood_aiv.math3d.sub(p, center), 1.0 / radius)
+    .Some(make_hit(r, root, outward, obj_idx))
+}
+
+fn hit_plane(r: blood_aiv.math3d.Ray, point_on_plane: blood_aiv.math3d.Vec3, normal_in: blood_aiv.math3d.Vec3, t_min: f64, t_max: f64, obj_idx: u64) -> Option<Hit> {
+    let n = blood_aiv.math3d.normalize(normal_in)
+    let denom = blood_aiv.math3d.dot(r.dir, n)
+    if (std.f64.abs(denom) < 1e-7) {
+        return .None
+    }
+    let t = blood_aiv.math3d.dot(blood_aiv.math3d.sub(point_on_plane, r.origin), n) / denom
+    if (t < t_min || t > t_max) {
+        return .None
+    }
+    .Some(make_hit(r, t, n, obj_idx))
+}
+
+fn hit_box(r: blood_aiv.math3d.Ray, center: blood_aiv.math3d.Vec3, half: blood_aiv.math3d.Vec3, t_min: f64, t_max: f64, obj_idx: u64) -> Option<Hit> {
+    let t0 = t_min
+    let t1 = t_max
+    let n_hit = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+
+    // X slab
+    let min_x = center.x - half.x
+    let max_x = center.x + half.x
+    if (std.f64.abs(r.dir.x) < 1e-9) {
+        if (r.origin.x < min_x || r.origin.x > max_x) { return .None }
+    } else {
+        let inv = 1.0 / r.dir.x
+        let tx0 = (min_x - r.origin.x) * inv
+        let tx1 = (max_x - r.origin.x) * inv
+        let nx: f64 = -1.0
+        if (tx0 > tx1) {
+            let tmp = tx0
+            tx0 = tx1
+            tx1 = tmp
+            nx = 1.0
+        }
+        if (tx0 > t0) {
+            t0 = tx0
+            n_hit = blood_aiv.math3d.vec3(nx, 0.0, 0.0)
+        }
+        if (tx1 < t1) { t1 = tx1 }
+        if (t0 > t1) { return .None }
+    }
+
+    // Y slab
+    let min_y = center.y - half.y
+    let max_y = center.y + half.y
+    if (std.f64.abs(r.dir.y) < 1e-9) {
+        if (r.origin.y < min_y || r.origin.y > max_y) { return .None }
+    } else {
+        let inv = 1.0 / r.dir.y
+        let ty0 = (min_y - r.origin.y) * inv
+        let ty1 = (max_y - r.origin.y) * inv
+        let ny: f64 = -1.0
+        if (ty0 > ty1) {
+            let tmp = ty0
+            ty0 = ty1
+            ty1 = tmp
+            ny = 1.0
+        }
+        if (ty0 > t0) {
+            t0 = ty0
+            n_hit = blood_aiv.math3d.vec3(0.0, ny, 0.0)
+        }
+        if (ty1 < t1) { t1 = ty1 }
+        if (t0 > t1) { return .None }
+    }
+
+    // Z slab
+    let min_z = center.z - half.z
+    let max_z = center.z + half.z
+    if (std.f64.abs(r.dir.z) < 1e-9) {
+        if (r.origin.z < min_z || r.origin.z > max_z) { return .None }
+    } else {
+        let inv = 1.0 / r.dir.z
+        let tz0 = (min_z - r.origin.z) * inv
+        let tz1 = (max_z - r.origin.z) * inv
+        let nz: f64 = -1.0
+        if (tz0 > tz1) {
+            let tmp = tz0
+            tz0 = tz1
+            tz1 = tmp
+            nz = 1.0
+        }
+        if (tz0 > t0) {
+            t0 = tz0
+            n_hit = blood_aiv.math3d.vec3(0.0, 0.0, nz)
+        }
+        if (tz1 < t1) { t1 = tz1 }
+        if (t0 > t1) { return .None }
+    }
+
+    if (t0 < t_min || t0 > t_max) {
+        return .None
+    }
+    .Some(make_hit(r, t0, n_hit, obj_idx))
+}
+
+fn hit_cylinder(r: blood_aiv.math3d.Ray, center: blood_aiv.math3d.Vec3, radius: f64, half_h: f64, t_min: f64, t_max: f64, obj_idx: u64) -> Option<Hit> {
+    let best_t = t_max
+    let found = false
+    let best_n = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+    let y_lo = center.y - half_h
+    let y_hi = center.y + half_h
+
+    // Curved side (axis = Y)
+    let ox = r.origin.x - center.x
+    let oz = r.origin.z - center.z
+    let a = r.dir.x * r.dir.x + r.dir.z * r.dir.z
+    if (a > 1e-9) {
+        let half_b = ox * r.dir.x + oz * r.dir.z
+        let c = ox * ox + oz * oz - radius * radius
+        let disc = half_b * half_b - a * c
+        if (disc >= 0.0) {
+            let sqrtd = std.f64.sqrt(disc)
+            let t_try0 = (0.0 - half_b - sqrtd) / a
+            if (t_try0 >= t_min && t_try0 < best_t) {
+                let y = r.origin.y + r.dir.y * t_try0
+                if (y >= y_lo && y <= y_hi) {
+                    let px = ox + r.dir.x * t_try0
+                    let pz = oz + r.dir.z * t_try0
+                    best_t = t_try0
+                    best_n = blood_aiv.math3d.vec3(px / radius, 0.0, pz / radius)
+                    found = true
+                }
+            }
+            let t_try1 = (0.0 - half_b + sqrtd) / a
+            if (!found && t_try1 >= t_min && t_try1 < best_t) {
+                let y = r.origin.y + r.dir.y * t_try1
+                if (y >= y_lo && y <= y_hi) {
+                    let px = ox + r.dir.x * t_try1
+                    let pz = oz + r.dir.z * t_try1
+                    best_t = t_try1
+                    best_n = blood_aiv.math3d.vec3(px / radius, 0.0, pz / radius)
+                    found = true
+                }
+            }
+        }
+    }
+
+    // Top and bottom caps
+    if (std.f64.abs(r.dir.y) > 1e-9) {
+        let t_top = (y_hi - r.origin.y) / r.dir.y
+        if (t_top >= t_min && t_top < best_t) {
+            let dx = r.origin.x + r.dir.x * t_top - center.x
+            let dz = r.origin.z + r.dir.z * t_top - center.z
+            if (dx * dx + dz * dz <= radius * radius) {
+                best_t = t_top
+                best_n = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+                found = true
+            }
+        }
+        let t_bot = (y_lo - r.origin.y) / r.dir.y
+        if (t_bot >= t_min && t_bot < best_t) {
+            let dx = r.origin.x + r.dir.x * t_bot - center.x
+            let dz = r.origin.z + r.dir.z * t_bot - center.z
+            if (dx * dx + dz * dz <= radius * radius) {
+                best_t = t_bot
+                best_n = blood_aiv.math3d.vec3(0.0, -1.0, 0.0)
+                found = true
+            }
+        }
+    }
+
+    if (found) {
+        .Some(make_hit(r, best_t, best_n, obj_idx))
+    } else {
+        .None
+    }
+}
+
+fn intersect_world(r: blood_aiv.math3d.Ray, objs: [EvalObj], t_min: f64, t_max: f64) -> Option<Hit> {
+    let closest = t_max
+    let best: Option<Hit> = .None
+    for i in 0..objs.len() {
+        let o = objs[i]
+        let candidate: Option<Hit> = if (o.kind_id == 0u32) {
+            hit_sphere(r, o.pos, o.size.x, t_min, closest, i)
+        } else if (o.kind_id == 1u32) {
+            hit_box(r, o.pos, o.size, t_min, closest, i)
+        } else if (o.kind_id == 2u32) {
+            hit_plane(r, o.pos, o.size, t_min, closest, i)
+        } else {
+            hit_cylinder(r, o.pos, o.size.x, o.size.y, t_min, closest, i)
+        }
+        let .Some(h) = candidate else {
+            continue
+        }
+        closest = h.t
+        best = .Some(h)
+    }
+    best
+}
+
+fn sample_albedo(o: EvalObj, p: blood_aiv.math3d.Vec3) -> blood_aiv.math3d.Vec3 {
+    if (o.mat_id == 4u32) {
+        let s = o.checker_scale
+        let cx = std.f64.floor(p.x * s).to_i64()
+        let cy = std.f64.floor(p.y * s + 0.01).to_i64()
+        let cz = std.f64.floor(p.z * s).to_i64()
+        if (((cx + cy + cz) & 1i64) == 0i64) {
+            o.albedo
+        } else {
+            o.albedo2
+        }
+    } else {
+        o.albedo
+    }
+}
+
+fn sample_sky(dir: blood_aiv.math3d.Vec3, zenith: blood_aiv.math3d.Vec3, horizon: blood_aiv.math3d.Vec3, sun_dir: blood_aiv.math3d.Vec3, sun_color: blood_aiv.math3d.Vec3) -> blood_aiv.math3d.Vec3 {
+    let d = blood_aiv.math3d.normalize(dir)
+    let t = blood_aiv.math3d.clamp01(0.5 * (d.y + 1.0))
+    let grad_t = std.f64.pow(t, 0.65)
+    let base = blood_aiv.math3d.lerp_v(horizon, zenith, grad_t)
+    let sun_dot = std.f64.max(0.0, blood_aiv.math3d.dot(d, sun_dir))
+    let sun_disc = std.f64.pow(sun_dot, 128.0) * 1.6
+    let sun_glow = std.f64.pow(sun_dot, 10.0) * 0.18
+    blood_aiv.math3d.add(base, blood_aiv.math3d.scale(sun_color, sun_disc + sun_glow))
+}
+
+fn trace_path(
+    start_ray: blood_aiv.math3d.Ray,
+    objs: [EvalObj],
+    max_bounces: u32,
+    zenith: blood_aiv.math3d.Vec3,
+    horizon: blood_aiv.math3d.Vec3,
+    sun_dir: blood_aiv.math3d.Vec3,
+    sun_color: blood_aiv.math3d.Vec3,
+    mut rng: blood_aiv.math3d.Rng,
+) -> blood_aiv.math3d.Vec3 {
+    let cur_ray = start_ray
+    let throughput = blood_aiv.math3d.one()
+    let radiance = blood_aiv.math3d.zero()
+    let bounces = max_bounces.to_u64()
+
+    for depth in 0..bounces {
+        let hit_opt = intersect_world(cur_ray, objs, 0.001, 1e6)
+        let .Some(hit) = hit_opt else {
+            let sky = sample_sky(cur_ray.dir, zenith, horizon, sun_dir, sun_color)
+            radiance = blood_aiv.math3d.add(radiance, blood_aiv.math3d.mul(throughput, sky))
+            break
+        }
+        let o = objs[hit.obj_idx]
+        if (o.mat_id == 3u32) {
+            radiance = blood_aiv.math3d.add(radiance, blood_aiv.math3d.mul(throughput, o.emission))
+            break
+        }
+        let albedo = sample_albedo(o, hit.point)
+        if (o.mat_id == 0u32 || o.mat_id == 4u32) {
+            // Lambertian cosine-weighted scatter
+            let scatter_dir = blood_aiv.math3d.add(hit.normal, blood_aiv.math3d.random_unit_vector(mut rng))
+            if (blood_aiv.math3d.near_zero(scatter_dir)) {
+                scatter_dir = hit.normal
+            }
+            cur_ray = blood_aiv.math3d.ray(blood_aiv.math3d.add(hit.point, blood_aiv.math3d.scale(hit.normal, 0.001)), blood_aiv.math3d.normalize(scatter_dir))
+            throughput = blood_aiv.math3d.mul(throughput, albedo)
+        } else if (o.mat_id == 1u32) {
+            // Specular metallic reflection with roughness fuzz
+            let refl = blood_aiv.math3d.reflect(blood_aiv.math3d.normalize(cur_ray.dir), hit.normal)
+            let fuzzed = blood_aiv.math3d.add(refl, blood_aiv.math3d.scale(blood_aiv.math3d.random_unit_vector(mut rng), o.roughness))
+            if (blood_aiv.math3d.dot(fuzzed, hit.normal) <= 0.0) {
+                break
+            }
+            cur_ray = blood_aiv.math3d.ray(blood_aiv.math3d.add(hit.point, blood_aiv.math3d.scale(hit.normal, 0.001)), blood_aiv.math3d.normalize(fuzzed))
+            throughput = blood_aiv.math3d.mul(throughput, albedo)
+        } else {
+            // Dielectric glass with Schlick Fresnel
+            let eta = if (hit.front_face) { 1.0 / o.ior } else { o.ior }
+            let unit_dir = blood_aiv.math3d.normalize(cur_ray.dir)
+            let cos_theta = std.f64.min(blood_aiv.math3d.dot(blood_aiv.math3d.neg(unit_dir), hit.normal), 1.0)
+            let sin_theta = std.f64.sqrt(std.f64.max(0.0, 1.0 - cos_theta * cos_theta))
+            let cannot_refract = eta * sin_theta > 1.0
+            let refl_prob = blood_aiv.math3d.schlick(cos_theta, eta)
+            let out_dir = if (cannot_refract || refl_prob > blood_aiv.math3d.rng_f64(mut rng)) {
+                blood_aiv.math3d.reflect(unit_dir, hit.normal)
+            } else {
+                blood_aiv.math3d.refract(unit_dir, hit.normal, eta)
+            }
+            let rough_dir = if (o.roughness > 1e-4) {
+                blood_aiv.math3d.normalize(blood_aiv.math3d.add(out_dir, blood_aiv.math3d.scale(blood_aiv.math3d.random_unit_vector(mut rng), o.roughness * 0.2)))
+            } else {
+                blood_aiv.math3d.normalize(out_dir)
+            }
+            let bias_sign = if (blood_aiv.math3d.dot(rough_dir, hit.normal) >= 0.0) { 0.001 } else { -0.001 }
+            cur_ray = blood_aiv.math3d.ray(blood_aiv.math3d.add(hit.point, blood_aiv.math3d.scale(hit.normal, bias_sign)), rough_dir)
+            throughput = blood_aiv.math3d.mul(throughput, albedo)
+        }
+
+        // Russian roulette termination after bounce 3 for efficiency
+        if (depth >= 3) {
+            let max_c = std.f64.max(throughput.x, std.f64.max(throughput.y, throughput.z))
+            let p = blood_aiv.math3d.clamp_f(max_c, 0.05, 0.95)
+            if (blood_aiv.math3d.rng_f64(mut rng) > p) {
+                break
+            }
+            throughput = blood_aiv.math3d.scale(throughput, 1.0 / p)
+        }
+    }
+    radiance
+}
+
+fn shade_raycast(
+    r: blood_aiv.math3d.Ray,
+    objs: [EvalObj],
+    zenith: blood_aiv.math3d.Vec3,
+    horizon: blood_aiv.math3d.Vec3,
+    sun_dir: blood_aiv.math3d.Vec3,
+    sun_color: blood_aiv.math3d.Vec3,
+) -> blood_aiv.math3d.Vec3 {
+    let hit_opt = intersect_world(r, objs, 0.001, 1e6)
+    let .Some(hit) = hit_opt else {
+        return sample_sky(r.dir, zenith, horizon, sun_dir, sun_color)
+    }
+    let o = objs[hit.obj_idx]
+    if (o.mat_id == 3u32) {
+        return o.emission
+    }
+    let albedo = sample_albedo(o, hit.point)
+    let shadow_origin = blood_aiv.math3d.add(hit.point, blood_aiv.math3d.scale(hit.normal, 0.002))
+    let shadow_ray = blood_aiv.math3d.ray(shadow_origin, sun_dir)
+    let in_shadow = intersect_world(shadow_ray, objs, 0.001, 100.0).is_some()
+    let ndotl = std.f64.max(0.0, blood_aiv.math3d.dot(hit.normal, sun_dir))
+    let direct = if (in_shadow) {
+        blood_aiv.math3d.zero()
+    } else {
+        blood_aiv.math3d.scale(blood_aiv.math3d.mul(albedo, sun_color), ndotl * 0.45)
+    }
+    // Hemisphere sky ambient
+    let sky_t = 0.5 * (hit.normal.y + 1.0)
+    let ambient_light = blood_aiv.math3d.lerp_v(blood_aiv.math3d.scale(horizon, 0.25), blood_aiv.math3d.scale(zenith, 0.55), sky_t)
+    let ambient = blood_aiv.math3d.mul(albedo, ambient_light)
+    let base = blood_aiv.math3d.add(direct, ambient)
+    // Specular / Fresnel reflection for metal & glass
+    let view_dir = blood_aiv.math3d.neg(blood_aiv.math3d.normalize(r.dir))
+    if (o.mat_id == 1u32 || o.mat_id == 2u32) {
+        let refl_dir = blood_aiv.math3d.reflect(blood_aiv.math3d.normalize(r.dir), hit.normal)
+        let refl_ray = blood_aiv.math3d.ray(shadow_origin, refl_dir)
+        let refl_col = match intersect_world(refl_ray, objs, 0.001, 100.0) {
+            .Some(rh) => {
+                let ro = objs[rh.obj_idx]
+                if (ro.mat_id == 3u32) {
+                    ro.emission
+                } else {
+                    blood_aiv.math3d.mul(sample_albedo(ro, rh.point), blood_aiv.math3d.lerp_v(horizon, zenith, 0.5))
+                }
+            }
+            .None => sample_sky(refl_dir, zenith, horizon, sun_dir, sun_color),
+        }
+        let cos_v = std.f64.max(0.0, blood_aiv.math3d.dot(hit.normal, view_dir))
+        let f = if (o.mat_id == 2u32) { blood_aiv.math3d.schlick(cos_v, 1.0 / o.ior) } else { 0.85 - o.roughness * 0.5 }
+        let mix = blood_aiv.math3d.lerp_v(base, blood_aiv.math3d.mul(albedo, refl_col), blood_aiv.math3d.clamp01(f))
+        return mix
+    }
+    let half_v = blood_aiv.math3d.normalize(blood_aiv.math3d.add(sun_dir, view_dir))
+    let spec = if (in_shadow) { 0.0 } else { std.f64.pow(std.f64.max(0.0, blood_aiv.math3d.dot(hit.normal, half_v)), 32.0) * 0.18 }
+    blood_aiv.math3d.add(base, blood_aiv.math3d.scale(sun_color, spec))
+}
+
+fn push_pixel(mut buf: Vec<u8>, lin_rgb: blood_aiv.math3d.Vec3, exposure: f64, apply_aces: bool) {
+    let exposed = blood_aiv.math3d.scale(lin_rgb, exposure)
+    let mapped = if (apply_aces) { blood_aiv.math3d.tone_map_aces(exposed) } else { exposed }
+    buf.push(blood_aiv.math3d.linear_to_u8_srgb(mapped.x))
+    buf.push(blood_aiv.math3d.linear_to_u8_srgb(mapped.y))
+    buf.push(blood_aiv.math3d.linear_to_u8_srgb(mapped.z))
+    buf.push(255u8)
+}
+
+fn render_2d_layer_sample(doc: blood_aiv.scene.SceneDoc, t_sec: f64, u: f64, v: f64) -> blood_aiv.math3d.Vec3 {
+    let col = blood_aiv.scene.to_vec3(doc.background.view_of())
+    let aspect = doc.width.to_f64() / doc.height.to_f64()
+    for i in 0..doc.layers.len() {
+        let l = doc.layers[i]
+        let st = blood_aiv.scene.eval_layer_state(l, t_sec)
+        let c1 = blood_aiv.scene.to_vec3(l.color.view_of())
+        let c2 = blood_aiv.scene.to_vec3(l.color2.view_of())
+        let alpha = 0.0
+        let grad_t = 0.0
+        if (l.kind == "rect") {
+            let half_w = l.width * 0.5
+            let half_h = l.height * 0.5
+            let dx = std.f64.abs(u - st.x) - half_w
+            let dy = std.f64.abs(v - st.y) - half_h
+            let dist = std.f64.max(dx, dy)
+            let aa = 1.5 / doc.height.to_f64()
+            alpha = blood_aiv.math3d.clamp01(0.5 - dist / aa)
+            grad_t = blood_aiv.math3d.clamp01((v - (st.y - half_h)) / l.height)
+        } else {
+            let dx = (u - st.x) * aspect
+            let dy = v - st.y
+            let d = std.f64.sqrt(dx * dx + dy * dy)
+            let aa = 1.5 / doc.height.to_f64()
+            alpha = blood_aiv.math3d.clamp01(0.5 - (d - l.radius) / aa)
+            grad_t = blood_aiv.math3d.clamp01(d / l.radius)
+        }
+        if (alpha > 0.0) {
+            let a = alpha * st.opacity
+            let src = blood_aiv.math3d.lerp_v(c1, c2, grad_t)
+            col = blood_aiv.math3d.lerp_v(col, src, a)
+        }
+    }
+    col
+}
+
+fn render_2d(doc: blood_aiv.scene.SceneDoc, t_sec: f64, width: u32, height: u32, samples: u32) -> Vec<u8> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let spp = samples.to_u64()
+    let out = Vec.with_capacity<u8>(w * h * 4)
+    let inv_spp = 1.0 / spp.to_f64()
+    for py in 0..h {
+        for px in 0..w {
+            let acc = blood_aiv.math3d.zero()
+            for s in 0..spp {
+                let rng = blood_aiv.math3d.rng_seed(0u64, px, py, s)
+                let jx = blood_aiv.math3d.rng_f64(mut rng)
+                let jy = blood_aiv.math3d.rng_f64(mut rng)
+                let u = (px.to_f64() + jx) / w.to_f64()
+                let v = (py.to_f64() + jy) / h.to_f64()
+                acc = blood_aiv.math3d.add(acc, render_2d_layer_sample(doc, t_sec, u, v))
+            }
+            push_pixel(mut out, blood_aiv.math3d.scale(acc, inv_spp), doc.exposure, false)
+        }
+    }
+    out
+}
+
+fn render_25d(doc: blood_aiv.scene.SceneDoc, t_sec: f64, width: u32, height: u32) -> Vec<u8> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let out = Vec.with_capacity<u8>(w * h * 4)
+    let cam = blood_aiv.scene.eval_camera(doc.camera, t_sec)
+    let aspect = w.to_f64() / h.to_f64()
+    let zenith = blood_aiv.scene.to_vec3(doc.sky_zenith.view_of())
+    let horizon = blood_aiv.scene.to_vec3(doc.sky_horizon.view_of())
+
+    // Build sorted layer index list (back-to-front by z descending)
+    let count = doc.layers.len()
+    let states = Vec.with_capacity<blood_aiv.scene.EvalLayerState>(count)
+    let order = Vec.with_capacity<u64>(count)
+    for i in 0..count {
+        states.push(blood_aiv.scene.eval_layer_state(doc.layers[i], t_sec))
+        order.push(i)
+    }
+    // Simple deterministic insertion sort by z descending (far -> near)
+    for i in 1..count {
+        let key_idx = order[i]
+        let key_z = states[key_idx].z
+        let j = i
+        while (j > 0 && states[order[j - 1]].z < key_z) {
+            order[j] = order[j - 1]
+            j = j - 1
+        }
+        order[j] = key_idx
+    }
+
+    let ref_z = std.f64.max(0.5, cam.focus_dist)
+    for py in 0..h {
+        let v = (py.to_f64() + 0.5) / h.to_f64()
+        let sky_col = blood_aiv.math3d.lerp_v(zenith, horizon, blood_aiv.math3d.clamp01(std.f64.pow(v, 1.15)))
+        for px in 0..w {
+            let u = (px.to_f64() + 0.5) / w.to_f64()
+            let col = sky_col
+            for oi in 0..count {
+                let idx = order[oi]
+                let l = doc.layers[idx]
+                let st = states[idx]
+                let z_safe = std.f64.max(0.3, st.z)
+                let parallax = ref_z / z_safe
+                // Perspective shift driven by animated camera position
+                let proj_x = 0.5 + (st.x - 0.5 - cam.position.x * 0.28) * parallax
+                let proj_y = 0.5 + (st.y - 0.5 + cam.position.y * 0.22) * parallax
+                let c1 = blood_aiv.scene.to_vec3(l.color.view_of())
+                let c2 = blood_aiv.scene.to_vec3(l.color2.view_of())
+                // Depth-of-field edge softness based on |z - focus_dist|
+                let coc = std.f64.abs(z_safe - cam.focus_dist) * cam.aperture * 0.085
+                let edge_soft = 1.5 / h.to_f64() + coc
+                let alpha = 0.0
+                let grad_t = 0.0
+                if (l.kind == "rect") {
+                    let hw = l.width * 0.5 * parallax
+                    let hh = l.height * 0.5 * parallax
+                    let dx = std.f64.abs(u - proj_x) - hw
+                    let dy = std.f64.abs(v - proj_y) - hh
+                    let dist = std.f64.max(dx, dy)
+                    alpha = blood_aiv.math3d.clamp01(0.5 - dist / edge_soft)
+                    grad_t = blood_aiv.math3d.clamp01((v - (proj_y - hh)) / std.f64.max(0.001, hh * 2.0))
+                } else {
+                    let dx = (u - proj_x) * aspect
+                    let dy = v - proj_y
+                    let d = std.f64.sqrt(dx * dx + dy * dy)
+                    let rad = l.radius * parallax
+                    alpha = blood_aiv.math3d.clamp01(0.5 - (d - rad) / edge_soft)
+                    grad_t = blood_aiv.math3d.clamp01(d / std.f64.max(0.001, rad))
+                }
+                if (alpha > 0.0) {
+                    let src = blood_aiv.math3d.lerp_v(c1, c2, grad_t)
+                    // Atmospheric perspective haze for distant layers
+                    let haze = blood_aiv.math3d.clamp01((z_safe - ref_z) / 12.0) * 0.45
+                    let tinted = blood_aiv.math3d.lerp_v(src, horizon, haze)
+                    col = blood_aiv.math3d.lerp_v(col, tinted, alpha * st.opacity)
+                }
+            }
+            push_pixel(mut out, col, doc.exposure, true)
+        }
+    }
+    out
+}
+
+fn render_3d_or_photoreal(
+    doc: blood_aiv.scene.SceneDoc,
+    t_sec: f64,
+    frame_idx: u64,
+    width: u32,
+    height: u32,
+    samples: u32,
+    photoreal: bool,
+) -> Vec<u8> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let spp = samples.to_u64()
+    let aspect = w.to_f64() / h.to_f64()
+    let eval_cam = blood_aiv.scene.eval_camera(doc.camera, t_sec)
+    let cb = build_camera_basis(eval_cam, aspect)
+    let objs = build_eval_objects(doc, t_sec)
+    let zenith = blood_aiv.scene.to_vec3(doc.sky_zenith.view_of())
+    let horizon = blood_aiv.scene.to_vec3(doc.sky_horizon.view_of())
+    let sun_dir = blood_aiv.math3d.normalize(blood_aiv.scene.to_vec3(doc.sun_dir.view_of()))
+    let sun_color = blood_aiv.scene.to_vec3(doc.sun_color.view_of())
+    let inv_spp = 1.0 / spp.to_f64()
+    let out = Vec.with_capacity<u8>(w * h * 4)
+
+    for py in 0..h {
+        let row = h - 1 - py
+        for px in 0..w {
+            let acc = blood_aiv.math3d.zero()
+            for s in 0..spp {
+                let rng = blood_aiv.math3d.rng_seed(frame_idx, px, py, s)
+                let jx = if (spp == 1) { 0.5 } else { blood_aiv.math3d.rng_f64(mut rng) }
+                let jy = if (spp == 1) { 0.5 } else { blood_aiv.math3d.rng_f64(mut rng) }
+                let u = (px.to_f64() + jx) / w.to_f64()
+                let v = (row.to_f64() + jy) / h.to_f64()
+                let r = camera_ray(cb, u, v, mut rng)
+                let c = if (photoreal) {
+                    trace_path(r, objs.view_of(), doc.max_bounces, zenith, horizon, sun_dir, sun_color, mut rng)
+                } else {
+                    shade_raycast(r, objs.view_of(), zenith, horizon, sun_dir, sun_color)
+                }
+                acc = blood_aiv.math3d.add(acc, c)
+            }
+            push_pixel(mut out, blood_aiv.math3d.scale(acc, inv_spp), doc.exposure, true)
+        }
+    }
+    out
+}
+
+pub fn render_rgba(doc: blood_aiv.scene.SceneDoc, t_sec: f64, frame_idx: u64, width: u32, height: u32, samples: u32) -> Vec<u8> {
+    if (doc.mode == "2d") {
+        render_2d(doc, t_sec, width, height, samples)
+    } else if (doc.mode == "2.5d") {
+        render_25d(doc, t_sec, width, height)
+    } else if (doc.mode == "3d") {
+        render_3d_or_photoreal(doc, t_sec, frame_idx, width, height, samples, false)
+    } else {
+        render_3d_or_photoreal(doc, t_sec, frame_idx, width, height, samples, true)
+    }
+}
+
+pub fn render_png(doc: blood_aiv.scene.SceneDoc, t_sec: f64, frame_idx: u64, width: u32, height: u32, samples: u32) -> Vec<u8> {
+    let rgba = render_rgba(doc, t_sec, frame_idx, width, height, samples)
+    blood_aiv.png.encode_rgba(width, height, rgba.view_of())
+}

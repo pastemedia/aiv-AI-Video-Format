@@ -1,0 +1,1150 @@
+namespace blood_aiv.drama
+
+pub struct DramaError {
+    pub message: str,
+}
+
+impl std.Show for DramaError {
+    pub fn show(e: DramaError, mut s: str) {
+        s.push(e.message)
+    }
+}
+
+fn err(msg: str) -> DramaError {
+    DramaError { message: msg.clone() }
+}
+
+@derive(std.Json)
+pub struct DramaActor {
+    pub id: str,
+    pub name: str,
+    pub skin_color: Vec<f64>,
+    pub coat_color: Vec<f64>,
+    pub accent_color: Vec<f64>,
+    pub hair_color: Vec<f64>,
+    pub eye_color: Vec<f64>,
+    pub height_scale: f64,
+    pub build: str,      // "slim" | "medium" | "broad"
+    pub hair_style: str, // "short" | "long" | "hood" | "bob"
+}
+
+@derive(std.Json)
+pub struct ShotCamera {
+    pub pos_start: Vec<f64>,
+    pub pos_end: Vec<f64>,
+    pub target_start: Vec<f64>,
+    pub target_end: Vec<f64>,
+    pub fov_start: f64,
+    pub fov_end: f64,
+    pub roll_start_deg: f64,
+    pub roll_end_deg: f64,
+    pub aperture: f64,
+    pub focus_start: f64,
+    pub focus_end: f64,
+    pub shake: f64,
+    pub ease: str,
+}
+
+@derive(std.Json)
+pub struct ShotAtmosphere {
+    pub rain_density: f64,
+    pub fog_density: f64,
+    pub fog_color: Vec<f64>,
+    pub lightning_at_sec: f64, // < 0.0 means disabled
+    pub neon_color_a: Vec<f64>,
+    pub neon_color_b: Vec<f64>,
+    pub key_light_dir: Vec<f64>,
+    pub key_light_color: Vec<f64>,
+    pub rim_light_color: Vec<f64>,
+    pub exposure: f64,
+}
+
+@derive(std.Json)
+pub struct ActorBlocking {
+    pub actor_id: str,
+    pub pos_start: Vec<f64>,
+    pub pos_end: Vec<f64>,
+    pub yaw_start_deg: f64,
+    pub yaw_end_deg: f64,
+    pub head_yaw_deg: f64,
+    pub head_pitch_deg: f64,
+    pub pose: str,       // "stand" | "walk" | "turn_reveal" | "confront" | "reach" | "recoil" | "bow_head" | "hold_umbrella"
+    pub expression: str, // "neutral" | "shock" | "angry" | "sad" | "smirk" | "determined"
+    pub speaking: bool,
+    pub ease: str,
+}
+
+@derive(std.Json)
+pub struct DialogueCue {
+    pub speaker: str,
+    pub text: str,
+    pub start_sec: f64,
+    pub end_sec: f64,
+    pub sfx: str, // "none" | "thunder" | "boom" | "heartbeat" | "riser" | "chime"
+}
+
+@derive(std.Json)
+pub struct TitleOverlay {
+    pub headline: str,
+    pub subline: str,
+    pub start_sec: f64,
+    pub end_sec: f64,
+    pub style: str, // "hook" | "cliffhanger" | "chapter"
+}
+
+@derive(std.Json)
+pub struct DramaShot {
+    pub id: str,
+    pub duration_sec: f64,
+    pub location: str,      // "rain_rooftop" | "neon_alley" | "golden_balcony" | "harbor_pier" | "studio_dark"
+    pub render_mode: str,   // "cinematic" | "photoreal"
+    pub transition_in: str, // "cut" | "dissolve" | "dip_black" | "flash_cut" | "whip_pan"
+    pub transition_sec: f64,
+    pub camera: ShotCamera,
+    pub atmosphere: ShotAtmosphere,
+    pub cast_blocking: Vec<ActorBlocking>,
+    pub props: Vec<blood_aiv.scene.Object3D>,
+    pub dialogue: Vec<DialogueCue>,
+    pub title_card: Option<TitleOverlay>,
+}
+
+@derive(std.Json)
+pub struct DramaReelDoc {
+    pub title: str,
+    pub subtitle: str,
+    pub aspect: str, // "9:16" | "16:9"
+    pub width: u32,
+    pub height: u32,
+    pub fps: u32,
+    pub samples: u32,
+    pub max_bounces: u32,
+    pub grade: str, // "noir_neon" | "golden_drama" | "thriller_teal_orange" | "moonlight_melodrama" | "vintage_35mm"
+    pub letterbox: f64,
+    pub bloom_intensity: f64,
+    pub grain_amount: f64,
+    pub vignette_amount: f64,
+    pub chromatic_aberration: f64,
+    pub caption_style: str, // "reels_bold" | "cinema_sub" | "none"
+    pub music_mood: str,    // "dark_thriller" | "emotional_piano" | "neon_noir" | "epic_reveal" | "silent"
+    pub actors: Vec<DramaActor>,
+    pub shots: Vec<DramaShot>,
+}
+
+@derive(Copy)
+pub struct ShotCursor {
+    pub shot_idx: u64,
+    pub local_t: f64,
+    pub prev_shot_idx: Option<u64>,
+    pub prev_local_t: f64,
+    pub transition_u: f64, // 0..1 when transitioning in, >= 1.0 when settled
+}
+
+fn is_valid_grade(g: str) -> bool {
+    g == "noir_neon" || g == "golden_drama" || g == "thriller_teal_orange" || g == "moonlight_melodrama" || g == "vintage_35mm"
+}
+
+fn is_valid_caption_style(s: str) -> bool {
+    s == "reels_bold" || s == "cinema_sub" || s == "none"
+}
+
+fn is_valid_music_mood(m: str) -> bool {
+    m == "dark_thriller" || m == "emotional_piano" || m == "neon_noir" || m == "epic_reveal" || m == "silent"
+}
+
+fn is_valid_build(b: str) -> bool {
+    b == "slim" || b == "medium" || b == "broad"
+}
+
+fn is_valid_hair(h: str) -> bool {
+    h == "short" || h == "long" || h == "hood" || h == "bob"
+}
+
+fn is_valid_location(loc: str) -> bool {
+    loc == "rain_rooftop" || loc == "neon_alley" || loc == "golden_balcony" || loc == "harbor_pier" || loc == "studio_dark"
+}
+
+fn is_valid_render_mode(m: str) -> bool {
+    m == "cinematic" || m == "photoreal"
+}
+
+fn is_valid_transition(t: str) -> bool {
+    t == "cut" || t == "dissolve" || t == "dip_black" || t == "flash_cut" || t == "whip_pan"
+}
+
+fn is_valid_pose(p: str) -> bool {
+    p == "stand" || p == "walk" || p == "turn_reveal" || p == "confront" || p == "reach" || p == "recoil" || p == "bow_head" || p == "hold_umbrella"
+}
+
+fn is_valid_expression(e: str) -> bool {
+    e == "neutral" || e == "shock" || e == "angry" || e == "sad" || e == "smirk" || e == "determined"
+}
+
+fn is_valid_sfx(s: str) -> bool {
+    s == "none" || s == "thunder" || s == "boom" || s == "heartbeat" || s == "riser" || s == "chime"
+}
+
+fn is_valid_title_style(s: str) -> bool {
+    s == "hook" || s == "cliffhanger" || s == "chapter"
+}
+
+fn is_finite_v3(a: [f64]) -> bool {
+    a.len() == 3 && std.f64.is_finite(a[0]) && std.f64.is_finite(a[1]) && std.f64.is_finite(a[2])
+}
+
+fn is_nonneg_v3(a: [f64]) -> bool {
+    is_finite_v3(a) && a[0] >= 0.0 && a[1] >= 0.0 && a[2] >= 0.0
+}
+
+fn has_actor(actors: [DramaActor], id: str) -> bool {
+    for i in 0..actors.len() {
+        if (actors[i].id == id) {
+            return true
+        }
+    }
+    false
+}
+
+pub fn validate_drama_reel(reel: DramaReelDoc) fails { DramaError } {
+    if (reel.title.is_empty()) {
+        fail err("reel title must not be empty")
+    }
+    if (reel.aspect != "9:16" && reel.aspect != "16:9") {
+        fail err("invalid aspect '${reel.aspect}': expected '9:16' or '16:9'")
+    }
+    if (reel.width < 16u32 || reel.height < 16u32 || reel.width > 4096u32 || reel.height > 4096u32) {
+        fail err("reel dimensions must be in 16..=4096")
+    }
+    if (reel.fps == 0u32 || reel.fps > 60u32) {
+        fail err("reel fps must be in 1..=60")
+    }
+    if (reel.samples == 0u32 || reel.samples > 512u32) {
+        fail err("reel samples must be in 1..=512")
+    }
+    if (reel.max_bounces == 0u32 || reel.max_bounces > 16u32) {
+        fail err("reel max_bounces must be in 1..=16")
+    }
+    if (!is_valid_grade(reel.grade)) {
+        fail err("invalid grade '${reel.grade}'")
+    }
+    if (!is_valid_caption_style(reel.caption_style)) {
+        fail err("invalid caption_style '${reel.caption_style}'")
+    }
+    if (!is_valid_music_mood(reel.music_mood)) {
+        fail err("invalid music_mood '${reel.music_mood}'")
+    }
+    if (!std.f64.is_finite(reel.letterbox) || reel.letterbox < 0.0 || reel.letterbox > 0.25) {
+        fail err("letterbox must be in [0.0, 0.25]")
+    }
+    if (!std.f64.is_finite(reel.bloom_intensity) || reel.bloom_intensity < 0.0 || reel.bloom_intensity > 3.0) {
+        fail err("bloom_intensity must be in [0.0, 3.0]")
+    }
+    if (!std.f64.is_finite(reel.grain_amount) || reel.grain_amount < 0.0 || reel.grain_amount > 0.25) {
+        fail err("grain_amount must be in [0.0, 0.25]")
+    }
+    if (!std.f64.is_finite(reel.vignette_amount) || reel.vignette_amount < 0.0 || reel.vignette_amount > 1.0) {
+        fail err("vignette_amount must be in [0.0, 1.0]")
+    }
+    if (!std.f64.is_finite(reel.chromatic_aberration) || reel.chromatic_aberration < 0.0 || reel.chromatic_aberration > 0.05) {
+        fail err("chromatic_aberration must be in [0.0, 0.05]")
+    }
+    if (reel.shots.is_empty()) {
+        fail err("drama reel must contain at least one shot")
+    }
+
+    let seen_actors = Set.new<str>()
+    for i in 0..reel.actors.len() {
+        let a = reel.actors[i]
+        if (a.id.is_empty() || a.name.is_empty()) {
+            fail err("actor id and name must not be empty")
+        }
+        if (!seen_actors.insert(a.id.clone())) {
+            fail err("duplicate actor id '${a.id}'")
+        }
+        if (!is_valid_build(a.build)) {
+            fail err("invalid build '${a.build}' on actor '${a.id}'")
+        }
+        if (!is_valid_hair(a.hair_style)) {
+            fail err("invalid hair_style '${a.hair_style}' on actor '${a.id}'")
+        }
+        if (!std.f64.is_finite(a.height_scale) || a.height_scale < 0.5 || a.height_scale > 1.6) {
+            fail err("height_scale must be in [0.5, 1.6] on actor '${a.id}'")
+        }
+        if (!is_nonneg_v3(a.skin_color.view_of()) || !is_nonneg_v3(a.coat_color.view_of()) || !is_nonneg_v3(a.accent_color.view_of()) || !is_nonneg_v3(a.hair_color.view_of()) || !is_nonneg_v3(a.eye_color.view_of())) {
+            fail err("actor colors must be finite non-negative [r, g, b] on '${a.id}'")
+        }
+    }
+
+    for i in 0..reel.shots.len() {
+        let sh = reel.shots[i]
+        if (sh.id.is_empty()) {
+            fail err("shot id must not be empty")
+        }
+        if (!std.f64.is_finite(sh.duration_sec) || sh.duration_sec <= 0.0 || sh.duration_sec > 120.0) {
+            fail err("shot duration_sec must be in (0, 120] on '${sh.id}'")
+        }
+        if (!is_valid_location(sh.location)) {
+            fail err("invalid location '${sh.location}' on shot '${sh.id}'")
+        }
+        if (!is_valid_render_mode(sh.render_mode)) {
+            fail err("invalid render_mode '${sh.render_mode}' on shot '${sh.id}'")
+        }
+        if (!is_valid_transition(sh.transition_in)) {
+            fail err("invalid transition_in '${sh.transition_in}' on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(sh.transition_sec) || sh.transition_sec < 0.0 || sh.transition_sec > sh.duration_sec) {
+            fail err("transition_sec must be in [0, duration_sec] on shot '${sh.id}'")
+        }
+        let c = sh.camera
+        if (!is_finite_v3(c.pos_start.view_of()) || !is_finite_v3(c.pos_end.view_of()) || !is_finite_v3(c.target_start.view_of()) || !is_finite_v3(c.target_end.view_of())) {
+            fail err("camera vectors must be finite [x, y, z] on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(c.fov_start) || c.fov_start < 10.0 || c.fov_start > 120.0 || !std.f64.is_finite(c.fov_end) || c.fov_end < 10.0 || c.fov_end > 120.0) {
+            fail err("camera fov must be in [10, 120] on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(c.focus_start) || c.focus_start <= 0.05 || !std.f64.is_finite(c.focus_end) || c.focus_end <= 0.05) {
+            fail err("camera focus distances must be > 0.05 on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(c.aperture) || c.aperture < 0.0 || c.aperture > 2.0) {
+            fail err("camera aperture must be in [0, 2] on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(c.shake) || c.shake < 0.0 || c.shake > 0.5) {
+            fail err("camera shake must be in [0, 0.5] on shot '${sh.id}'")
+        }
+        let at = sh.atmosphere
+        if (!is_nonneg_v3(at.fog_color.view_of()) || !is_nonneg_v3(at.neon_color_a.view_of()) || !is_nonneg_v3(at.neon_color_b.view_of()) || !is_nonneg_v3(at.key_light_color.view_of()) || !is_nonneg_v3(at.rim_light_color.view_of()) || !is_finite_v3(at.key_light_dir.view_of())) {
+            fail err("atmosphere vectors invalid on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(at.rain_density) || at.rain_density < 0.0 || at.rain_density > 2.0) {
+            fail err("rain_density must be in [0, 2] on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(at.fog_density) || at.fog_density < 0.0 || at.fog_density > 1.0) {
+            fail err("fog_density must be in [0, 1] on shot '${sh.id}'")
+        }
+        if (!std.f64.is_finite(at.exposure) || at.exposure <= 0.0 || at.exposure > 20.0) {
+            fail err("exposure must be in (0, 20] on shot '${sh.id}'")
+        }
+
+        for j in 0..sh.cast_blocking.len() {
+            let b = sh.cast_blocking[j]
+            if (!has_actor(reel.actors.view_of(), b.actor_id)) {
+                fail err("unknown actor_id '${b.actor_id}' in shot '${sh.id}'")
+            }
+            if (!is_finite_v3(b.pos_start.view_of()) || !is_finite_v3(b.pos_end.view_of())) {
+                fail err("blocking positions must be finite [x, y, z] on '${b.actor_id}' in '${sh.id}'")
+            }
+            if (!is_valid_pose(b.pose)) {
+                fail err("invalid pose '${b.pose}' on '${b.actor_id}' in '${sh.id}'")
+            }
+            if (!is_valid_expression(b.expression)) {
+                fail err("invalid expression '${b.expression}' on '${b.actor_id}' in '${sh.id}'")
+            }
+        }
+
+        for j in 0..sh.dialogue.len() {
+            let d = sh.dialogue[j]
+            if (!std.f64.is_finite(d.start_sec) || !std.f64.is_finite(d.end_sec) || d.start_sec < 0.0 || d.end_sec <= d.start_sec) {
+                fail err("invalid dialogue timing in shot '${sh.id}'")
+            }
+            if (!is_valid_sfx(d.sfx)) {
+                fail err("invalid sfx '${d.sfx}' in shot '${sh.id}'")
+            }
+        }
+
+        match sh.title_card {
+            .Some(tc) => {
+                if (!is_valid_title_style(tc.style)) {
+                    fail err("invalid title_card style '${tc.style}' in shot '${sh.id}'")
+                }
+                if (!std.f64.is_finite(tc.start_sec) || !std.f64.is_finite(tc.end_sec) || tc.start_sec < 0.0 || tc.end_sec <= tc.start_sec) {
+                    fail err("invalid title_card timing in shot '${sh.id}'")
+                }
+            }
+            .None => {},
+        }
+    }
+}
+
+pub fn decode_drama_reel(text: str) -> DramaReelDoc fails { DramaError } {
+    let reel: DramaReelDoc = std.json.decode<DramaReelDoc>(text) catch {
+        e => fail err("invalid drama reel json: ${e.format()}")
+    }
+    validate_drama_reel(reel)?
+    reel
+}
+
+pub fn encode_drama_reel(reel: DramaReelDoc) -> str {
+    std.json.encode(reel)
+}
+
+pub fn total_duration_sec(reel: DramaReelDoc) -> f64 {
+    let total = 0.0
+    for i in 0..reel.shots.len() {
+        total = total + reel.shots[i].duration_sec
+    }
+    total
+}
+
+pub fn resolve_shot_at(reel: DramaReelDoc, t_sec: f64) -> ShotCursor {
+    let t = if (t_sec < 0.0) { 0.0 } else { t_sec }
+    let acc = 0.0
+    let count = reel.shots.len()
+    for i in 0..count {
+        let dur = reel.shots[i].duration_sec
+        if (t < acc + dur || i + 1 == count) {
+            let local_t = blood_aiv.math3d.clamp_f(t - acc, 0.0, dur)
+            let sh = reel.shots[i]
+            if (i > 0 && sh.transition_in != "cut" && sh.transition_sec > 1e-4 && local_t < sh.transition_sec) {
+                let prev_dur = reel.shots[i - 1].duration_sec
+                return ShotCursor {
+                    shot_idx: i,
+                    local_t: local_t,
+                    prev_shot_idx: .Some(i - 1),
+                    prev_local_t: prev_dur,
+                    transition_u: blood_aiv.math3d.clamp01(local_t / sh.transition_sec),
+                }
+            }
+            return ShotCursor {
+                shot_idx: i,
+                local_t: local_t,
+                prev_shot_idx: .None,
+                prev_local_t: 0.0,
+                transition_u: 1.0,
+            }
+        }
+        acc = acc + dur
+    }
+    ShotCursor { shot_idx: 0u64, local_t: 0.0, prev_shot_idx: .None, prev_local_t: 0.0, transition_u: 1.0 }
+}
+
+pub fn shot_start_sec(reel: DramaReelDoc, shot_idx: u64) -> f64 {
+    let acc = 0.0
+    for i in 0..shot_idx {
+        if (i < reel.shots.len()) {
+            acc = acc + reel.shots[i].duration_sec
+        }
+    }
+    acc
+}
+
+pub fn drama_authoring_prompt() -> str {
+    let s = "You are an AI Drama Reels Director targeting the Omega AIV Blood Drama Engine (9:16 vertical cinematic reels).\n"
+    s.push("Return strictly valid JSON matching DramaReelDoc:\n")
+    s.push("- aspect: '9:16' or '16:9', width: 360..1080, height: 640..1920, fps: 24 or 30\n")
+    s.push("- grade: noir_neon | golden_drama | thriller_teal_orange | moonlight_melodrama | vintage_35mm\n")
+    s.push("- caption_style: reels_bold | cinema_sub | none\n")
+    s.push("- music_mood: dark_thriller | emotional_piano | neon_noir | epic_reveal | silent\n")
+    s.push("- actors: [{ id, name, skin_color:[r,g,b], coat_color:[r,g,b], accent_color:[r,g,b], hair_color:[r,g,b], eye_color:[r,g,b], height_scale, build: slim|medium|broad, hair_style: short|long|hood|bob }]\n")
+    s.push("- shots (3-6 shots, 2-3.5s each for viral pacing): [{ id, duration_sec, location: rain_rooftop|neon_alley|golden_balcony|harbor_pier|studio_dark, render_mode: cinematic|photoreal, transition_in: cut|dissolve|dip_black|flash_cut|whip_pan, transition_sec, camera, atmosphere, cast_blocking, props, dialogue, title_card }]\n")
+    s.push("Camera tips for 9:16 vertical drama:\n")
+    s.push("- Establishing: distance 4.5-5.5m, fov 46-52 deg\n")
+    s.push("- Medium confrontation: distance 2.4-3.0m, fov 36-42 deg\n")
+    s.push("- Intense close-up: distance 1.15-1.5m, fov 32-36 deg, roll_deg +-6..9 (Dutch angle), aperture 0.08..0.14 for bokeh\n")
+    s.push("Poses: stand | walk | turn_reveal | confront | reach | recoil | bow_head | hold_umbrella\n")
+    s.push("Expressions: neutral | shock | angry | sad | smirk | determined\n")
+    s.push("SFX: none | thunder | boom | heartbeat | riser | chime\n")
+    s
+}
+
+fn f3(x: f64, y: f64, z: f64) -> Vec<f64> {
+    blood_aiv.scene.f3(x, y, z)
+}
+
+fn prop_emissive_orb(id: str, x: f64, y: f64, z: f64, rad: f64, r: f64, g: f64, b: f64) -> blood_aiv.scene.Object3D {
+    blood_aiv.scene.Object3D {
+        id: id.clone(),
+        kind: "sphere",
+        position: f3(x, y, z),
+        size: f3(rad, rad, rad),
+        material: blood_aiv.scene.Material {
+            kind: "emissive",
+            albedo: f3(1.0, 1.0, 1.0),
+            albedo2: f3(1.0, 1.0, 1.0),
+            roughness: 0.2,
+            ior: 1.5,
+            emission: f3(r, g, b),
+            checker_scale: 1.0,
+        },
+        keyframes: Vec.new<blood_aiv.scene.ObjectKeyframe>(),
+    }
+}
+
+fn prop_pedestal(id: str, x: f64, y: f64, z: f64, w: f64, h: f64, d: f64) -> blood_aiv.scene.Object3D {
+    blood_aiv.scene.Object3D {
+        id: id.clone(),
+        kind: "box",
+        position: f3(x, y, z),
+        size: f3(w, h, d),
+        material: blood_aiv.scene.Material {
+            kind: "metal",
+            albedo: f3(0.14, 0.16, 0.20),
+            albedo2: f3(0.14, 0.16, 0.20),
+            roughness: 0.28,
+            ior: 1.5,
+            emission: f3(0.0, 0.0, 0.0),
+            checker_scale: 1.0,
+        },
+        keyframes: Vec.new<blood_aiv.scene.ObjectKeyframe>(),
+    }
+}
+
+pub fn demo_drama_reel(name: str) -> DramaReelDoc {
+    if (name == "golden_reunion") {
+        let actors = Vec.new<DramaActor>()
+        actors.push(DramaActor {
+            id: "aria",
+            name: "ARIA",
+            skin_color: f3(0.76, 0.56, 0.44),
+            coat_color: f3(0.68, 0.24, 0.22),
+            accent_color: f3(0.96, 0.78, 0.46),
+            hair_color: f3(0.10, 0.06, 0.05),
+            eye_color: f3(0.28, 0.16, 0.08),
+            height_scale: 0.96,
+            build: "slim",
+            hair_style: "long",
+        })
+        actors.push(DramaActor {
+            id: "dev",
+            name: "DEV",
+            skin_color: f3(0.72, 0.52, 0.40),
+            coat_color: f3(0.14, 0.22, 0.34),
+            accent_color: f3(0.90, 0.84, 0.72),
+            hair_color: f3(0.07, 0.05, 0.04),
+            eye_color: f3(0.18, 0.12, 0.08),
+            height_scale: 1.04,
+            build: "broad",
+            hair_style: "short",
+        })
+
+        let shots = Vec.new<DramaShot>()
+        // Shot 1: Wide golden balcony establishing
+        let b1 = Vec.new<ActorBlocking>()
+        b1.push(ActorBlocking {
+            actor_id: "aria",
+            pos_start: f3(-0.35, 0.0, 0.1),
+            pos_end: f3(-0.22, 0.0, 0.05),
+            yaw_start_deg: 28.0,
+            yaw_end_deg: 18.0,
+            head_yaw_deg: 12.0,
+            head_pitch_deg: 2.0,
+            pose: "stand",
+            expression: "sad",
+            speaking: false,
+            ease: "ease-in-out",
+        })
+        let d1 = Vec.new<DialogueCue>()
+        d1.push(DialogueCue {
+            speaker: "ARIA",
+            text: "I WAITED EVERY AUTUMN FOR YOU.",
+            start_sec: 0.5,
+            end_sec: 2.3,
+            sfx: "chime",
+        })
+        shots.push(DramaShot {
+            id: "golden_open",
+            duration_sec: 2.5,
+            location: "golden_balcony",
+            render_mode: "cinematic",
+            transition_in: "cut",
+            transition_sec: 0.0,
+            camera: ShotCamera {
+                pos_start: f3(0.55, 1.55, 4.35),
+                pos_end: f3(0.22, 1.48, 3.60),
+                target_start: f3(-0.25, 1.15, 0.0),
+                target_end: f3(-0.20, 1.25, 0.0),
+                fov_start: 44.0,
+                fov_end: 40.0,
+                roll_start_deg: 0.0,
+                roll_end_deg: 0.0,
+                aperture: 0.05,
+                focus_start: 4.3,
+                focus_end: 3.55,
+                shake: 0.01,
+                ease: "ease-in-out",
+            },
+            atmosphere: ShotAtmosphere {
+                rain_density: 0.0,
+                fog_density: 0.032,
+                fog_color: f3(0.95, 0.62, 0.34),
+                lightning_at_sec: -1.0,
+                neon_color_a: f3(1.0, 0.68, 0.32),
+                neon_color_b: f3(0.96, 0.42, 0.24),
+                key_light_dir: f3(0.65, 0.32, -0.68),
+                key_light_color: f3(4.6, 2.8, 1.3),
+                rim_light_color: f3(3.8, 2.4, 1.1),
+                exposure: 1.05,
+            },
+            cast_blocking: move b1,
+            props: Vec.new<blood_aiv.scene.Object3D>(),
+            dialogue: move d1,
+            title_card: .Some(TitleOverlay {
+                headline: "BEFORE SUNSET",
+                subline: "A SHORT REEL",
+                start_sec: 0.15,
+                end_sec: 1.65,
+                style: "hook",
+            }),
+        })
+
+        // Shot 2: Close-up Dev arriving
+        let b2 = Vec.new<ActorBlocking>()
+        b2.push(ActorBlocking {
+            actor_id: "dev",
+            pos_start: f3(0.05, 0.0, -0.5),
+            pos_end: f3(0.02, 0.0, 0.0),
+            yaw_start_deg: -8.0,
+            yaw_end_deg: -4.0,
+            head_yaw_deg: 0.0,
+            head_pitch_deg: 0.0,
+            pose: "walk",
+            expression: "determined",
+            speaking: true,
+            ease: "ease-out",
+        })
+        let d2 = Vec.new<DialogueCue>()
+        d2.push(DialogueCue {
+            speaker: "DEV",
+            text: "THEN STOP COUNTING THE YEARS.",
+            start_sec: 0.3,
+            end_sec: 2.3,
+            sfx: "none",
+        })
+        shots.push(DramaShot {
+            id: "dev_arrives",
+            duration_sec: 2.5,
+            location: "harbor_pier",
+            render_mode: "cinematic",
+            transition_in: "dissolve",
+            transition_sec: 0.45,
+            camera: ShotCamera {
+                pos_start: f3(-0.32, 1.56, 2.15),
+                pos_end: f3(-0.22, 1.55, 1.75),
+                target_start: f3(0.04, 1.48, -0.15),
+                target_end: f3(0.02, 1.50, 0.0),
+                fov_start: 38.0,
+                fov_end: 35.0,
+                roll_start_deg: 1.2,
+                roll_end_deg: 0.0,
+                aperture: 0.05,
+                focus_start: 2.2,
+                focus_end: 1.75,
+                shake: 0.015,
+                ease: "ease-in-out",
+            },
+            atmosphere: ShotAtmosphere {
+                rain_density: 0.0,
+                fog_density: 0.032,
+                fog_color: f3(0.92, 0.56, 0.32),
+                lightning_at_sec: -1.0,
+                neon_color_a: f3(1.0, 0.72, 0.36),
+                neon_color_b: f3(0.45, 0.58, 0.92),
+                key_light_dir: f3(-0.55, 0.28, -0.78),
+                key_light_color: f3(4.2, 2.5, 1.2),
+                rim_light_color: f3(3.4, 2.2, 1.0),
+                exposure: 1.05,
+            },
+            cast_blocking: move b2,
+            props: Vec.new<blood_aiv.scene.Object3D>(),
+            dialogue: move d2,
+            title_card: .None,
+        })
+
+        // Shot 3: Reunion wide silhouette
+        let b3 = Vec.new<ActorBlocking>()
+        b3.push(ActorBlocking {
+            actor_id: "aria",
+            pos_start: f3(-0.48, 0.0, 0.0),
+            pos_end: f3(-0.34, 0.0, 0.0),
+            yaw_start_deg: 80.0,
+            yaw_end_deg: 85.0,
+            head_yaw_deg: 0.0,
+            head_pitch_deg: 3.0,
+            pose: "reach",
+            expression: "smirk",
+            speaking: false,
+            ease: "ease-in-out",
+        })
+        b3.push(ActorBlocking {
+            actor_id: "dev",
+            pos_start: f3(0.55, 0.0, 0.0),
+            pos_end: f3(0.36, 0.0, 0.0),
+            yaw_start_deg: -80.0,
+            yaw_end_deg: -85.0,
+            head_yaw_deg: 0.0,
+            head_pitch_deg: -2.0,
+            pose: "reach",
+            expression: "smirk",
+            speaking: false,
+            ease: "ease-in-out",
+        })
+        shots.push(DramaShot {
+            id: "reunion_end",
+            duration_sec: 2.5,
+            location: "golden_balcony",
+            render_mode: "cinematic",
+            transition_in: "dissolve",
+            transition_sec: 0.45,
+            camera: ShotCamera {
+                pos_start: f3(0.0, 1.38, 3.35),
+                pos_end: f3(0.0, 1.50, 4.35),
+                target_start: f3(0.0, 1.25, 0.0),
+                target_end: f3(0.0, 1.20, 0.0),
+                fov_start: 40.0,
+                fov_end: 46.0,
+                roll_start_deg: 0.0,
+                roll_end_deg: 0.0,
+                aperture: 0.05,
+                focus_start: 3.35,
+                focus_end: 4.35,
+                shake: 0.0,
+                ease: "ease-in-out",
+            },
+            atmosphere: ShotAtmosphere {
+                rain_density: 0.0,
+                fog_density: 0.032,
+                fog_color: f3(0.98, 0.64, 0.36),
+                lightning_at_sec: -1.0,
+                neon_color_a: f3(1.0, 0.72, 0.30),
+                neon_color_b: f3(0.98, 0.44, 0.22),
+                key_light_dir: f3(0.0, 0.22, -0.97),
+                key_light_color: f3(5.0, 3.0, 1.4),
+                rim_light_color: f3(4.5, 2.7, 1.2),
+                exposure: 1.05,
+            },
+            cast_blocking: move b3,
+            props: Vec.new<blood_aiv.scene.Object3D>(),
+            dialogue: Vec.new<DialogueCue>(),
+            title_card: .Some(TitleOverlay {
+                headline: "BEFORE SUNSET",
+                subline: "FIN",
+                start_sec: 0.65,
+                end_sec: 2.45,
+                style: "cliffhanger",
+            }),
+        })
+
+        return DramaReelDoc {
+            title: "BEFORE SUNSET",
+            subtitle: "A Golden Hour Reunion Reel",
+            aspect: "9:16",
+            width: 360u32,
+            height: 640u32,
+            fps: 24u32,
+            samples: 6u32,
+            max_bounces: 4u32,
+            grade: "golden_drama",
+            letterbox: 0.05,
+            bloom_intensity: 0.48,
+            grain_amount: 0.028,
+            vignette_amount: 0.42,
+            chromatic_aberration: 0.0025,
+            caption_style: "reels_bold",
+            music_mood: "emotional_piano",
+            actors: move actors,
+            shots: move shots,
+        }
+    }
+
+    // Default flagship vertical 9:16 noir drama reel: "THE LAST SIGNAL" (12.0s, 5 shots)
+    let actors = Vec.new<DramaActor>()
+    actors.push(DramaActor {
+        id: "mira",
+        name: "MIRA",
+        skin_color: f3(0.78, 0.58, 0.47),
+        coat_color: f3(0.07, 0.09, 0.14),
+        accent_color: f3(0.86, 0.14, 0.22), // iconic crimson scarf
+        hair_color: f3(0.05, 0.05, 0.08),
+        eye_color: f3(0.18, 0.58, 0.72),
+        height_scale: 0.98,
+        build: "slim",
+        hair_style: "bob",
+    })
+    actors.push(DramaActor {
+        id: "kai",
+        name: "KAI",
+        skin_color: f3(0.68, 0.50, 0.39),
+        coat_color: f3(0.14, 0.16, 0.22),
+        accent_color: f3(0.16, 0.74, 0.88), // cold cyan collar trim
+        hair_color: f3(0.04, 0.04, 0.06),
+        eye_color: f3(0.28, 0.38, 0.48),
+        height_scale: 1.05,
+        build: "broad",
+        hair_style: "hood",
+    })
+
+    let shots = Vec.new<DramaShot>()
+
+    // Shot 1 (0.0-2.4s): Establishing rain rooftop crane-down + pulsing golden vault orb + Hook Title
+    let b1 = Vec.new<ActorBlocking>()
+    b1.push(ActorBlocking {
+        actor_id: "mira",
+        pos_start: f3(-0.22, 0.0, -0.10),
+        pos_end: f3(-0.18, 0.0, -0.05),
+        yaw_start_deg: 24.0,
+        yaw_end_deg: 10.0,
+        head_yaw_deg: -10.0,
+        head_pitch_deg: -4.0,
+        pose: "reach",
+        expression: "determined",
+        speaking: false,
+        ease: "ease-in-out",
+    })
+    let p1 = Vec.new<blood_aiv.scene.Object3D>()
+    p1.push(prop_pedestal("vault_base", 0.36, 0.46, 0.20, 0.18, 0.46, 0.18))
+    p1.push(prop_emissive_orb("vault_orb", 0.36, 1.08, 0.20, 0.15, 7.5, 4.6, 1.4))
+    let d1 = Vec.new<DialogueCue>()
+    d1.push(DialogueCue {
+        speaker: "MIRA",
+        text: "SHE NEVER MEANT TO OPEN THE VAULT.",
+        start_sec: 0.45,
+        end_sec: 2.25,
+        sfx: "boom",
+    })
+    shots.push(DramaShot {
+        id: "rooftop_hook",
+        duration_sec: 2.4,
+        location: "rain_rooftop",
+        render_mode: "cinematic",
+        transition_in: "cut",
+        transition_sec: 0.0,
+        camera: ShotCamera {
+            pos_start: f3(0.75, 2.30, 4.75),
+            pos_end: f3(0.32, 1.62, 3.45),
+            target_start: f3(0.05, 1.05, 0.0),
+            target_end: f3(0.02, 1.18, 0.05),
+            fov_start: 48.0,
+            fov_end: 42.0,
+            roll_start_deg: -2.0,
+            roll_end_deg: 0.0,
+            aperture: 0.05,
+            focus_start: 4.7,
+            focus_end: 3.4,
+            shake: 0.015,
+            ease: "ease-out",
+        },
+        atmosphere: ShotAtmosphere {
+            rain_density: 1.05,
+            fog_density: 0.042,
+            fog_color: f3(0.08, 0.14, 0.28),
+            lightning_at_sec: -1.0,
+            neon_color_a: f3(0.15, 0.86, 1.0),  // electric cyan
+            neon_color_b: f3(1.0, 0.18, 0.56),  // drama magenta
+            key_light_dir: f3(0.55, 0.48, 0.68),
+            key_light_color: f3(2.8, 2.1, 1.5),
+            rim_light_color: f3(0.6, 2.8, 3.8),
+            exposure: 1.26,
+        },
+        cast_blocking: move b1,
+        props: move p1,
+        dialogue: move d1,
+        title_card: .Some(TitleOverlay {
+            headline: "THE LAST SIGNAL",
+            subline: "EPISODE 01",
+            start_sec: 0.10,
+            end_sec: 1.55,
+            style: "hook",
+        }),
+    })
+
+    // Shot 2 (2.4-4.8s): Kai walks out of the neon alley mist toward Mira
+    let b2 = Vec.new<ActorBlocking>()
+    b2.push(ActorBlocking {
+        actor_id: "kai",
+        pos_start: f3(0.12, 0.0, -1.35),
+        pos_end: f3(0.04, 0.0, -0.15),
+        yaw_start_deg: -12.0,
+        yaw_end_deg: -4.0,
+        head_yaw_deg: 0.0,
+        head_pitch_deg: 0.0,
+        pose: "walk",
+        expression: "angry",
+        speaking: true,
+        ease: "ease-out",
+    })
+    let d2 = Vec.new<DialogueCue>()
+    d2.push(DialogueCue {
+        speaker: "KAI",
+        text: "YOU BROUGHT THE KEY HERE?",
+        start_sec: 0.28,
+        end_sec: 2.25,
+        sfx: "riser",
+    })
+    shots.push(DramaShot {
+        id: "kai_entrance",
+        duration_sec: 2.4,
+        location: "neon_alley",
+        render_mode: "cinematic",
+        transition_in: "dissolve",
+        transition_sec: 0.35,
+        camera: ShotCamera {
+            pos_start: f3(-0.36, 1.46, 2.75),
+            pos_end: f3(-0.22, 1.52, 2.08),
+            target_start: f3(0.08, 1.32, -0.65),
+            target_end: f3(0.04, 1.46, -0.10),
+            fov_start: 42.0,
+            fov_end: 38.0,
+            roll_start_deg: 2.5,
+            roll_end_deg: 1.0,
+            aperture: 0.045,
+            focus_start: 3.1,
+            focus_end: 2.15,
+            shake: 0.025,
+            ease: "ease-in-out",
+        },
+        atmosphere: ShotAtmosphere {
+            rain_density: 1.15,
+            fog_density: 0.036,
+            fog_color: f3(0.08, 0.07, 0.20),
+            lightning_at_sec: -1.0,
+            neon_color_a: f3(1.0, 0.16, 0.58),
+            neon_color_b: f3(0.14, 0.88, 1.0),
+            key_light_dir: f3(0.32, 0.38, 0.87),
+            key_light_color: f3(1.8, 2.2, 3.0),
+            rim_light_color: f3(0.5, 3.0, 4.0),
+            exposure: 1.28,
+        },
+        cast_blocking: move b2,
+        props: Vec.new<blood_aiv.scene.Object3D>(),
+        dialogue: move d2,
+        title_card: .None,
+    })
+
+    // Shot 3 (4.8-7.2s): Intense rack-focus close-up on Kai + lightning strike + thunder
+    let b3 = Vec.new<ActorBlocking>()
+    b3.push(ActorBlocking {
+        actor_id: "kai",
+        pos_start: f3(0.0, 0.0, 0.0),
+        pos_end: f3(0.0, 0.0, 0.08),
+        yaw_start_deg: 6.0,
+        yaw_end_deg: 2.0,
+        head_yaw_deg: -3.0,
+        head_pitch_deg: 2.0,
+        pose: "confront",
+        expression: "shock",
+        speaking: true,
+        ease: "ease-in-out",
+    })
+    // Foreground out-of-focus shoulder silhouette for dramatic OTS depth
+    b3.push(ActorBlocking {
+        actor_id: "mira",
+        pos_start: f3(-0.48, 0.0, 0.98),
+        pos_end: f3(-0.46, 0.0, 0.98),
+        yaw_start_deg: 152.0,
+        yaw_end_deg: 152.0,
+        head_yaw_deg: 0.0,
+        head_pitch_deg: 0.0,
+        pose: "stand",
+        expression: "neutral",
+        speaking: false,
+        ease: "linear",
+    })
+    let d3 = Vec.new<DialogueCue>()
+    d3.push(DialogueCue {
+        speaker: "KAI",
+        text: "THEY LIED TO BOTH OF US.",
+        start_sec: 0.25,
+        end_sec: 2.2,
+        sfx: "thunder",
+    })
+    shots.push(DramaShot {
+        id: "ots_revelation",
+        duration_sec: 2.4,
+        location: "rain_rooftop",
+        render_mode: "cinematic",
+        transition_in: "cut",
+        transition_sec: 0.0,
+        camera: ShotCamera {
+            pos_start: f3(0.28, 1.56, 1.72),
+            pos_end: f3(0.22, 1.58, 1.48),
+            target_start: f3(-0.02, 1.56, 0.0),
+            target_end: f3(0.0, 1.58, 0.06),
+            fov_start: 35.0,
+            fov_end: 32.0,
+            roll_start_deg: 3.2,
+            roll_end_deg: 4.5,
+            aperture: 0.045,
+            focus_start: 1.25,
+            focus_end: 1.48,
+            shake: 0.032,
+            ease: "ease-in-out",
+        },
+        atmosphere: ShotAtmosphere {
+            rain_density: 1.25,
+            fog_density: 0.032,
+            fog_color: f3(0.06, 0.11, 0.24),
+            lightning_at_sec: 1.05,
+            neon_color_a: f3(0.12, 0.85, 1.0),
+            neon_color_b: f3(1.0, 0.22, 0.50),
+            key_light_dir: f3(0.58, 0.36, 0.72),
+            key_light_color: f3(2.2, 2.4, 3.0),
+            rim_light_color: f3(3.4, 0.7, 1.6),
+            exposure: 1.28,
+        },
+        cast_blocking: move b3,
+        props: Vec.new<blood_aiv.scene.Object3D>(),
+        dialogue: move d3,
+        title_card: .None,
+    })
+
+    // Shot 4 (7.2-9.6s): Flash cut + dramatic Dutch-angle close-up on Mira's turning reveal
+    let b4 = Vec.new<ActorBlocking>()
+    b4.push(ActorBlocking {
+        actor_id: "mira",
+        pos_start: f3(0.0, 0.0, 0.0),
+        pos_end: f3(0.0, 0.0, 0.05),
+        yaw_start_deg: 32.0,
+        yaw_end_deg: -6.0,
+        head_yaw_deg: 4.0,
+        head_pitch_deg: -3.0,
+        pose: "turn_reveal",
+        expression: "determined",
+        speaking: true,
+        ease: "ease-out",
+    })
+    let p4 = Vec.new<blood_aiv.scene.Object3D>()
+    p4.push(prop_emissive_orb("mira_orb_glow", 0.52, 1.02, 0.30, 0.11, 3.6, 2.0, 0.65))
+    let d4 = Vec.new<DialogueCue>()
+    d4.push(DialogueCue {
+        speaker: "MIRA",
+        text: "THEN TONIGHT... EVERYTHING BURNS.",
+        start_sec: 0.20,
+        end_sec: 2.25,
+        sfx: "heartbeat",
+    })
+    shots.push(DramaShot {
+        id: "mira_twist_closeup",
+        duration_sec: 2.4,
+        location: "rain_rooftop",
+        render_mode: "cinematic",
+        transition_in: "flash_cut",
+        transition_sec: 0.30,
+        camera: ShotCamera {
+            pos_start: f3(-0.30, 1.50, 1.92),
+            pos_end: f3(-0.20, 1.52, 1.58),
+            target_start: f3(0.02, 1.48, 0.02),
+            target_end: f3(0.0, 1.50, 0.05),
+            fov_start: 36.0,
+            fov_end: 31.0,
+            roll_start_deg: -5.5,
+            roll_end_deg: -8.0, // iconic dramatic Dutch tilt
+            aperture: 0.04,
+            focus_start: 1.92,
+            focus_end: 1.58,
+            shake: 0.032,
+            ease: "ease-out",
+        },
+        atmosphere: ShotAtmosphere {
+            rain_density: 1.30,
+            fog_density: 0.028,
+            fog_color: f3(0.08, 0.08, 0.20),
+            lightning_at_sec: -1.0,
+            neon_color_a: f3(1.0, 0.38, 0.18), // fiery amber contrast
+            neon_color_b: f3(0.12, 0.86, 1.0), // cyan edge rim
+            key_light_dir: f3(0.72, 0.32, 0.62),
+            key_light_color: f3(2.8, 1.65, 0.85),
+            rim_light_color: f3(0.6, 3.0, 3.8),
+            exposure: 1.22,
+        },
+        cast_blocking: move b4,
+        props: move p4,
+        dialogue: move d4,
+        title_card: .None,
+    })
+
+    // Shot 5 (9.6-12.0s): Dip-black wide standoff pull-back + cliffhanger card
+    let b5 = Vec.new<ActorBlocking>()
+    b5.push(ActorBlocking {
+        actor_id: "mira",
+        pos_start: f3(-0.56, 0.0, 0.0),
+        pos_end: f3(-0.62, 0.0, -0.04),
+        yaw_start_deg: 82.0,
+        yaw_end_deg: 86.0,
+        head_yaw_deg: 0.0,
+        head_pitch_deg: -2.0,
+        pose: "confront",
+        expression: "determined",
+        speaking: false,
+        ease: "ease-in-out",
+    })
+    b5.push(ActorBlocking {
+        actor_id: "kai",
+        pos_start: f3(0.62, 0.0, 0.0),
+        pos_end: f3(0.68, 0.0, -0.04),
+        yaw_start_deg: -82.0,
+        yaw_end_deg: -86.0,
+        head_yaw_deg: 0.0,
+        head_pitch_deg: 0.0,
+        pose: "confront",
+        expression: "angry",
+        speaking: false,
+        ease: "ease-in-out",
+    })
+    let p5 = Vec.new<blood_aiv.scene.Object3D>()
+    p5.push(prop_pedestal("vault_base_end", 0.0, 0.42, 0.0, 0.16, 0.42, 0.16))
+    p5.push(prop_emissive_orb("vault_orb_end", 0.0, 1.02, 0.0, 0.16, 6.2, 3.8, 1.2))
+    shots.push(DramaShot {
+        id: "standoff_cliffhanger",
+        duration_sec: 2.4,
+        location: "rain_rooftop",
+        render_mode: "cinematic",
+        transition_in: "dip_black",
+        transition_sec: 0.40,
+        camera: ShotCamera {
+            pos_start: f3(0.0, 1.38, 3.65),
+            pos_end: f3(0.0, 1.56, 4.95),
+            target_start: f3(0.0, 1.15, 0.0),
+            target_end: f3(0.0, 1.10, 0.0),
+            fov_start: 42.0,
+            fov_end: 48.0,
+            roll_start_deg: 0.0,
+            roll_end_deg: 0.0,
+            aperture: 0.04,
+            focus_start: 3.65,
+            focus_end: 4.95,
+            shake: 0.012,
+            ease: "ease-in-out",
+        },
+        atmosphere: ShotAtmosphere {
+            rain_density: 1.25,
+            fog_density: 0.036,
+            fog_color: f3(0.06, 0.10, 0.22),
+            lightning_at_sec: 1.35,
+            neon_color_a: f3(0.14, 0.88, 1.0),
+            neon_color_b: f3(1.0, 0.16, 0.56),
+            key_light_dir: f3(0.0, 0.45, -0.89),
+            key_light_color: f3(2.4, 2.0, 1.5),
+            rim_light_color: f3(1.4, 2.4, 3.8),
+            exposure: 1.28,
+        },
+        cast_blocking: move b5,
+        props: move p5,
+        dialogue: Vec.new<DialogueCue>(),
+        title_card: .Some(TitleOverlay {
+            headline: "THE LAST SIGNAL",
+            subline: "PART 2 TOMORROW",
+            start_sec: 0.70,
+            end_sec: 2.38,
+            style: "cliffhanger",
+        }),
+    })
+
+    DramaReelDoc {
+        title: "THE LAST SIGNAL",
+        subtitle: "A Rain-Soaked Neon Thriller Reel",
+        aspect: "9:16",
+        width: 360u32,
+        height: 640u32,
+        fps: 24u32,
+        samples: 6u32,
+        max_bounces: 4u32,
+        grade: "noir_neon",
+        letterbox: 0.055,
+        bloom_intensity: 0.52,
+        grain_amount: 0.026,
+        vignette_amount: 0.52,
+        chromatic_aberration: 0.0035,
+        caption_style: "reels_bold",
+        music_mood: "dark_thriller",
+        actors: move actors,
+        shots: move shots,
+    }
+}

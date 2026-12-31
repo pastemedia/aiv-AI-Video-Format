@@ -1,0 +1,170 @@
+namespace blood_aiv.container_tests
+
+fn make_minimal_chunks(large_ir: bool) -> Vec<blood_aiv.container.ChunkInput> {
+    let chunks = Vec.new<blood_aiv.container.ChunkInput>()
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "MANF",
+        data: std.bytes.of_str("{\"format\":\"AIV\",\"version\":\"1.0\"}"),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "SRCE",
+        data: std.bytes.of_str("Scene demo\nDuration: 2s\nEnd\n"),
+        critical: true,
+    })
+    let ir_text = "{\"scenes\":["
+    if (large_ir) {
+        for i in 0..40 {
+            if (i > 0) { ir_text.push(",") }
+            ir_text.push("{\"id\":\"s${std.text.show(i)}\",\"name\":\"compressible_scene_payload_block\"}")
+        }
+    }
+    ir_text.push("]}")
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "IRJS",
+        data: std.bytes.of_str(ir_text),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "TMAP",
+        data: std.bytes.of_str("[{\"id\":\"s0\",\"start\":\"0\",\"end\":\"96000\"}]"),
+        critical: true,
+    })
+    chunks
+}
+
+fn try_open_fails(move raw: Vec<u8>) -> bool {
+    let res = try blood_aiv.container.open_bytes(move raw)
+    res.is_err()
+}
+
+fn try_verify_fails(move raw: Vec<u8>) -> bool {
+    let doc_res = try blood_aiv.container.open_bytes(move raw)
+    let .Ok(doc) = doc_res else {
+        return true
+    }
+    let res = try blood_aiv.container.verify_all(doc)
+    res.is_err()
+}
+
+test "container roundtrip stored small chunks" {
+    let chunks = make_minimal_chunks(false)
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of())?
+    let doc = blood_aiv.container.open_bytes(move packed)?
+    blood_aiv.container.verify_all(doc)?
+    assert doc.entries.len() == 4
+    let manf = blood_aiv.container.read_by_kind(doc, "MANF")?
+    let manf_str = std.text.from_utf8(manf)?
+    assert manf_str.contains("\"format\":\"AIV\"")
+    // Small IRJS <= 128 bytes stays stored (codec 0)
+    assert doc.entries[2].entry.codec == 0u16
+}
+
+test "container roundtrip zstd compressed chunk" {
+    let chunks = make_minimal_chunks(true)
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of())?
+    let doc = blood_aiv.container.open_bytes(move packed)?
+    blood_aiv.container.verify_all(doc)?
+    assert doc.entries.len() == 4
+    // Large compressible IRJS should use Zstd (codec 1)
+    assert doc.entries[2].entry.codec == 1u16
+    let ir = blood_aiv.container.read_by_kind(doc, "IRJS")?
+    let ir_str = std.text.from_utf8(ir)?
+    assert ir_str.contains("compressible_scene_payload_block")
+}
+
+test "container rejects short file" {
+    let short_buf = Vec.filled<u8>(64, 0u8)
+    assert try_open_fails(move short_buf)
+}
+
+test "container rejects bad magic" {
+    let chunks = make_minimal_chunks(false)
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of())?
+    packed[0] = 0x00u8
+    assert try_open_fails(move packed)
+}
+
+test "container rejects tampered payload digest" {
+    let chunks = make_minimal_chunks(false)
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of())?
+    // First chunk (MANF) header is at 64..128; payload begins at 128
+    packed[128] = packed[128] ^ 0x01u8
+    assert try_verify_fails(move packed)
+}
+
+test "container rejects nonzero alignment padding" {
+    let chunks = Vec.new<blood_aiv.container.ChunkInput>()
+    // 25 bytes MANF => 7 bytes zero padding needed to align to 8
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "MANF",
+        data: std.bytes.of_str("{\"f\":\"1\",\"pad\":\"test123\"}"),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "SRCE",
+        data: std.bytes.of_str("Scene x\nEnd\n"),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "IRJS",
+        data: std.bytes.of_str("{}"),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "TMAP",
+        data: std.bytes.of_str("[]"),
+        critical: true,
+    })
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of())?
+    // MANF decoded len = 25, chunk starts at 64, payload ends at 128+25=153, padding is 153..160
+    packed[155] = 0xFFu8
+    assert try_open_fails(move packed)
+}
+
+test "container rejects invalid chunk flags" {
+    let chunks = make_minimal_chunks(false)
+    let packed = blood_aiv.container.pack_aiv(chunks.view_of())?
+    // Flags byte of first chunk at 64 + 4 = 68; set to 2 (invalid)
+    packed[68] = 2u8
+    assert try_open_fails(move packed)
+}
+
+test "container rejects missing required tmap" {
+    let chunks = Vec.new<blood_aiv.container.ChunkInput>()
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "MANF",
+        data: std.bytes.of_str("{}"),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "SRCE",
+        data: std.bytes.of_str("Scene x\nEnd\n"),
+        critical: true,
+    })
+    chunks.push(blood_aiv.container.ChunkInput {
+        kind: "IRJS",
+        data: std.bytes.of_str("{}"),
+        critical: true,
+    })
+    let res = try blood_aiv.container.pack_aiv(chunks.view_of())
+    assert res.is_err()
+}
+
+test "container verifies rust generated sunrise and hello aiv" {
+    provide { std.sys.Host } {
+        let s_bytes = std.sys.Fs.read_regular_bounded("../../examples/output/sunrise.aiv", 67108864)?
+        let s_vec = std.bytes.Bytes.into_vec(move s_bytes)
+        let s_doc = blood_aiv.container.open_bytes(move s_vec)?
+        blood_aiv.container.verify_all(s_doc)?
+        let s_manf = blood_aiv.container.read_by_kind(s_doc, "MANF")?
+        let s_text = std.text.from_utf8(s_manf)?
+        assert s_text.contains("\"format\":\"AIV\"") || s_text.contains("\"format\": \"AIV\"")
+
+        let h_bytes = std.sys.Fs.read_regular_bounded("../../examples/output/hello.aiv", 67108864)?
+        let h_vec = std.bytes.Bytes.into_vec(move h_bytes)
+        let h_doc = blood_aiv.container.open_bytes(move h_vec)?
+        blood_aiv.container.verify_all(h_doc)?
+        assert h_doc.entries.len() >= 4
+    }
+}

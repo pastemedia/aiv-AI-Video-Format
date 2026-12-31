@@ -1,0 +1,135 @@
+{
+  "title": "Omega Blood 2D Demo",
+  "mode": "2d",
+  "width": 640,
+  "height": 360,
+  "fps": 30,
+  "duration_sec": 4.0,
+  "samples": 2,
+  "max_bounces": 4,
+  "exposure": 1.0,
+  "background": [
+    0.06,
+    0.08,
+    0.14
+  ],
+  "sky_zenith": [
+    0.12,
+    0.24,
+    0.58
+  ],
+  "sky_horizon": [
+    0.95,
+    0.58,
+    0.36
+  ],
+  "sun_dir": [
+    0.4,
+    0.5,
+    0.6
+  ],
+  "sun_color": [
+    1.0,
+    0.85,
+    0.65
+  ],
+  "camera": {
+    "position": [
+      0.0,
+      0.0,
+      5.0
+    ],
+    "target": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "up": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "fov_deg": 45.0,
+    "aperture": 0.0,
+    "focus_dist": 5.0,
+    "keyframes": []
+  },
+  "objects": [],
+  "layers": [
+    {
+      "id": "sky_band",
+      "kind": "rect",
+      "x": 0.5,
+      "y": 0.5,
+      "z": 1.0,
+      "width": 1.0,
+      "height": 1.0,
+      "radius": 0.0,
+      "color": [
+        0.09,
+        0.14,
+        0.34
+      ],
+      "color2": [
+        0.95,
+        0.45,
+        0.24
+      ],
+      "opacity": 1.0,
+      "keyframes": []
+    },
+    {
+      "id": "sun_disc",
+      "kind": "circle",
+      "x": 0.3,
+      "y": 0.38,
+      "z": 1.0,
+      "width": 0.0,
+      "height": 0.0,
+      "radius": 0.14,
+      "color": [
+        1.0,
+        0.88,
+        0.42
+      ],
+      "color2": [
+        1.0,
+        0.48,
+        0.16
+      ],
+      "opacity": 0.96,
+      "keyframes": [
+        {
+          "at_sec": 4.0,
+          "x": 0.72,
+          "y": 0.24,
+          "z": 1.0,
+          "opacity": 1.0,
+          "ease": "ease-in-out"
+        }
+      ]
+    },
+    {
+      "id": "horizon_ground",
+      "kind": "rect",
+      "x": 0.5,
+      "y": 0.82,
+      "z": 1.0,
+      "width": 1.0,
+      "height": 0.38,
+      "radius": 0.0,
+      "color": [
+        0.1,
+        0.17,
+        0.22
+      ],
+      "color2": [
+        0.04,
+        0.06,
+        0.1
+      ],
+      "opacity": 1.0,
+      "keyframes": []
+    }
+  ]
+}

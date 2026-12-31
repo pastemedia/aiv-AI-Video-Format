@@ -1,0 +1,181 @@
+namespace blood_aiv.drama_tests
+
+fn bytes_eq(a: [u8], b: [u8]) -> bool {
+    if (a.len() != b.len()) {
+        return false
+    }
+    for i in 0..a.len() {
+        if (a[i] != b[i]) {
+            return false
+        }
+    }
+    true
+}
+
+fn try_drama_validate_fails(reel: blood_aiv.drama.DramaReelDoc) -> bool {
+    let res = try blood_aiv.drama.validate_drama_reel(reel)
+    res.is_err()
+}
+
+test "drama demos validate and json roundtrip" {
+    let names = Vec.new<str>()
+    names.push("rain_betrayal")
+    names.push("golden_reunion")
+    for i in 0..names.len() {
+        let reel = blood_aiv.drama.demo_drama_reel(names[i])
+        blood_aiv.drama.validate_drama_reel(reel)?
+        let json = blood_aiv.drama.encode_drama_reel(reel)
+        let decoded = blood_aiv.drama.decode_drama_reel(json)?
+        assert decoded.title == reel.title
+        assert decoded.shots.len() == reel.shots.len()
+        assert decoded.actors.len() == reel.actors.len()
+        assert blood_aiv.drama.total_duration_sec(decoded) > 5.0
+    }
+}
+
+test "drama shot cursor resolves cuts and transitions" {
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    let c0 = blood_aiv.drama.resolve_shot_at(reel, 0.5)
+    assert c0.shot_idx == 0u64
+    assert c0.prev_shot_idx.is_none()
+
+    // Shot 2 starts at 2.4s with a 0.35s dissolve transition
+    let c_trans = blood_aiv.drama.resolve_shot_at(reel, 2.55)
+    assert c_trans.shot_idx == 1u64
+    assert c_trans.prev_shot_idx.is_some()
+    assert c_trans.transition_u > 0.0 && c_trans.transition_u < 1.0
+
+    // Settled inside shot 4 (7.2..9.6s)
+    let c_mid = blood_aiv.drama.resolve_shot_at(reel, 8.2)
+    assert c_mid.shot_idx == 3u64
+    assert c_mid.prev_shot_idx.is_none()
+}
+
+test "drama actor rig builds bounded group with animated walk" {
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    let w0 = blood_aiv.rig3d.build_shot_world(reel, 1u64, 0.0, 2.4)
+    let w1 = blood_aiv.rig3d.build_shot_world(reel, 1u64, 1.2, 3.6)
+    // Group 0 = environment, group 1 = Kai actor
+    assert w0.groups.len() >= 2
+    assert w0.groups[1].has_bound
+    assert w0.groups[1].prims.len() >= 25
+    assert w0.lights.len() >= 3
+    // Walk position moves forward over time
+    assert w1.groups[1].bound_center.z > w0.groups[1].bound_center.z
+}
+
+test "drama audio wav valid stereo 48khz deterministic and non silent" {
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    // Shrink to 1 shot for snappy test execution
+    while (reel.shots.len() > 1) {
+        let _ = reel.shots.pop()?
+    }
+    reel.shots[0].duration_sec = 0.5
+
+    let w1 = blood_aiv.audio.synthesize_reel_wav(reel)
+    let w2 = blood_aiv.audio.synthesize_reel_wav(reel)
+    assert blood_aiv.audio.has_wav_header(w1.view_of())
+    assert bytes_eq(w1.view_of(), w2.view_of())
+    // 0.5s * 48000 samples * 4 bytes/stereo frame + 44 header bytes = 96044
+    assert w1.len() == 96044u64
+    // Verify non-silent audio energy
+    let nonzero = 0u64
+    let i = 44u64
+    while (i + 1 < w1.len()) {
+        if (w1[i] != 0u8 || w1[i + 1] != 0u8) {
+            nonzero = nonzero + 1
+        }
+        i = i + 2
+    }
+    assert nonzero > 10000u64
+}
+
+test "drama pipeline deterministic frame and karaoke caption changes" {
+    let reel = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    provide { std.tasks.PoolTasks } {
+        let a = blood_aiv.drama_pipeline.render_reel_frame_rgba(reel, 1.0, 24u64, 48u32, 85u32, 1u32)
+        let b = blood_aiv.drama_pipeline.render_reel_frame_rgba(reel, 1.0, 24u64, 48u32, 85u32, 1u32)
+        assert a.len() == 48 * 85 * 4
+        assert bytes_eq(a.view_of(), b.view_of())
+
+        // Later frame in same shot moves camera, rain, and active karaoke caption word
+        let c = blood_aiv.drama_pipeline.render_reel_frame_rgba(reel, 1.9, 45u64, 48u32, 85u32, 1u32)
+        assert !bytes_eq(a.view_of(), c.view_of())
+    }
+}
+
+test "drama pack roundtrip embeds poster and audio in aiv 1.0" {
+    let reel = blood_aiv.drama.demo_drama_reel("golden_reunion")
+    let src = std.bytes.of_str(blood_aiv.drama.encode_drama_reel(reel))
+    let poster = blood_aiv.png.encode_rgba(4u32, 4u32, Vec.filled<u8>(64, 128u8).view_of())
+    let short_reel = blood_aiv.drama.demo_drama_reel("golden_reunion")
+    while (short_reel.shots.len() > 1) {
+        let _ = short_reel.shots.pop()?
+    }
+    short_reel.shots[0].duration_sec = 0.25
+    let wav = blood_aiv.audio.synthesize_reel_wav(short_reel)
+
+    let packed = blood_aiv.drama_pipeline.pack_drama_reel_aiv(reel, src.view_of(), poster.view_of(), wav.view_of())?
+    let doc = blood_aiv.container.open_bytes(move packed)?
+    blood_aiv.container.verify_all(doc)?
+    // MANF + SRCE + IRJS + TMAP + POST + ASST = 6 chunks
+    assert doc.entries.len() == 6
+    let post_read = blood_aiv.container.read_by_kind(doc, "POST")?
+    assert blood_aiv.png.has_png_signature(post_read.view_of())
+    let asst_read = blood_aiv.container.read_by_kind(doc, "ASST")?
+    assert blood_aiv.audio.has_wav_header(asst_read.view_of())
+}
+
+test "drama rejects empty shots" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.shots.clear()
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects invalid aspect" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.aspect = "1:1"
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects invalid grade" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.grade = "neon_puke"
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects unknown actor id in blocking" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.shots[0].cast_blocking[0].actor_id = "ghost"
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects invalid pose" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.shots[0].cast_blocking[0].pose = "backflip"
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects invalid expression" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.shots[0].cast_blocking[0].expression = "sleepy"
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects invalid location" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.shots[0].location = "volcano"
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects nonpositive shot duration" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.shots[0].duration_sec = 0.0
+    assert try_drama_validate_fails(r)
+}
+
+test "drama rejects invalid bloom range" {
+    let r = blood_aiv.drama.demo_drama_reel("rain_betrayal")
+    r.bloom_intensity = 9.0
+    assert try_drama_validate_fails(r)
+}

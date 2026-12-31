@@ -1,0 +1,424 @@
+namespace blood_aiv.textfx
+
+// Clean 5x7 uppercase bitmap glyphs encoded as 7 rows of 5-bit masks (MSB = leftmost pixel)
+fn glyph_row(ch: u8, row: u64) -> u8 {
+    let c = if (ch >= 97u8 && ch <= 122u8) { ch - 32u8 } else { ch }
+    if (c == 65u8) { // A
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x1Fu8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x11u8 }
+    } else if (c == 66u8) { // B
+        if (row == 0) { 0x1Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x1Eu8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x1Eu8 }
+    } else if (c == 67u8) { // C
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x10u8 } else if (row == 4) { 0x10u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 68u8) { // D
+        if (row == 0) { 0x1Cu8 } else if (row == 1) { 0x12u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x11u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x12u8 } else { 0x1Cu8 }
+    } else if (c == 69u8) { // E
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x10u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x1Eu8 } else if (row == 4) { 0x10u8 } else if (row == 5) { 0x10u8 } else { 0x1Fu8 }
+    } else if (c == 70u8) { // F
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x10u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x1Eu8 } else if (row == 4) { 0x10u8 } else if (row == 5) { 0x10u8 } else { 0x10u8 }
+    } else if (c == 71u8) { // G
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x17u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x0Fu8 }
+    } else if (c == 72u8) { // H
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x1Fu8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x11u8 }
+    } else if (c == 73u8) { // I
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x04u8 } else if (row == 2) { 0x04u8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x04u8 } else if (row == 5) { 0x04u8 } else { 0x0Eu8 }
+    } else if (c == 74u8) { // J
+        if (row == 0) { 0x07u8 } else if (row == 1) { 0x02u8 } else if (row == 2) { 0x02u8 } else if (row == 3) { 0x02u8 } else if (row == 4) { 0x12u8 } else if (row == 5) { 0x12u8 } else { 0x0Cu8 }
+    } else if (c == 75u8) { // K
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x12u8 } else if (row == 2) { 0x14u8 } else if (row == 3) { 0x18u8 } else if (row == 4) { 0x14u8 } else if (row == 5) { 0x12u8 } else { 0x11u8 }
+    } else if (c == 76u8) { // L
+        if (row == 0) { 0x10u8 } else if (row == 1) { 0x10u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x10u8 } else if (row == 4) { 0x10u8 } else if (row == 5) { 0x10u8 } else { 0x1Fu8 }
+    } else if (c == 77u8) { // M
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x1Bu8 } else if (row == 2) { 0x15u8 } else if (row == 3) { 0x15u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x11u8 }
+    } else if (c == 78u8) { // N
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x19u8 } else if (row == 2) { 0x15u8 } else if (row == 3) { 0x13u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x11u8 }
+    } else if (c == 79u8) { // O
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x11u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 80u8) { // P
+        if (row == 0) { 0x1Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x1Eu8 } else if (row == 4) { 0x10u8 } else if (row == 5) { 0x10u8 } else { 0x10u8 }
+    } else if (c == 81u8) { // Q
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x11u8 } else if (row == 4) { 0x15u8 } else if (row == 5) { 0x12u8 } else { 0x0Du8 }
+    } else if (c == 82u8) { // R
+        if (row == 0) { 0x1Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x1Eu8 } else if (row == 4) { 0x14u8 } else if (row == 5) { 0x12u8 } else { 0x11u8 }
+    } else if (c == 83u8) { // S
+        if (row == 0) { 0x0Fu8 } else if (row == 1) { 0x10u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x0Eu8 } else if (row == 4) { 0x01u8 } else if (row == 5) { 0x01u8 } else { 0x1Eu8 }
+    } else if (c == 84u8) { // T
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x04u8 } else if (row == 2) { 0x04u8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x04u8 } else if (row == 5) { 0x04u8 } else { 0x04u8 }
+    } else if (c == 85u8) { // U
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x11u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 86u8) { // V
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x11u8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x0Au8 } else { 0x04u8 }
+    } else if (c == 87u8) { // W
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x15u8 } else if (row == 4) { 0x15u8 } else if (row == 5) { 0x1Bu8 } else { 0x11u8 }
+    } else if (c == 88u8) { // X
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x0Au8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x0Au8 } else if (row == 5) { 0x11u8 } else { 0x11u8 }
+    } else if (c == 89u8) { // Y
+        if (row == 0) { 0x11u8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x0Au8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x04u8 } else if (row == 5) { 0x04u8 } else { 0x04u8 }
+    } else if (c == 90u8) { // Z
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x01u8 } else if (row == 2) { 0x02u8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x08u8 } else if (row == 5) { 0x10u8 } else { 0x1Fu8 }
+    } else if (c == 48u8) { // 0
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x13u8 } else if (row == 3) { 0x15u8 } else if (row == 4) { 0x19u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 49u8) { // 1
+        if (row == 0) { 0x04u8 } else if (row == 1) { 0x0Cu8 } else if (row == 2) { 0x04u8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x04u8 } else if (row == 5) { 0x04u8 } else { 0x0Eu8 }
+    } else if (c == 50u8) { // 2
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x01u8 } else if (row == 3) { 0x06u8 } else if (row == 4) { 0x08u8 } else if (row == 5) { 0x10u8 } else { 0x1Fu8 }
+    } else if (c == 51u8) { // 3
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x02u8 } else if (row == 2) { 0x04u8 } else if (row == 3) { 0x06u8 } else if (row == 4) { 0x01u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 52u8) { // 4
+        if (row == 0) { 0x02u8 } else if (row == 1) { 0x06u8 } else if (row == 2) { 0x0Au8 } else if (row == 3) { 0x12u8 } else if (row == 4) { 0x1Fu8 } else if (row == 5) { 0x02u8 } else { 0x02u8 }
+    } else if (c == 53u8) { // 5
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x10u8 } else if (row == 2) { 0x1Eu8 } else if (row == 3) { 0x01u8 } else if (row == 4) { 0x01u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 54u8) { // 6
+        if (row == 0) { 0x06u8 } else if (row == 1) { 0x08u8 } else if (row == 2) { 0x10u8 } else if (row == 3) { 0x1Eu8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 55u8) { // 7
+        if (row == 0) { 0x1Fu8 } else if (row == 1) { 0x01u8 } else if (row == 2) { 0x02u8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x08u8 } else if (row == 5) { 0x08u8 } else { 0x08u8 }
+    } else if (c == 56u8) { // 8
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x0Eu8 } else if (row == 4) { 0x11u8 } else if (row == 5) { 0x11u8 } else { 0x0Eu8 }
+    } else if (c == 57u8) { // 9
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x11u8 } else if (row == 3) { 0x0Fu8 } else if (row == 4) { 0x01u8 } else if (row == 5) { 0x02u8 } else { 0x0Cu8 }
+    } else if (c == 46u8) { // .
+        if (row == 5 || row == 6) { 0x0Cu8 } else { 0u8 }
+    } else if (c == 44u8) { // ,
+        if (row == 4 || row == 5) { 0x0Cu8 } else if (row == 6) { 0x08u8 } else { 0u8 }
+    } else if (c == 33u8) { // !
+        if (row < 4) { 0x04u8 } else if (row == 5 || row == 6) { 0x04u8 } else { 0u8 }
+    } else if (c == 63u8) { // ?
+        if (row == 0) { 0x0Eu8 } else if (row == 1) { 0x11u8 } else if (row == 2) { 0x02u8 } else if (row == 3) { 0x04u8 } else if (row == 4) { 0x04u8 } else if (row == 6) { 0x04u8 } else { 0u8 }
+    } else if (c == 39u8) { // '
+        if (row < 2) { 0x04u8 } else { 0u8 }
+    } else if (c == 45u8) { // -
+        if (row == 3) { 0x1Fu8 } else { 0u8 }
+    } else if (c == 58u8) { // :
+        if (row == 2 || row == 5) { 0x04u8 } else { 0u8 }
+    } else {
+        0u8
+    }
+}
+
+fn blend_px(mut rgba: Vec<u8>, w: u64, h: u64, x: i64, y: i64, r: u8, g: u8, b: u8, alpha: f64) {
+    if (x < 0i64 || y < 0i64 || x >= w.to_i64() || y >= h.to_i64() || alpha <= 0.004) {
+        return
+    }
+    let idx = (y.to_u64() * w + x.to_u64()) * 4
+    let a = blood_aiv.math3d.clamp01(alpha)
+    let inv = 1.0 - a
+    rgba[idx] = std.f64.round(rgba[idx].to_f64() * inv + r.to_f64() * a).to_u8()
+    rgba[idx + 1] = std.f64.round(rgba[idx + 1].to_f64() * inv + g.to_f64() * a).to_u8()
+    rgba[idx + 2] = std.f64.round(rgba[idx + 2].to_f64() * inv + b.to_f64() * a).to_u8()
+}
+
+fn draw_rect_rounded(mut rgba: Vec<u8>, w: u64, h: u64, x0: i64, y0: i64, rw: i64, rh: i64, rad: i64, r: u8, g: u8, b: u8, alpha: f64) {
+    let x1 = x0 + rw
+    let y1 = y0 + rh
+    let rad_f = rad.to_f64()
+    let py = y0
+    while (py < y1) {
+        let px = x0
+        while (px < x1) {
+            let cx = if (px < x0 + rad) { x0 + rad } else if (px >= x1 - rad) { x1 - rad - 1 } else { px }
+            let cy = if (py < y0 + rad) { y0 + rad } else if (py >= y1 - rad) { y1 - rad - 1 } else { py }
+            let dx = (px - cx).to_f64()
+            let dy = (py - cy).to_f64()
+            let d = std.f64.sqrt(dx * dx + dy * dy)
+            let edge = blood_aiv.math3d.clamp01(rad_f + 0.5 - d)
+            if (edge > 0.0) {
+                blend_px(mut rgba, w, h, px, py, r, g, b, alpha * edge)
+            }
+            px = px + 1i64
+        }
+        py = py + 1i64
+    }
+}
+
+fn measure_text(text: str, scale: u64, tracking: u64) -> u64 {
+    let n = text.len()
+    if (n == 0) {
+        return 0
+    }
+    n * (5 * scale + tracking) - tracking
+}
+
+fn draw_text_styled(
+    mut rgba: Vec<u8>,
+    w: u64,
+    h: u64,
+    text: str,
+    start_x: i64,
+    start_y: i64,
+    scale: u64,
+    tracking: u64,
+    r: u8,
+    g: u8,
+    b: u8,
+    alpha: f64,
+    shadow_alpha: f64,
+) {
+    let adv = (5 * scale + tracking).to_i64()
+    let sh_off = std.f64.max(1.0, scale.to_f64() * 0.65).to_i64()
+    let sc_i = scale.to_i64()
+    for ci in 0..text.len() {
+        let ch = text.byte(ci)
+        let gx0 = start_x + ci.to_i64() * adv
+        if (ch == 32u8) {
+            continue
+        }
+        for row in 0..7 {
+            let mask = glyph_row(ch, row)
+            if (mask == 0u8) {
+                continue
+            }
+            for col in 0..5 {
+                let bit = (mask >> (4u8 - col.to_u8())) & 1u8
+                if (bit == 0u8) {
+                    continue
+                }
+                let bx = gx0 + col.to_i64() * sc_i
+                let by = start_y + row.to_i64() * sc_i
+                // Soft dark drop shadow
+                if (shadow_alpha > 0.01) {
+                    let sy = 0i64
+                    while (sy < sc_i) {
+                        let sx = 0i64
+                        while (sx < sc_i) {
+                            blend_px(mut rgba, w, h, bx + sx + sh_off, by + sy + sh_off, 0u8, 0u8, 0u8, shadow_alpha)
+                            sx = sx + 1i64
+                        }
+                        sy = sy + 1i64
+                    }
+                }
+                // Crisp glyph pixel block
+                let sy = 0i64
+                while (sy < sc_i) {
+                    let sx = 0i64
+                    while (sx < sc_i) {
+                        blend_px(mut rgba, w, h, bx + sx, by + sy, r, g, b, alpha)
+                        sx = sx + 1i64
+                    }
+                    sy = sy + 1i64
+                }
+            }
+        }
+    }
+}
+
+fn wrap_words(text: str, max_chars: u64) -> Vec<str> {
+    let words = text.split(" ")
+    let lines = Vec.new<str>()
+    let cur = ""
+    for i in 0..words.len() {
+        let w = words[i]
+        if (w.is_empty()) {
+            continue
+        }
+        if (cur.is_empty()) {
+            cur = w.clone()
+        } else if (cur.len() + 1 + w.len() <= max_chars) {
+            cur.push(" ")
+            cur.push(w)
+        } else {
+            lines.push(cur)
+            cur = w.clone()
+        }
+    }
+    if (!cur.is_empty()) {
+        lines.push(cur)
+    }
+    lines
+}
+
+pub fn draw_overlays(
+    mut rgba: Vec<u8>,
+    width: u32,
+    height: u32,
+    reel: blood_aiv.drama.DramaReelDoc,
+    shot_idx: u64,
+    local_t: f64,
+) {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let sh = reel.shots[shot_idx]
+
+    // 1. Opening Hook / Cliffhanger Title Card
+    match sh.title_card {
+        .Some(tc) => {
+            if (local_t >= tc.start_sec && local_t <= tc.end_sec) {
+                let dur = tc.end_sec - tc.start_sec
+                let fade_in = blood_aiv.math3d.clamp01((local_t - tc.start_sec) / std.f64.min(0.28, dur * 0.35))
+                let fade_out = blood_aiv.math3d.clamp01((tc.end_sec - local_t) / std.f64.min(0.32, dur * 0.35))
+                let alpha = fade_in * fade_out
+
+                // Subtle dark cinema band behind title
+                let band_y = if (tc.style == "cliffhanger") { (h.to_f64() * 0.16).to_i64() } else { (h.to_f64() * 0.14).to_i64() }
+                let head_sc: u64 = if (w >= 500u64) { 5u64 } else { 3u64 }
+                let sub_sc: u64 = if (w >= 500u64) { 2u64 } else { 2u64 }
+                let track = std.f64.max(1.0, head_sc.to_f64() * 0.85).to_u64()
+                let lines = wrap_words(tc.headline, if (w >= 500u64) { 14u64 } else { 15u64 })
+                let line_h = (7 * head_sc + head_sc * 2).to_i64()
+                let total_h = lines.len().to_i64() * line_h + (if (tc.subline.is_empty()) { 0i64 } else { (7 * sub_sc + 14).to_i64() })
+
+                draw_rect_rounded(mut rgba, w, h, (w / 14).to_i64(), band_y - 16i64, (w - w / 7).to_i64(), total_h + 30i64, 12i64, 6u8, 8u8, 16u8, alpha * 0.56)
+
+                for li in 0..lines.len() {
+                    let ln = lines[li]
+                    let tw = measure_text(ln, head_sc, track)
+                    let tx = (w.to_i64() - tw.to_i64()) / 2i64
+                    let ty = band_y + li.to_i64() * line_h
+                    let hr = if (tc.style == "cliffhanger") { 255u8 } else { 255u8 }
+                    let hg = if (tc.style == "cliffhanger") { 205u8 } else { 248u8 }
+                    let hb = if (tc.style == "cliffhanger") { 96u8 } else { 240u8 }
+                    draw_text_styled(mut rgba, w, h, ln, tx, ty, head_sc, track, hr, hg, hb, alpha, alpha * 0.72)
+                }
+
+                if (!tc.subline.is_empty()) {
+                    let stw = measure_text(tc.subline, sub_sc, sub_sc + 2)
+                    let sx = (w.to_i64() - stw.to_i64()) / 2i64
+                    let sy = band_y + lines.len().to_i64() * line_h + 6i64
+                    draw_text_styled(mut rgba, w, h, tc.subline, sx, sy, sub_sc, sub_sc + 2, 255u8, 198u8, 84u8, alpha * 0.95, alpha * 0.65)
+                }
+            }
+        }
+        .None => {},
+    }
+
+    // 2. Viral Reels Kinetic Captions with active-word gold karaoke highlight
+    if (reel.caption_style == "none") {
+        return
+    }
+    for ci in 0..sh.dialogue.len() {
+        let cue = sh.dialogue[ci]
+        if (local_t < cue.start_sec || local_t > cue.end_sec) {
+            continue
+        }
+        let dur = std.f64.max(0.05, cue.end_sec - cue.start_sec)
+        let prog = blood_aiv.math3d.clamp01((local_t - cue.start_sec) / dur)
+        let fade_in = blood_aiv.math3d.clamp01((local_t - cue.start_sec) / 0.14)
+        let fade_out = blood_aiv.math3d.clamp01((cue.end_sec - local_t) / 0.14)
+        let alpha = fade_in * fade_out
+
+        let sc: u64 = if (w >= 500u64) { 3u64 } else { 2u64 }
+        let track: u64 = if (w >= 500u64) { 2u64 } else { 2u64 }
+        let word_adv = (5 * sc + track).to_i64()
+        let space_w = (4 * sc).to_i64()
+        let line_h = (7 * sc + sc * 3).to_i64()
+        let max_line_px = (w.to_f64() * 0.80).to_u64()
+
+        // Split words and compute karaoke active word index
+        let raw_words = cue.text.split(" ")
+        let words = Vec.new<str>()
+        for wi in 0..raw_words.len() {
+            if (!raw_words[wi].is_empty()) {
+                words.push(raw_words[wi].clone())
+            }
+        }
+        if (words.is_empty()) {
+            continue
+        }
+        let active_idx = std.f64.floor(prog * words.len().to_f64()).to_u64()
+        if (active_idx >= words.len()) {
+            active_idx = words.len() - 1
+        }
+
+        // Greedy word-wrap into lines storing word index spans
+        let line_starts = Vec.new<u64>()
+        let line_ends = Vec.new<u64>()
+        let line_widths = Vec.new<u64>()
+        let cur_start: u64 = 0
+        let cur_w: u64 = 0
+        for wi in 0..words.len() {
+            let ww = measure_text(words[wi], sc, track)
+            if (cur_w == 0) {
+                cur_start = wi
+                cur_w = ww
+            } else if (cur_w + space_w.to_u64() + ww <= max_line_px) {
+                cur_w = cur_w + space_w.to_u64() + ww
+            } else {
+                line_starts.push(cur_start)
+                line_ends.push(wi)
+                line_widths.push(cur_w)
+                cur_start = wi
+                cur_w = ww
+            }
+        }
+        line_starts.push(cur_start)
+        line_ends.push(words.len())
+        line_widths.push(cur_w)
+
+        // Position in lower-third safe zone above Reels UI chrome
+        let block_h = line_starts.len().to_i64() * line_h
+        let base_y = (h.to_f64() * 0.78).to_i64() - block_h / 2i64
+
+        if (reel.caption_style == "reels_bold") {
+            let max_w: u64 = 0
+            for li in 0..line_widths.len() {
+                if (line_widths[li] > max_w) { max_w = line_widths[li] }
+            }
+            let pad_x: i64 = (sc * 5).to_i64()
+            let pad_y: i64 = (sc * 3).to_i64()
+            let bx = (w.to_i64() - max_w.to_i64()) / 2i64 - pad_x
+            let by = base_y - pad_y
+            draw_rect_rounded(mut rgba, w, h, bx, by, max_w.to_i64() + pad_x * 2i64, block_h + pad_y * 2i64 - 2i64, 10i64, 8u8, 10u8, 18u8, alpha * 0.70)
+
+            // Speaker badge pill right above the caption box
+            if (!cue.speaker.is_empty()) {
+                let s_sc: u64 = if (w >= 500u64) { 2u64 } else { 1u64 }
+                let s_tw = measure_text(cue.speaker, s_sc, 1u64)
+                let sx = (w.to_i64() - s_tw.to_i64()) / 2i64 - 8i64
+                let sy = by - (7 * s_sc + 8).to_i64() - 4i64
+                draw_rect_rounded(mut rgba, w, h, sx, sy, s_tw.to_i64() + 16i64, (7 * s_sc + 8).to_i64(), 6i64, 218u8, 42u8, 62u8, alpha * 0.92)
+                draw_text_styled(mut rgba, w, h, cue.speaker, sx + 8i64, sy + 4i64, s_sc, 1u64, 255u8, 252u8, 245u8, alpha, alpha * 0.4)
+            }
+        }
+
+        // Draw each word with karaoke gold highlight + subtle vertical pop on the active word
+        for li in 0..line_starts.len() {
+            let ls = line_starts[li]
+            let le = line_ends[li]
+            let lw = line_widths[li]
+            let cursor_x = (w.to_i64() - lw.to_i64()) / 2i64
+            let line_y = base_y + li.to_i64() * line_h
+            for wi in ls..le {
+                let word = words[wi]
+                let is_active = wi == active_idx && reel.caption_style == "reels_bold"
+                let pop_y = if (is_active) { -2i64 } else { 0i64 }
+                let cr = if (is_active) { 255u8 } else { 246u8 }
+                let cg = if (is_active) { 210u8 } else { 246u8 }
+                let cb = if (is_active) { 64u8 } else { 248u8 }
+                draw_text_styled(mut rgba, w, h, word, cursor_x, line_y + pop_y, sc, track, cr, cg, cb, alpha, alpha * 0.78)
+                cursor_x = cursor_x + word.len().to_i64() * word_adv - track.to_i64() + space_w
+            }
+        }
+    }
+}
+
+pub fn build_contact_sheet(frames: [Vec<u8>], frame_w: u32, frame_h: u32, gutter: u32) -> (u32, u32, Vec<u8>) {
+    let n = frames.len()
+    if (n == 0) {
+        return (1u32, 1u32, Vec.filled<u8>(4, 0u8))
+    }
+    let fw = frame_w.to_u64()
+    let fh = frame_h.to_u64()
+    let g = gutter.to_u64()
+    let total_w = n * fw + (n + 1) * g
+    let total_h = fh + 2 * g
+    let sheet = Vec.filled<u8>(total_w * total_h * 4, 18u8)
+    // Make alpha 255
+    for i in 0..(total_w * total_h) {
+        sheet[i * 4 + 3] = 255u8
+    }
+    for fi in 0..n {
+        let src = frames[fi]
+        let ox = g + fi * (fw + g)
+        for y in 0..fh {
+            let dst_row = (g + y) * total_w + ox
+            let src_row = y * fw
+            for x in 0..fw {
+                let si = (src_row + x) * 4
+                let di = (dst_row + x) * 4
+                sheet[di] = src[si]
+                sheet[di + 1] = src[si + 1]
+                sheet[di + 2] = src[si + 2]
+                sheet[di + 3] = 255u8
+            }
+        }
+    }
+    (total_w.to_u32(), total_h.to_u32(), sheet)
+}

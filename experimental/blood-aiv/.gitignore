@@ -1,0 +1,11 @@
+.blood/
+target/
+out/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+/blood_aiv

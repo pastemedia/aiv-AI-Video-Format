@@ -1,0 +1,684 @@
+namespace blood_aiv.cinema_render
+
+struct CinemaHit {
+    t: f64,
+    point: blood_aiv.math3d.Vec3,
+    normal: blood_aiv.math3d.Vec3,
+    front_face: bool,
+    group_idx: u64,
+    prim_idx: u64,
+}
+
+struct CinemaCamBasis {
+    origin: blood_aiv.math3d.Vec3,
+    lower_left: blood_aiv.math3d.Vec3,
+    horizontal: blood_aiv.math3d.Vec3,
+    vertical: blood_aiv.math3d.Vec3,
+    u: blood_aiv.math3d.Vec3,
+    v: blood_aiv.math3d.Vec3,
+    lens_radius: f64,
+}
+
+fn build_shot_camera(cam: blood_aiv.drama.ShotCamera, shot_dur: f64, local_t: f64, global_t: f64, aspect: f64) -> CinemaCamBasis {
+    let u_t = if (shot_dur <= 1e-6) { 0.0 } else { blood_aiv.math3d.clamp01(local_t / shot_dur) }
+    let e = blood_aiv.math3d.eval_ease(u_t, cam.ease)
+    let p0 = blood_aiv.scene.to_vec3(cam.pos_start.view_of())
+    let p1 = blood_aiv.scene.to_vec3(cam.pos_end.view_of())
+    let t0 = blood_aiv.scene.to_vec3(cam.target_start.view_of())
+    let t1 = blood_aiv.scene.to_vec3(cam.target_end.view_of())
+    let pos = blood_aiv.math3d.lerp_v(p0, p1, e)
+    let tgt = blood_aiv.math3d.lerp_v(t0, t1, e)
+    let fov = cam.fov_start + (cam.fov_end - cam.fov_start) * e
+    let focus = std.f64.max(0.2, cam.focus_start + (cam.focus_end - cam.focus_start) * e)
+    let roll_deg = cam.roll_start_deg + (cam.roll_end_deg - cam.roll_start_deg) * e
+
+    // Deterministic handheld micro-shake for drama tension
+    let sx = (std.f64.sin(global_t * 3.1) * 0.6 + std.f64.sin(global_t * 7.7) * 0.4) * cam.shake
+    let sy = (std.f64.cos(global_t * 2.7) * 0.6 + std.f64.sin(global_t * 6.3) * 0.4) * cam.shake
+    let tgt_shaken = blood_aiv.math3d.add(tgt, blood_aiv.math3d.vec3(sx * 0.4, sy * 0.35, 0.0))
+    let pos_shaken = blood_aiv.math3d.add(pos, blood_aiv.math3d.vec3(sx * 0.25, sy * 0.2, 0.0))
+
+    let w = blood_aiv.math3d.normalize(blood_aiv.math3d.sub(pos_shaken, tgt_shaken))
+    let up0 = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+    let u0 = blood_aiv.math3d.normalize(blood_aiv.math3d.cross(up0, w))
+    let v0 = blood_aiv.math3d.cross(w, u0)
+
+    // Dutch angle roll around camera forward axis (w)
+    let (rs, rc) = std.f64.sin_cos(blood_aiv.math3d.deg_to_rad(roll_deg))
+    let u = blood_aiv.math3d.add(blood_aiv.math3d.scale(u0, rc), blood_aiv.math3d.scale(v0, rs))
+    let v = blood_aiv.math3d.sub(blood_aiv.math3d.scale(v0, rc), blood_aiv.math3d.scale(u0, rs))
+
+    let vh = 2.0 * blood_aiv.math3d.tan_f64(blood_aiv.math3d.deg_to_rad(fov) * 0.5)
+    let vw = aspect * vh
+    let horizontal = blood_aiv.math3d.scale(u, focus * vw)
+    let vertical = blood_aiv.math3d.scale(v, focus * vh)
+    let half_h = blood_aiv.math3d.scale(horizontal, 0.5)
+    let half_v = blood_aiv.math3d.scale(vertical, 0.5)
+    let fwd = blood_aiv.math3d.scale(w, focus)
+    let lower_left = blood_aiv.math3d.sub(blood_aiv.math3d.sub(blood_aiv.math3d.sub(pos_shaken, half_h), half_v), fwd)
+
+    CinemaCamBasis {
+        origin: pos_shaken,
+        lower_left: lower_left,
+        horizontal: horizontal,
+        vertical: vertical,
+        u: u,
+        v: v,
+        lens_radius: cam.aperture * 0.5,
+    }
+}
+
+fn gen_ray(cb: CinemaCamBasis, s: f64, t: f64, mut rng: blood_aiv.math3d.Rng) -> blood_aiv.math3d.Ray {
+    let off = if (cb.lens_radius > 1e-6) {
+        let rd = blood_aiv.math3d.scale(blood_aiv.math3d.random_in_unit_disk(mut rng), cb.lens_radius)
+        blood_aiv.math3d.add(blood_aiv.math3d.scale(cb.u, rd.x), blood_aiv.math3d.scale(cb.v, rd.y))
+    } else {
+        blood_aiv.math3d.zero()
+    }
+    let origin = blood_aiv.math3d.add(cb.origin, off)
+    let target = blood_aiv.math3d.add(blood_aiv.math3d.add(cb.lower_left, blood_aiv.math3d.scale(cb.horizontal, s)), blood_aiv.math3d.scale(cb.vertical, t))
+    blood_aiv.math3d.ray(origin, blood_aiv.math3d.normalize(blood_aiv.math3d.sub(target, origin)))
+}
+
+fn make_hit(r: blood_aiv.math3d.Ray, t: f64, outward: blood_aiv.math3d.Vec3, g_idx: u64, p_idx: u64) -> CinemaHit {
+    let pt = blood_aiv.math3d.ray_at(r, t)
+    let nu = blood_aiv.math3d.normalize(outward)
+    let front = blood_aiv.math3d.dot(r.dir, nu) < 0.0
+    let n = if (front) { nu } else { blood_aiv.math3d.neg(nu) }
+    CinemaHit { t: t, point: pt, normal: n, front_face: front, group_idx: g_idx, prim_idx: p_idx }
+}
+
+fn hit_bound_sphere(r: blood_aiv.math3d.Ray, c: blood_aiv.math3d.Vec3, rad: f64, t_max: f64) -> bool {
+    let oc = blood_aiv.math3d.sub(r.origin, c)
+    let b = blood_aiv.math3d.dot(oc, r.dir)
+    let c_val = blood_aiv.math3d.len_sq(oc) - rad * rad
+    if (c_val > 0.0 && b > 0.0) {
+        return false
+    }
+    let disc = b * b - c_val
+    if (disc < 0.0) {
+        return false
+    }
+    let t_near = 0.0 - b - std.f64.sqrt(disc)
+    t_near <= t_max
+}
+
+fn hit_sphere(r: blood_aiv.math3d.Ray, c: blood_aiv.math3d.Vec3, rad: f64, t_min: f64, t_max: f64, g_idx: u64, p_idx: u64) -> Option<CinemaHit> {
+    let oc = blood_aiv.math3d.sub(r.origin, c)
+    let hb = blood_aiv.math3d.dot(oc, r.dir)
+    let cv = blood_aiv.math3d.len_sq(oc) - rad * rad
+    let disc = hb * hb - cv
+    if (disc < 0.0) {
+        return .None
+    }
+    let sd = std.f64.sqrt(disc)
+    let root = (0.0 - hb) - sd
+    if (root < t_min || root > t_max) {
+        root = (0.0 - hb) + sd
+        if (root < t_min || root > t_max) {
+            return .None
+        }
+    }
+    let p = blood_aiv.math3d.ray_at(r, root)
+    let n = blood_aiv.math3d.scale(blood_aiv.math3d.sub(p, c), 1.0 / rad)
+    .Some(make_hit(r, root, n, g_idx, p_idx))
+}
+
+fn hit_capsule(r: blood_aiv.math3d.Ray, pa: blood_aiv.math3d.Vec3, pb: blood_aiv.math3d.Vec3, rad: f64, t_min: f64, t_max: f64, g_idx: u64, p_idx: u64) -> Option<CinemaHit> {
+    let ba = blood_aiv.math3d.sub(pb, pa)
+    let oa = blood_aiv.math3d.sub(r.origin, pa)
+    let baba = blood_aiv.math3d.dot(ba, ba)
+    if (baba < 1e-10) {
+        return hit_sphere(r, pa, rad, t_min, t_max, g_idx, p_idx)
+    }
+    let bard = blood_aiv.math3d.dot(ba, r.dir)
+    let baoa = blood_aiv.math3d.dot(ba, oa)
+    let rdoa = blood_aiv.math3d.dot(r.dir, oa)
+    let oaoa = blood_aiv.math3d.dot(oa, oa)
+
+    let a = baba - bard * bard
+    let b = baba * rdoa - baoa * bard
+    let c = baba * oaoa - baoa * baoa - rad * rad * baba
+
+    let best_t = t_max
+    let found = false
+    let best_n = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+
+    if (a > 1e-10) {
+        let h = b * b - a * c
+        if (h >= 0.0) {
+            let t = ((0.0 - b) - std.f64.sqrt(h)) / a
+            let y = baoa + t * bard
+            if (y > 0.0 && y < baba && t >= t_min && t < best_t) {
+                let p = blood_aiv.math3d.ray_at(r, t)
+                let proj = blood_aiv.math3d.add(pa, blood_aiv.math3d.scale(ba, y / baba))
+                best_t = t
+                best_n = blood_aiv.math3d.sub(p, proj)
+                found = true
+            }
+        }
+    }
+
+    // Endcap spheres at pa and pb
+    let s0 = hit_sphere(r, pa, rad, t_min, best_t, g_idx, p_idx)
+    match s0 {
+        .Some(hs) => {
+            best_t = hs.t
+            best_n = hs.normal
+            found = true
+        }
+        .None => {},
+    }
+    let s1 = hit_sphere(r, pb, rad, t_min, best_t, g_idx, p_idx)
+    match s1 {
+        .Some(hs) => {
+            best_t = hs.t
+            best_n = hs.normal
+            found = true
+        }
+        .None => {},
+    }
+
+    if (found) {
+        .Some(make_hit(r, best_t, best_n, g_idx, p_idx))
+    } else {
+        .None
+    }
+}
+
+fn hit_plane(r: blood_aiv.math3d.Ray, pt: blood_aiv.math3d.Vec3, n_in: blood_aiv.math3d.Vec3, t_min: f64, t_max: f64, g_idx: u64, p_idx: u64) -> Option<CinemaHit> {
+    let n = blood_aiv.math3d.normalize(n_in)
+    let denom = blood_aiv.math3d.dot(r.dir, n)
+    if (std.f64.abs(denom) < 1e-7) {
+        return .None
+    }
+    let t = blood_aiv.math3d.dot(blood_aiv.math3d.sub(pt, r.origin), n) / denom
+    if (t < t_min || t > t_max) {
+        return .None
+    }
+    .Some(make_hit(r, t, n, g_idx, p_idx))
+}
+
+fn hit_box(r: blood_aiv.math3d.Ray, c: blood_aiv.math3d.Vec3, half: blood_aiv.math3d.Vec3, t_min: f64, t_max: f64, g_idx: u64, p_idx: u64) -> Option<CinemaHit> {
+    let t0 = t_min
+    let t1 = t_max
+    let n_hit = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+
+    let min_x = c.x - half.x
+    let max_x = c.x + half.x
+    if (std.f64.abs(r.dir.x) < 1e-9) {
+        if (r.origin.x < min_x || r.origin.x > max_x) { return .None }
+    } else {
+        let inv = 1.0 / r.dir.x
+        let tx0 = (min_x - r.origin.x) * inv
+        let tx1 = (max_x - r.origin.x) * inv
+        let nx: f64 = -1.0
+        if (tx0 > tx1) {
+            let tmp = tx0
+            tx0 = tx1
+            tx1 = tmp
+            nx = 1.0
+        }
+        if (tx0 > t0) { t0 = tx0; n_hit = blood_aiv.math3d.vec3(nx, 0.0, 0.0) }
+        if (tx1 < t1) { t1 = tx1 }
+        if (t0 > t1) { return .None }
+    }
+
+    let min_y = c.y - half.y
+    let max_y = c.y + half.y
+    if (std.f64.abs(r.dir.y) < 1e-9) {
+        if (r.origin.y < min_y || r.origin.y > max_y) { return .None }
+    } else {
+        let inv = 1.0 / r.dir.y
+        let ty0 = (min_y - r.origin.y) * inv
+        let ty1 = (max_y - r.origin.y) * inv
+        let ny: f64 = -1.0
+        if (ty0 > ty1) {
+            let tmp = ty0
+            ty0 = ty1
+            ty1 = tmp
+            ny = 1.0
+        }
+        if (ty0 > t0) { t0 = ty0; n_hit = blood_aiv.math3d.vec3(0.0, ny, 0.0) }
+        if (ty1 < t1) { t1 = ty1 }
+        if (t0 > t1) { return .None }
+    }
+
+    let min_z = c.z - half.z
+    let max_z = c.z + half.z
+    if (std.f64.abs(r.dir.z) < 1e-9) {
+        if (r.origin.z < min_z || r.origin.z > max_z) { return .None }
+    } else {
+        let inv = 1.0 / r.dir.z
+        let tz0 = (min_z - r.origin.z) * inv
+        let tz1 = (max_z - r.origin.z) * inv
+        let nz: f64 = -1.0
+        if (tz0 > tz1) {
+            let tmp = tz0
+            tz0 = tz1
+            tz1 = tmp
+            nz = 1.0
+        }
+        if (tz0 > t0) { t0 = tz0; n_hit = blood_aiv.math3d.vec3(0.0, 0.0, nz) }
+        if (tz1 < t1) { t1 = tz1 }
+        if (t0 > t1) { return .None }
+    }
+
+    if (t0 < t_min || t0 > t_max) {
+        return .None
+    }
+    .Some(make_hit(r, t0, n_hit, g_idx, p_idx))
+}
+
+fn hit_cyl(r: blood_aiv.math3d.Ray, c: blood_aiv.math3d.Vec3, rad: f64, half_h: f64, t_min: f64, t_max: f64, g_idx: u64, p_idx: u64) -> Option<CinemaHit> {
+    let best_t = t_max
+    let found = false
+    let best_n = blood_aiv.math3d.vec3(0.0, 1.0, 0.0)
+    let y0 = c.y - half_h
+    let y1 = c.y + half_h
+    let ox = r.origin.x - c.x
+    let oz = r.origin.z - c.z
+    let a = r.dir.x * r.dir.x + r.dir.z * r.dir.z
+    if (a > 1e-9) {
+        let hb = ox * r.dir.x + oz * r.dir.z
+        let cv = ox * ox + oz * oz - rad * rad
+        let disc = hb * hb - a * cv
+        if (disc >= 0.0) {
+            let sd = std.f64.sqrt(disc)
+            let t0 = ((0.0 - hb) - sd) / a
+            if (t0 >= t_min && t0 < best_t) {
+                let y = r.origin.y + r.dir.y * t0
+                if (y >= y0 && y <= y1) {
+                    best_t = t0
+                    best_n = blood_aiv.math3d.vec3((ox + r.dir.x * t0) / rad, 0.0, (oz + r.dir.z * t0) / rad)
+                    found = true
+                }
+            }
+            let t1 = ((0.0 - hb) + sd) / a
+            if (!found && t1 >= t_min && t1 < best_t) {
+                let y = r.origin.y + r.dir.y * t1
+                if (y >= y0 && y <= y1) {
+                    best_t = t1
+                    best_n = blood_aiv.math3d.vec3((ox + r.dir.x * t1) / rad, 0.0, (oz + r.dir.z * t1) / rad)
+                    found = true
+                }
+            }
+        }
+    }
+    if (std.f64.abs(r.dir.y) > 1e-9) {
+        let tt = (y1 - r.origin.y) / r.dir.y
+        if (tt >= t_min && tt < best_t) {
+            let dx = r.origin.x + r.dir.x * tt - c.x
+            let dz = r.origin.z + r.dir.z * tt - c.z
+            if (dx * dx + dz * dz <= rad * rad) { best_t = tt; best_n = blood_aiv.math3d.vec3(0.0, 1.0, 0.0); found = true }
+        }
+        let tb = (y0 - r.origin.y) / r.dir.y
+        if (tb >= t_min && tb < best_t) {
+            let dx = r.origin.x + r.dir.x * tb - c.x
+            let dz = r.origin.z + r.dir.z * tb - c.z
+            if (dx * dx + dz * dz <= rad * rad) { best_t = tb; best_n = blood_aiv.math3d.vec3(0.0, -1.0, 0.0); found = true }
+        }
+    }
+    if (found) { .Some(make_hit(r, best_t, best_n, g_idx, p_idx)) } else { .None }
+}
+
+fn intersect_world(r: blood_aiv.math3d.Ray, world: blood_aiv.rig3d.ShotWorld, t_min: f64, t_max: f64) -> Option<CinemaHit> {
+    let closest = t_max
+    let best: Option<CinemaHit> = .None
+    for gi in 0..world.groups.len() {
+        let g = world.groups[gi]
+        if (g.has_bound && !hit_bound_sphere(r, g.bound_center, g.bound_radius, closest)) {
+            continue
+        }
+        for pi in 0..g.prims.len() {
+            let p = g.prims[pi]
+            let cand: Option<CinemaHit> = if (p.kind_id == 0u32) {
+                hit_sphere(r, p.p0, p.radius, t_min, closest, gi, pi)
+            } else if (p.kind_id == 1u32) {
+                hit_box(r, p.p0, p.p1, t_min, closest, gi, pi)
+            } else if (p.kind_id == 2u32) {
+                hit_plane(r, p.p0, p.p1, t_min, closest, gi, pi)
+            } else if (p.kind_id == 3u32) {
+                hit_cyl(r, p.p0, p.radius, p.half_h, t_min, closest, gi, pi)
+            } else {
+                hit_capsule(r, p.p0, p.p1, p.radius, t_min, closest, gi, pi)
+            }
+            let .Some(h) = cand else { continue }
+            closest = h.t
+            best = .Some(h)
+        }
+    }
+    best
+}
+
+fn is_occluded(r: blood_aiv.math3d.Ray, world: blood_aiv.rig3d.ShotWorld, max_dist: f64) -> bool {
+    let .Some(h) = intersect_world(r, world, 0.002, max_dist) else {
+        return false
+    }
+    // Ignore emissive light sources themselves for self-shadowing
+    let p = world.groups[h.group_idx].prims[h.prim_idx]
+    p.mat_id != 3u32
+}
+
+// Smooth deterministic puddle pattern for wet rooftop/alley asphalt
+fn puddle_factor(px: f64, pz: f64, sc: f64) -> f64 {
+    let w1 = std.f64.sin(px * sc * 1.7 + pz * sc * 0.9)
+    let w2 = std.f64.cos(pz * sc * 1.4 - px * sc * 0.8)
+    let w3 = std.f64.sin((px + pz) * sc * 2.6)
+    let v = (w1 + w2 + w3 * 0.5) * 0.4 + 0.5
+    blood_aiv.math3d.clamp01((v - 0.36) * 2.8)
+}
+
+@overflow(wrap)
+fn hash_cell(x: i64, y: i64) -> u64 {
+    let h = (x.to_u64() * 0x9E3779B97F4A7C15u64) ^ (y.to_u64() * 0xBF58476D1CE4E5B9u64)
+    let z = (h ^ (h >> 27)) * 0x94D049BB133111EBu64
+    z ^ (z >> 31)
+}
+
+// Procedural lit skyscraper windows for dramatic night skyline
+fn skyline_emission(pt: blood_aiv.math3d.Vec3, accent: blood_aiv.math3d.Vec3) -> blood_aiv.math3d.Vec3 {
+    let gx = std.f64.floor(pt.x * 2.6).to_i64()
+    let gy = std.f64.floor(pt.y * 2.1).to_i64()
+    let fx = pt.x * 2.6 - std.f64.floor(pt.x * 2.6)
+    let fy = pt.y * 2.1 - std.f64.floor(pt.y * 2.1)
+    if (fx > 0.18 && fx < 0.82 && fy > 0.25 && fy < 0.78) {
+        let hv = hash_cell(gx, gy) % 100u64
+        if (hv < 22u64) {
+            return blood_aiv.math3d.scale(accent, 1.35)
+        } else if (hv < 34u64) {
+            return blood_aiv.math3d.vec3(1.15, 0.86, 0.52)
+        }
+    }
+    blood_aiv.math3d.zero()
+}
+
+fn sky_color_at(dir: blood_aiv.math3d.Vec3, world: blood_aiv.rig3d.ShotWorld) -> blood_aiv.math3d.Vec3 {
+    let d = blood_aiv.math3d.normalize(dir)
+    let t = blood_aiv.math3d.clamp01(std.f64.pow(blood_aiv.math3d.clamp01(d.y * 1.15 + 0.08), 0.72))
+    blood_aiv.math3d.lerp_v(world.sky_horizon, world.sky_zenith, t)
+}
+
+// Volumetric light scattering glow along view ray near practical/neon lights
+fn volumetric_glow(r: blood_aiv.math3d.Ray, world: blood_aiv.rig3d.ShotWorld, hit_dist: f64) -> blood_aiv.math3d.Vec3 {
+    let glow = blood_aiv.math3d.zero()
+    let max_d = std.f64.min(hit_dist, 14.0)
+    for i in 0..world.lights.len() {
+        let lt = world.lights[i]
+        if (lt.is_directional) {
+            continue
+        }
+        let to_l = blood_aiv.math3d.sub(lt.pos_or_dir, r.origin)
+        let proj = blood_aiv.math3d.dot(to_l, r.dir)
+        if (proj <= 0.0 || proj > max_d + 1.5) {
+            continue
+        }
+        let closest_pt = blood_aiv.math3d.ray_at(r, std.f64.min(proj, max_d))
+        let d2 = blood_aiv.math3d.len_sq(blood_aiv.math3d.sub(closest_pt, lt.pos_or_dir))
+        let depth_ramp = blood_aiv.math3d.clamp01(proj * 0.55)
+        let scatter = world.fog_density * 0.12 * depth_ramp / (0.55 + d2 * 2.4)
+        let clamped = std.f64.min(scatter, 0.22)
+        glow = blood_aiv.math3d.add(glow, blood_aiv.math3d.scale(lt.color, clamped))
+    }
+    glow
+}
+
+fn direct_lighting(
+    pt: blood_aiv.math3d.Vec3,
+    normal: blood_aiv.math3d.Vec3,
+    view_dir: blood_aiv.math3d.Vec3,
+    albedo: blood_aiv.math3d.Vec3,
+    rough: f64,
+    mat_id: u32,
+    world: blood_aiv.rig3d.ShotWorld,
+    mut rng: blood_aiv.math3d.Rng,
+) -> blood_aiv.math3d.Vec3 {
+    let acc = blood_aiv.math3d.zero()
+    let orig = blood_aiv.math3d.add(pt, blood_aiv.math3d.scale(normal, 0.0025))
+    let spec_pow = blood_aiv.math3d.clamp_f(2.0 / std.f64.max(0.008, rough * rough) - 2.0, 4.0, 220.0)
+    let is_skin = mat_id == 5u32
+    let is_metal = mat_id == 1u32
+    let is_wet = mat_id == 4u32
+
+    for i in 0..world.lights.len() {
+        let lt = world.lights[i]
+        let l_dir = blood_aiv.math3d.zero()
+        let l_dist: f64 = 100.0
+        let atten: f64 = 1.0
+        if (lt.is_directional) {
+            let jitter = blood_aiv.math3d.scale(blood_aiv.math3d.random_unit_vector(mut rng), lt.radius)
+            l_dir = blood_aiv.math3d.normalize(blood_aiv.math3d.add(lt.pos_or_dir, jitter))
+            l_dist = 60.0
+            atten = 1.0
+        } else {
+            let jitter = blood_aiv.math3d.scale(blood_aiv.math3d.random_unit_vector(mut rng), lt.radius * 0.45)
+            let target_p = blood_aiv.math3d.add(lt.pos_or_dir, jitter)
+            let delta = blood_aiv.math3d.sub(target_p, pt)
+            let d2 = blood_aiv.math3d.len_sq(delta)
+            l_dist = std.f64.sqrt(std.f64.max(1e-6, d2))
+            l_dir = blood_aiv.math3d.scale(delta, 1.0 / l_dist)
+            atten = 1.0 / (1.0 + d2 * 0.35)
+        }
+
+        let ndotl_raw = blood_aiv.math3d.dot(normal, l_dir)
+        // Wrap diffuse gently for organic skin subsurface look
+        let ndotl = if (is_skin) {
+            blood_aiv.math3d.clamp01((ndotl_raw + 0.28) / 1.28)
+        } else {
+            std.f64.max(0.0, ndotl_raw)
+        }
+        if (ndotl <= 0.001) {
+            continue
+        }
+        let s_ray = blood_aiv.math3d.ray(orig, l_dir)
+        if (is_occluded(s_ray, world, l_dist - 0.05)) {
+            continue
+        }
+
+        let radiance = blood_aiv.math3d.scale(lt.color, atten)
+        let diff_w = if (is_metal) { 0.15 } else { 0.72 }
+        let diff = blood_aiv.math3d.scale(blood_aiv.math3d.mul(albedo, radiance), ndotl * diff_w)
+
+        // Blinn-Phong / GGX-inspired microfacet specular sheen
+        let h_vec = blood_aiv.math3d.normalize(blood_aiv.math3d.add(l_dir, view_dir))
+        let ndoth = std.f64.max(0.0, blood_aiv.math3d.dot(normal, h_vec))
+        let spec_norm = (spec_pow + 8.0) / 25.0
+        let spec_strength = if (is_metal) { 0.75 } else if (is_wet) { 0.55 } else if (is_skin) { 0.16 } else { 0.12 }
+        let spec_tint = if (is_metal) { albedo } else { blood_aiv.math3d.one() }
+        let spec = blood_aiv.math3d.scale(blood_aiv.math3d.mul(spec_tint, radiance), std.f64.pow(ndoth, spec_pow) * spec_norm * spec_strength * std.f64.max(0.0, ndotl_raw))
+        acc = blood_aiv.math3d.add(acc, blood_aiv.math3d.add(diff, spec))
+    }
+    acc
+}
+
+fn shade_ray(r: blood_aiv.math3d.Ray, world: blood_aiv.rig3d.ShotWorld, depth_left: u32, mut rng: blood_aiv.math3d.Rng) -> blood_aiv.math3d.Vec3 {
+    let hit_opt = intersect_world(r, world, 0.0015, 80.0)
+    let .Some(hit) = hit_opt else {
+        let sky = sky_color_at(r.dir, world)
+        let v_glow = volumetric_glow(r, world, 20.0)
+        return blood_aiv.math3d.add(sky, v_glow)
+    }
+
+    let p = world.groups[hit.group_idx].prims[hit.prim_idx]
+    let view_dir = blood_aiv.math3d.neg(r.dir)
+    let raw_col = blood_aiv.math3d.zero()
+
+    if (p.mat_id == 3u32) {
+        raw_col = p.emission
+    } else if (p.mat_id == 6u32) {
+        let win = skyline_emission(hit.point, p.albedo2)
+        let base_amb = blood_aiv.math3d.mul(p.albedo, world.sky_horizon)
+        raw_col = blood_aiv.math3d.add(base_amb, win)
+    } else {
+        let albedo = p.albedo
+        let rough = p.roughness
+        let puddle = 0.0
+        if (p.mat_id == 4u32) {
+            puddle = puddle_factor(hit.point.x, hit.point.z, p.scale)
+            albedo = blood_aiv.math3d.lerp_v(p.albedo, p.albedo2, puddle)
+            rough = blood_aiv.math3d.lerp_v(blood_aiv.math3d.vec3(p.roughness, 0.0, 0.0), blood_aiv.math3d.vec3(0.025, 0.0, 0.0), puddle).x
+        }
+
+        // Hemisphere ambient sky fill so shadows stay rich & colored, never pure dead black
+        let sky_t = 0.5 * (hit.normal.y + 1.0)
+        let amb_l = blood_aiv.math3d.lerp_v(blood_aiv.math3d.scale(world.sky_horizon, 0.25), blood_aiv.math3d.scale(world.sky_zenith, 0.55), sky_t)
+        let amb = blood_aiv.math3d.mul(albedo, amb_l)
+
+        let direct = direct_lighting(hit.point, hit.normal, view_dir, albedo, rough, p.mat_id, world, mut rng)
+        raw_col = blood_aiv.math3d.add(amb, direct)
+
+        // Subtle rim Fresnel edge boost on dark coats & skin for unmistakable drama separation
+        let cos_v = blood_aiv.math3d.clamp01(blood_aiv.math3d.dot(hit.normal, view_dir))
+        let fresnel = std.f64.pow(1.0 - cos_v, 4.0)
+        if (p.mat_id == 0u32 || p.mat_id == 5u32) {
+            raw_col = blood_aiv.math3d.add(raw_col, blood_aiv.math3d.scale(world.sky_horizon, fresnel * 0.22))
+        }
+
+        // Secondary reflection bounce for wet puddles, metal, and glass
+        if (depth_left > 0u32 && (p.mat_id == 1u32 || p.mat_id == 2u32 || (p.mat_id == 4u32 && puddle > 0.22))) {
+            let r_orig = blood_aiv.math3d.add(hit.point, blood_aiv.math3d.scale(hit.normal, 0.002))
+            let refl_dir = blood_aiv.math3d.reflect(r.dir, hit.normal)
+            let fuzz = blood_aiv.math3d.scale(blood_aiv.math3d.random_unit_vector(mut rng), rough * 0.35)
+            let r_dir = blood_aiv.math3d.normalize(blood_aiv.math3d.add(refl_dir, fuzz))
+            if (blood_aiv.math3d.dot(r_dir, hit.normal) > 0.0) {
+                let refl_col = shade_ray(blood_aiv.math3d.ray(r_orig, r_dir), world, depth_left - 1u32, mut rng)
+                if (p.mat_id == 1u32) {
+                    let rw = blood_aiv.math3d.clamp_f(0.35 + (1.0 - rough) * 0.55, 0.2, 0.92)
+                    raw_col = blood_aiv.math3d.lerp_v(raw_col, blood_aiv.math3d.mul(albedo, refl_col), rw)
+                } else if (p.mat_id == 4u32) {
+                    let fw = blood_aiv.math3d.clamp01(puddle * (0.28 + fresnel * 0.68))
+                    raw_col = blood_aiv.math3d.add(raw_col, blood_aiv.math3d.scale(refl_col, fw * 0.95))
+                } else {
+                    let f = blood_aiv.math3d.schlick(cos_v, 1.0 / p.ior)
+                    raw_col = blood_aiv.math3d.lerp_v(raw_col, refl_col, blood_aiv.math3d.clamp01(f))
+                }
+            }
+        }
+    }
+
+    // Apply atmospheric distance fog + volumetric neon light halos
+    let fog_t = blood_aiv.math3d.clamp01(1.0 - std.f64.exp(0.0 - hit.t * world.fog_density))
+    let fogged = blood_aiv.math3d.lerp_v(raw_col, world.fog_color, fog_t)
+    let v_glow = volumetric_glow(r, world, hit.t)
+    blood_aiv.math3d.add(fogged, v_glow)
+}
+
+// Deterministic multi-layer diagonal rain streaks composited in linear HDR
+fn add_rain_streaks(
+    col: blood_aiv.math3d.Vec3,
+    u: f64,
+    v: f64,
+    rain_density: f64,
+    global_t: f64,
+    tint: blood_aiv.math3d.Vec3,
+    lightning: f64,
+) -> blood_aiv.math3d.Vec3 {
+    if (rain_density <= 0.01) {
+        return col
+    }
+    let rain_acc = 0.0
+    // 3 parallax rain depth layers
+    for layer in 0..3 {
+        let lf = layer.to_f64()
+        let freq_x = 58.0 + lf * 36.0
+        let speed = 3.2 + lf * 1.4
+        let shear = 0.14
+        let rx = (u + v * shear) * freq_x + lf * 17.3
+        let cell_x = std.f64.floor(rx).to_i64()
+        let fx = rx - std.f64.floor(rx)
+        let hc = hash_cell(cell_x, layer.to_i64() * 97i64 + 13i64)
+        let drop_prob = (hc % 100u64).to_f64() / 100.0
+        if (drop_prob < blood_aiv.math3d.clamp01(rain_density * 0.48)) {
+            let phase = ((hc >> 8) % 1000u64).to_f64() / 1000.0
+            let ry = v * (2.6 + lf * 0.8) + global_t * speed + phase * 10.0
+            let fy = ry - std.f64.floor(ry)
+            let dx = std.f64.abs(fx - 0.5)
+            let streak_w = 0.12 - lf * 0.02
+            if (dx < streak_w && fy < 0.34) {
+                let tail = 1.0 - fy / 0.34
+                let core = 1.0 - dx / streak_w
+                rain_acc = rain_acc + tail * core * (0.28 - lf * 0.05)
+            }
+        }
+    }
+    if (rain_acc <= 0.0) {
+        return col
+    }
+    let r_col = blood_aiv.math3d.add(blood_aiv.math3d.scale(tint, 0.7), blood_aiv.math3d.vec3(0.42 + lightning * 1.5, 0.52 + lightning * 1.7, 0.72 + lightning * 2.2))
+    blood_aiv.math3d.add(col, blood_aiv.math3d.scale(r_col, blood_aiv.math3d.clamp_f(rain_acc, 0.0, 1.35)))
+}
+
+fn render_row(
+    py: u64,
+    w: u64,
+    h: u64,
+    spp: u64,
+    frame_idx: u64,
+    global_t: f64,
+    bounce_depth: u32,
+    cb: CinemaCamBasis,
+    world: blood_aiv.rig3d.ShotWorld,
+    rain_tint: blood_aiv.math3d.Vec3,
+) -> Vec<blood_aiv.math3d.Vec3> {
+    let row_buf = Vec.with_capacity<blood_aiv.math3d.Vec3>(w)
+    let row_y = h - 1 - py
+    let inv_spp = 1.0 / spp.to_f64()
+    for px in 0..w {
+        let acc = blood_aiv.math3d.zero()
+        for s in 0..spp {
+            let rng = blood_aiv.math3d.rng_seed(frame_idx, px, py, s)
+            let jx = if (spp == 1) { 0.5 } else { blood_aiv.math3d.rng_f64(mut rng) }
+            let jy = if (spp == 1) { 0.5 } else { blood_aiv.math3d.rng_f64(mut rng) }
+            let u = (px.to_f64() + jx) / w.to_f64()
+            let v = (row_y.to_f64() + jy) / h.to_f64()
+            let r = gen_ray(cb, u, v, mut rng)
+            let c = shade_ray(r, world, bounce_depth, mut rng)
+            acc = blood_aiv.math3d.add(acc, c)
+        }
+        let pix = blood_aiv.math3d.scale(acc, inv_spp)
+        let u_c = (px.to_f64() + 0.5) / w.to_f64()
+        let v_c = (py.to_f64() + 0.5) / h.to_f64()
+        let with_rain = add_rain_streaks(pix, u_c, v_c, world.rain_density, global_t, rain_tint, world.lightning_strength)
+        row_buf.push(blood_aiv.math3d.scale(with_rain, world.exposure))
+    }
+    row_buf
+}
+
+pub fn render_shot_hdr(
+    reel: blood_aiv.drama.DramaReelDoc,
+    shot_idx: u64,
+    local_t: f64,
+    global_t: f64,
+    frame_idx: u64,
+    width: u32,
+    height: u32,
+    samples: u32,
+) -> Vec<blood_aiv.math3d.Vec3> needs { std.tasks.Tasks } {
+    let sh = reel.shots[shot_idx]
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let spp = samples.to_u64()
+    let aspect = w.to_f64() / h.to_f64()
+    let cb = build_shot_camera(sh.camera, sh.duration_sec, local_t, global_t, aspect)
+    let world = blood_aiv.rig3d.build_shot_world(reel, shot_idx, local_t, global_t)
+    let bounce_depth = if (sh.render_mode == "photoreal") { 2u32 } else { 1u32 }
+    let rain_tint = blood_aiv.math3d.lerp_v(
+        blood_aiv.scene.to_vec3(sh.atmosphere.neon_color_a.view_of()),
+        blood_aiv.scene.to_vec3(sh.atmosphere.neon_color_b.view_of()),
+        0.5,
+    )
+
+    // Parallel row rendering across 4 CPU cores with 100% deterministic per-pixel RNG
+    let rows = std.tasks.for_n_bounded(h, 4u64, |py: u64| {
+        render_row(py, w, h, spp, frame_idx, global_t, bounce_depth, cb, world, rain_tint)
+    })
+
+    let fb = Vec.with_capacity<blood_aiv.math3d.Vec3>(w * h)
+    for py in 0..h {
+        let r_vec = rows[py]
+        for px in 0..w {
+            fb.push(r_vec[px])
+        }
+    }
+    fb
+}

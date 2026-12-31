@@ -1,0 +1,218 @@
+namespace blood_aiv.drama_pipeline
+
+@derive(std.Json)
+struct BuildMeta {
+    compiler: str,
+    source_sha256: str,
+    assets_sha256: str,
+}
+
+@derive(std.Json, Copy)
+struct RatMeta {
+    numerator: u32,
+    denominator: u32,
+}
+
+@derive(std.Json)
+struct CanvasMeta {
+    width: u32,
+    height: u32,
+    color: str,
+}
+
+@derive(std.Json)
+struct DramaManifest {
+    format: str,
+    version: str,
+    state: str,
+    profile: str,
+    title: str,
+    aspect: str,
+    grade: str,
+    shots: u64,
+    timebase: RatMeta,
+    fps: RatMeta,
+    duration_ticks: str,
+    canvas: CanvasMeta,
+    source_chunk: str,
+    ir_chunk: str,
+    time_map_chunk: str,
+    has_poster: bool,
+    has_audio: bool,
+    build: BuildMeta,
+}
+
+@derive(std.Json)
+struct DramaTimeEntry {
+    id: str,
+    start: str,
+    end: str,
+}
+
+pub fn render_reel_frame_rgba(
+    reel: blood_aiv.drama.DramaReelDoc,
+    t_sec: f64,
+    frame_idx: u64,
+    width: u32,
+    height: u32,
+    samples: u32,
+) -> Vec<u8> needs { std.tasks.Tasks } {
+    let cur = blood_aiv.drama.resolve_shot_at(reel, t_sec)
+    let curr_raw = blood_aiv.cinema_render.render_shot_hdr(reel, cur.shot_idx, cur.local_t, t_sec, frame_idx, width, height, samples)
+
+    let blended = match cur.prev_shot_idx {
+        .Some(pidx) => {
+            let prev_raw = blood_aiv.cinema_render.render_shot_hdr(reel, pidx, cur.prev_local_t, t_sec, frame_idx, width, height, samples)
+            blood_aiv.postfx.blend_transition(
+                prev_raw.view_of(),
+                curr_raw.view_of(),
+                width,
+                height,
+                reel.shots[cur.shot_idx].transition_in,
+                cur.transition_u,
+            )
+        }
+        .None => move curr_raw,
+    }
+
+    // Edge-preserving bilateral denoise + separable anamorphic HDR bloom
+    let denoised = blood_aiv.postfx.bilateral_denoise(blended.view_of(), width, height, 0.28)
+    let bloomed = blood_aiv.postfx.apply_hdr_bloom(denoised.view_of(), width, height, reel.bloom_intensity, 1.18)
+
+    // Subtle extra chromatic aberration on lightning peaks or flash cuts
+    let sh = reel.shots[cur.shot_idx]
+    let l_boost = blood_aiv.rig3d.lightning_pulse(sh.atmosphere.lightning_at_sec, cur.local_t)
+    let flash_boost = if (sh.transition_in == "flash_cut" && cur.transition_u < 1.0) { 1.0 - cur.transition_u } else { 0.0 }
+    let chroma = reel.chromatic_aberration + (l_boost + flash_boost) * 0.004
+
+    let rgba = blood_aiv.postfx.finalize_frame_rgba(
+        bloomed.view_of(),
+        width,
+        height,
+        reel.grade,
+        reel.letterbox,
+        reel.grain_amount,
+        reel.vignette_amount,
+        chroma,
+        frame_idx,
+    )
+
+    blood_aiv.textfx.draw_overlays(mut rgba, width, height, reel, cur.shot_idx, cur.local_t)
+    rgba
+}
+
+pub fn render_reel_frame_png(
+    reel: blood_aiv.drama.DramaReelDoc,
+    t_sec: f64,
+    frame_idx: u64,
+    width: u32,
+    height: u32,
+    samples: u32,
+) -> Vec<u8> needs { std.tasks.Tasks } {
+    let rgba = render_reel_frame_rgba(reel, t_sec, frame_idx, width, height, samples)
+    blood_aiv.png.encode_rgba(width, height, rgba.view_of())
+}
+
+pub fn render_reel_contact_sheet(
+    reel: blood_aiv.drama.DramaReelDoc,
+    width: u32,
+    height: u32,
+    samples: u32,
+) -> (u32, u32, Vec<u8>) needs { std.tasks.Tasks } {
+    let frames = Vec.with_capacity<Vec<u8>>(reel.shots.len())
+    let acc_t = 0.0
+    for si in 0..reel.shots.len() {
+        let sh = reel.shots[si]
+        // Sample at ~55% of shot (past transition_in, right inside active dialogue/action!)
+        let sample_local = sh.duration_sec * 0.55
+        if (sample_local < sh.transition_sec + 0.08 && sh.duration_sec > sh.transition_sec + 0.16) {
+            sample_local = sh.transition_sec + 0.16
+        }
+        let sample_t = acc_t + sample_local
+        let f_idx = std.f64.round(sample_t * reel.fps.to_f64()).to_u64()
+        let rgba = render_reel_frame_rgba(reel, sample_t, f_idx, width, height, samples)
+        frames.push(move rgba)
+        acc_t = acc_t + sh.duration_sec
+    }
+    let (sw, sh_h, s_rgba) = blood_aiv.textfx.build_contact_sheet(frames.view_of(), width, height, 10u32)
+    (sw, sh_h, blood_aiv.png.encode_rgba(sw, sh_h, s_rgba.view_of()))
+}
+
+pub fn pack_drama_reel_aiv(
+    reel: blood_aiv.drama.DramaReelDoc,
+    src_bytes: [u8],
+    poster_png: [u8],
+    audio_wav: [u8],
+) -> Vec<u8> fails { blood_aiv.container.ContainerError } {
+    let has_poster = poster_png.len() > 0 && blood_aiv.png.has_png_signature(poster_png)
+    let has_audio = audio_wav.len() > 0 && blood_aiv.audio.has_wav_header(audio_wav)
+
+    let ir_json = blood_aiv.drama.encode_drama_reel(reel)
+    let ir_bytes = std.bytes.of_str(ir_json)
+    let src_sha = std.enc.hex_32(std.crypto.sha256(src_bytes))
+
+    let asset_hasher = std.crypto.Sha256.new()
+    if (has_poster) {
+        asset_hasher.update(poster_png)
+    }
+    if (has_audio) {
+        asset_hasher.update(audio_wav)
+    }
+    let assets_sha = std.enc.hex_32(asset_hasher.finish())
+
+    let total_sec = blood_aiv.drama.total_duration_sec(reel)
+    let total_ticks = std.f64.max(1.0, std.f64.round(total_sec * 48000.0)).to_u64()
+
+    let manifest = DramaManifest {
+        format: "AIV",
+        version: "1.0",
+        state: "published",
+        profile: "drama-reel-3d",
+        title: reel.title.clone(),
+        aspect: reel.aspect.clone(),
+        grade: reel.grade.clone(),
+        shots: reel.shots.len(),
+        timebase: RatMeta { numerator: 1u32, denominator: 48000u32 },
+        fps: RatMeta { numerator: reel.fps, denominator: 1u32 },
+        duration_ticks: std.text.show(total_ticks),
+        canvas: CanvasMeta { width: reel.width, height: reel.height, color: "srgb" },
+        source_chunk: "2",
+        ir_chunk: "3",
+        time_map_chunk: "4",
+        has_poster: has_poster,
+        has_audio: has_audio,
+        build: BuildMeta {
+            compiler: "blood-aiv-drama-0.2.0",
+            source_sha256: src_sha,
+            assets_sha256: assets_sha,
+        },
+    }
+    let manf_bytes = std.bytes.of_str(std.json.encode(manifest))
+
+    let tmap = Vec.new<DramaTimeEntry>()
+    let tick_acc: u64 = 0
+    for si in 0..reel.shots.len() {
+        let sh = reel.shots[si]
+        let sd_ticks = std.f64.max(1.0, std.f64.round(sh.duration_sec * 48000.0)).to_u64()
+        tmap.push(DramaTimeEntry {
+            id: sh.id.clone(),
+            start: std.text.show(tick_acc),
+            end: std.text.show(tick_acc + sd_ticks),
+        })
+        tick_acc = tick_acc + sd_ticks
+    }
+    let tmap_bytes = std.bytes.of_str(std.json.encode(tmap))
+
+    let chunks = Vec.new<blood_aiv.container.ChunkInput>()
+    chunks.push(blood_aiv.container.ChunkInput { kind: "MANF", data: move manf_bytes, critical: true })
+    chunks.push(blood_aiv.container.ChunkInput { kind: "SRCE", data: src_bytes.to_vec(), critical: true })
+    chunks.push(blood_aiv.container.ChunkInput { kind: "IRJS", data: move ir_bytes, critical: true })
+    chunks.push(blood_aiv.container.ChunkInput { kind: "TMAP", data: move tmap_bytes, critical: true })
+    if (has_poster) {
+        chunks.push(blood_aiv.container.ChunkInput { kind: "POST", data: poster_png.to_vec(), critical: false })
+    }
+    if (has_audio) {
+        chunks.push(blood_aiv.container.ChunkInput { kind: "ASST", data: audio_wav.to_vec(), critical: true })
+    }
+    blood_aiv.container.pack_aiv(chunks.view_of())?
+}

@@ -1,0 +1,296 @@
+namespace blood_aiv.postfx
+
+fn luma(c: blood_aiv.math3d.Vec3) -> f64 {
+    c.x * 0.2126 + c.y * 0.7152 + c.z * 0.0722
+}
+
+// Fast 3x3 edge-preserving bilateral filter in linear HDR to suppress GI/shadow variance while keeping actor/neon edges razor-sharp
+pub fn bilateral_denoise(src: [blood_aiv.math3d.Vec3], width: u32, height: u32, range_sigma: f64) -> Vec<blood_aiv.math3d.Vec3> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let out = Vec.with_capacity<blood_aiv.math3d.Vec3>(w * h)
+    let inv_2r2 = 1.0 / std.f64.max(1e-4, 2.0 * range_sigma * range_sigma)
+    for y in 0..h {
+        let y0 = if (y > 0) { y - 1 } else { 0 }
+        let y1 = if (y + 1 < h) { y + 1 } else { h - 1 }
+        for x in 0..w {
+            let x0 = if (x > 0) { x - 1 } else { 0 }
+            let x1 = if (x + 1 < w) { x + 1 } else { w - 1 }
+            let center = src[y * w + x]
+            let cl = luma(center)
+            let acc = blood_aiv.math3d.scale(center, 1.0)
+            let wsum: f64 = 1.0
+            for ny in y0..=y1 {
+                for nx in x0..=x1 {
+                    if (nx == x && ny == y) {
+                        continue
+                    }
+                    let nb = src[ny * w + nx]
+                    let dl = luma(nb) - cl
+                    let sw = if (nx == x || ny == y) { 0.72 } else { 0.45 }
+                    let rw = std.f64.exp(0.0 - dl * dl * inv_2r2)
+                    let wt = sw * rw
+                    acc = blood_aiv.math3d.add(acc, blood_aiv.math3d.scale(nb, wt))
+                    wsum = wsum + wt
+                }
+            }
+            out.push(blood_aiv.math3d.scale(acc, 1.0 / wsum))
+        }
+    }
+    out
+}
+
+// Separable Gaussian + anamorphic horizontal streak HDR bloom
+pub fn apply_hdr_bloom(src: [blood_aiv.math3d.Vec3], width: u32, height: u32, intensity: f64, threshold: f64) -> Vec<blood_aiv.math3d.Vec3> {
+    if (intensity <= 0.005) {
+        return src.to_vec()
+    }
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let n = w * h
+
+    // 1. Extract bright HDR highlights
+    let bright = Vec.with_capacity<blood_aiv.math3d.Vec3>(n)
+    for i in 0..n {
+        let c = src[i]
+        let lm = luma(c)
+        if (lm > threshold) {
+            let boost = (lm - threshold) / std.f64.max(1e-4, lm)
+            let capped = std.f64.min(boost, 3.0)
+            bright.push(blood_aiv.math3d.scale(c, capped))
+        } else {
+            bright.push(blood_aiv.math3d.zero())
+        }
+    }
+
+    // 2. Wide horizontal pass (gives subtle anamorphic neon halation)
+    let tmp = Vec.with_capacity<blood_aiv.math3d.Vec3>(n)
+    let rx: i64 = if (width >= 480u32) { 10i64 } else { 7i64 }
+    let wi = w.to_i64()
+    for y in 0..h {
+        let row = y * w
+        for x in 0..w {
+            let xi = x.to_i64()
+            let acc = blood_aiv.math3d.zero()
+            let ws: f64 = 0.0
+            let dx = 0i64 - rx
+            while (dx <= rx) {
+                let sx = xi + dx
+                if (sx >= 0i64 && sx < wi) {
+                    let df = dx.to_f64() / rx.to_f64()
+                    let wt = std.f64.exp(0.0 - df * df * 2.4)
+                    acc = blood_aiv.math3d.add(acc, blood_aiv.math3d.scale(bright[row + sx.to_u64()], wt))
+                    ws = ws + wt
+                }
+                dx = dx + 1i64
+            }
+            tmp.push(blood_aiv.math3d.scale(acc, 1.0 / std.f64.max(1e-6, ws)))
+        }
+    }
+
+    // 3. Vertical Gaussian pass
+    let ry: i64 = if (height >= 640u32) { 7i64 } else { 5i64 }
+    let hi = h.to_i64()
+    let out = Vec.with_capacity<blood_aiv.math3d.Vec3>(n)
+    for y in 0..h {
+        let yi = y.to_i64()
+        for x in 0..w {
+            let acc = blood_aiv.math3d.zero()
+            let ws: f64 = 0.0
+            let dy = 0i64 - ry
+            while (dy <= ry) {
+                let sy = yi + dy
+                if (sy >= 0i64 && sy < hi) {
+                    let df = dy.to_f64() / ry.to_f64()
+                    let wt = std.f64.exp(0.0 - df * df * 2.8)
+                    acc = blood_aiv.math3d.add(acc, blood_aiv.math3d.scale(tmp[sy.to_u64() * w + x], wt))
+                    ws = ws + wt
+                }
+                dy = dy + 1i64
+            }
+            let blur_c = blood_aiv.math3d.scale(acc, 1.0 / std.f64.max(1e-6, ws))
+            out.push(blood_aiv.math3d.add(src[y * w + x], blood_aiv.math3d.scale(blur_c, intensity)))
+        }
+    }
+    out
+}
+
+pub fn blend_transition(
+    prev_hdr: [blood_aiv.math3d.Vec3],
+    curr_hdr: [blood_aiv.math3d.Vec3],
+    width: u32,
+    height: u32,
+    kind: str,
+    u_in: f64,
+) -> Vec<blood_aiv.math3d.Vec3> {
+    let u = blood_aiv.math3d.clamp01(u_in)
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let n = w * h
+    let out = Vec.with_capacity<blood_aiv.math3d.Vec3>(n)
+    if (kind == "dissolve") {
+        let e = u * u * (3.0 - 2.0 * u)
+        for i in 0..n {
+            out.push(blood_aiv.math3d.lerp_v(prev_hdr[i], curr_hdr[i], e))
+        }
+    } else if (kind == "dip_black") {
+        if (u < 0.5) {
+            let fade = 1.0 - (u * 2.0)
+            for i in 0..n {
+                out.push(blood_aiv.math3d.scale(prev_hdr[i], fade))
+            }
+        } else {
+            let fade = (u - 0.5) * 2.0
+            for i in 0..n {
+                out.push(blood_aiv.math3d.scale(curr_hdr[i], fade))
+            }
+        }
+    } else if (kind == "flash_cut") {
+        let flash = std.f64.exp(0.0 - u * 4.2) * 3.2
+        let flash_col = blood_aiv.math3d.vec3(flash, flash * 0.96, flash * 0.92)
+        for i in 0..n {
+            let base = if (u < 0.14) { prev_hdr[i] } else { curr_hdr[i] }
+            out.push(blood_aiv.math3d.add(base, flash_col))
+        }
+    } else if (kind == "whip_pan") {
+        let shift = (u * w.to_f64()).to_u64()
+        for y in 0..h {
+            let row = y * w
+            for x in 0..w {
+                if (x + shift < w) {
+                    out.push(prev_hdr[row + x + shift])
+                } else {
+                    let sx = (x + shift) - w
+                    out.push(curr_hdr[row + sx])
+                }
+            }
+        }
+    } else {
+        for i in 0..n {
+            out.push(curr_hdr[i])
+        }
+    }
+    out
+}
+
+fn apply_grade(rgb_in: blood_aiv.math3d.Vec3, grade: str) -> blood_aiv.math3d.Vec3 {
+    let r = rgb_in.x
+    let g = rgb_in.y
+    let b = rgb_in.z
+    let lm = luma(rgb_in)
+
+    if (grade == "noir_neon") {
+        // Deep cool cyan shadows + punchy contrast + vibrant neon highlights
+        let sr = r * 0.96 + (if (lm > 0.35) { 0.03 } else { -0.025 })
+        let sg = g * 1.00 + (if (lm < 0.28) { 0.012 } else { 0.0 })
+        let sb = b * 1.08 + (if (lm < 0.35) { 0.045 } else { 0.01 })
+        let sat_r = lm + (sr - lm) * 1.24
+        let sat_g = lm + (sg - lm) * 1.18
+        let sat_b = lm + (sb - lm) * 1.28
+        blood_aiv.math3d.vec3(
+            blood_aiv.math3d.clamp01(std.f64.pow(blood_aiv.math3d.clamp01(sat_r), 1.08)),
+            blood_aiv.math3d.clamp01(std.f64.pow(blood_aiv.math3d.clamp01(sat_g), 1.06)),
+            blood_aiv.math3d.clamp01(std.f64.pow(blood_aiv.math3d.clamp01(sat_b), 1.02)),
+        )
+    } else if (grade == "golden_drama") {
+        // Warm amber highlights, rich velvet shadows
+        let sr = r * 1.10 + 0.02
+        let sg = g * 1.02 + 0.008
+        let sb = b * 0.88 - 0.015
+        blood_aiv.math3d.vec3(
+            blood_aiv.math3d.clamp01(lm + (sr - lm) * 1.18),
+            blood_aiv.math3d.clamp01(lm + (sg - lm) * 1.12),
+            blood_aiv.math3d.clamp01(lm + (sb - lm) * 1.04),
+        )
+    } else if (grade == "thriller_teal_orange") {
+        let shadow = 1.0 - lm
+        let sr = r * (1.0 + lm * 0.18) - shadow * 0.04
+        let sg = g * 1.0 + shadow * 0.02
+        let sb = b * (1.0 + shadow * 0.22) - lm * 0.04
+        blood_aiv.math3d.vec3(blood_aiv.math3d.clamp01(sr), blood_aiv.math3d.clamp01(sg), blood_aiv.math3d.clamp01(sb))
+    } else if (grade == "moonlight_melodrama") {
+        let sr = r * 0.86
+        let sg = g * 0.96
+        let sb = b * 1.18 + 0.02
+        blood_aiv.math3d.vec3(blood_aiv.math3d.clamp01(sr), blood_aiv.math3d.clamp01(sg), blood_aiv.math3d.clamp01(sb))
+    } else if (grade == "vintage_35mm") {
+        // Lifted film blacks + gentle warm sepia roll-off
+        let sr = r * 0.95 + 0.04
+        let sg = g * 0.93 + 0.032
+        let sb = b * 0.86 + 0.035
+        blood_aiv.math3d.vec3(blood_aiv.math3d.clamp01(sr), blood_aiv.math3d.clamp01(sg), blood_aiv.math3d.clamp01(sb))
+    } else {
+        blood_aiv.math3d.vec3(blood_aiv.math3d.clamp01(r), blood_aiv.math3d.clamp01(g), blood_aiv.math3d.clamp01(b))
+    }
+}
+
+pub fn finalize_frame_rgba(
+    hdr: [blood_aiv.math3d.Vec3],
+    width: u32,
+    height: u32,
+    grade: str,
+    letterbox: f64,
+    grain_amount: f64,
+    vignette_amount: f64,
+    chroma_ab: f64,
+    frame_idx: u64,
+) -> Vec<u8> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let out = Vec.with_capacity<u8>(w * h * 4)
+    let bar_h = std.f64.round(h.to_f64() * letterbox).to_u64()
+    let wf = w.to_f64()
+    let hf = h.to_f64()
+
+    for y in 0..h {
+        let is_bar = y < bar_h || y + bar_h >= h
+        if (is_bar) {
+            for _ in 0..w {
+                out.push(0u8)
+                out.push(0u8)
+                out.push(0u8)
+                out.push(255u8)
+            }
+            continue
+        }
+        let ny = (y.to_f64() / hf) * 2.0 - 1.0
+        for x in 0..w {
+            let nx = (x.to_f64() / wf) * 2.0 - 1.0
+            let dist2 = nx * nx + ny * ny
+
+            // Radial chromatic aberration (subtle RGB edge fringe)
+            let base_c = hdr[y * w + x]
+            let r_lin = base_c.x
+            let b_lin = base_c.z
+            if (chroma_ab > 1e-5) {
+                let off_x = std.f64.round(nx * chroma_ab * wf).to_i64()
+                let rx_i = blood_aiv.math3d.clamp_f((x.to_i64() + off_x).to_f64(), 0.0, wf - 1.0).to_u64()
+                let bx_i = blood_aiv.math3d.clamp_f((x.to_i64() - off_x).to_f64(), 0.0, wf - 1.0).to_u64()
+                r_lin = hdr[y * w + rx_i].x
+                b_lin = hdr[y * w + bx_i].z
+            }
+            let combined = blood_aiv.math3d.vec3(r_lin, base_c.y, b_lin)
+
+            // ACES filmic tone map -> drama color grade LUT
+            let mapped = blood_aiv.math3d.tone_map_aces(combined)
+            let graded = apply_grade(mapped, grade)
+
+            // Smooth cinematic vignette
+            let vig = 1.0 - blood_aiv.math3d.clamp01(dist2 * 0.42 * vignette_amount)
+            let vig_col = blood_aiv.math3d.scale(graded, vig)
+
+            // Deterministic per-frame fine 35mm film grain
+            let g_rng = blood_aiv.math3d.rng_seed(frame_idx + 7919u64, x, y, 42u64)
+            let gn = (blood_aiv.math3d.rng_f64(mut g_rng) - 0.5) * grain_amount
+            let final_r = blood_aiv.math3d.clamp01(vig_col.x + gn)
+            let final_g = blood_aiv.math3d.clamp01(vig_col.y + gn * 0.96)
+            let final_b = blood_aiv.math3d.clamp01(vig_col.z + gn * 1.04)
+
+            out.push(blood_aiv.math3d.linear_to_u8_srgb(final_r))
+            out.push(blood_aiv.math3d.linear_to_u8_srgb(final_g))
+            out.push(blood_aiv.math3d.linear_to_u8_srgb(final_b))
+            out.push(255u8)
+        }
+    }
+    out
+}
