@@ -302,6 +302,22 @@ pub(super) fn prepare(
         }
         Ok(())
     };
+    let total_ms: u64 = story
+        .scenes
+        .iter()
+        .map(|s| ms(s.duration))
+        .collect::<Result<Vec<_>>>()?
+        .into_iter()
+        .sum();
+    story.movie_tracks = sound::prepare_movie(
+        &story.audio,
+        total_ms,
+        &story.audio_presets,
+        story.bpm.unwrap_or(120.),
+        voices,
+        &mut resolve_voice,
+    )
+    .context("audio")?;
     let mut actors = 0;
     let mut work = 0;
     for si in 0..story.scenes.len() {

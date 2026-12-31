@@ -89,7 +89,7 @@ pub fn parse(bytes: &[u8]) -> Result<Wave<'_>> {
 }
 
 pub fn has_audio(movie: &Movie) -> bool {
-    movie.scenes.iter().any(|s| !s.audio.is_empty())
+    !movie.audio.is_empty() || movie.scenes.iter().any(|s| !s.audio.is_empty())
 }
 
 pub fn sources<'a>(
@@ -97,7 +97,11 @@ pub fn sources<'a>(
     assets: &'a BTreeMap<String, Vec<u8>>,
 ) -> Result<BTreeMap<String, Wave<'a>>> {
     let mut waves = BTreeMap::new();
-    for clip in movie.scenes.iter().flat_map(|s| &s.audio) {
+    for clip in movie
+        .audio
+        .iter()
+        .chain(movie.scenes.iter().flat_map(|s| &s.audio))
+    {
         if !waves.contains_key(&clip.asset) {
             let bytes = assets.get(&clip.asset).context("missing WAV")?;
             waves.insert(clip.asset.clone(), parse(bytes)?);
@@ -157,6 +161,159 @@ pub fn write_wav(
     }
     Ok(())
 }
+
+// Deterministic stereo reflection taps (samples at 48 kHz) for stateless seek-exact room reverb.
+const REVERB_L: [(u64, f64); 6] = [
+    (1087, 0.34),
+    (1789, 0.25),
+    (2857, 0.19),
+    (4391, 0.14),
+    (6199, 0.10),
+    (8623, 0.07),
+];
+const REVERB_R: [(u64, f64); 6] = [
+    (1153, 0.34),
+    (1907, 0.25),
+    (3041, 0.19),
+    (4567, 0.14),
+    (6481, 0.10),
+    (8963, 0.07),
+];
+
+fn wave_sample_at(wave: &Wave<'_>, pos: u64, offset: u64, looping: bool, ch: usize) -> f64 {
+    let span = wave.frames().saturating_sub(offset);
+    if span == 0 {
+        return 0.0;
+    }
+    let idx = if looping {
+        (pos % span) + offset
+    } else if pos < span {
+        pos + offset
+    } else {
+        return 0.0;
+    };
+    wave.sample(idx as usize, ch)
+}
+
+fn filtered_sample(
+    wave: &Wave<'_>,
+    pos: u64,
+    offset: u64,
+    looping: bool,
+    ch: usize,
+    lowpass: Option<f64>,
+    highpass: Option<f64>,
+) -> f64 {
+    if lowpass.is_none() && highpass.is_none() {
+        return wave_sample_at(wave, pos, offset, looping, ch);
+    }
+    // Short bounded deterministic lookback (64 samples @ 48 kHz) preserves exact random seek.
+    const WARMUP: u64 = 64;
+    let start = pos.saturating_sub(WARMUP);
+    let dt = 1.0 / 48000.0;
+    let lp_alpha = lowpass.map(|fc| {
+        let rc = 1.0 / (std::f64::consts::TAU * fc);
+        dt / (rc + dt)
+    });
+    let hp_alpha = highpass.map(|fc| {
+        let rc = 1.0 / (std::f64::consts::TAU * fc);
+        rc / (rc + dt)
+    });
+    let mut lp_y = wave_sample_at(wave, start, offset, looping, ch);
+    let mut hp_y = 0.0;
+    let mut hp_prev_x = lp_y;
+    for p in start..=pos {
+        let mut x = wave_sample_at(wave, p, offset, looping, ch);
+        if let Some(a) = lp_alpha {
+            lp_y += a * (x - lp_y);
+            x = lp_y;
+        }
+        if let Some(a) = hp_alpha {
+            hp_y = a * (hp_y + x - hp_prev_x);
+            hp_prev_x = x;
+            x = hp_y;
+        }
+        if p == pos {
+            return x;
+        }
+    }
+    lp_y
+}
+
+fn soft_compress(v: f64, amount: f64) -> f64 {
+    if amount <= 0.0 {
+        return v;
+    }
+    let norm = v / 32768.0;
+    let drive = 1.0 + amount * 2.5;
+    let shaped = (norm * drive).tanh() / drive.tanh();
+    (norm + amount * (shaped - norm)) * 32768.0
+}
+
+fn eval_clip(
+    clip: &aiv_ir::Clip,
+    wave: &Wave<'_>,
+    local: u64,
+    activity: f64,
+    mix_out: &mut [f64; 2],
+) {
+    if !(clip.start..clip.end).contains(&local) {
+        return;
+    }
+    let i = local - clip.start;
+    let left = clip.end - local - 1;
+    let mut gain = clip.gain;
+    if i < clip.fade_in {
+        gain *= i as f64 / clip.fade_in as f64;
+    }
+    if left < clip.fade_out {
+        gain *= left as f64 / clip.fade_out as f64;
+    }
+    let offset = clip.offset.unwrap_or(0);
+    let mut pan = 0.0;
+    let mut looping = false;
+    let mut reverb = 0.0;
+    let mut lowpass = None;
+    let mut highpass = None;
+    let mut compress = 0.0;
+    if let Some(m) = &clip.mix {
+        pan = m.pan;
+        looping = m.looping;
+        reverb = m.reverb;
+        lowpass = m.lowpass;
+        highpass = m.highpass;
+        compress = m.compress;
+        if m.duck > 0. {
+            gain *= 1. - m.duck * activity;
+        }
+    }
+    for (c, out_v) in mix_out.iter_mut().enumerate() {
+        let mut s = filtered_sample(wave, i, offset, looping, c, lowpass, highpass);
+        if reverb > 0.0 {
+            let taps = if c == 0 { &REVERB_L } else { &REVERB_R };
+            let other = 1 - c;
+            let mut wet = 0.0;
+            for (k, &(delay, weight)) in taps.iter().enumerate() {
+                if i >= delay {
+                    let src_ch = if k % 2 == 0 { c } else { other };
+                    wet += wave_sample_at(wave, i - delay, offset, looping, src_ch) * weight;
+                }
+            }
+            s = s * (1.0 - 0.35 * reverb) + wet * reverb;
+        }
+        s *= gain;
+        if compress > 0.0 {
+            s = soft_compress(s, compress);
+        }
+        let balance = if c == 0 {
+            1. - pan.max(0.)
+        } else {
+            1. + pan.min(0.)
+        };
+        *out_v += s * balance;
+    }
+}
+
 /// Fill interleaved stereo samples from any timeline tick, including after seeks.
 pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, output: &mut [i16]) {
     let mut scene = movie.scenes.partition_point(|s| s.end <= start);
@@ -168,12 +325,35 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
             scene += 1;
         }
         let mut mix = [0.; 2];
-        if let Some(s) = movie.scenes.get(scene)
-            && tick >= s.start
-        {
+        let active_scene = movie.scenes.get(scene).filter(|s| tick >= s.start);
+        let mut envelope = None;
+        let get_activity = |env: &mut Option<f64>| {
+            *env.get_or_insert_with(|| {
+                let global_v = voice_activity(&movie.audio, tick);
+                let scene_v = active_scene
+                    .map(|s| voice_activity(&s.audio, tick - s.start))
+                    .unwrap_or(0.0);
+                global_v.max(scene_v)
+            })
+        };
+
+        for clip in &movie.audio {
+            if !(clip.start..clip.end).contains(&tick) {
+                continue;
+            }
+            let Some(wave) = waves.get(&clip.asset) else {
+                continue;
+            };
+            let act = if clip.mix.as_ref().is_some_and(|m| m.duck > 0.) {
+                get_activity(&mut envelope)
+            } else {
+                0.0
+            };
+            eval_clip(clip, wave, tick, act, &mut mix);
+        }
+
+        if let Some(s) = active_scene {
             let local = tick - s.start;
-            // A stateless envelope keeps playback, export and random seeks identical.
-            let mut envelope = None;
             for clip in &s.audio {
                 if !(clip.start..clip.end).contains(&local) {
                     continue;
@@ -181,37 +361,12 @@ pub fn mix_into(movie: &Movie, waves: &BTreeMap<String, Wave<'_>>, start: u64, o
                 let Some(wave) = waves.get(&clip.asset) else {
                     continue;
                 };
-                let i = local - clip.start;
-                let left = clip.end - local - 1;
-                let mut gain = clip.gain;
-                if i < clip.fade_in {
-                    gain *= i as f64 / clip.fade_in as f64
-                }
-                if left < clip.fade_out {
-                    gain *= left as f64 / clip.fade_out as f64
-                }
-                let offset = clip.offset.unwrap_or(0);
-                let mut pos = i;
-                let mut pan = 0.;
-                if let Some(m) = &clip.mix {
-                    pan = m.pan;
-                    if m.looping {
-                        pos %= wave.frames() - offset;
-                    }
-                    if m.duck > 0. {
-                        let activity =
-                            *envelope.get_or_insert_with(|| voice_activity(&s.audio, local));
-                        gain *= 1. - m.duck * activity;
-                    }
-                }
-                for (c, v) in mix.iter_mut().enumerate() {
-                    let balance = if c == 0 {
-                        1. - pan.max(0.)
-                    } else {
-                        1. + pan.min(0.)
-                    };
-                    *v += wave.sample((pos + offset) as usize, c) * gain * balance;
-                }
+                let act = if clip.mix.as_ref().is_some_and(|m| m.duck > 0.) {
+                    get_activity(&mut envelope)
+                } else {
+                    0.0
+                };
+                eval_clip(clip, wave, local, act, &mut mix);
             }
         }
         for (out, v) in stereo.iter_mut().zip(mix) {

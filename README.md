@@ -11,6 +11,25 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Cinema 2D animation
+
+[Watch The Paper Lantern (720p MP4)](examples/output/cinema_harbor.mp4) ·
+[Download cinema_harbor.aiv](examples/output/cinema_harbor.aiv) ·
+[Edit the storyboard](examples/cinema_harbor.json)
+
+![The Paper Lantern at two seconds, rendered with pre-comp lighting, rich SVG gradients, cel flame alpha and bloom](examples/output/cinema_harbor.png)
+
+Desktop 1.0 RC56 adds cinema-grade 2D animation primitives while preserving
+strict inertness and deterministic offline playback: full 2×2 affine transforms
+(`ScaleX`/`ScaleY`, `ShearX`/`ShearY`), cubic Bézier / overshoot / bounce /
+step easing, per-character frame stepping (`Step: 2` for animation on 2s),
+isolated `Composite: true` pre-composition groups with real-time alpha-locked
+rim lighting, cel shading, silhouette ink outlines, glow, rack-focus `Blur`
+tracks, extended blend modes, scene bloom & color temperature grading, rich
+local SVG gradients and `<clipPath>`, native lossless RGBA `.aivcel` cel
+flipbooks (`aiv pack-cel`), and cross-scene movie-level audio with deterministic
+reverb, filters and compression.
+
 ## Crossing paths
 
 Write `Mira crosses Kai for 3s` to swap two neighbors while they speak.

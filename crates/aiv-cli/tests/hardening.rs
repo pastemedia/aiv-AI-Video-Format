@@ -94,6 +94,7 @@ fn movie_tick_stays_below_duration_for_last_frame() {
         fps: [23_999_999, 100_000],
         duration: 48000 * 86400,
         scenes: vec![],
+        audio: vec![],
     };
     let last = m.frames() - 1;
     let t = m.tick(last);

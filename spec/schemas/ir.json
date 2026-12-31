@@ -165,6 +165,9 @@
                           "smooth": {
                             "type": "boolean"
                           },
+                          "ease": {
+                            "type": "object"
+                          },
                           "from": {
                             "type": "array",
                             "items": {
@@ -190,6 +193,11 @@
                         "enum": [
                           "rotation",
                           "scale",
+                          "scale_x",
+                          "scale_y",
+                          "shear_x",
+                          "shear_y",
+                          "blur",
                           "opacity"
                         ]
                       },
@@ -224,6 +232,9 @@
                                 },
                                 "smooth": {
                                   "type": "boolean"
+                                },
+                                "ease": {
+                                  "type": "object"
                                 }
                               },
                               "required": [
@@ -406,8 +417,24 @@
                         "screen",
                         "overlay",
                         "add",
-                        "difference"
+                        "difference",
+                        "soft-light",
+                        "hard-light",
+                        "darken",
+                        "lighten",
+                        "color-dodge"
                       ]
+                    },
+                    "composite": {
+                      "type": "boolean"
+                    },
+                    "step_frames": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 24
+                    },
+                    "fx": {
+                      "type": "object"
                     }
                   }
                 }
@@ -471,6 +498,26 @@
                         },
                         "loop": {
                           "type": "boolean"
+                        },
+                        "reverb": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "lowpass": {
+                          "type": "number",
+                          "minimum": 20,
+                          "maximum": 22000
+                        },
+                        "highpass": {
+                          "type": "number",
+                          "minimum": 20,
+                          "maximum": 22000
+                        },
+                        "compress": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
                         }
                       }
                     }
@@ -516,7 +563,12 @@
                       "sunset",
                       "teal",
                       "noir",
-                      "vintage"
+                      "vintage",
+                      "ghibli",
+                      "cinema",
+                      "moonlight",
+                      "golden",
+                      "anime"
                     ]
                   },
                   "contrast": {
@@ -543,12 +595,41 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  },
+                  "bloom": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "bloom_threshold": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "bloom_radius": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 64
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  },
+                  "tint": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
                   }
                 },
                 "additionalProperties": false
               }
             }
           }
+        },
+        "audio": {
+          "type": "array",
+          "maxItems": 64
         }
       }
     }

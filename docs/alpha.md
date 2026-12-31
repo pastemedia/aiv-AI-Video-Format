@@ -227,3 +227,35 @@ local sample index. Seeking requires no prior mixer state.
   `fuzz/`, paired with deterministic conformance and seeded mutation tests in
   `crates/aiv-cli/tests/conformance.rs`.
 
+## Cinema 2D extensions in desktop RC56
+
+Five optional required features unlock movie-grade 2D animation while preserving
+byte-exact compatibility for all RC1–RC55 documents:
+
+- **`motion2d`**: adds `ScaleX`, `ScaleY`, `ShearX`, `ShearY` properties and
+  animation tracks for full 2×2 affine squash-and-stretch and skew, extended
+  easing curves (`hold`, `step`, `ease-in`, `ease-out`, `ease-in-out`,
+  `overshoot`, `bounce`, and `bezier(x1,y1,x2,y2)`), and per-node/group frame
+  quantization (`Step: N` for authentic animation on 2s or 3s).
+- **`precomp2d`**: adds `Composite: true` on `group` objects to render nested
+  subtrees into isolated offscreen buffers (up to depth 8) with unified group
+  opacity, shadows, masks, clips, extended linear-light blend modes
+  (`soft-light`, `hard-light`, `darken`, `lighten`, `color-dodge`), animated
+  `Blur` tracks, per-node/group `Fx` (`blur`, `glow`, directional alpha-locked
+  `rim` light and `shade` cel shadow, `outline`, `tint`), and scene-wide
+  cinematic `Grade` (`bloom`, `bloom_threshold`, `bloom_radius`, `temperature`,
+  `tint`, and presets `ghibli`, `cinema`, `moonlight`, `golden`, `anime`).
+- **`svg-rich`**: extends `svg-basic` with strictly inert local `<defs>`,
+  `<linearGradient>`, `<radialGradient>`, `<stop>`, and `<clipPath>` referenced
+  only via verified local `url(#id)` fragments. External URLs, scripts, styles,
+  `<use>`, `<image>`, and `<foreignObject>` remain rejected.
+- **`cel_alpha`**: adds `video/x-aiv-cel` (`AIVCEL01`, `.aivcel`) lossless RGBA
+  PNG flipbook sequences with arbitrary rational FPS, looping flag, up to 3600
+  frames and 1920×1080 dimensions, random-access cached decoding, and `aiv pack-cel`.
+- **`movie_audio`**: allows top-level movie-scoped `Clip` tracks that span scene
+  cuts cleanly (musical score, ambient beds, J/L-cuts, cross-scene voice ducking)
+  and deterministic stateless DSP in `mix` (`reverb`, `lowpass`, `highpass`,
+  `compress`). Safe cinema budgets raise decoded document cap to 512 MiB, asset
+  bytes to 384 MiB, and total image pixels to 256 megapixels.
+
+

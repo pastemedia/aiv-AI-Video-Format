@@ -146,7 +146,7 @@ impl Editor {
                 bytes += data.len();
             }
         }
-        ensure!(bytes <= 128 * MIB, "Studio asset budget exceeded");
+        ensure!(bytes <= 384 * MIB, "Studio asset budget exceeded");
         Ok((project, plan))
     }
     fn state(&self) -> Result<Vec<u8>> {
@@ -169,6 +169,8 @@ impl Editor {
         for (name, b) in &self.pool {
             if aiv_assets::footage::is_video(b) {
                 durations.insert(name, aiv_assets::footage::inspect(b)?.1);
+            } else if aiv_assets::cel::is_cel(b) {
+                durations.insert(name, aiv_assets::cel::inspect(b)?.duration_ticks);
             }
             if b.starts_with(b"RIFF") {
                 durations.insert(name, aiv_audio::parse(b)?.frames());
@@ -615,7 +617,7 @@ impl Editor {
                     self.pool.values().map(Vec::len).sum::<usize>()
                         + video.len()
                         + audio.as_ref().map_or(0, Vec::len)
-                        <= 128 * MIB,
+                        <= 384 * MIB,
                     "Asset budget exceeded"
                 );
                 let mut audio_ticks = 0;
@@ -644,7 +646,7 @@ impl Editor {
                 };
                 ensure!(bytes.len() <= 64 * MIB, "image exceeds 64 MiB");
                 ensure!(
-                    self.pool.values().map(Vec::len).sum::<usize>() + bytes.len() <= 128 * MIB,
+                    self.pool.values().map(Vec::len).sum::<usize>() + bytes.len() <= 384 * MIB,
                     "Asset budget exceeded"
                 );
                 let info = if bytes.starts_with(b"RIFF") {
@@ -652,6 +654,9 @@ impl Editor {
                 } else if aiv_assets::footage::is_video(&bytes) {
                     let (size, duration) = aiv_assets::footage::inspect(&bytes)?;
                     json!({"size":size,"duration":duration})
+                } else if aiv_assets::cel::is_cel(&bytes) {
+                    let info = aiv_assets::cel::inspect(&bytes)?;
+                    json!({"size":info.size,"duration":info.duration_ticks,"frames":info.frames,"loop":info.looping})
                 } else {
                     json!({"size":aiv_assets::validate_image(&bytes)?})
                 };

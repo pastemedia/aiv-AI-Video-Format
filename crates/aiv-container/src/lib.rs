@@ -178,7 +178,7 @@ impl Document {
                 "index mismatch or duplicate ID"
             );
             total += num(&b, 16);
-            ensure!(total <= 256 * MIB as u64, "document budget exceeded");
+            ensure!(total <= 512 * MIB as u64, "document budget exceeded");
             next = end(next, num(&b, 8))?;
             ensure!(next <= at, "overlap");
             padding(&mut f, next, num(&b, 8))?;
@@ -289,7 +289,7 @@ pub fn pack_with_options(
         .map(|x| x.1.len())
         .sum();
     ensure!(
-        count <= 100000 && decoded <= 256 * MIB,
+        count <= 100000 && decoded <= 512 * MIB,
         "document budget exceeded"
     );
     let mut out = vec![0; 64];

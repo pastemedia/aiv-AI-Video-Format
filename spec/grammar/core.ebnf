@@ -1,4 +1,4 @@
-document = "AIV", version, NL, header+, scene+, EOF ;
+document = "AIV", version, NL, header+, (clip | scene)+, EOF ;
 header = "Title:", string, NL | "Size:", integer, "x", integer, NL
        | "FPS:", rate, NL | "Duration:", time, NL ;
 scene = "Scene", id, "from", time, "to", time, NL,
@@ -9,18 +9,24 @@ object = "Object", id, ("circle" | "rect" | "text" | "image" | "group"), NL,
          property+, "End", NL ;
 property = ("Center:", vec2 | "Radius:", dimension | "Size:", vec2
           | "Parent:", id | "Pivot:", vec2
+          | "Composite:", ("true" | "false") | "Fx:", json_object | "Step:", integer
           | "Form:", ("rect" | "pill" | "ellipse" | "diamond" | "triangle" | "hexagon" | "star" | "light")
           | "Shadow:", vec2, number, color, number
           | "Typography:", json_object | "Mask:", id
-          | "Blend:", ("normal" | "screen" | "multiply" | "overlay" | "difference" | "add")
+          | "Blend:", ("normal" | "screen" | "multiply" | "overlay" | "difference" | "add"
+                      | "soft-light" | "hard-light" | "darken" | "lighten" | "color-dodge")
           | "Clip:", "[", vec2, ",", vec2, "]"
           | "Gradient:", color
           | "Color:", color | "Layer:", integer | "Text:", string
           | "Span:", time, time, [time]
-          | "Rotation:", number | "Scale:", number | "Opacity:", number
+          | "Rotation:", number | "Scale:", number | "ScaleX:", number | "ScaleY:", number
+          | "ShearX:", number | "ShearY:", number | "Blur:", number | "Opacity:", number
           | "FontSize:", dimension | "Asset:", id), NL ;
+ease = "linear" | "smooth" | "hold" | "step" | "ease-in" | "ease-out"
+     | "ease-in-out" | "overshoot" | "bounce"
+     | "bezier(", number, ",", number, ",", number, ",", number, ")" ;
 move = "Move", id, "from", vec2, "to", vec2, "from", time,
-       "to", time, "ease", ("linear" | "smooth"), NL ;
+       "to", time, "ease", ease, NL ;
 note = "Describe:", string, NL ;
 vec2 = number, ",", number ;
 time = number, ("s" | "ms") ;
@@ -29,7 +35,7 @@ rate = integer, ["/", integer] ;
 id = letter, {letter | digit | "_" | "-"} ;
 color = "#", hex, hex, hex, hex, hex, hex ;
 clip = "Clip", id, "from", time, "to", time, ["offset", time], ["gain", number], ["fade", time, time], ["mix", json_object], NL ;
-animate = ("Rotate" | "Scale" | "Opacity"), id, "from", number, "to", number,
-          "from", time, "to", time, "ease", ("linear" | "smooth"), NL ;
+animate = ("Rotate" | "Scale" | "ScaleX" | "ScaleY" | "ShearX" | "ShearY" | "Blur" | "Opacity"),
+          id, "from", number, "to", number, "from", time, "to", time, "ease", ease, NL ;
 grade = "Grade:", json_object, NL ;
 json_object = ? single-line JSON object per the corresponding IR schema ? ;

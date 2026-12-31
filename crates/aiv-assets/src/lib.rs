@@ -12,12 +12,16 @@ fn font(alias: &str) -> Result<&'static [u8]> {
         _ => anyhow::bail!("unsupported font"),
     })
 }
+pub mod cel;
 pub mod footage;
 pub mod optics;
 pub mod puppet;
 pub fn image_size(data: &[u8]) -> Result<[u32; 2]> {
     if footage::is_video(data) {
         return Ok(footage::inspect(data)?.0);
+    }
+    if cel::is_cel(data) {
+        return Ok(cel::inspect(data)?.size);
     }
     if !is_png(data) {
         let s = svg(data)?.size().to_int_size();
@@ -44,7 +48,7 @@ pub fn validate_image(data: &[u8]) -> Result<[u32; 2]> {
 pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> Result<Assets> {
     let mut assets = Assets::new();
     let mut total = 0;
-    let mut pixels = 0;
+    let mut pixels = 0u64;
     for node in movie.scenes.iter().flat_map(|s| &s.nodes) {
         let name = match &node.shape {
             Shape::Image { asset, .. } => asset,
@@ -57,15 +61,15 @@ pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> 
             } else {
                 let bytes = load(name).with_context(|| format!("missing asset {name}"))?;
                 let [w, h] = image_size(&bytes)?;
-                pixels += w * h;
-                ensure!(pixels <= 32 * 1024 * 1024, "pixel budget exceeded");
+                pixels = pixels.saturating_add(u64::from(w) * u64::from(h));
+                ensure!(pixels <= 256 * 1024 * 1024, "pixel budget exceeded");
                 if is_png(&bytes) {
                     tiny_skia::Pixmap::decode_png(&bytes).context("invalid PNG")?;
                 }
                 bytes
             };
             total += bytes.len();
-            ensure!(total <= 128 * 1024 * 1024, "asset budget exceeded");
+            ensure!(total <= 384 * 1024 * 1024, "asset budget exceeded");
             assets.insert(name.clone(), bytes);
         }
         if let Shape::Text { value, .. } = &node.shape {
@@ -92,11 +96,61 @@ pub fn is_png(data: &[u8]) -> bool {
     data.starts_with(b"\x89PNG\r\n\x1a\n")
 }
 
-/// Only self-contained geometry is allowed. Inspect decoded XML attributes
-/// before handing the document to the vector parser, with all loaders disabled.
+fn is_local_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 64
+        && s.starts_with(|c: char| c.is_ascii_alphabetic())
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+/// Returns true if the SVG uses rich local paint/clip definitions beyond `svg-basic`.
+pub fn svg_uses_rich_defs(data: &[u8]) -> bool {
+    let Ok(source) = std::str::from_utf8(data) else {
+        return false;
+    };
+    let Ok(doc) = roxmltree::Document::parse_with_options(
+        source,
+        roxmltree::ParsingOptions {
+            nodes_limit: 8192,
+            ..Default::default()
+        },
+    ) else {
+        return false;
+    };
+    for node in doc.descendants() {
+        if !node.is_element() {
+            continue;
+        }
+        if matches!(
+            node.tag_name().name(),
+            "defs" | "linearGradient" | "radialGradient" | "stop" | "clipPath"
+        ) {
+            return true;
+        }
+        for a in node.attributes() {
+            if matches!(
+                a.name(),
+                "clip-path"
+                    | "clip-rule"
+                    | "stroke-dasharray"
+                    | "stroke-dashoffset"
+                    | "stroke-miterlimit"
+            ) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Only self-contained geometry and local paint/clip definitions are allowed.
+/// Inspect decoded XML attributes before handing the document to the vector parser,
+/// with all external image/font loaders disabled.
 pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
     use resvg::usvg::{ImageHrefResolver, Options, Tree};
-    ensure!(data.len() <= 1024 * 1024, "SVG budget exceeded");
+    use std::collections::BTreeSet;
+    ensure!(data.len() <= 2 * 1024 * 1024, "SVG budget exceeded");
     let source = std::str::from_utf8(data)?;
     let doc = roxmltree::Document::parse_with_options(
         source,
@@ -110,6 +164,28 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
         root.has_tag_name(("http://www.w3.org/2000/svg", "svg")),
         "expected SVG root"
     );
+    let mut local_paints = BTreeSet::new();
+    let mut local_clips = BTreeSet::new();
+    for node in doc.descendants() {
+        if !node.is_element() {
+            continue;
+        }
+        match node.tag_name().name() {
+            "linearGradient" | "radialGradient" => {
+                if let Some(id) = node.attribute("id") {
+                    ensure!(is_local_id(id), "invalid SVG gradient id");
+                    local_paints.insert(id);
+                }
+            }
+            "clipPath" => {
+                if let Some(id) = node.attribute("id") {
+                    ensure!(is_local_id(id), "invalid SVG clipPath id");
+                    local_clips.insert(id);
+                }
+            }
+            _ => {}
+        }
+    }
     let mut opacity_groups = 0usize;
     for node in doc.descendants() {
         ensure!(
@@ -147,9 +223,23 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
                             | "polygon"
                             | "line"
                             | "polyline"
+                            | "defs"
+                            | "linearGradient"
+                            | "radialGradient"
+                            | "stop"
+                            | "clipPath"
                     )),
             "unsupported SVG element"
         );
+        if node.has_tag_name("stop") {
+            ensure!(
+                node.parent().is_some_and(|p| matches!(
+                    p.tag_name().name(),
+                    "linearGradient" | "radialGradient"
+                )),
+                "SVG stop must be inside a gradient"
+            );
+        }
         for a in node.attributes() {
             ensure!(
                 a.namespace().is_none()
@@ -164,6 +254,8 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
                             | "r"
                             | "rx"
                             | "ry"
+                            | "fx"
+                            | "fy"
                             | "x"
                             | "y"
                             | "x1"
@@ -178,16 +270,45 @@ pub fn svg(data: &[u8]) -> Result<resvg::usvg::Tree> {
                             | "stroke-linejoin"
                             | "stroke-linecap"
                             | "stroke-opacity"
+                            | "stroke-dasharray"
+                            | "stroke-dashoffset"
+                            | "stroke-miterlimit"
                             | "opacity"
                             | "d"
                             | "transform"
                             | "points"
                             | "id"
-                    )
-                    && !a.value().to_ascii_lowercase().contains("url"),
+                            | "offset"
+                            | "stop-color"
+                            | "stop-opacity"
+                            | "gradientUnits"
+                            | "gradientTransform"
+                            | "spreadMethod"
+                            | "clip-path"
+                            | "clip-rule"
+                            | "clipPathUnits"
+                    ),
                 "unsupported SVG attribute {}",
                 a.name()
             );
+            let low = a.value().to_ascii_lowercase();
+            if low.contains("url") {
+                let trimmed = a.value().trim();
+                let target = trimmed
+                    .strip_prefix("url(#")
+                    .and_then(|s| s.strip_suffix(')'))
+                    .context("only local url(#id) references are allowed in SVG")?;
+                ensure!(
+                    is_local_id(target)
+                        && match a.name() {
+                            "fill" | "stroke" => local_paints.contains(target),
+                            "clip-path" => local_clips.contains(target),
+                            _ => false,
+                        },
+                    "unresolved or disallowed SVG reference {}",
+                    a.value()
+                );
+            }
         }
     }
     let opt = Options {
@@ -238,7 +359,10 @@ pub fn draw_svg(
 pub fn still_image(bytes: Vec<u8>) -> Result<Vec<u8>> {
     use jpeg_decoder::{Decoder, PixelFormat};
     if !bytes.starts_with(&[0xff, 0xd8]) {
-        ensure!(!footage::is_video(&bytes), "expected a still image");
+        ensure!(
+            !footage::is_video(&bytes) && !cel::is_cel(&bytes),
+            "expected a still image"
+        );
         return Ok(bytes);
     }
     let mut decoder = Decoder::new(bytes.as_slice());

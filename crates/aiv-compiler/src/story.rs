@@ -33,6 +33,16 @@ struct Artwork {
     svg: Option<String>,
     png: Option<String>,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CelDef {
+    id: String,
+    fps: Option<u32>,
+    size: Option<[u32; 2]>,
+    #[serde(default, rename = "loop")]
+    looping: bool,
+    frames: Vec<String>,
+}
 use std::{collections::BTreeSet, fmt::Write};
 
 pub const PROMPT: &str = include_str!("../../../docs/model-prompt.txt");
@@ -78,6 +88,10 @@ struct Story {
     bpm: Option<f64>,
     #[serde(default, rename = "audioPresets")]
     audio_presets: Vec<sound::Preset>,
+    #[serde(default)]
+    audio: Vec<sound::Cue>,
+    #[serde(skip)]
+    movie_tracks: String,
     size: Option<[u32; 2]>,
     fps: Option<u32>,
     #[serde(rename = "scenes")]
@@ -97,6 +111,8 @@ struct Story {
     routines: Vec<acting::Routine>,
     #[serde(default)]
     art: Vec<Artwork>,
+    #[serde(default)]
+    cels: Vec<CelDef>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -299,6 +315,11 @@ struct Layer {
     mask: Option<String>,
     clip: Option<[f64; 4]>,
     blend: Option<String>,
+    #[serde(default)]
+    composite: bool,
+    fx: Option<aiv_ir::Fx>,
+    #[serde(rename = "stepFrames")]
+    step_frames: Option<u32>,
     color: Option<String>,
     gradient: Option<String>,
     beat: Option<f64>,
@@ -306,6 +327,15 @@ struct Layer {
     end: Option<f64>,
     rotation: Option<f64>,
     scale: Option<f64>,
+    #[serde(rename = "scaleX")]
+    scale_x: Option<f64>,
+    #[serde(rename = "scaleY")]
+    scale_y: Option<f64>,
+    #[serde(rename = "shearX")]
+    shear_x: Option<f64>,
+    #[serde(rename = "shearY")]
+    shear_y: Option<f64>,
+    blur: Option<f64>,
     opacity: Option<f64>,
     fade: Option<[f64; 2]>,
     #[serde(default)]
@@ -323,6 +353,15 @@ struct Key {
     center: Option<[f64; 2]>,
     rotation: Option<f64>,
     scale: Option<f64>,
+    #[serde(rename = "scaleX")]
+    scale_x: Option<f64>,
+    #[serde(rename = "scaleY")]
+    scale_y: Option<f64>,
+    #[serde(rename = "shearX")]
+    shear_x: Option<f64>,
+    #[serde(rename = "shearY")]
+    shear_y: Option<f64>,
+    blur: Option<f64>,
     opacity: Option<f64>,
     ease: Option<String>,
 }
@@ -350,11 +389,31 @@ fn pair([x, y]: [f64; 2]) -> Result<String> {
 }
 fn scalar(index: usize, v: f64) -> Result<String> {
     match index {
-        2 => ensure!((0.001..=100.).contains(&v), "scale must be 0.001 to 100"),
+        2 | 4 | 5 => ensure!((0.001..=100.).contains(&v), "scale must be 0.001 to 100"),
         3 => ensure!((0.0..=1.).contains(&v), "opacity must be 0 to 1"),
+        6 | 7 => ensure!((-10.0..=10.).contains(&v), "shear must be -10 to 10"),
+        8 => ensure!((0.0..=64.).contains(&v), "blur must be 0 to 64"),
         _ => (),
     }
     num(v)
+}
+fn valid_ease(ease: &str) -> bool {
+    let low = ease.trim().to_ascii_lowercase();
+    matches!(
+        low.as_str(),
+        "smooth"
+            | "linear"
+            | "hold"
+            | "step"
+            | "ease-in"
+            | "ease-out"
+            | "ease-in-out"
+            | "overshoot"
+            | "bounce"
+    ) || low
+        .strip_prefix("bezier(")
+        .and_then(|s| s.strip_suffix(')'))
+        .is_some_and(|inner| inner.split(',').count() == 4)
 }
 fn positive(v: f64) -> Result<String> {
     ensure!(v > 0., "expected a positive dimension");
@@ -402,6 +461,10 @@ impl Layer {
             ),
         };
         writeln!(out, "  Object {id} {kind}\n    Center: {pos}")?;
+        if self.composite {
+            ensure!(kind == "group", "composite requires kind group");
+            writeln!(out, "    Composite: true")?;
+        }
         if let Some(v) = &self.typography {
             writeln!(out, "    Typography: {}", serde_json::to_string(v)?)?;
         }
@@ -413,6 +476,12 @@ impl Layer {
         }
         if let Some(v) = &self.blend {
             writeln!(out, "    Blend: {}", aiv_language::id(v)?)?;
+        }
+        if let Some(fx) = &self.fx {
+            writeln!(out, "    Fx: {}", serde_json::to_string(fx)?)?;
+        }
+        if let Some(step) = self.step_frames {
+            writeln!(out, "    Step: {step}")?;
         }
         if let Some(shadow) = &self.shadow {
             shadow.emit(out)?;
@@ -498,14 +567,23 @@ impl Layer {
             scalar(1, self.rotation.unwrap_or(0.))?,
             scalar(2, self.scale.unwrap_or(1.))?,
             scalar(3, alpha)?,
+            scalar(4, self.scale_x.unwrap_or(1.))?,
+            scalar(5, self.scale_y.unwrap_or(1.))?,
+            scalar(6, self.shear_x.unwrap_or(0.))?,
+            scalar(7, self.shear_y.unwrap_or(0.))?,
+            scalar(8, self.blur.unwrap_or(0.))?,
         ];
-        for (j, key) in ["Rotation", "Scale", "Opacity"].iter().enumerate() {
+        let prop_names = [
+            "Rotation", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur",
+        ];
+        let prop_defaults = ["0", "1", "1", "1", "1", "0", "0", "0"];
+        for (j, key) in prop_names.iter().enumerate() {
             let value = if j == 2 && fi > 0 {
                 "0"
             } else {
                 &values[j + 1]
             };
-            if value != ["0", "1", "1"][j] {
+            if value != prop_defaults[j] {
                 writeln!(out, "    {key}: {value}")?;
             }
         }
@@ -524,8 +602,11 @@ impl Layer {
                 end - fo
             )?;
         }
-        let mut times = [start; 4];
+        let mut times = [start; 9];
         let mut previous = start;
+        let cmd_names = [
+            "Move", "Rotate", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur",
+        ];
         for (index, k) in self.keys.iter().enumerate() {
             let time = start + ms(k.at)?;
             ensure!(
@@ -535,8 +616,8 @@ impl Layer {
             previous = time;
             let ease = k.ease.as_deref().unwrap_or("smooth");
             ensure!(
-                matches!(ease, "smooth" | "linear"),
-                "keys[{index}].ease must be smooth or linear"
+                valid_ease(ease),
+                "keys[{index}].ease must be a supported curve"
             );
             ensure!(
                 self.fade.is_none() || k.opacity.is_none(),
@@ -547,6 +628,11 @@ impl Layer {
                 k.rotation.map(|v| scalar(1, v)).transpose()?,
                 k.scale.map(|v| scalar(2, v)).transpose()?,
                 k.opacity.map(|v| scalar(3, v)).transpose()?,
+                k.scale_x.map(|v| scalar(4, v)).transpose()?,
+                k.scale_y.map(|v| scalar(5, v)).transpose()?,
+                k.shear_x.map(|v| scalar(6, v)).transpose()?,
+                k.shear_y.map(|v| scalar(7, v)).transpose()?,
+                k.blur.map(|v| scalar(8, v)).transpose()?,
             ];
             ensure!(
                 next.iter().any(Option::is_some),
@@ -562,9 +648,7 @@ impl Layer {
                 writeln!(
                     out,
                     "  {} {id} from {} to {value} from {}ms to {time}ms ease {ease}",
-                    ["Move", "Rotate", "Scale", "Opacity"][j],
-                    values[j],
-                    times[j]
+                    cmd_names[j], values[j], times[j]
                 )?;
                 values[j] = value;
                 times[j] = time;
@@ -713,6 +797,61 @@ pub fn compile_with_plan(
             "duplicate artwork {alias}"
         );
     }
+    ensure!(story.cels.len() <= 32, "maximum 32 cel sequences");
+    let mut cel_used = BTreeSet::new();
+    for (i, cel) in story.cels.into_iter().enumerate() {
+        let alias = aiv_language::id(&cel.id).with_context(|| format!("cels[{i}].id"))?;
+        ensure!(
+            alias.len() <= 64
+                && !story.generated.contains_key(&alias)
+                && !inline.contains_key(&alias),
+            "cels[{i}] duplicate or oversized alias {alias}"
+        );
+        ensure!(
+            !cel.frames.is_empty() && cel.frames.len() <= aiv_assets::cel::MAX_FRAMES,
+            "cels[{i}] needs 1..=3600 frames"
+        );
+        let mut raw_frames = Vec::with_capacity(cel.frames.len());
+        for (fi, entry) in cel.frames.iter().enumerate() {
+            let trimmed = entry.trim();
+            let bytes = if trimmed.starts_with('<') {
+                aiv_assets::svg(trimmed.as_bytes())
+                    .with_context(|| format!("cels[{i}].frames[{fi}] invalid SVG"))?;
+                trimmed.as_bytes().to_vec()
+            } else if let Some(found) =
+                inline.get(story.painted.get(trimmed).map_or(trimmed, String::as_str))
+            {
+                cel_used.insert(
+                    story
+                        .painted
+                        .get(trimmed)
+                        .map_or(trimmed, String::as_str)
+                        .to_owned(),
+                );
+                found.clone()
+            } else {
+                let decoded = STANDARD.decode(trimmed).with_context(|| {
+                    format!("cels[{i}].frames[{fi}] invalid art alias or base64 PNG")
+                })?;
+                ensure!(
+                    aiv_assets::is_png(&decoded),
+                    "cels[{i}].frames[{fi}] expected PNG bytes"
+                );
+                decoded
+            };
+            raw_frames.push(bytes);
+        }
+        let cel_size = match cel.size {
+            Some(sz) => sz,
+            None => aiv_assets::image_size(&raw_frames[0])?,
+        };
+        let cel_fps = cel.fps.unwrap_or(12);
+        let refs: Vec<&[u8]> = raw_frames.iter().map(Vec::as_slice).collect();
+        let encoded =
+            aiv_assets::cel::encode_frames_mixed(&refs, cel_size, [cel_fps, 1], cel.looping)
+                .with_context(|| format!("cels[{i}] encode"))?;
+        story.generated.insert(alias, encoded);
+    }
     let assets = super::load_assets(&movie, |alias, ext| {
         if ext == "wav" {
             return voices.remove(alias).context("missing voice");
@@ -727,6 +866,9 @@ pub fn compile_with_plan(
             Some(b) => b,
             None => load(alias)?,
         };
+        if aiv_assets::cel::is_cel(&bytes) {
+            return Ok(bytes);
+        }
         let still = aiv_assets::still_image(bytes)?;
         ensure!(still.len() <= 64 * 1024 * 1024, "image exceeds 64 MiB");
         Ok(still)
@@ -734,6 +876,9 @@ pub fn compile_with_plan(
     // Trimming and short spans can legitimately omit some sequence frames.
     for frame in story.media.iter().flat_map(media::Clip::frames) {
         inline.remove(story.painted.get(frame).unwrap_or(frame));
+    }
+    for alias in &cel_used {
+        inline.remove(alias);
     }
     for alias in story.rigs.iter().filter_map(|r| r.image.as_ref()) {
         inline.remove(story.painted.get(alias).unwrap_or(alias));
@@ -907,9 +1052,10 @@ fn source(
             png: None,
         }));
     Ok(format!(
-        "AIV 1.0\nTitle: {}\nSize: {}x{}\nFPS: {fps}\nDuration: {clock}ms\n{body}",
+        "AIV 1.0\nTitle: {}\nSize: {}x{}\nFPS: {fps}\nDuration: {clock}ms\n{}{body}",
         quoted(&story.title)?,
         size[0],
-        size[1]
+        size[1],
+        story.movie_tracks
     ))
 }

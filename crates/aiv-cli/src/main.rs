@@ -161,6 +161,23 @@ enum Action {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Pack transparent PNG or SVG frames into a lossless RGBA .aivcel flipbook sequence.
+    PackCel {
+        /// Ordered input PNG or SVG frame files.
+        #[arg(required = true)]
+        frames: Vec<PathBuf>,
+        /// Frame rate (integer or num/den, default 12 for classic "on 2s" at 24fps).
+        #[arg(long, default_value = "12")]
+        fps: String,
+        /// Target WxH dimensions (required when rasterizing SVGs at custom resolution).
+        #[arg(long)]
+        size: Option<String>,
+        /// Loop the cel sequence continuously across longer spans.
+        #[arg(long = "loop")]
+        looping: bool,
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
     for (name, b) in &p.assets {
@@ -169,6 +186,12 @@ fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
             for tick in (0..duration).step_by(1600) {
                 aiv_assets::footage::frame(b, tick)
                     .with_context(|| format!("Decode {name} at tick {tick}"))?;
+            }
+        } else if aiv_assets::cel::is_cel(b) {
+            let info = aiv_assets::cel::inspect(b)?;
+            for i in 0..info.frames as usize {
+                aiv_assets::cel::frame_by_index(b, i)
+                    .with_context(|| format!("Decode cel {name} frame {i}"))?;
             }
         }
     }
@@ -238,14 +261,15 @@ fn run(action: Action) -> Result<()> {
                     .context("attach files using --assets DIRECTORY")?
                     .canonicalize()?;
                 let mut found = [
-                    "png", "jpg", "jpeg", "svg", "wav", "aivmj", "mp4", "mov", "webm", "mkv",
+                    "png", "jpg", "jpeg", "svg", "wav", "aivmj", "aivcel", "mp4", "mov", "webm",
+                    "mkv",
                 ]
                 .into_iter()
                 .map(|ext| dir.join(format!("{name}.{ext}")))
                 .filter(|p| p.is_file());
                 let path = found
                     .next()
-                    .context("expected a named local image, video or WAV")?
+                    .context("expected a named local image, video, cel or WAV")?
                     .canonicalize()?;
                 ensure!(found.next().is_none(), "ambiguous image alias");
                 ensure!(path.starts_with(&dir), "image outside selected directory");
@@ -312,6 +336,8 @@ fn run(action: Action) -> Result<()> {
                 aiv_assets::validate_image(&bytes)?;
                 if aiv_assets::footage::is_video(&bytes) {
                     "aivmj"
+                } else if aiv_assets::cel::is_cel(&bytes) {
+                    "aivcel"
                 } else if aiv_assets::is_png(&bytes) {
                     "png"
                 } else {
@@ -327,7 +353,7 @@ fn run(action: Action) -> Result<()> {
             ensure!(dir.canonicalize()?.starts_with(&root), "external directory");
 
             ensure!(
-                ["png", "svg", "wav", "aivmj"]
+                ["png", "svg", "wav", "aivmj", "aivcel"]
                     .iter()
                     .all(|other| !dir.join(format!("{alias}.{other}")).exists()),
                 "asset alias already in use"
@@ -659,6 +685,29 @@ fn run(action: Action) -> Result<()> {
             }
         }
         Action::Play { file, exit_at_end } => aiv_cli::play(Some(file), exit_at_end)?,
+        Action::PackCel {
+            frames,
+            fps,
+            size,
+            looping,
+            out,
+        } => {
+            ensure!(!out.exists(), "output exists");
+            let (a, b) = fps.split_once('/').unwrap_or((&fps, "1"));
+            let rate = [a.parse()?, b.parse()?];
+            let mut raw = Vec::with_capacity(frames.len());
+            for path in &frames {
+                raw.push(bounded(path, 64 * MIB)?);
+            }
+            let target_size = if let Some(s) = size {
+                dimensions(&s)?
+            } else {
+                aiv_assets::image_size(&raw[0])?
+            };
+            let refs: Vec<&[u8]> = raw.iter().map(Vec::as_slice).collect();
+            let cel = aiv_assets::cel::encode_frames_mixed(&refs, target_size, rate, looping)?;
+            save(&out, &cel, false)?;
+        }
     }
     Ok(())
 }

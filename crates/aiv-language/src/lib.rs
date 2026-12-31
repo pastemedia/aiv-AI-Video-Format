@@ -19,10 +19,18 @@ const OBJECT_PROPERTIES: &[&str] = &[
     "blend",
     "rotation",
     "scale",
+    "scalex",
+    "scaley",
+    "shearx",
+    "sheary",
+    "blur",
     "opacity",
     "span",
     "parent",
     "pivot",
+    "step",
+    "composite",
+    "fx",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -288,12 +296,108 @@ fn px(s: &str) -> Result<f64> {
 fn scalar(name: &str, value: &str) -> Result<f64> {
     let n = number(value)?;
     match name {
-        "scale" => ensure!((0.001..=100.).contains(&n), "Scale must be 0.001 to 100"),
+        "scale" | "scale_x" | "scale_y" => {
+            ensure!((0.001..=100.).contains(&n), "Scale must be 0.001 to 100")
+        }
+        "shear_x" | "shear_y" => ensure!((-10.0..=10.0).contains(&n), "Shear must be -10 to 10"),
+        "blur" => ensure!((0.0..=64.0).contains(&n), "Blur must be 0 to 64"),
         "opacity" => ensure!((0.0..=1.0).contains(&n), "Opacity must be 0 to 1"),
         "rotation" => (),
         _ => bail!("invalid track"),
     }
     Ok(n)
+}
+
+fn parse_ease(token: &str) -> Result<(bool, Option<Ease>)> {
+    let low = token.to_ascii_lowercase();
+    match low.as_str() {
+        "linear" => Ok((false, None)),
+        "smooth" => Ok((true, None)),
+        "hold" | "step" => Ok((false, Some(Ease::Hold))),
+        "ease-in" => Ok((true, Some(Ease::EaseIn))),
+        "ease-out" => Ok((true, Some(Ease::EaseOut))),
+        "ease-in-out" => Ok((true, Some(Ease::EaseInOut))),
+        "overshoot" => Ok((true, Some(Ease::Overshoot))),
+        "bounce" => Ok((true, Some(Ease::Bounce))),
+        _ => {
+            if let Some(inner) = low
+                .strip_prefix("bezier(")
+                .and_then(|s| s.strip_suffix(')'))
+            {
+                let parts: Vec<_> = inner.split(',').collect();
+                ensure!(parts.len() == 4, "bezier requires 4 numbers");
+                let x1 = number(parts[0])?;
+                let y1 = number(parts[1])?;
+                let x2 = number(parts[2])?;
+                let y2 = number(parts[3])?;
+                ensure!(
+                    (0.0..=1.0).contains(&x1)
+                        && (0.0..=1.0).contains(&x2)
+                        && (-3.0..=3.0).contains(&y1)
+                        && (-3.0..=3.0).contains(&y2),
+                    "bezier x must be 0..1 and y must be -3..3"
+                );
+                Ok((true, Some(Ease::Bezier { x1, y1, x2, y2 })))
+            } else {
+                bail!("unknown ease {token}")
+            }
+        }
+    }
+}
+
+fn validate_fx(fx: &Fx) -> Result<()> {
+    ensure!(
+        fx.blur.is_finite() && (0.0..=64.0).contains(&fx.blur),
+        "fx.blur must be 0 to 64"
+    );
+    if let Some(r) = &fx.rim {
+        color(&r.color)?;
+        ensure!(
+            r.angle.is_finite()
+                && r.angle.abs() <= 100000.0
+                && (0.5..=64.0).contains(&r.width)
+                && (0.0..=32.0).contains(&r.softness)
+                && (0.0..=2.0).contains(&r.intensity),
+            "invalid fx.rim parameters"
+        );
+    }
+    if let Some(s) = &fx.shade {
+        color(&s.color)?;
+        ensure!(
+            s.angle.is_finite()
+                && s.angle.abs() <= 100000.0
+                && (0.5..=96.0).contains(&s.width)
+                && (0.0..=32.0).contains(&s.softness)
+                && (0.0..=1.0).contains(&s.opacity),
+            "invalid fx.shade parameters"
+        );
+    }
+    if let Some(g) = &fx.glow {
+        if let Some(c) = &g.color {
+            color(c)?;
+        }
+        ensure!(
+            (1.0..=64.0).contains(&g.radius)
+                && (0.0..=3.0).contains(&g.intensity)
+                && (0.0..=1.0).contains(&g.threshold),
+            "invalid fx.glow parameters"
+        );
+    }
+    if let Some(o) = &fx.outline {
+        color(&o.color)?;
+        ensure!(
+            (0.5..=24.0).contains(&o.width) && (0.0..=1.0).contains(&o.opacity),
+            "invalid fx.outline parameters"
+        );
+    }
+    if let Some(t) = &fx.tint {
+        color(&t.color)?;
+        ensure!(
+            (0.0..=1.0).contains(&t.amount),
+            "invalid fx.tint parameters"
+        );
+    }
+    Ok(())
 }
 
 struct ObjectMeta {
@@ -409,15 +513,43 @@ fn object(
         gradient.is_none() || !matches!(k, "image" | "group"),
         "Gradient cannot be used on images or groups"
     );
-    let shadow = if let Some(fv) = p.remove("shadow") {
-        let s = compact_commas(fv.value);
-        let args: Vec<_> = s.split_whitespace().collect();
-        if !(args.len() == 4 && k != "group") {
+    let composite = if let Some(fv) = p.remove("composite") {
+        let v = match fv.value.to_ascii_lowercase().as_str() {
+            "true" => true,
+            "false" => false,
+            _ => {
+                return Err(diag_err(
+                    "AIV-E001",
+                    fv.line,
+                    fv.val_col,
+                    "expected Composite: true or false",
+                    None,
+                ));
+            }
+        };
+        if v && k != "group" {
             return Err(diag_err(
                 "AIV-E001",
                 fv.line,
                 fv.val_col,
-                "expected Shadow: dx,dy blur color opacity on a visible shape",
+                "Composite requires a group object",
+                None,
+            ));
+        }
+        v
+    } else {
+        false
+    };
+    let painted_or_composite = k != "group" || composite;
+    let shadow = if let Some(fv) = p.remove("shadow") {
+        let s = compact_commas(fv.value);
+        let args: Vec<_> = s.split_whitespace().collect();
+        if !(args.len() == 4 && painted_or_composite) {
+            return Err(diag_err(
+                "AIV-E001",
+                fv.line,
+                fv.val_col,
+                "expected Shadow: dx,dy blur color opacity on a visible shape or composite group",
                 None,
             ));
         }
@@ -518,7 +650,17 @@ fn object(
         let b = fv.value.to_ascii_lowercase();
         if !matches!(
             b.as_str(),
-            "normal" | "multiply" | "screen" | "overlay" | "add" | "difference"
+            "normal"
+                | "multiply"
+                | "screen"
+                | "overlay"
+                | "add"
+                | "difference"
+                | "soft-light"
+                | "hard-light"
+                | "darken"
+                | "lighten"
+                | "color-dodge"
         ) {
             return Err(diag_err(
                 "AIV-E001",
@@ -534,6 +676,11 @@ fn object(
                         "overlay",
                         "add",
                         "difference",
+                        "soft-light",
+                        "hard-light",
+                        "darken",
+                        "lighten",
+                        "color-dodge",
                     ],
                 ),
             ));
@@ -542,18 +689,45 @@ fn object(
     } else {
         None
     };
+    let fx = if let Some(fv) = p.remove("fx") {
+        let parsed: Fx = serde_json::from_str(fv.value)
+            .map_err(|e| diag_err("AIV-E001", fv.line, fv.val_col, format!("{e}"), None))?;
+        validate_fx(&parsed)
+            .map_err(|e| diag_err("AIV-E001", fv.line, fv.val_col, format!("{e:#}"), None))?;
+        (!parsed.is_empty()).then_some(parsed)
+    } else {
+        None
+    };
     ensure!(
-        (mask.is_none() && clip.is_none() && blend.is_none())
-            || (k != "group" && form.as_deref() != Some("light")),
-        "compositing requires painted artwork"
+        (mask.is_none() && clip.is_none() && blend.is_none() && fx.is_none())
+            || (painted_or_composite && form.as_deref() != Some("light")),
+        "compositing requires painted artwork or a composite group"
     );
     let mut tracks = BTreeMap::new();
-    for key in ["rotation", "scale", "opacity"] {
-        if let Some(fv) = p.remove(key) {
+    for (prop_key, track_key) in [
+        ("rotation", "rotation"),
+        ("scale", "scale"),
+        ("scalex", "scale_x"),
+        ("scaley", "scale_y"),
+        ("shearx", "shear_x"),
+        ("sheary", "shear_y"),
+        ("blur", "blur"),
+        ("opacity", "opacity"),
+    ] {
+        if let Some(fv) = p.remove(prop_key) {
+            if track_key == "blur" && (!painted_or_composite || form.as_deref() == Some("light")) {
+                return Err(diag_err(
+                    "AIV-E001",
+                    fv.line,
+                    fv.val_col,
+                    "Blur requires painted artwork or a composite group",
+                    None,
+                ));
+            }
             tracks.insert(
-                key.into(),
+                track_key.into(),
                 Track {
-                    initial: scalar(key, fv.value).map_err(|e| {
+                    initial: scalar(track_key, fv.value).map_err(|e| {
                         diag_err("AIV-E001", fv.line, fv.val_col, format!("{e:#}"), None)
                     })?,
                     keys: vec![],
@@ -561,6 +735,24 @@ fn object(
             );
         }
     }
+    let step_frames = if let Some(fv) = p.remove("step") {
+        let step: u32 = fv
+            .value
+            .parse()
+            .map_err(|e| diag_err("AIV-E001", fv.line, fv.val_col, format!("{e}"), None))?;
+        if !(1..=24).contains(&step) {
+            return Err(diag_err(
+                "AIV-E001",
+                fv.line,
+                fv.val_col,
+                "Step must be 1 to 24 frames",
+                None,
+            ));
+        }
+        (step > 1).then_some(step)
+    } else {
+        None
+    };
     let (span, span_loc) = if let Some(fv) = p.remove("span") {
         let v: Vec<_> = fv.value.split_whitespace().collect();
         if !matches!(v.len(), 2 | 3) {
@@ -639,6 +831,9 @@ fn object(
             form,
             gradient,
             span,
+            step_frames,
+            composite,
+            fx,
             moves: vec![],
             tracks,
         },
@@ -677,10 +872,10 @@ fn motion(
             && kw(v[4], "to")
             && kw(v[6], "from")
             && kw(v[8], "to")
-            && kw(v[10], "ease")
-            && (kw(v[11], "linear") || kw(v[11], "smooth")),
+            && kw(v[10], "ease"),
         "bad Move"
     );
+    let (smooth, ease) = parse_ease(v[11])?;
     Ok((
         id(v[1])?,
         target_col,
@@ -689,7 +884,8 @@ fn motion(
             to: pair(v[5])?,
             start: parse_ticks(v[7], line, base_col, warnings)?,
             end: parse_ticks(v[9], line, base_col, warnings)?,
-            smooth: kw(v[11], "smooth"),
+            smooth,
+            ease,
         },
     ))
 }
@@ -733,7 +929,13 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
             "expected AIV 1.0"
         );
         let mut h = Fields::new();
-        while let Some((i, c, s)) = lines.next_if(|(_, _, s)| s.contains(':')) {
+        while let Some((i, c, s)) = lines.next_if(|(_, _, s)| {
+            s.contains(':')
+                && !s
+                    .split_whitespace()
+                    .next()
+                    .is_some_and(|w| kw(w, "clip") || kw(w, "scene"))
+        }) {
             line = i;
             col = c;
             add(&mut h, s, i, c)?;
@@ -774,12 +976,18 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
             "bad duration or header"
         );
         let mut scenes = vec![];
+        let mut movie_audio = vec![];
         let mut last = 0;
         let mut ids = std::collections::HashSet::new();
         while let Some((i, c, s)) = lines.next() {
             line = i;
             col = c;
             let v: Vec<_> = s.split_whitespace().collect();
+            if kw(v[0], "clip") {
+                ensure!(movie_audio.len() < 64, "audio clip budget exceeded");
+                movie_audio.push(clip(&v, duration, i, c, &mut warnings)?);
+                continue;
+            }
             ensure!(
                 v.len() == 6 && kw(v[0], "scene") && kw(v[2], "from") && kw(v[4], "to"),
                 "expected Scene"
@@ -850,26 +1058,33 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                     )?;
                     sc.nodes.push(node);
                     metas.push(meta);
-                } else if ["rotate", "scale", "opacity"]
-                    .iter()
-                    .any(|k| kw(words[0], k))
+                } else if [
+                    "rotate", "scale", "scalex", "scaley", "shearx", "sheary", "blur", "opacity",
+                ]
+                .iter()
+                .any(|k| kw(words[0], k))
                 {
+                    let compact = compact_commas(s);
+                    let cw: Vec<_> = compact.split_whitespace().collect();
                     ensure!(
-                        words.len() == 12
-                            && kw(words[2], "from")
-                            && kw(words[4], "to")
-                            && kw(words[6], "from")
-                            && kw(words[8], "to")
-                            && kw(words[10], "ease")
-                            && (kw(words[11], "linear") || kw(words[11], "smooth")),
+                        cw.len() == 12
+                            && kw(cw[2], "from")
+                            && kw(cw[4], "to")
+                            && kw(cw[6], "from")
+                            && kw(cw[8], "to")
+                            && kw(cw[10], "ease"),
                         "invalid animation"
                     );
-                    let prop = if kw(words[0], "rotate") {
-                        "rotation"
-                    } else if kw(words[0], "scale") {
-                        "scale"
-                    } else {
-                        "opacity"
+                    let (smooth, ease) = parse_ease(cw[11])?;
+                    let prop = match cw[0].to_ascii_lowercase().as_str() {
+                        "rotate" => "rotation",
+                        "scale" => "scale",
+                        "scalex" => "scale_x",
+                        "scaley" => "scale_y",
+                        "shearx" => "shear_x",
+                        "sheary" => "shear_y",
+                        "blur" => "blur",
+                        _ => "opacity",
                     };
                     tracks.push((
                         i,
@@ -877,11 +1092,12 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                         words[1],
                         prop,
                         Key {
-                            start: parse_ticks(words[7], i, nth_word_col(s, c, 7), &mut warnings)?,
-                            end: parse_ticks(words[9], i, nth_word_col(s, c, 9), &mut warnings)?,
-                            from: scalar(prop, words[3])?,
-                            to: scalar(prop, words[5])?,
-                            smooth: kw(words[11], "smooth"),
+                            start: parse_ticks(cw[7], i, nth_word_col(s, c, 7), &mut warnings)?,
+                            end: parse_ticks(cw[9], i, nth_word_col(s, c, 9), &mut warnings)?,
+                            from: scalar(prop, cw[3])?,
+                            to: scalar(prop, cw[5])?,
+                            smooth,
+                            ease,
                         },
                     ));
                 } else if kw(words[0], "move") {
@@ -911,12 +1127,27 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                             ensure!(
                                 matches!(
                                     g.filter.as_deref(),
-                                    None | Some("noir" | "sunset" | "teal" | "vintage")
+                                    None | Some(
+                                        "noir"
+                                            | "sunset"
+                                            | "teal"
+                                            | "vintage"
+                                            | "ghibli"
+                                            | "cinema"
+                                            | "moonlight"
+                                            | "golden"
+                                            | "anime"
+                                    )
                                 ) && g.exposure.abs() <= 3.
                                     && (0.0..=3.).contains(&g.saturation.unwrap_or(1.))
                                     && (0.0..=3.).contains(&g.contrast.unwrap_or(1.))
                                     && (0.0..=1.).contains(&g.vignette)
-                                    && (0.0..=1.).contains(&g.grain),
+                                    && (0.0..=1.).contains(&g.grain)
+                                    && (0.0..=1.).contains(&g.bloom)
+                                    && (0.0..=1.).contains(&g.bloom_threshold.unwrap_or(0.65))
+                                    && (1.0..=64.).contains(&g.bloom_radius.unwrap_or(16.))
+                                    && (-1.0..=1.).contains(&g.temperature)
+                                    && (-1.0..=1.).contains(&g.tint),
                                 "invalid grade values or filter"
                             );
                             sc.grade = Some(g);
@@ -972,11 +1203,23 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                         suggest(target, names.keys().copied()),
                     ));
                 };
+                if prop == "blur" {
+                    let target_node = &sc.nodes[idx];
+                    ensure!(
+                        (!matches!(target_node.shape, Shape::Group {}) || target_node.composite)
+                            && target_node.form.as_deref() != Some("light"),
+                        "Blur requires painted artwork or a composite group"
+                    );
+                }
+                let default_init = match prop {
+                    "rotation" | "shear_x" | "shear_y" | "blur" => 0.,
+                    _ => 1.,
+                };
                 let track = sc.nodes[idx]
                     .tracks
                     .entry(prop.into())
                     .or_insert_with(|| Track {
-                        initial: if prop == "rotation" { 0. } else { 1. },
+                        initial: default_init,
                         keys: vec![],
                     });
                 let (last, pos) = track
@@ -1013,12 +1256,13 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                     line = ml;
                     col = mc;
                     ensure!(
-                        target.mask.is_none()
+                        idx != node_idx
+                            && target.mask.is_none()
                             && target.blend.is_none()
                             && target.shadow.is_none()
                             && target.form.as_deref() != Some("light")
-                            && !matches!(target.shape, Shape::Group {}),
-                        "mask source must be plain artwork without shadow, blend or another mask"
+                            && (!matches!(target.shape, Shape::Group {}) || target.composite),
+                        "mask source must be plain artwork or composite group without shadow, blend or another mask"
                     );
                 }
                 if let Some(seconds) = node.typography.as_ref().and_then(|v| v.seconds) {
@@ -1033,6 +1277,7 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                 }
                 let mut cur_idx = node_idx;
                 let mut depth = 0;
+                let mut composite_depth = usize::from(node.composite);
                 while let Some(id) = sc.nodes[cur_idx].parent.as_deref() {
                     let (pl, pc) = metas[cur_idx]
                         .parent_loc
@@ -1051,7 +1296,31 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                             suggest(id, names.keys().copied()),
                         ));
                     };
+                    if sc.nodes[idx].composite {
+                        composite_depth += 1;
+                        ensure!(
+                            composite_depth <= 8,
+                            "composite group nesting deeper than 8"
+                        );
+                    }
                     cur_idx = idx;
+                }
+                // Reject a node referencing an ancestor composite group as its own mask.
+                if let Some(mask) = &node.mask {
+                    let mut anc = node_idx;
+                    while let Some(pid) = sc.nodes[anc].parent.as_deref() {
+                        if pid == mask {
+                            let (ml, mc) = meta.mask_loc.unwrap_or((node.line, 1));
+                            return Err(diag_err(
+                                "AIV-E001",
+                                ml,
+                                mc,
+                                "node cannot be masked by its own ancestor",
+                                None,
+                            ));
+                        }
+                        anc = names[pid];
+                    }
                 }
             }
             sc.nodes.sort_by_key(|n| n.layer);
@@ -1064,6 +1333,7 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
             fps,
             duration,
             scenes,
+            audio: movie_audio,
         })
     })();
     match result {
@@ -1121,8 +1391,16 @@ fn clip(
         ensure!(
             (-1.0..=1.).contains(&m.pan)
                 && (0.0..=1.).contains(&m.duck)
-                && !(m.voice && m.duck > 0.),
-            "pan must be -1..1, duck 0..1, voice cannot duck itself"
+                && !(m.voice && m.duck > 0.)
+                && (0.0..=1.).contains(&m.reverb)
+                && (0.0..=1.).contains(&m.compress)
+                && m.lowpass.is_none_or(|f| (20.0..=22000.0).contains(&f))
+                && m.highpass.is_none_or(|f| (20.0..=22000.0).contains(&f))
+                && match (m.highpass, m.lowpass) {
+                    (Some(hp), Some(lp)) => hp < lp,
+                    _ => true,
+                },
+            "invalid mix parameters"
         );
         rest = &rest[..pos];
         Some(m)
