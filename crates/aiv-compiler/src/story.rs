@@ -1,5 +1,6 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
 mod acting;
+mod blocking;
 mod choreography;
 mod direction;
 mod directions;
@@ -153,6 +154,8 @@ struct Scene {
     performances: Vec<performance::Cue>,
     #[serde(rename = "actingGroup")]
     acting_group: Option<Vec<String>>,
+    #[serde(default)]
+    blocking: Vec<blocking::Move>,
     #[serde(default, rename = "fitDialogue")]
     fit_dialogue: bool,
     captions: Option<bool>,

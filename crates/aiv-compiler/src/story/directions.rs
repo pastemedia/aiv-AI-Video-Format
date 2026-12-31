@@ -137,6 +137,9 @@ impl Reader {
                 .strip_suffix('s')
                 .context("use seconds like 0.4s")?
                 .parse()?)?;
+            if shot.movement(at, who, action)? {
+                return Ok(());
+            }
             if shot.perform(Some(at), who, action)? {
                 return Ok(());
             }
@@ -151,6 +154,9 @@ impl Reader {
         }
         if first.eq_ignore_ascii_case("camera") {
             return shot.camera(0, rest);
+        }
+        if shot.movement(0, first, rest)? {
+            return Ok(());
         }
         if shot.perform(None, first, rest)? {
             return Ok(());
@@ -316,6 +322,7 @@ struct Shot {
     duration: Option<f64>,
     title: Option<String>,
     subtitle: Option<String>,
+    blocking: Vec<Value>,
     group: Vec<String>,
     checking_recipe: bool,
     performances: Vec<Value>,
@@ -338,6 +345,34 @@ fn ensure_actor(cast: &mut Vec<Value>, id: &str) {
     }
 }
 impl Shot {
+    fn movement(&mut self, at: u64, cmd: &str, words: &[&str]) -> Result<bool> {
+        let kind = cmd.to_ascii_lowercase();
+        let (actor, args) = match kind.as_str() {
+            "walk" | "formation" => (None, words),
+            "enter" | "exit" => {
+                let (actor, args) = words.split_first().context("use Enter Mira left for 2s")?;
+                (Some(name(Some(actor), "", 0)?), args)
+            }
+            _ => return Ok(false),
+        };
+        let [value, for_word, duration] = args else {
+            bail!("use Walk right for 3s or Formation close for 2s")
+        };
+        ensure!(
+            for_word.eq_ignore_ascii_case("for"),
+            "use for before the movement length"
+        );
+        let duration = ms(duration
+            .strip_suffix('s')
+            .context("use seconds like 2s")?
+            .parse()?)?;
+        let mut cue = json!({"kind":kind,"at":at as f64/1000.,"duration":duration as f64/1000.,"value":value.to_ascii_lowercase()});
+        if let Some(id) = actor {
+            cue["actor"] = json!(id);
+        }
+        self.blocking.push(cue);
+        Ok(true)
+    }
     fn perform(&mut self, at: Option<u64>, actor: &str, words: &[&str]) -> Result<bool> {
         let [verb, partner, tail @ ..] = words else {
             return Ok(false);
@@ -416,6 +451,7 @@ impl Shot {
                 self.automatic = true;
                 return Ok(());
             }
+            [mode] if mode.eq_ignore_ascii_case("group") => json!({"at":at,"view":"group"}),
             [mode] if mode.eq_ignore_ascii_case("wide") => json!({"at":at,"view":"wide"}),
             [mode, target]
                 if matches!(
@@ -460,6 +496,13 @@ impl Shot {
         } else {
             seconds
         };
+        let seconds = if self.duration.is_none() {
+            self.blocking.iter().fold(seconds, |d, c| {
+                d.max(c["at"].as_f64().unwrap() + c["duration"].as_f64().unwrap())
+            })
+        } else {
+            seconds
+        };
         let env = format!("setting_{}_{}", self.place, self.time);
         if !envs.iter().any(|v| v["id"] == env) {
             envs.push(json!({"id":env,"landscape":self.place,"time":self.time,"seed":17}));
@@ -471,6 +514,10 @@ impl Shot {
         }
         if let Some(weather) = self.weather {
             scene["weather"] = json!(weather)
+        }
+        let moving = !self.blocking.is_empty();
+        if moving {
+            scene["blocking"] = json!(self.blocking);
         }
         if !self.performances.is_empty() {
             if self.duration.is_none() && self.performances.iter().any(|c| c.get("text").is_some())
@@ -497,9 +544,9 @@ impl Shot {
             scene["customFurniture"] = json!(true);
             layers = layout::emit(self.furniture, w, h, cast);
         }
-        let lane = w * 0.88 / self.subjects.len().max(1) as f64;
+        let lane = w * if moving { 0.62 } else { 0.88 } / self.subjects.len().max(1) as f64;
         for (i, subject) in self.subjects.into_iter().enumerate() {
-            let x = w * 0.06 + lane * (i as f64 + 0.5);
+            let x = w * if moving { 0.19 } else { 0.06 } + lane * (i as f64 + 0.5);
             let y = h * 0.615;
             match subject {
                 Subject::Actor(id, act) => {
@@ -514,8 +561,15 @@ impl Shot {
                         layers.push(json!({"id":format!("subject{i}"),"kind":"character","character":id,"scale":scale,"center":[start*w,h*0.83-190.*scale],"goTo":target}));
                         continue;
                     }
-                    let scale =
-                        (h / 810.).min(lane / if self.group.is_empty() { 490. } else { 400. });
+                    let scale = (h / 810.).min(
+                        lane / if moving {
+                            370.
+                        } else if self.group.is_empty() {
+                            490.
+                        } else {
+                            400.
+                        },
+                    );
                     let floor = y + scale * 211.;
                     let mut shadow = json!({"kind":"ellipse","center":[x,floor],"size":[scale*226.,scale*24.],"color":"#0F0B25","opacity":0.42});
                     let mut actor = json!({"id":format!("subject{i}"),"kind":"character","character":id,"expression":"happy","scale":scale,"natural":true});
@@ -531,6 +585,9 @@ impl Shot {
                                 json!([{"at":seconds,"center":[x+dx,floor],"ease":"linear"}]);
                         }
                         "perform" => {
+                            if moving {
+                                shadow["id"] = json!(format!("subject{i}Shadow"));
+                            }
                             actor["expression"] = json!("neutral");
                             actor["facial"] = json!({"blend":0.18});
                         }

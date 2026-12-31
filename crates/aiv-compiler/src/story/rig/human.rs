@@ -299,7 +299,10 @@ pub(super) fn dress(
                     ..Default::default()
                 };
                 paint(&mut shin, "48 96", art::limb(&style.pants, false), artwork);
-                if actor.drive.strides > 0 || actor.action.as_deref() == Some("walk") {
+                if !actor.drive.walks.is_empty()
+                    || actor.drive.strides > 0
+                    || actor.action.as_deref() == Some("walk")
+                {
                     gait(actor, sign, duration, p, &mut shin, views);
                 } else {
                     // Keep the ankle at floor height when the torso bows or rises.
@@ -388,44 +391,74 @@ fn gait(
     } else {
         actor.drive.strides
     };
-    let n = (cycles * 8).min(128).min(duration as usize);
+    let fallback = [(0, duration, cycles)];
+    let walks = if actor.drive.walks.is_empty() {
+        &fallback[..]
+    } else {
+        &actor.drive.walks[..]
+    };
     leg.keys.clear();
     leg.rotation = None;
     let start = actor.center.unwrap_or_default();
-    let x_at = |u: f64| motion::sample(actor, duration as f64 * u.clamp(0., 1.), start)[0];
-    let period = 1. / cycles as f64;
-    for i in 1..=n {
-        let u = i as f64 / n as f64;
-        let phase = (u * cycles as f64 + if sign < 0. { 0.5 } else { 0. }).fract();
-        let mid = u + (0.25 - phase) * period;
-        let anchor = |t: f64| {
-            if t <= 0.25 * period {
-                x_at(0.)
-            } else if t >= 1. - 0.25 * period {
-                x_at(1.)
-            } else {
-                x_at(t)
+    let mut last = 0;
+    for &(begin, end, cycles) in walks {
+        let span = end - begin;
+        let n = (cycles * 8).min(128).min(span as usize);
+        if begin > last {
+            for limb in [&mut *leg, &mut *shin] {
+                limb.keys.push(Key {
+                    at: seconds(begin),
+                    rotation: Some(0.),
+                    ease: Some("linear".into()),
+                    ..Default::default()
+                });
             }
-        };
-        let alpha = ((phase - 0.5) * 2.).max(0.);
-        let ground =
-            anchor(mid) + (anchor(mid + period) - anchor(mid)) * alpha * alpha * (3. - 2. * alpha);
-        let x = ((ground - x_at(u)) / actor.scale.unwrap_or(1.)).clamp(-48., 48.);
-        let lift = 18. * (std::f64::consts::PI * alpha).sin();
-        let y = (125f64.powi(2) - x * x).sqrt() - lift;
-        let d = x.hypot(y).min(125.);
-        let knee = ((d * d - 60. * 60. - 65. * 65.) / (2. * 60. * 65.))
-            .clamp(-1., 1.)
-            .acos()
-            * views::bend(views, u * duration as f64, sign);
-        let hip = (-x).atan2(y) - (65. * knee.sin()).atan2(60. + 65. * knee.cos());
-        for (limb, angle) in [(&mut *leg, hip), (&mut *shin, knee)] {
-            limb.keys.push(Key {
-                at: seconds(duration) * u,
-                rotation: Some(angle.to_degrees()),
-                ease: Some("linear".into()),
-                ..Default::default()
-            });
+        }
+        last = end;
+        let x_at =
+            |u: f64| motion::sample(actor, begin as f64 + span as f64 * u.clamp(0., 1.), start)[0];
+        let period = 1. / cycles as f64;
+        for i in 1..=n {
+            let u = i as f64 / n as f64;
+            let phase = (u * cycles as f64 + if sign < 0. { 0.5 } else { 0. }).fract();
+            let mid = u + (0.25 - phase) * period;
+            let anchor = |t: f64| {
+                if t <= 0.25 * period {
+                    x_at(0.)
+                } else if t >= 1. - 0.25 * period {
+                    x_at(1.)
+                } else {
+                    x_at(t)
+                }
+            };
+            let alpha = ((phase - 0.5) * 2.).max(0.);
+            let ground = anchor(mid)
+                + (anchor(mid + period) - anchor(mid)) * alpha * alpha * (3. - 2. * alpha);
+            let x = ((ground - x_at(u)) / actor.scale.unwrap_or(1.)).clamp(-48., 48.);
+            let lift = 18. * (std::f64::consts::PI * alpha).sin();
+            let y = (125f64.powi(2) - x * x).sqrt() - lift;
+            let d = x.hypot(y).min(125.);
+            let knee = ((d * d - 60. * 60. - 65. * 65.) / (2. * 60. * 65.))
+                .clamp(-1., 1.)
+                .acos()
+                * views::bend(
+                    views,
+                    begin as f64 + u * span as f64,
+                    if actor.drive.walks.is_empty() {
+                        sign
+                    } else {
+                        (x_at(1.) - x_at(0.)).signum()
+                    },
+                );
+            let hip = (-x).atan2(y) - (65. * knee.sin()).atan2(60. + 65. * knee.cos());
+            for (limb, angle) in [(&mut *leg, hip), (&mut *shin, knee)] {
+                limb.keys.push(Key {
+                    at: seconds(begin) + seconds(span) * u,
+                    rotation: Some(angle.to_degrees()),
+                    ease: Some("linear".into()),
+                    ..Default::default()
+                });
+            }
         }
     }
 }

@@ -81,6 +81,13 @@ fn detail(scene: &Scene, l: &Layer) -> Result<Shot> {
 }
 
 fn manual(scene: &Scene, cue: &Cue) -> Result<Shot> {
+    if cue.view == "group" {
+        ensure!(
+            cue.target.is_none() && !scene.performances.is_empty(),
+            "Camera group requires an acting scene and no target"
+        );
+        return Ok(Group);
+    }
     if cue.view == "wide" {
         ensure!(cue.target.is_none(), "wide has no target");
         return Ok(Wide);
@@ -121,6 +128,11 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
             face(scene, &cue.partner, true)?
         };
         events.push((at + cue.response, reaction));
+    }
+    for movement in &scene.blocking {
+        if movement.kind == "exit" {
+            events.push((ms(movement.at)?, Wide));
+        }
     }
     for cue in &scene.reactions {
         events.push((ms(cue.at)?, face(scene, &cue.actor, true)?));

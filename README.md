@@ -11,6 +11,14 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Walking conversations
+
+[Watch Promenade](examples/output/promenade.mp4) · [Open the AIV](examples/output/promenade.aiv) ·
+[Edit the recipes](examples/promenade.json) · [Movement guide](docs/ai.md#walking-conversations)
+
+Add `Walk right for 4s` and `Camera group` to an acting scene to track
+the cast as they speak. Try **AI story → Walk demo** in Studio.
+
 ## Group conversations
 
 [Watch Star Party](examples/output/starparty.mp4) · [Open the AIV](examples/output/starparty.aiv) ·
@@ -124,6 +132,14 @@ for other settings.
 Choose **AI story → Seating demo**. Use `They sit.` for automatic chairs,
 then `They stand.` before a handoff. With `Cast Ari, Bea, Max`, the line
 `Ari gives Max a star.` sends the star through Bea's hands.
+
+## Walking conversations
+
+[Watch Promenade](examples/output/promenade.mp4) · [Open the AIV](examples/output/promenade.aiv) ·
+[Edit the recipes](examples/promenade.json) · [Movement guide](docs/ai.md#walking-conversations)
+
+Add `Walk right for 4s` and `Camera group` to an acting scene to track
+the cast as they speak. Try **AI story → Walk demo** in Studio.
 
 ## Group conversations
 
@@ -535,7 +551,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 53** is available for testing. The format is
+**Desktop 1.0 release candidate 54** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -675,5 +691,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC53 reads the 0.1 through 0.5 samples and RC1–RC52 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC54 reads the 0.1 through 0.5 samples and RC1–RC53 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

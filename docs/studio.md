@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a walking conversation
+
+Choose **AI story → Walk demo → Preview**. Scrub Promenade from
+Stella's entrance to the shared walk at 1.6s. The group gathers at 6.6s
+and Pip leaves at 8s. Remove the timed follow cues from the shots recipe
+to keep everyone in view. See [walking conversations](ai.md#walking-conversations).
+
 ## Preview a group conversation
 
 Choose **AI story → Circle demo → Preview**. Watch Jo turn when Pip

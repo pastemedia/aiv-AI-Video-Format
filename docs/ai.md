@@ -99,6 +99,47 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Walking conversations
+
+Start with [On the way](../examples/quick-walk.json). Movement and
+dialogue run on separate tracks. In this example both speakers walk
+during their exchange and stop for the final second.
+
+```json
+{
+  "title": "On the way",
+  "directions": "Scene forest at sunset for 5s\nWalk left for 4s\nMira asks Kai: Is it far?\nKai reassures Mira: Just past the trees.\nCamera group"
+}
+```
+
+[Promenade](../examples/promenade.json) uses three reusable recipes
+for movement, recorded dialogue and camera cuts. Its route is
+
+```text
+Enter Stella left for 1.6s
+At 1.6s Walk right for 5s
+At 6.6s Formation close for 1s
+At 8s Exit Pip right for 2s
+```
+
+- Declare two performers through their first exchange or use
+  `Group Stella Jo Pip` for a left-to-right cast of three or four.
+- `Enter` brings the outermost actor in from their side starting at zero.
+  Untimed speech waits for the entrance. `Exit` moves an outside actor
+  off their side after the last reaction. Use one of each per scene.
+- A walk translates everyone by 32% of the canvas width. Alternate
+  left and right for return trips. The cast starts wide. Formation
+  close reduces spacing by 20%. Formation wide restores it.
+- Order up to 12 movements by start time and keep them separate.
+  Allow at least 0.4 seconds per movement and 0.24 seconds per stride.
+  If a long route exceeds the 128-key leg limit, split it across scenes.
+- `Camera group` pans and zooms with the cast. Use timed `Camera follow`
+  or `Camera close` cues for individuals, then return to the group.
+- Expanded scenes use a `blocking` list. Each entry supplies `at`,
+  `duration`, `kind` and `value`, plus `actor` for entrances and exits.
+  The compiler moves matching floor ellipses named with the layer ID
+  plus `Shadow`, such as `subject0Shadow`.
+
 ## Group conversations
 
 Declare three or four people in left-to-right order after the Scene
@@ -122,7 +163,7 @@ opens wide for a shared reaction. Subtitles include the speaker's name.
 Use the six [acting verbs](#paired-acting). Omit times on spoken lines
 for automatic pacing. Silent gestures after the first turn need an
 explicit time. Use at most ten turns per scene. Declare a fresh Group
-in each scene and keep members stationary. Names must be distinct.
+in each scene. Names must be distinct.
 Reserve `everyone` for the target. For two people use [paired
 dialogue](#paired-dialogue) without a Group line.
 
@@ -206,10 +247,10 @@ The partner responds 0.65s after the lead. With `Camera auto`, the camera
 follows the lead and cuts to the partner's reaction. Omit it for a wide
 view or use [explicit cuts](#camera-direction). No speech is synthesized.
 
-Use one stationary pair per Scene, up to 16 turns in chronological order.
+Use one pair per Scene, up to 16 turns in chronological order.
 Leave at least 1.4 seconds per turn, including the final one. Without
 an explicit duration the compiler leaves 1.6 seconds after the last cue.
-Use a new scene for movement, named furniture or another pair. Save a
+Use a new scene for named furniture or another pair. Save a
 sequence in `recipes` and call it with `Use` in any suitable scene.
 
 Expanded storyboards use a scene's `performances` array. For example,
@@ -249,6 +290,7 @@ Paired acting also supports automatic cuts. For other scenes direct the camera e
 | Camera wide | Full canvas |
 | Camera follow Mira | Track Mira's upper body |
 | Camera close Mira | Track Mira's face |
+| Camera group | Track the whole acting cast |
 | Camera detail beacon | Frame a stationary object |
 
 Put one instruction per line. Times start at the beginning of the current

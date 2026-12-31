@@ -140,6 +140,10 @@ jobs:
           target/release/aiv validate quick-circle.aiv --strict --json
           target/release/aiv story examples/starparty.json --assets examples --out starparty.aiv --json
           target/release/aiv validate starparty.aiv --strict --json
+          target/release/aiv story examples/quick-walk.json --out quick-walk.aiv --json
+          target/release/aiv validate quick-walk.aiv --strict --json
+          target/release/aiv story examples/promenade.json --assets examples --out promenade.aiv --json
+          target/release/aiv validate promenade.aiv --strict --json
           target/release/aiv story examples/roundtable.json --out roundtable.aiv --json
           target/release/aiv validate roundtable.aiv --strict --json
           target/release/aiv story examples/crew.json --out crew.aiv --json
@@ -243,7 +247,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.53'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.54'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -260,8 +264,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey,replay,ripple,signal,beacon,ramble,lagoon,gust,ferry,ascent,vigil,avenue,parade,glance,compass,hurdles,arrival,together,relay,glow,keepsake,chime,summit,crew,roundtable,afterhours,rendezvous,crossing,parcel,keyring,nightshift,firefly,cascade,spotlight,kindness,starlight,starparty}.{aiv,mp4} packages/
+          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey,replay,ripple,signal,beacon,ramble,lagoon,gust,ferry,ascent,vigil,avenue,parade,glance,compass,hurdles,arrival,together,relay,glow,keepsake,chime,summit,crew,roundtable,afterhours,rendezvous,crossing,parcel,keyring,nightshift,firefly,cascade,spotlight,kindness,starlight,starparty,promenade}.{aiv,mp4} packages/
           cp examples/output/focus.aiv packages/
-          (cd packages && sha256sum focus.aiv Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* replay.* ripple.* signal.* beacon.* ramble.* lagoon.* gust.* ferry.* ascent.* vigil.* avenue.* parade.* glance.* compass.* hurdles.* arrival.* together.* relay.* glow.* keepsake.* chime.* summit.* crew.* roundtable.* afterhours.* rendezvous.* crossing.* parcel.* keyring.* nightshift.* firefly.* cascade.* spotlight.* kindness.* starlight.* starparty.* > SHA256SUMS)
+          (cd packages && sha256sum focus.aiv Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* replay.* ripple.* signal.* beacon.* ramble.* lagoon.* gust.* ferry.* ascent.* vigil.* avenue.* parade.* glance.* compass.* hurdles.* arrival.* together.* relay.* glow.* keepsake.* chime.* summit.* crew.* roundtable.* afterhours.* rendezvous.* crossing.* parcel.* keyring.* nightshift.* firefly.* cascade.* spotlight.* kindness.* starlight.* starparty.* promenade.* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*

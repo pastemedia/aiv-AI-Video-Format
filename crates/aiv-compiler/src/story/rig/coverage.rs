@@ -15,6 +15,7 @@ pub(super) enum Pace {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::story) enum Shot {
     Wide,
+    Group,
     Face(usize, bool), // layer index, tighter reaction framing
     Detail([f64; 2], f64),
 }
@@ -23,7 +24,7 @@ use Shot::*;
 impl Shot {
     fn priority(self) -> u8 {
         match self {
-            Wide => 0,
+            Wide | Group => 0,
             Face(_, false) => 1,
             Face(_, true) => 2,
             Detail(..) => 3,
@@ -34,6 +35,24 @@ impl Shot {
         let middle = canvas.map(|d| d / 2.);
         let (mut center, scale, height, width) = match self {
             Wide => return (middle, 1.),
+            Group => {
+                let mut lo = canvas;
+                let mut hi = [0_f64; 2];
+                for l in scene.layers.iter().filter(|l| l.kind == "character") {
+                    let p = motion::sample(l, t as f64, middle);
+                    let k = l.scale.unwrap_or(1.);
+                    for j in 0..2 {
+                        lo[j] = lo[j].min(p[j] - [210., 252.][j] * k);
+                        hi[j] = hi[j].max(p[j] + [210., 240.][j] * k);
+                    }
+                }
+                (
+                    [(lo[0] + hi[0]) / 2., (lo[1] + hi[1]) / 2.],
+                    1.,
+                    hi[1] - lo[1],
+                    hi[0] - lo[0],
+                )
+            }
             Detail(center, scale) => (center, scale, 163., 258.),
             Face(i, reaction) => {
                 let actor = &scene.layers[i];
@@ -202,19 +221,22 @@ fn bake(scene: &mut Scene, size: [u32; 2], duration: u64, shots: &[(u64, Shot)])
     // ends of every cut within the 128-key camera track limit.
     let faces = shots
         .iter()
-        .filter(|(_, shot)| matches!(shot, Face(..)))
+        .filter(|(_, shot)| matches!(shot, Face(..) | Group))
         .count()
         .max(1);
     let budget = 1 + (128 - 2 * shots.len()) / faces;
     for (j, &(at, shot)) in shots.iter().enumerate() {
         // A one-millisecond transition keeps cuts sharp without a new wire opcode.
         let end = shots.get(j + 1).map_or(duration, |next| next.0 - 1);
-        let samples = if let Face(i, _) = shot
-            && scene.layers[i]
+        let moving = match shot {
+            Group => true,
+            Face(i, _) => scene.layers[i]
                 .keys
                 .iter()
-                .any(|k| k.center.is_some_and(|c| Some(c) != scene.layers[i].center))
-        {
+                .any(|k| k.center.is_some_and(|c| Some(c) != scene.layers[i].center)),
+            _ => false,
+        };
+        let samples = if moving {
             (end - at).div_ceil(100).clamp(1, budget as u64)
         } else {
             1

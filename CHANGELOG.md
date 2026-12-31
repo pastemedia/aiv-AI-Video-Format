@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.54
+
+Adds timed entrances, exits, formation changes, walking during dialogue
+and continuous group framing. Includes Promenade and reads RC53 files.
+
 ## 1.0.0-rc.53
 
 Adds staged group conversations, shifting gaze, shared reactions, speaker

@@ -61,6 +61,7 @@ pub(super) struct Drive {
     pub gaze: Vec<Point>,
     pub arms: [Vec<Point>; 2],
     pub strides: usize,
+    pub walks: Vec<(u64, u64, usize)>,
 }
 fn path(l: &mut Layer, duration: u64, human: bool) -> Result<()> {
     let Some(points) = l.walk_path.take() else {
@@ -333,7 +334,7 @@ pub(super) fn prepare(
                 });
             }
         }
-        performance::prepare(scene).with_context(|| format!("scenes[{si}].performances"))?;
+        performance::prepare(scene, size).with_context(|| format!("scenes[{si}].performances"))?;
         physics::simulate(scene, size, &mut work)
             .with_context(|| format!("scenes[{si}].physics"))?;
         let titles = sound::prepare(

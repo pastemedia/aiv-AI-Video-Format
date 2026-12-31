@@ -43,7 +43,7 @@ pub(super) fn time(
         !spoken || (scene.dialogue.is_empty() && scene.sequence.is_none()),
         "paired dialogue replaces other dialogue"
     );
-    let mut next = 0;
+    let mut next = blocking::opening(scene)?;
     for cue in &mut scene.performances {
         let at = match cue.at {
             Some(t) => ms(t)?,
@@ -154,7 +154,7 @@ fn animate(l: &mut Layer, start: u64, role: Role) {
     l.hand_cues.push((start + 590, Gesture::Relaxed));
 }
 
-pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
+pub(super) fn prepare(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
     let Some(first) = scene.performances.first() else {
         ensure!(
             scene.acting_group.is_none(),
@@ -227,6 +227,7 @@ pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
         );
         order.push(index);
     }
+    blocking::stage(scene, &order, size)?;
     let mut focus = vec![Vec::new(); order.len()];
     let mut next = 0;
     for cue in &scene.performances {
@@ -329,7 +330,21 @@ fn direct_attention(
             ],
         ));
     }
+    let samples = duration.div_ceil(50).min(128);
+    let mut gaze = Vec::new();
+    for step in 0..=samples {
+        let t = step * duration / samples;
+        let n = points.partition_point(|(at, _)| *at <= t).saturating_sub(1);
+        let target = &scene.layers[targets[n].1];
+        let [px, py] = motion::sample(actor, t as f64, [x, y]);
+        let [tx, ty] = motion::sample(target, t as f64, [x, y]);
+        gaze.push([
+            (tx - px) / scale,
+            (ty - py - 120. * target.scale.unwrap_or(1.)) / scale,
+        ]);
+    }
     let l = &mut scene.layers[index];
+    l.drive.gaze = gaze;
     let facing = |dx: f64| if dx > 0. { Head::Right } else { Head::Left };
     l.head = Some(facing(points[0].1[0]));
     for pair in points.windows(2) {
@@ -353,12 +368,6 @@ fn direct_attention(
                 ),
             }
         }
-    }
-    let samples = duration.div_ceil(50).min(128);
-    for step in 0..=samples {
-        let t = step * duration / samples;
-        let n = points.partition_point(|(at, _)| *at <= t).saturating_sub(1);
-        l.drive.gaze.push(points[n].1);
     }
     Ok(())
 }

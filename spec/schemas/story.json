@@ -3294,10 +3294,10 @@
                   "type":"object","additionalProperties":false,"required":["at","view"],
                   "properties":{
                     "at":{"type":"number","minimum":0,"maximum":86400},
-                    "view":{"enum":["wide","follow","close","detail"]},
+                    "view":{"enum":["wide","group","follow","close","detail"]},
                     "target":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"}
                   },
-                  "if":{"properties":{"view":{"const":"wide"}}},
+                  "if":{"properties":{"view":{"enum":["wide","group"]}}},
                   "then":{"not":{"required":["target"]}},
                   "else":{"required":["target"]}
                 }}
@@ -3695,6 +3695,20 @@
         "lightsAt":{"type":"number","exclusiveMinimum":0},
         "weatherAt":{"type":"number","exclusiveMinimum":0},
         "weatherFrom":{"enum":["clear","rain","snow"]},
+        "blocking":{"type":"array","maxItems":12,"items":{
+          "type":"object","additionalProperties":false,"required":["kind","at","duration","value"],
+          "properties":{
+            "kind":{"enum":["walk","formation","enter","exit"]},
+            "at":{"type":"number","minimum":0,"maximum":86400},
+            "duration":{"type":"number","minimum":0.4,"maximum":86400},
+            "actor":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
+            "value":{"enum":["close","wide","left","right"]}
+          },
+          "allOf":[
+            {"if":{"properties":{"kind":{"enum":["enter","exit"]}}},"then":{"required":["actor"]},"else":{"not":{"required":["actor"]}}},
+            {"if":{"properties":{"kind":{"const":"formation"}}},"then":{"properties":{"value":{"enum":["close","wide"]}}},"else":{"properties":{"value":{"enum":["left","right"]}}}}
+          ]
+        }},
         "actingGroup":{
           "type":"array","minItems":3,"maxItems":4,"uniqueItems":true,
           "items":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$","not":{"const":"everyone"}}

@@ -478,7 +478,9 @@ fn natural(l: &Layer, parts: &mut Vec<Layer>, duration: u64) {
         ..Default::default()
     };
     let strides = l.drive.strides;
-    let n = if strides > 0 {
+    let n = if !l.drive.walks.is_empty() {
+        duration.div_ceil(50).min(128)
+    } else if strides > 0 {
         (strides * 8).min(128) as u64
     } else {
         duration.div_ceil(180).min(128)
@@ -486,7 +488,18 @@ fn natural(l: &Layer, parts: &mut Vec<Layer>, duration: u64) {
     for i in 1..=n {
         let t = i as f64 / n as f64;
         let breath = TAU * t * duration as f64 / 3400.;
-        let gait = TAU * t * strides as f64;
+        let at = t * duration as f64;
+        let gait = if l.drive.walks.is_empty() {
+            TAU * t * strides as f64
+        } else {
+            l.drive
+                .walks
+                .iter()
+                .find(|&&(a, b, _)| at >= a as f64 && at <= b as f64)
+                .map_or(0., |&(a, b, n)| {
+                    TAU * (at - a as f64) / (b - a) as f64 * n as f64
+                })
+        };
         let shift = 2.2 * (breath * 0.57).sin() + 3. * gait.sin();
         let lift = 2.6 * breath.sin() + 4. * (1. - (2. * gait).cos());
         torso.keys.push(Key {

@@ -1948,3 +1948,63 @@ fn group_recipes_allow_ten_turns_and_validate_roster_and_timing() {
         );
     }
 }
+
+#[test]
+fn walking_dialogue_keeps_the_recorded_clock_when_seeking() {
+    let load = |id: &str| {
+        Ok(match id {
+            "gift" => include_bytes!("../../../examples/gift.wav").to_vec(),
+            "thanks" => include_bytes!("../../../examples/thanks.wav").to_vec(),
+            _ => panic!("unexpected asset {id}"),
+        })
+    };
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/promenade.json"), load).unwrap();
+    let plan = plan.unwrap();
+    let board: Value = serde_json::from_str(&plan.storyboard).unwrap();
+    assert_eq!(board["scenes"][0]["blocking"][2]["value"], "close");
+    let bytes = p.encode().unwrap();
+    assert_eq!(
+        bytes,
+        story::compile(&plan.storyboard, load)
+            .unwrap()
+            .encode()
+            .unwrap()
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("walk.aiv");
+    std::fs::write(&file, bytes).unwrap();
+    let q = open(&file).unwrap();
+    for at in [9.8, 6.6, 3.4, 0., 1.6, 4.415, 7.65, 8.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+
+#[test]
+fn paired_walk_supports_return_and_rejects_conflicting_routes() {
+    let input: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-walk.json")).unwrap();
+    let p = compile(input).unwrap();
+    assert!(p.source.contains("Move subject1Shadow"));
+    let route = |s: &str| json!({"title":"Walk","directions":format!("Scene city for 10s\nMira asks Kai: Ready?\n{s}\nCamera group")});
+    compile(route("Walk left for 3s\nAt 3s Formation close for 1s\nAt 4s Formation wide for 1s\nAt 5s Walk right for 3s")).unwrap();
+    for script in [
+        "Enter Kai left for 3s",
+        "Exit Mira left for 2s",
+        "At 1s Enter Mira left for 3s",
+        "At 8s Exit Kai right for 3s",
+        "Formation wide for 1s",
+        "Walk down for 3s",
+        "Walk right for 4s\nAt 3s Formation close for 2s",
+        "Walk right for 0.4s",
+        "Walk right for 2s\nAt 2s Walk right for 3s",
+        "At 4s Exit Kim right for 4s",
+        "At 2s Exit Kai right for 3s\nAt 5s Walk right for 3s",
+    ] {
+        assert!(compile(route(script)).is_err(), "{script}");
+    }
+    assert!(
+        compile(json!({"title":"Invalid","directions":"Scene forest\nWalk right for 3s"})).is_err()
+    );
+}

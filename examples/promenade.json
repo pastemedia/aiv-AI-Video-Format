@@ -1,0 +1,11 @@
+{
+  "title":"Promenade",
+  "fps":24,
+  "voices":{"Stella":["gift"],"Pip":["thanks"]},
+  "recipes":{
+    "route":"Enter Stella left for 1.6s\nAt 1.6s Walk right for 5s\nAt 6.6s Formation close for 1s\nAt 8s Exit Pip right for 2s",
+    "wish":"Stella surprises Pip: Pip, I saved this star for you.\nPip thanks Stella: For me? Wow. Thank you, Stella!",
+    "shots":"Camera group\nAt 1.6s Camera follow Stella\nAt 3s Camera group\nAt 4.415s Camera follow Pip\nAt 6s Camera group"
+  },
+  "directions":"Scene harbor at sunset for 10s\nGroup Stella Jo Pip\nUse route\nUse wish\nUse shots"
+}
