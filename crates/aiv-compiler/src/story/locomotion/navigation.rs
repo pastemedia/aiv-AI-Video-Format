@@ -314,7 +314,9 @@ fn plan(
                 .or_insert(at);
         }
     }
-    route.time(duration - hold)?;
+    if !actor.exit_door || !route.moves.is_empty() {
+        route.time(duration - hold)?;
+    }
     if actor.exit_door {
         route.moves.push(Move {
             action: Action::Walk,

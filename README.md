@@ -11,6 +11,14 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Object and room states
+
+[Watch Night Shift](examples/output/nightshift.mp4) · [Open the AIV](examples/output/nightshift.aiv) ·
+[Edit the JSON](examples/nightshift.json) · [State guide](docs/ai.md#object-and-room-states)
+
+Choose **AI story → State demo**. Direct a character to unlock a door with
+a named key, switch the room lights and open a book.
+
 ## Named objects and handoffs
 
 [Watch The Spare Key](examples/output/keyring.mp4) · [Open the AIV](examples/output/keyring.aiv) ·
@@ -474,7 +482,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 46** is available for testing. The format is
+**Desktop 1.0 release candidate 47** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -614,5 +622,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC46 reads the 0.1 through 0.5 samples and RC1–RC45 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC47 reads the 0.1 through 0.5 samples and RC1–RC46 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

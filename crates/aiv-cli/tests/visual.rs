@@ -1369,7 +1369,7 @@ fn objects_reject_wrong_owner_and_occupied_destinations() {
         "Ari carries book",
         "Mira carries gift\nMira carries book",
         "Place cup on desk\nPlace book on desk",
-        "Mira carries box",
+        "Mira carries undeclaredItem",
         "Place gift on chair",
         "Mira carries book\nContinue\nMira puts gift on desk",
         "Mira takes gift from desk",
@@ -1452,4 +1452,83 @@ fn passes_require_free_hands_and_reachable_neighbors() {
     let mut unsafe_art = story(scene.into());
     unsafe_art["art"][0]["svg"] = json!("<svg xmlns='http://www.w3.org/2000/svg'><script/></svg>");
     assert!(compile(unsafe_art).is_err());
+}
+
+#[test]
+fn indoor_state_survives_expansion_and_random_access() {
+    let (p, plan) = story::compile_with_plan(
+        include_str!("../../../examples/nightshift.json"),
+        |_| panic!(),
+    )
+    .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        p.encode().unwrap(),
+        compile(board.clone()).unwrap().encode().unwrap()
+    );
+    let s = &board["scenes"];
+    assert_eq!(s[0]["layers"][0]["prop"], "lockeddoor");
+    assert_eq!(s[1]["layers"][0]["changeFrom"], "lockeddoor");
+    assert_eq!(s[3]["lightsOff"], true);
+    assert!(s[4].get("lightsOff").is_none());
+    assert!(p.source.contains("Object roomDim rect"));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("night.aiv");
+    std::fs::write(&path, p.encode().unwrap()).unwrap();
+    let q = open(&path).unwrap();
+    for at in [11.5, 4., 3.2, 7., 5., 0., 10.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+
+#[test]
+fn consumed_items_and_independent_open_copies() {
+    let expand = |input: &str| {
+        let (_, plan) = story::compile_with_plan(input, |_| panic!()).unwrap();
+        serde_json::from_str::<Value>(&plan.unwrap().storyboard).unwrap()
+    };
+    let board = expand(include_str!("../../../examples/quick-state.json"));
+    let items = board["scenes"][2]["layers"].as_array().unwrap();
+    assert!(!items.iter().any(|v| v["id"] == "object_apple"));
+    assert!(items.iter().any(|v| v["prop"] == "emptycup"));
+    assert!(
+        items
+            .iter()
+            .any(|v| v["prop"] == "box" && v["changeFrom"] == "openbox")
+    );
+    let script = "Scene cafe\nLights off\nPlace table desk at 12%\nPlace chair a at 41%\nPlace chair b at 59%\nPlace atlas on desk\nAna walks to a\nJay walks to b\nAna carries novel\nContinue\nAna opens novel\nContinue\nAna passes novel to Jay\nContinue";
+    let b = expand(
+        &json!({"title":"Reading","directions":script,"objects":{"atlas":"book","novel":"book"}})
+            .to_string(),
+    );
+    let last = &b["scenes"][3];
+    assert_eq!(last["lightsOff"], true);
+    let items = last["layers"].as_array().unwrap();
+    assert!(
+        items
+            .iter()
+            .any(|v| v["prop"] == "openbook" && v["heldBy"] == "visitor2")
+    );
+    assert!(
+        items
+            .iter()
+            .any(|v| v["id"] == "object_atlas" && v["prop"] == "book")
+    );
+}
+
+#[test]
+fn invalid_state_changes_fail() {
+    for cue in [
+        "Lock hall with key\nJay exits via hall",
+        "Lock hall with key\nJay walks to hall\nJay carries spare\nContinue\nJay unlocks hall with spare",
+        "Jay walks to hall\nJay carries book\nContinue\nJay closes book",
+        "Jay walks to hall\nJay carries apple\nContinue\nJay eats apple\nContinue\nJay eats apple",
+        "Jay walks to hall\nJay carries cup\nContinue\nJay drinks cup\nContinue\nJay drinks cup",
+        "Jay walks to hall\nJay carries book\nContinue\nJay eats book",
+        "Lock missing with key",
+        "Lights off\nLights on",
+    ] {
+        assert!(compile(json!({"title":"Invalid","objects":{"spare":"key"},"directions":format!("Scene library\nPlace door hall at 80%\n{cue}")})).is_err(),"{cue}");
+    }
 }

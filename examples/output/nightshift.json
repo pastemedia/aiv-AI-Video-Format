@@ -1,0 +1,434 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Mira"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Kai"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_library_night",
+      "landscape": "library",
+      "seed": 17,
+      "time": "night"
+    },
+    {
+      "id": "setting_lounge_night",
+      "landscape": "lounge",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_library_night",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            972.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "lockeddoor",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Mira",
+          "goTo": "item_hall",
+          "id": "visitor0",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_key",
+          "kind": "prop",
+          "prop": "key",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "carry": [
+        "visitor0"
+      ],
+      "customFurniture": true,
+      "duration": 1.5,
+      "environment": "setting_library_night",
+      "id": "scene2",
+      "layers": [
+        {
+          "center": [
+            972.8,
+            403.38947368421054
+          ],
+          "changeFrom": "lockeddoor",
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "depth": 10,
+          "exchange": "unlock",
+          "heldBy": "visitor0",
+          "id": "object_key",
+          "kind": "prop",
+          "prop": "key",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 1.5,
+      "environment": "setting_library_night",
+      "id": "scene3",
+      "layers": [
+        {
+          "center": [
+            972.8,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            71.05263157894737,
+            417.6
+          ],
+          "character": "Mira",
+          "exitDoor": true,
+          "goTo": "item_hall",
+          "id": "visitor0",
+          "kind": "character",
+          "resumeFrom": "visitor0",
+          "scale": 0.9473684210526316
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor0",
+          "id": "object_key",
+          "kind": "prop",
+          "prop": "key",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "customFurniture": true,
+      "duration": 3.0,
+      "environment": "setting_lounge_night",
+      "id": "scene4",
+      "layers": [
+        {
+          "center": [
+            179.20000000000002,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            665.6,
+            544.5530201342282
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            176.27919463087247,
+            106.09395973154362
+          ]
+        },
+        {
+          "center": [
+            179.20000000000002,
+            442.53959731543625
+          ],
+          "character": "Mira",
+          "goTo": "item_desk",
+          "id": "visitor1",
+          "kind": "character",
+          "scale": 0.8161073825503355
+        },
+        {
+          "center": [
+            985.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "center": [
+            1208.9473684210527,
+            417.6
+          ],
+          "character": "Kai",
+          "goTo": "item_east",
+          "id": "visitor2",
+          "kind": "character",
+          "scale": 0.9473684210526316
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor2",
+          "id": "object_book",
+          "kind": "prop",
+          "prop": "book",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor1",
+          "id": "object_key",
+          "kind": "prop",
+          "prop": "key",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ],
+      "lightsOff": true
+    },
+    {
+      "carry": [
+        "visitor2",
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 1.5,
+      "environment": "setting_lounge_night",
+      "id": "scene5",
+      "layers": [
+        {
+          "center": [
+            179.20000000000002,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            665.6,
+            544.5530201342282
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            176.27919463087247,
+            106.09395973154362
+          ]
+        },
+        {
+          "center": [
+            985.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "changeFrom": "book",
+          "depth": 10,
+          "heldBy": "visitor2",
+          "id": "object_book",
+          "kind": "prop",
+          "prop": "openbook",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "center": [
+            665.6,
+            470.1154362416107
+          ],
+          "depth": 10,
+          "exchange": "put",
+          "heldBy": "visitor1",
+          "id": "object_key",
+          "kind": "prop",
+          "prop": "key",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    },
+    {
+      "camera": {
+        "keys": [
+          {
+            "at": 1.5,
+            "zoom": 1.12
+          }
+        ],
+        "zoom": 1.0
+      },
+      "carry": [
+        "visitor2",
+        "visitor1"
+      ],
+      "customFurniture": true,
+      "duration": 1.5,
+      "environment": "setting_lounge_night",
+      "id": "scene6",
+      "layers": [
+        {
+          "center": [
+            179.20000000000002,
+            403.38947368421054
+          ],
+          "depth": -990,
+          "id": "item_hall",
+          "kind": "prop",
+          "openDoor": true,
+          "prop": "door",
+          "size": [
+            191.36842105263156,
+            388.4210526315789
+          ]
+        },
+        {
+          "center": [
+            665.6,
+            544.5530201342282
+          ],
+          "depth": -990,
+          "id": "item_desk",
+          "kind": "prop",
+          "prop": "table",
+          "size": [
+            176.27919463087247,
+            106.09395973154362
+          ]
+        },
+        {
+          "center": [
+            985.6,
+            533.6526315789474
+          ],
+          "depth": -990,
+          "id": "item_east",
+          "kind": "prop",
+          "prop": "chair",
+          "size": [
+            98.52631578947368,
+            127.89473684210526
+          ]
+        },
+        {
+          "depth": 10,
+          "heldBy": "visitor2",
+          "id": "object_book",
+          "kind": "prop",
+          "prop": "openbook",
+          "size": [
+            80.0,
+            64.0
+          ]
+        },
+        {
+          "center": [
+            665.6,
+            470.1154362416107
+          ],
+          "depth": 10,
+          "id": "object_key",
+          "kind": "prop",
+          "prop": "key",
+          "size": [
+            80.0,
+            64.0
+          ]
+        }
+      ]
+    }
+  ],
+  "title": "Night Shift"
+}

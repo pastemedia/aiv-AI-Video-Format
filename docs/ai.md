@@ -99,6 +99,59 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Object and room states
+
+Open [Night Shift](../examples/nightshift.json) or choose **AI story → State demo**.
+Mira unlocks a door, walks into a dark lounge and leaves the key on a desk
+while Kai opens a book. These are scripted actions baked into the timeline.
+
+```text
+Scene library at night for 3s
+Place door hall at 76%
+Lock hall with key
+Mira walks to hall
+Mira carries key
+Continue for 1.5s
+Mira unlocks hall with key
+Continue for 1.5s
+Mira exits via hall
+Scene lounge at night for 3s
+Lights off
+Place door hall at 14%
+Place table desk at 52%
+Place chair east at 77%
+Mira enters via hall to desk
+Kai walks to east
+Kai carries book
+Continue for 1.5s
+Lights on
+Mira puts key on desk
+Kai opens book
+Continue for 1.5s
+Zoom in
+```
+
+Put these lines in the JSON `directions` string, separated by `\n`.
+
+- Use `Lights off` or `Lights on` in an indoor scene. Continue keeps the
+  setting until you change it. A new Scene starts with the lights on.
+- Lock a closed door with `Lock hall with key`. The visitor must walk to it
+  holding the matching item. Unlock and exit in separate Continue shots.
+  For a custom key, use its exact name in the lock, carry and unlock lines.
+  The visitor keeps the key.
+- Use `Mira opens book`, `Mira closes book`, `Kai opens box` or
+  `Kai closes box` in a Continue shot while the visitor holds the item
+  and stands or sits still. The illustration changes halfway through the
+  shot. Open and closed states follow each copy through placements,
+  handoffs and linked entrances.
+- Try [Lunch break](../examples/quick-state.json) for `Ari eats apple`
+  and `Mira drinks cup`. The apple disappears. The empty cup can still
+  change hands but cannot be drunk from again.
+- Use stock items or named copies for open, close, eat and drink actions.
+  The compiler does not infer alternate drawings for arbitrary SVGs.
+  Keep one action per item in each shot. Room lighting and locks last
+  through Continue shots. Returning via a new Scene creates a fresh room.
+
 ## Named objects and handoffs
 
 Choose **AI story → Handoff demo** or open [The Spare Key](../examples/keyring.json).
@@ -160,7 +213,7 @@ Zoom in
 
 Put these lines in the JSON `directions` string, separated by `\n`.
 
-- Choose `book`, `cup` or `gift`. Each name identifies a single object.
+- Choose `book`, `cup`, `gift`, `key`, `box` or `apple`. Each name identifies a single object.
   Start on a named table with `Place cup on desk` or in a visitor's hand
   with `Kai carries book`. Give the visitor a named destination in the scene.
 - After walking to a table, use a separate `Continue` shot for the transfer.

@@ -130,10 +130,27 @@ pub(super) fn build(
     <path d='M390 207H890M559 90V385M724 90V385' fill='none' stroke='{paper}' stroke-width='10'/>
     <rect x='363' y='380' width='554' height='22' rx='5' fill='{paper}'/>");
     for x in [370, 910] {
+        if s.lights_off {
+            write!(shell,"<g transform='translate({x} 0)'><rect x='-3' width='6' height='115' fill='{ink}'/><circle cy='138' r='21' fill='#787C9A'/><path fill='{ink}' d='M-54 133Q-44 81 0 81Q44 81 54 133Z'/></g>").unwrap();
+            continue;
+        }
         write!(shell,"<g transform='translate({x} 0)'><rect x='-3' width='6' height='115' fill='{ink}'/><circle cy='134' r='78' fill='#FFD977' opacity='.14'/><circle cy='138' r='21' fill='#FFECAB'/><path fill='{ink}' d='M-54 133Q-44 81 0 81Q44 81 54 133Z'/><rect x='-55' y='129' width='110' height='7' rx='3' fill='#FFCA69'/></g>").unwrap();
     }
     shell.push_str(&furnishings(e, accent, wood, ink, paper));
     out.push(plane("roomWalls", shell, size, -1000, art));
+    if s.lights_off {
+        out.push(Layer {
+            id: Some("roomDim".into()),
+            kind: "rect".into(),
+            depth: 100,
+            center: Some([w / 2., h / 2.]),
+            size: Some([w * 2., h * 2.]),
+            color: Some("#08143A".into()),
+            opacity: Some(0.46),
+            fixed: true,
+            ..Default::default()
+        });
+    }
     if s.custom_furniture {
         return Ok(());
     }

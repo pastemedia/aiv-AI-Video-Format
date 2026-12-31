@@ -286,6 +286,12 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Inspect state changes
+
+Choose **AI story → State demo → Preview**. Scrub around 3.75 seconds to
+see the lock disappear. At nine seconds the lounge lights come on. Kai
+opens the book at 9.75 seconds. See [room states](ai.md#object-and-room-states).
+
 ## Pass an object
 
 Choose **AI story → Handoff demo → Preview**. Scrub to four seconds to

@@ -106,6 +106,8 @@ struct Scene {
     gravity: Option<f64>,
     #[serde(default, rename = "customFurniture")]
     custom_furniture: bool,
+    #[serde(default, rename = "lightsOff")]
+    lights_off: bool,
     floor: Option<f64>,
     water: Option<physics::Water>,
     #[serde(default)]
@@ -157,6 +159,10 @@ struct Layer {
     exit_door: bool,
     #[serde(default, rename = "openDoor")]
     open_door: bool,
+    #[serde(rename = "changeFrom")]
+    change_from: Option<props::Kind>,
+    #[serde(skip)]
+    previous_art: Option<String>,
     #[serde(rename = "heldBy")]
     held_by: Option<String>,
     #[serde(rename = "passTo")]
@@ -762,6 +768,7 @@ fn source(
     acting::prepare(story)?;
     motion::prepare(story, size, voices, load)?;
     locomotion::inventory::prepare(story)?;
+    props::apply_changes(story)?;
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
     rig::validate_components(&story.components)?;

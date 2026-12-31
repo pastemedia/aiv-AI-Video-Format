@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.47
+
+Adds lighting switches, named door locks, opening and closing books and
+boxes, eating apples and drinking from cups. Includes Night Shift and reads RC46 files.
+
 ## 1.0.0-rc.46
 
 Adds named copies of stock and inline artwork, direct handoffs and

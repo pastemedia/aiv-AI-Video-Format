@@ -11,6 +11,12 @@ use Location::*;
 
 pub(super) enum Command {
     Add(String, Location),
+    Use {
+        who: String,
+        item: String,
+        action: String,
+        door: Option<String>,
+    },
     Pass {
         item: String,
         from: String,
@@ -39,6 +45,40 @@ impl Link {
             name(Some(s), "", 0)
         };
         let command = match words {
+            [door, with, key]
+                if first.eq_ignore_ascii_case("lock") && with.eq_ignore_ascii_case("with") =>
+            {
+                ensure!(
+                    self.locks
+                        .insert(format!("item_{door}"), kind(key)?)
+                        .is_none(),
+                    "duplicate lock"
+                );
+                return Ok(true);
+            }
+            [verb, door, with, key]
+                if verb.eq_ignore_ascii_case("unlocks") && with.eq_ignore_ascii_case("with") =>
+            {
+                Command::Use {
+                    who: first.into(),
+                    item: kind(key)?,
+                    action: "unlocks".into(),
+                    door: Some(format!("item_{door}")),
+                }
+            }
+            [verb, item]
+                if matches!(
+                    verb.to_ascii_lowercase().as_str(),
+                    "opens" | "closes" | "eats" | "drinks"
+                ) =>
+            {
+                Command::Use {
+                    who: first.into(),
+                    item: kind(item)?,
+                    action: verb.to_ascii_lowercase(),
+                    door: None,
+                }
+            }
             [item, on, table]
                 if first.eq_ignore_ascii_case("place") && on.eq_ignore_ascii_case("on") =>
             {
@@ -93,13 +133,76 @@ impl Room {
                 link.keep || matches!(loc,Hand(who) if link.entries.contains_key(who))
             })
             .collect();
+        self.states.retain(|id, _| self.objects.contains_key(id));
         let layers = scene["layers"].as_array_mut().unwrap();
+        let mut changes = BTreeMap::new();
+        let mut actions = BTreeMap::new();
+        let mut consumed = Vec::new();
         let mut passes = BTreeMap::new();
         let mut exchanges = BTreeMap::new();
         let mut touched = std::collections::BTreeSet::new();
         let mut busy = Vec::new();
         for cmd in &link.commands {
             let (item, location) = match cmd {
+                Command::Use {
+                    who,
+                    item,
+                    action,
+                    door,
+                } => {
+                    ensure!(touched.insert(item), "one action per object per scene");
+                    let (id, at) = self
+                        .visitors
+                        .get(who)
+                        .context("unknown visitor for object action")?;
+                    ensure!(
+                        link.keep && !layers.iter().any(|l| l["id"] == *id),
+                        "use Continue with a stationary visitor"
+                    );
+                    ensure!(
+                        self.objects.get(item) == Some(&Hand(who.clone())),
+                        "{who} must hold {item}"
+                    );
+                    let source = catalog.get(item).unwrap_or(item);
+                    let current = self.states.get(item).unwrap_or(source).clone();
+                    match (action.as_str(), current.as_str()) {
+                        ("opens", "book" | "box") | ("closes", "openbook" | "openbox") => {
+                            let next = if action == "opens" {
+                                format!("open{current}")
+                            } else {
+                                current[4..].to_string()
+                            };
+                            self.states.insert(item.clone(), next);
+                            changes.insert(item, current);
+                        }
+                        ("unlocks", _) => {
+                            let door = door.as_ref().context("missing door")?;
+                            ensure!(
+                                at == door && self.locks.get(door) == Some(item),
+                                "walk to the locked door and use its matching key"
+                            );
+                            self.locks.remove(door);
+                            let prop = self.props.get_mut(door).context("missing locked door")?;
+                            prop["prop"] = json!("door");
+                            let layer = layers
+                                .iter_mut()
+                                .find(|l| l["id"] == *door)
+                                .context("missing lock layer")?;
+                            *layer = prop.clone();
+                            layer["changeFrom"] = json!("lockeddoor");
+                            actions.insert(item, "unlock");
+                        }
+                        ("eats", "apple") => {
+                            actions.insert(item, "eat");
+                            consumed.push(item);
+                        }
+                        ("drinks", "cup") => {
+                            actions.insert(item, "drink");
+                        }
+                        _ => bail!("cannot use {action} on {item} in state {current}"),
+                    }
+                    continue;
+                }
                 Command::Add(item, loc) => {
                     ensure!(!self.objects.contains_key(item), "{item} already exists");
                     (item, loc.clone())
@@ -163,10 +266,25 @@ impl Room {
         }
         let unit = (w / 1280.).min(h / 720.);
         for (kind, loc) in &self.objects {
-            let source = catalog.get(kind).unwrap_or(kind);
+            let source = self
+                .states
+                .get(kind)
+                .or_else(|| catalog.get(kind))
+                .unwrap_or(kind);
             let mut item =
                 json!({"id":format!("object_{kind}"),"size":[80.*unit,64.*unit],"depth":10});
-            if matches!(source.as_str(), "book" | "gift" | "cup") {
+            if matches!(
+                source.as_str(),
+                "book"
+                    | "gift"
+                    | "cup"
+                    | "apple"
+                    | "key"
+                    | "box"
+                    | "openbook"
+                    | "openbox"
+                    | "emptycup"
+            ) {
                 item["kind"] = json!("prop");
                 item["prop"] = json!(source);
             } else {
@@ -175,7 +293,7 @@ impl Room {
                     "unknown object {kind}, use book, gift, cup or declare artwork"
                 );
                 item["kind"] = json!("image");
-                item["asset"] = json!(source);
+                item["asset"] = json!(source.strip_prefix('@').unwrap_or(source));
             }
             let (holder, table) = if let Some((from, to)) = passes.get(kind) {
                 item["passTo"] = json!(self.visitors[*to].0);
@@ -213,7 +331,21 @@ impl Room {
                 let height = desk["size"][1].as_f64().unwrap();
                 item["center"] = json!([x, y - height * 0.4 - 32. * unit]);
             }
+            if let Some(old) = changes.get(kind) {
+                item["changeFrom"] = json!(old);
+            }
+            if let Some(action) = actions.get(kind) {
+                item["exchange"] = json!(action);
+            }
             layers.push(item);
+        }
+        for id in consumed {
+            self.objects.remove(id);
+        }
+        for (id, action) in actions {
+            if action == "drink" {
+                self.states.insert(id.clone(), "emptycup".into());
+            }
         }
         Ok(())
     }

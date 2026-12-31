@@ -5,6 +5,9 @@ use super::*;
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub(in crate::story) enum Exchange {
+    Eat,
+    Drink,
+    Unlock,
     Take,
     Put,
 }
@@ -73,9 +76,13 @@ pub(in crate::story) fn prepare(story: &mut Story) -> Result<()> {
                     actor.keys.is_empty() && actor.stride_frames.len() == 1,
                     "exchange requires a stationary visitor"
                 );
-                let table = object
-                    .center
-                    .context("exchange requires a tabletop center")?;
+                let target = match exchange {
+                    Exchange::Eat | Exchange::Drink => [x + dir * 72. * scale, y - 74. * scale],
+                    Exchange::Unlock => [x + dir * 126. * scale, y - 4. * scale],
+                    _ => object
+                        .center
+                        .context("exchange requires a tabletop center")?,
+                };
                 let rest = actor.stride_frames[0];
                 actor.stride_frames.clear();
                 let duration = ms(scene.duration)?;
@@ -84,12 +91,13 @@ pub(in crate::story) fn prepare(story: &mut Story) -> Result<()> {
                     let at = (duration * n / 16) as f64 / 1000.;
                     let u = n as f64 / 16.;
                     let t = match exchange {
+                        Exchange::Eat | Exchange::Drink | Exchange::Unlock => 2. * u.min(1. - u),
                         Exchange::Put => u,
                         Exchange::Take => 1. - u,
                     };
                     let progress = smooth(t / 0.8);
                     let mut center =
-                        blend([x + grip[0] * scale, y + grip[1] * scale], table, progress);
+                        blend([x + grip[0] * scale, y + grip[1] * scale], target, progress);
                     center[1] -= scale * 22. * 4. * progress * (1. - progress);
                     let mut frame = rest;
                     frame.at = at;
@@ -100,13 +108,22 @@ pub(in crate::story) fn prepare(story: &mut Story) -> Result<()> {
                         ],
                         dir,
                     );
-                    frame.arms[side] = blend(hand, rest.arms[side], smooth((t - 0.48) / 0.52));
+                    let release = match exchange {
+                        Exchange::Drink | Exchange::Unlock => 0.,
+                        Exchange::Eat => smooth((u - 0.5) * 2.),
+                        _ => smooth((t - 0.48) / 0.52),
+                    };
+                    frame.arms[side] = blend(hand, rest.arms[side], release);
                     actor.stride_frames.push(frame);
                     if n == 0 {
                         object.center = Some(center);
                     } else {
                         object.keys.push(Key {
                             at,
+                            opacity: matches!(exchange, Exchange::Eat)
+                                .then_some(1. - smooth((u - 0.4) / 0.12)),
+                            rotation: matches!(exchange, Exchange::Drink)
+                                .then_some(-dir * 36. * progress),
                             center: Some(center),
                             ease: Some("linear".into()),
                             ..Default::default()

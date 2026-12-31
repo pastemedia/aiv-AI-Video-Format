@@ -109,6 +109,15 @@ impl Reader {
         ensure!(self.count <= 512, "maximum 512 expanded instructions");
         let words: Vec<_> = line.split_whitespace().collect();
         let (first, rest) = words.split_first().context("empty instruction")?;
+        if first.eq_ignore_ascii_case("lights") && rest.len() == 1 {
+            ensure!(
+                matches!(shot.place, "library" | "cafe" | "classroom" | "lounge"),
+                "Lights requires an indoor scene"
+            );
+            let off = self.word(rest[0], &["on", "off"])? == "off";
+            ensure!(shot.link.dark.replace(off).is_none(), "duplicate Lights");
+            return Ok(());
+        }
         if !["title", "subtitle"]
             .iter()
             .any(|cmd| first.eq_ignore_ascii_case(cmd))
@@ -510,13 +519,20 @@ pub(super) fn plan(
             "reserved or oversized object name {id}"
         );
         ensure!(
-            stock.contains(&source.as_str()) || art.contains(source.as_str()),
+            stock.contains(&source.as_str())
+                || matches!(source.as_str(), "key" | "box" | "apple")
+                || art.contains(source.as_str()),
             "unknown object artwork {source}"
         );
     }
+    for source in objects.values_mut() {
+        if matches!(source.as_str(), "key" | "apple" | "box") && art.contains(source.as_str()) {
+            *source = format!("@{source}");
+        }
+    }
     for id in art {
         if !stock.contains(&id.to_ascii_lowercase().as_str()) && id.len() <= 57 {
-            objects.entry(id.into()).or_insert_with(|| id.into());
+            objects.entry(id.into()).or_insert_with(|| format!("@{id}"));
         }
     }
     let mut cast: Vec<Value> =
