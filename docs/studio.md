@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview camera cuts
+
+Choose **AI story → Camera demo → Preview**. In Spotlight, scrub through
+3.4s, 4.1s and 4.8s to see the remote, beacon and Mira's face. Edit the
+beacon delay and preview the first automatic sequence again. The last
+scene uses explicit camera times that stay fixed when the delay changes.
+See [camera direction](ai.md#camera-direction).
+
 ## Preview a timed reaction
 
 Choose **AI story → Timing demo → Preview**. Scrub Cascade from 3.4s

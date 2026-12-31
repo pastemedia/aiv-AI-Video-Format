@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.50
+
+Adds automatic device and reaction cuts, character tracking, detail
+shots and reusable camera sequences. Includes Spotlight and reads RC49 files.
+
 ## 1.0.0-rc.49
 
 Adds timed device instructions, cumulative delays, synchronized effects

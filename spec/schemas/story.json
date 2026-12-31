@@ -3287,6 +3287,22 @@
               "minimum": 0,
               "maximum": 0.4
             },
+            "shots": {
+              "oneOf": [
+                {"const":"auto"},
+                {"type":"array","minItems":1,"maxItems":32,"items":{
+                  "type":"object","additionalProperties":false,"required":["at","view"],
+                  "properties":{
+                    "at":{"type":"number","minimum":0,"maximum":86400},
+                    "view":{"enum":["wide","follow","close","detail"]},
+                    "target":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"}
+                  },
+                  "if":{"properties":{"view":{"const":"wide"}}},
+                  "then":{"not":{"required":["target"]}},
+                  "else":{"required":["target"]}
+                }}
+              ]
+            },
             "auto": {
               "enum": [
                 "calm",

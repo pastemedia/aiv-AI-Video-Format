@@ -1,5 +1,8 @@
 //! Plan shots on the resolved dialogue clock, then bake ordinary camera keys.
 use super::*;
+mod sequence;
+pub(super) use sequence::Sequence;
+pub(in crate::story) use sequence::direct;
 
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -68,6 +71,22 @@ pub(in crate::story) fn prepare(
     let Some(camera) = scene.camera.as_ref() else {
         return Ok(());
     };
+    if camera.shots.is_some() {
+        ensure!(
+            camera.auto.is_none()
+                && camera.keys.is_empty()
+                && camera.center.is_none()
+                && camera.frame.is_none()
+                && camera.follow.is_none()
+                && camera.zoom.is_none()
+                && camera.offset.is_none()
+                && camera.padding.is_none()
+                && camera.rotation.is_none()
+                && scene.lens.is_none(),
+            "camera.shots replaces other camera and lens controls"
+        );
+        return Ok(());
+    }
     let Some(pace) = camera.auto else {
         return Ok(());
     };
@@ -172,8 +191,13 @@ pub(in crate::story) fn prepare(
         ));
     }
     let shots = select(cues, hold, duration);
+    bake(scene, size, duration, &shots)
+}
+
+fn bake(scene: &mut Scene, size: [u32; 2], duration: u64, shots: &[(u64, Shot)]) -> Result<()> {
     let canvas = size.map(f64::from);
-    let mut baked = Camera::shot(canvas.map(|v| v / 2.), 1., None);
+    let (center, zoom) = shots[0].1.view(scene, canvas, 0);
+    let mut baked = Camera::shot(center, zoom, None);
     // Spend spare keys on following moving speakers, while keeping both
     // ends of every cut within the 128-key camera track limit.
     let faces = shots

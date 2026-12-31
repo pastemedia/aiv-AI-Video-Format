@@ -795,6 +795,9 @@ fn source(
     acting::prepare(story)?;
     motion::prepare(story, size, voices, load)?;
     locomotion::inventory::prepare(story)?;
+    for scene in &mut story.scenes {
+        rig::coverage::direct(scene, size)?;
+    }
     props::apply_changes(story)?;
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();

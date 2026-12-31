@@ -1707,3 +1707,57 @@ fn timed_chains_reject_invalid_or_ambiguous_cues() {
     remote["reactionDelay"] = json!(1.);
     assert!(compile(conflict).is_err());
 }
+
+#[test]
+fn camera_recipes_round_trip_and_seek_across_cuts() {
+    for source in [
+        include_str!("../../../examples/spotlight.json"),
+        include_str!("../../../examples/quick-camera.json"),
+    ] {
+        let (p, plan) = story::compile_with_plan(source, |_| panic!("external media")).unwrap();
+        let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+        let q = compile(board.clone()).unwrap();
+        assert_eq!(p.encode().unwrap(), q.encode().unwrap());
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shots.aiv");
+        std::fs::write(&path, p.encode().unwrap()).unwrap();
+        let reopened = open(&path).unwrap();
+        let times: &[f64] = if board["scenes"].as_array().unwrap().len() == 1 {
+            &[2.61, 1.5, 0., 1.49, 2.59]
+        } else {
+            assert_eq!(board["scenes"][1]["camera"]["shots"], "auto");
+            &[11.6, 4.8, 3.39, 3.4, 4.1, 4.79, 1.5, 0.]
+        };
+        for &at in times {
+            let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+            assert_eq!(frame(&p).data(), frame(&reopened).data());
+        }
+    }
+}
+
+#[test]
+fn camera_recipes_reject_conflicts_unknown_subjects_and_short_shots() {
+    let input: Value =
+        serde_json::from_str(include_str!("../../../examples/quick-camera.json")).unwrap();
+    for script in [
+        "Camera auto",
+        "Camera follow Kai",
+        "Camera detail missing",
+        "Camera wide\nZoom in",
+        "Zoom out\nCamera close Mira",
+        "Camera wide\nCamera auto",
+        "Camera auto\nCamera wide",
+        "At 1s Camera close Mira\nAt 0.5s Camera wide",
+        "At 0.05s Camera follow Mira",
+        "At 3.9s Camera close Mira",
+        "At 2s Camera auto",
+        "At 2s Camera pan Mira",
+    ] {
+        let mut bad = input.clone();
+        bad["recipes"]["portrait"] = json!(script);
+        assert!(compile(bad).is_err(), "{script}");
+    }
+    let mut bad = scene(json!([]));
+    bad["scenes"][0]["camera"] = json!({"shots":[{"view":"wide","at":0}],"zoom":2});
+    assert!(compile(bad).is_err());
+}

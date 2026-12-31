@@ -99,6 +99,52 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Camera direction
+
+Use [Spotlight](../examples/spotlight.json) for an event-driven camera.
+In a Continue shot, add these two lines or put them together in a recipe.
+
+```text
+At 0.4s Mira presses remote
+Camera auto
+```
+
+The camera uses device activation times and character reactions, so changing
+a state delay moves its cut too. It shows a held device at its grip or a
+tabletop object at its center. It prefers a reaction over a detail when
+the two fall less than 0.36s apart. Leave at least 0.36s between events to
+show each one. A pause of 1.8s or more allows a return to wide after 1.2s.
+For scenes without these events, direct the camera explicitly.
+
+[This short story](../examples/quick-camera.json) follows a walking visitor.
+
+```json
+{
+  "title":"A closer look",
+  "recipes":{"portrait":"Camera follow Mira\nAt 1.5s Camera close Mira\nAt 2.6s Camera wide"},
+  "directions":"Scene cafe for 4s\nPlace chair seat at 65%\nMira walks to seat\nUse portrait"
+}
+```
+
+| Direction | Framing |
+| --- | --- |
+| Camera wide | Full canvas |
+| Camera follow Mira | Track Mira's upper body |
+| Camera close Mira | Track Mira's face |
+| Camera detail beacon | Frame a stationary object |
+
+Put one instruction per line. Times start at the beginning of the current
+scene. The camera starts wide unless directed at zero. Write cuts in time
+order and leave each on screen for at least 0.12s. Use up to 32 shots per
+scene including any opening wide. Choose automatic cuts, manual cuts or
+Zoom separately. Tracking follows position, with constant subject scale
+and no rotation. Subjects near a wall may appear off center so the camera
+stays inside the canvas.
+
+Expanded storyboards accept `"camera":{"shots":"auto"}` or a shot list
+such as `"camera":{"shots":[{"at":0,"view":"close","target":"visitor0"}]}`.
+Playback uses ordinary camera tracks and needs no live model.
+
 ## Timed reactions
 
 Start with [a two-person signal](../examples/quick-delay.json) or

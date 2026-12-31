@@ -115,14 +115,21 @@ impl Reader {
             let [time, who, action @ ..] = rest else {
                 bail!("use At 0.4s Mira presses remote")
             };
-            let mut cue = devices::Switch::parse(who, action)?
-                .context("At requires presses, switches or sets")?;
-            cue.at = ms(time
+            let at = ms(time
                 .strip_suffix('s')
                 .context("use seconds like 0.4s")?
                 .parse()?)?;
+            if who.eq_ignore_ascii_case("camera") {
+                return shot.camera(at, action);
+            }
+            let mut cue = devices::Switch::parse(who, action)?
+                .context("At requires Camera, presses, switches or sets")?;
+            cue.at = at;
             shot.link.switches.push(cue);
             return Ok(());
+        }
+        if first.eq_ignore_ascii_case("camera") {
+            return shot.camera(0, rest);
         }
         if first.eq_ignore_ascii_case("lights") && rest.len() == 1 {
             ensure!(
@@ -223,7 +230,10 @@ impl Reader {
                     ensure!(dst.replace(text.into()).is_none(), "duplicate {command}");
                 }
                 ("zoom", [direction]) => {
-                    ensure!(shot.zoom.is_none(), "duplicate zoom");
+                    ensure!(
+                        shot.zoom.is_none() && !shot.automatic && shot.shots.is_empty(),
+                        "duplicate zoom or conflicting camera"
+                    );
                     shot.zoom = Some(self.word(direction, &["in", "out"])?)
                 }
                 ("weather", [kind]) => {
@@ -274,6 +284,8 @@ struct Shot {
     duration: Option<f64>,
     title: Option<String>,
     subtitle: Option<String>,
+    shots: Vec<Value>,
+    automatic: bool,
     zoom: Option<&'static str>,
     weather: Option<&'static str>,
     link: continuity::Link,
@@ -291,6 +303,35 @@ fn ensure_actor(cast: &mut Vec<Value>, id: &str) {
     }
 }
 impl Shot {
+    fn camera(&mut self, at: u64, words: &[&str]) -> Result<()> {
+        ensure!(
+            !self.automatic && self.zoom.is_none(),
+            "choose one camera mode"
+        );
+        let at = at as f64 / 1000.;
+        let cue = match words {
+            [mode] if mode.eq_ignore_ascii_case("auto") => {
+                ensure!(
+                    at == 0. && self.shots.is_empty(),
+                    "Camera auto must be the only camera direction"
+                );
+                self.automatic = true;
+                return Ok(());
+            }
+            [mode] if mode.eq_ignore_ascii_case("wide") => json!({"at":at,"view":"wide"}),
+            [mode, target]
+                if matches!(
+                    mode.to_ascii_lowercase().as_str(),
+                    "follow" | "close" | "detail"
+                ) =>
+            {
+                json!({"at":at,"view":mode.to_ascii_lowercase(),"target":name(Some(target),"",0)?})
+            }
+            _ => bail!("use Camera auto, wide, follow Mira, close Mira or detail beacon"),
+        };
+        self.shots.push(cue);
+        Ok(())
+    }
     fn emit(
         self,
         index: usize,
@@ -325,6 +366,12 @@ impl Shot {
         }
         if let Some(weather) = self.weather {
             scene["weather"] = json!(weather)
+        }
+        if self.automatic {
+            scene["camera"] = json!({"shots":"auto"});
+        }
+        if !self.shots.is_empty() {
+            scene["camera"] = json!({"shots":self.shots});
         }
         if let Some(zoom) = self.zoom {
             let (a, b) = if zoom == "in" { (1., 1.12) } else { (1.12, 1.) };

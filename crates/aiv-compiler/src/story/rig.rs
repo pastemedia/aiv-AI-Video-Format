@@ -21,6 +21,7 @@ pub(super) struct Expression {
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Camera {
+    shots: Option<coverage::Sequence>,
     auto: Option<coverage::Pace>,
     pub frame: Option<Vec<String>>,
     pub padding: Option<f64>,

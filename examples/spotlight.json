@@ -1,0 +1,16 @@
+{
+  "title":"Spotlight",
+  "fps":24,
+  "art":[
+    {"id":"idle","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='6' y='7' width='68' height='50' rx='15' fill='#263253' stroke='#ECE1C4' stroke-width='4'/><circle cx='40' cy='32' r='16' fill='#F56856'/><rect x='31' y='29' width='18' height='6' rx='3' fill='#FFF8E5'/></svg>"},
+    {"id":"active","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='6' y='7' width='68' height='50' rx='15' fill='#113F4A' stroke='#A1FFDD' stroke-width='4'/><circle cx='40' cy='32' r='16' fill='#50E5BE'/><path d='M32 31L38 37L49 25' stroke='#0F4547' stroke-width='5' fill='none'/></svg>"},
+    {"id":"asleep","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='14' y='53' width='52' height='11' rx='4' fill='#B87445'/><path d='M12 53V31A28 28 0 0 1 68 31V53Z' fill='#273757' stroke='#ABCADE' stroke-width='3'/><circle cx='40' cy='33' r='12' fill='#57798E'/></svg>"},
+    {"id":"glowing","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><rect x='14' y='53' width='52' height='11' rx='4' fill='#BE693C'/><path d='M12 53V31A28 28 0 0 1 68 31V53Z' fill='#FFCD49' stroke='#FFF7CC' stroke-width='3'/><path d='M40 9L46 26L63 31L46 37L40 52L34 37L17 31L34 26Z' fill='#FFFFDF'/></svg>"}
+  ],
+  "devices":{
+    "remote":{"initial":"off","states":{"off":{"art":"idle","sound":"click","set":{"beacon":"dim"}},"on":{"art":"active","sound":"click","set":{"beacon":"bright"}}}},
+    "beacon":{"initial":"dim","states":{"dim":{"art":"asleep","delay":0.7,"sound":"whoosh","react":"curious","reactionDelay":0.7,"lights":false,"weather":"rain"},"bright":{"art":"glowing","delay":0.7,"sound":"pop","react":"surprised","reactionDelay":0.7,"lights":true,"weather":"clear"}}}
+  },
+  "recipes":{"pulse":"At 0.4s Mira presses remote\nCamera auto"},
+  "directions":"Scene lounge at night for 3s\nLights off\nWeather rain\nPlace chair seat at 42%\nPlace table desk at 66%\nPlace beacon on desk\nMira walks to seat\nMira carries remote\nAt 0.8s Camera follow Mira\nContinue for 3s\nUse pulse\nContinue for 3s\nUse pulse\nContinue for 3s\nAt 0.4s Mira presses remote\nAt 1s Camera detail beacon\nAt 1.8s Camera close Mira\nAt 2.5s Camera wide"
+}
