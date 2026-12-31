@@ -324,6 +324,10 @@ $("export").onclick = () => {
   const type = choice("Format", [
     ["mp4", "MP4 · H.264 video"],
     ["wav", "WAV · Stereo PCM"],
+    ["fcpxml", "FCPXML 1.10 · Final Cut / Resolve / Premiere"],
+    ["otio", "OTIO · OpenTimelineIO (NLE / VFX)"],
+    ["bible.json", "Show Bible · Reusable library (.json)"],
+    ["sheet.png", "Contact Sheet · 6-panel debug grid (.png)"],
     ["txt", "TXT · Editable source"],
   ]);
   type.options[1].disabled = !doc.audio;
@@ -348,6 +352,14 @@ $("export").onclick = () => {
           " fps" +
           (doc.audio ? " · AAC stereo" : " · Silent"),
         wav: "Full mix at 48 kHz, including fades and scene gaps.",
+        fcpxml:
+          "Apple FCPXML 1.10 timeline with exact scene ranges, transitions, and audio clips for Final Cut Pro, DaVinci Resolve, and Premiere Pro.",
+        otio:
+          "OpenTimelineIO JSON timeline for Pixar/VFX pipelines, Resolve, Nuke Studio, and Flame.",
+        "bible.json":
+          "Portable Show Bible JSON with all reusable characters, props, art assets, and cel animations for future episodes.",
+        "sheet.png":
+          "6-panel visual contact sheet PNG with bounding boxes, rig pivots, and 5% title-safe margins.",
         txt: "Source only. Save AIV to include assets.",
       }[type.value],
     );
@@ -408,6 +420,14 @@ $("export").onclick = () => {
           blob = await (await api("movie/" + revision)).blob();
         } else if (type.value === "wav") {
           blob = await (await api("audio/" + revision)).blob();
+        } else if (type.value === "fcpxml" || type.value === "otio") {
+          blob = await (
+            await api("export-nle/" + revision + "/" + type.value)
+          ).blob();
+        } else if (type.value === "bible.json") {
+          blob = await (await api("library/" + revision + "/export")).blob();
+        } else if (type.value === "sheet.png") {
+          blob = await (await api("sheet/" + revision + "/overlay")).blob();
         } else blob = new Blob([doc.source], { type: "text/plain" });
         const a = document.createElement("a");
         a.download =

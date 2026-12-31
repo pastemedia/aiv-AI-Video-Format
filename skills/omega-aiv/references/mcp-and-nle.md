@@ -15,17 +15,19 @@ Add Omega AIV to Claude Desktop, Claude Code, Cursor, Gemini CLI, or Codex:
 }
 ```
 
-### MCP Tools (14 total)
+### MCP Tools (16 total)
 - `aiv_get_guide` — fetch `cinema`/`directions`/`full` prompts, JSON Schema, and `cinema_harbor` reference
 - `aiv_compile_story` — compile storyboard JSON or Cast script -> `.aiv` with optional Show Bible `libraries`, `POST` + `PROV` + auto-lint
 - `aiv_extract_library` — extract reusable Show Bible JSON (`art`, `cels`, `components`, `looks`, etc.) from any `.aiv` or storyboard `.json`
 - `aiv_inspect_library` — inspect a Show Bible JSON to list every reusable asset ID and component overridable part ID
+- `aiv_get_director_notes` — read human Point-at-Frame Director Notes and `locks` pinned in `aiv-studio --watch` (`<stem>.notes.json`) with exact scene, time, world coords, hit object, and current `source_sha256`
+- `aiv_resolve_note` — mark a human Director Note resolved (or reopen it) after applying fixes so Studio updates live
 - `aiv_validate` — strict container hash, recompilation, and media verification
 - `aiv_lint` — deterministic spatial, rig-joint, safe-margin, and audio checks
 - `aiv_inspect_frame` — exact computed world bounding boxes, pivots, and audio loudness at `at` seconds
 - `aiv_render_frame` — render PNG at `at` seconds (returns MCP `image` block)
 - `aiv_render_contact_sheet` — render N-panel timestamped PNG grid with optional `--overlay` (returns MCP `image` block)
-- `aiv_patch` — SHA-256-guarded semantic patch (`.aiv`) or RFC 6902 JSON Patch (`.json`)
+- `aiv_patch` — SHA-256-guarded semantic patch (`.aiv`, enforces human `locks` from `<stem>.notes.json`) or RFC 6902 JSON Patch (`.json`)
 - `aiv_pack_cel` — pack PNG/SVG frames or sprite sheet into lossless RGBA `.aivcel`
 - `aiv_ingest_voice` — normalize TTS audio to 48kHz PCM16 WAV + parse `.srt`/`.vtt`/Whisper JSON captions + `PROV`
 - `aiv_ingest_sheet` — convert & auto-key AI sprite sheet PNG/JPG/WebP into lossless RGBA `.aivcel` + `PROV`

@@ -79,7 +79,7 @@ fn extract_balanced_json(s: &str) -> Option<&str> {
     None
 }
 
-fn style_grade(style: &str) -> Result<Grade> {
+pub fn style_grade(style: &str) -> Result<Grade> {
     let g = match style.trim().to_ascii_lowercase().as_str() {
         "ghibli" => Grade {
             filter: Some("ghibli".into()),
@@ -166,7 +166,7 @@ fn style_grade(style: &str) -> Result<Grade> {
     Ok(g)
 }
 
-pub(super) fn lighting_fx(preset: &str) -> Result<Fx> {
+pub fn lighting_fx(preset: &str) -> Result<Fx> {
     let fx = match preset.trim().to_ascii_lowercase().as_str() {
         "klaus-warm" => Fx {
             rim: Some(RimLight {

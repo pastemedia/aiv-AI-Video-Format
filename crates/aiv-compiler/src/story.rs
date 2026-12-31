@@ -8,6 +8,7 @@ mod directions;
 pub mod library;
 mod performance;
 mod puppet;
+pub use cinema::{lighting_fx, style_grade};
 pub use directions::Plan;
 mod effects;
 mod illustration;

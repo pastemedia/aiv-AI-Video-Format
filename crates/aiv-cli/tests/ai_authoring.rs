@@ -443,7 +443,7 @@ fn mcp_server_closed_loop_and_modular_prompts() {
     assert_eq!(responses[0]["result"]["serverInfo"]["name"], "omega-aiv");
     assert_eq!(
         responses[1]["result"]["tools"].as_array().unwrap().len(),
-        14
+        16
     );
     assert!(
         responses[2]["result"]["contents"][0]["text"]
@@ -1217,4 +1217,230 @@ fn show_bible_libraries_extract_inspect_and_reuse() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn mcp_director_notes_human_agent_roundtrip() {
+    let dir = tempdir().unwrap();
+    let film_path = dir.path().join("collab.aiv");
+    let proj = story::compile(
+        &json!({
+            "title": "HumanAiCollab",
+            "size": [320, 180],
+            "fps": 24,
+            "scenes": [{
+                "id": "s1",
+                "duration": 2.0,
+                "layers": [
+                    {"id": "lantern", "kind": "circle", "center": [160, 90], "radius": 24, "color": "#FFAA44"}
+                ]
+            }]
+        })
+        .to_string(),
+        |_| panic!("unexpected"),
+    )
+    .unwrap();
+    std::fs::write(&film_path, proj.encode().unwrap()).unwrap();
+
+    // Human pins a Director Note on the lantern at 1.0s via sidecar + hit_test.
+    let layout = lint::inspect_frame(&proj, 1.0);
+    let (hit_id, bounds) = aiv_compiler::notes::hit_test(&layout, [160.0, 90.0]).unwrap();
+    assert_eq!(hit_id, "lantern");
+    let sha = aiv_container::hash(proj.source.as_bytes());
+    let mut book = aiv_compiler::notes::NotesBook {
+        version: 1,
+        notes: Vec::new(),
+        locks: Vec::new(),
+    };
+    book.add(aiv_compiler::notes::DirectorNote {
+        id: String::new(),
+        status: aiv_compiler::notes::NoteStatus::Open,
+        scene_id: "s1".into(),
+        time_sec: 1.0,
+        end_sec: Some(1.5),
+        point: Some([160.0, 90.0]),
+        region: None,
+        object_id: Some(hit_id),
+        object_bounds: Some(bounds),
+        text: "Make the lantern brighter gold".into(),
+        author: "human".into(),
+        base_source_sha256: sha.clone(),
+        resolution: None,
+    })
+    .unwrap();
+    let notes_path = aiv_compiler::notes::sidecar_path(&film_path);
+    aiv_compiler::notes::save(&notes_path, &book).unwrap();
+
+    // MCP agent reads open notes, applies a semantic patch, resolves the note, and hits a negative unknown ID.
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["mcp", "--root", dir.path().to_str().unwrap()])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let reqs = [
+        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "aiv_get_director_notes", "arguments": {"file": "collab.aiv"}}}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "aiv_patch", "arguments": {
+            "file": "collab.aiv",
+            "out": "collab.aiv",
+            "base_sha256": sha,
+            "ops": [{"op": "set_object", "scene": "s1", "object": "lantern", "property": "Color", "value": "#FFE88A"}]
+        }}}),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "aiv_resolve_note", "arguments": {
+            "file": "collab.aiv",
+            "note_id": "note-1",
+            "resolution": "Updated lantern Color to #FFE88A"
+        }}}),
+        json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "aiv_get_director_notes", "arguments": {"file": "collab.aiv", "status": "open"}}}),
+        json!({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "aiv_resolve_note", "arguments": {"file": "collab.aiv", "note_id": "note-missing"}}}),
+    ];
+    {
+        let stdin = child.stdin.as_mut().unwrap();
+        for req in &reqs {
+            writeln!(stdin, "{req}").unwrap();
+        }
+    }
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success(), "{:?}", out);
+    let resps: Vec<Value> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(resps.len(), 5);
+
+    let r1: Value =
+        serde_json::from_str(resps[0]["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(r1["open"], 1);
+    assert_eq!(r1["notes"][0]["object_id"], "lantern");
+    assert_eq!(r1["current_source_sha256"], sha);
+
+    assert!(resps[1]["result"]["isError"].is_null());
+    assert!(resps[2]["result"]["isError"].is_null());
+
+    let r4: Value =
+        serde_json::from_str(resps[3]["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(r4["open"], 0);
+    assert_eq!(r4["resolved"], 1);
+
+    // Negative: resolving nonexistent note ID fails cleanly with isError: true
+    assert_eq!(resps[4]["result"]["isError"], true);
+}
+
+#[test]
+fn mcp_human_layer_locks_block_ai_patch_until_unlocked() {
+    let dir = tempfile::tempdir().unwrap();
+    let film_path = dir.path().join("locked.aiv");
+    let proj = story::compile(
+        &json!({
+            "title": "Lock Test",
+            "size": [320, 180],
+            "fps": 24,
+            "scenes": [{
+                "id": "s1",
+                "duration": 2.0,
+                "background": "#101824",
+                "layers": [
+                    {"id": "lantern", "kind": "circle", "center": [120, 90], "radius": 24, "color": "#FFAA44"},
+                    {"id": "moon", "kind": "circle", "center": [240, 60], "radius": 18, "color": "#DCE8FF"}
+                ]
+            }]
+        })
+        .to_string(),
+        |_| panic!("unexpected"),
+    )
+    .unwrap();
+    std::fs::write(&film_path, proj.encode().unwrap()).unwrap();
+    let sha = aiv_container::hash(proj.source.as_bytes());
+
+    let notes_path = aiv_compiler::notes::sidecar_path(&film_path);
+    let mut book = aiv_compiler::notes::NotesBook {
+        version: 1,
+        notes: Vec::new(),
+        locks: Vec::new(),
+    };
+    assert!(book.toggle_lock("s1", Some("lantern".into())).unwrap());
+    aiv_compiler::notes::save(&notes_path, &book).unwrap();
+
+    // 1. MCP reports lock, rejects patch on locked layer, allows patch on unlocked layer.
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["mcp", "--root", dir.path().to_str().unwrap()])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let reqs = [
+        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "aiv_get_director_notes", "arguments": {"file": "locked.aiv"}}}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "aiv_patch", "arguments": {
+            "file": "locked.aiv",
+            "out": "locked.aiv",
+            "base_sha256": sha,
+            "ops": [{"op": "set_object", "scene": "s1", "object": "lantern", "property": "Color", "value": "#00FF00"}]
+        }}}),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "aiv_patch", "arguments": {
+            "file": "locked.aiv",
+            "out": "locked.aiv",
+            "base_sha256": sha,
+            "ops": [{"op": "set_object", "scene": "s1", "object": "moon", "property": "Color", "value": "#FFFFFF"}]
+        }}}),
+    ];
+    {
+        let stdin = child.stdin.as_mut().unwrap();
+        for req in &reqs {
+            writeln!(stdin, "{req}").unwrap();
+        }
+    }
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success(), "{:?}", out);
+    let resps: Vec<Value> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let r1: Value =
+        serde_json::from_str(resps[0]["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(r1["locks"][0]["scene_id"], "s1");
+    assert_eq!(r1["locks"][0]["object_id"], "lantern");
+
+    // Negative: locked layer patch is blocked.
+    assert_eq!(resps[1]["result"]["isError"], true);
+    assert!(
+        resps[1]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("locked by human director")
+    );
+    // Positive: unlocked layer patch succeeds.
+    assert!(resps[2]["result"]["isError"].is_null());
+
+    // 2. Human unlocks the layer; AI patch on lantern now succeeds.
+    assert!(!book.toggle_lock("s1", Some("lantern".into())).unwrap());
+    aiv_compiler::notes::save(&notes_path, &book).unwrap();
+    let updated_sha =
+        aiv_container::hash(aiv_compiler::open(&film_path).unwrap().source.as_bytes());
+    let mut child2 = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["mcp", "--root", dir.path().to_str().unwrap()])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        let stdin = child2.stdin.as_mut().unwrap();
+        writeln!(
+            stdin,
+            "{}",
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "aiv_patch", "arguments": {
+                "file": "locked.aiv",
+                "out": "locked.aiv",
+                "base_sha256": updated_sha,
+                "ops": [{"op": "set_object", "scene": "s1", "object": "lantern", "property": "Color", "value": "#FFF2AA"}]
+            }}})
+        )
+        .unwrap();
+    }
+    let out2 = child2.wait_with_output().unwrap();
+    assert!(out2.status.success());
+    let resp2: Value =
+        serde_json::from_str(String::from_utf8(out2.stdout).unwrap().trim()).unwrap();
+    assert!(resp2["result"]["isError"].is_null());
 }

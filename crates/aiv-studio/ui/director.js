@@ -1,0 +1,1369 @@
+// Human + AI Co-Directing module for Omega AIV Studio:
+// - Live --watch disk sync with MCP agents
+// - Point-at-Frame Director Notes (click or drag region on canvas, Copy Prompt for Chat AI, Apply Semantic Patch)
+// - Visual Cinema Grade presets, Lighting/FX controls, On-2s & Composite toggles, Rack Focus assistant
+// - Auto-Key / Keyframe recording at playhead & Lint/Contact-Sheet inspector
+"use strict";
+
+let cinemaPresets = { styles: {}, lighting: {} };
+window.pinModeActive = false;
+window.autoKeyActive = false;
+let syncInterval = null;
+
+fetch("presets.json")
+  .then((r) => (r.ok ? r.json() : null))
+  .then((data) => {
+    if (data) cinemaPresets = data;
+    if (doc) inspector();
+  })
+  .catch(() => {});
+
+function setRightTab(tab) {
+  const isCode = tab === "code";
+  const isNotes = tab === "notes";
+  const isBible = tab === "bible";
+  document.body.classList.toggle("source", isCode);
+  $("props").classList.toggle("active", tab === "props");
+  $("notesTab").classList.toggle("active", isNotes);
+  $("bibleTab").classList.toggle("active", isBible);
+  $("code").classList.toggle("active", isCode);
+  $("inspector").hidden = tab !== "props";
+  $("notesPanel").hidden = !isNotes;
+  $("biblePanel").hidden = !isBible;
+  $("sourcePanel").hidden = !isCode;
+  if (isNotes) renderNotesPanel();
+  if (isBible) renderBiblePanel();
+}
+window.setRightTab = setRightTab;
+
+$("notesTab").onclick = () => setRightTab("notes");
+$("bibleTab").onclick = () => setRightTab("bible");
+
+$("pinMode").onclick = () => {
+  window.pinModeActive = !window.pinModeActive;
+  $("pinMode").classList.toggle("active", window.pinModeActive);
+  document.body.classList.toggle("pinning", window.pinModeActive);
+  status(
+    window.pinModeActive
+      ? "Pin Note mode: click or drag a box on the frame to leave direction for AI"
+      : "Exited Pin Note mode",
+  );
+  overlays();
+};
+
+$("autoKey").onclick = () => {
+  window.autoKeyActive = !window.autoKeyActive;
+  $("autoKey").classList.toggle("active", window.autoKeyActive);
+  status(
+    window.autoKeyActive
+      ? "Auto-Key ON: dragging or rotating on canvas keys at the current playhead"
+      : "Auto-Key OFF: dragging edits base pose",
+  );
+};
+
+$("sheetBtn").onclick = async () => {
+  if (guard()) return;
+  try {
+    status("Rendering contact sheet with debug overlays…");
+    const r = await api("sheet/" + doc.revision + "/overlay");
+    const blob = await r.blob();
+    const reader = new FileReader();
+    reader.onload = () => {
+      dialog("Contact sheet (with bounding boxes, pivots & 5% safe margin)");
+      const img = el("img", fields, undefined, "sheetPreview");
+      img.src = reader.result;
+      img.alt = "Contact sheet preview";
+      action("Close", () => sheet.close(), true);
+      status("Contact sheet ready");
+    };
+    reader.readAsDataURL(blob);
+  } catch (e) {
+    fail(e);
+  }
+};
+
+$("lintBadge").onclick = () => {
+  if (!doc?.lint) return;
+  const report = doc.lint;
+  dialog("Spatial, Rig & Audio Linter");
+  const summary =
+    report.issues.length === 0
+      ? "All checks passed: 0 errors, 0 warnings."
+      : `${report.errors} error(s), ${report.warnings} warning(s) across ${report.scenes} scene(s).`;
+  message(summary, report.errors > 0);
+  if (report.audio?.has_audio) {
+    el(
+      "small",
+      fields,
+      `Audio: peak ${report.audio.peak_dbfs.toFixed(1)} dBFS · RMS ${report.audio.rms_dbfs.toFixed(1)} dBFS · clipped samples: ${report.audio.clipped_samples}`,
+    );
+  }
+  if (!report.issues.length) {
+    el("p", fields, "No disconnected rig joints, clipped titles, offscreen layers, or audio clipping detected.");
+  } else {
+    for (const issue of report.issues) {
+      const card = el(
+        "div",
+        fields,
+        undefined,
+        "noteCard" + (issue.severity === "error" ? "" : " resolved"),
+      );
+      const meta = el("div", card, undefined, "noteMeta");
+      el("b", meta, `${issue.severity.toUpperCase()} · ${issue.code}`);
+      if (issue.scene) el("span", meta, issue.scene);
+      if (issue.object) el("span", meta, issue.object);
+      if (typeof issue.at_sec === "number")
+        el("span", meta, issue.at_sec.toFixed(2) + "s");
+      el("div", card, issue.message, "noteText");
+      if (issue.hint) el("div", card, "Hint: " + issue.hint, "noteRes");
+      const acts = el("div", card, undefined, "noteActions");
+      if (typeof issue.at_sec === "number") {
+        button(acts, "Jump to frame", () => {
+          sheet.close();
+          if (issue.object) selection = issue.object;
+          seek(Math.min(frames() - 1, Math.round(issue.at_sec * fps())));
+        });
+      }
+    }
+  }
+  action("Close", () => sheet.close(), true);
+};
+
+function updateHeaderBadges() {
+  if (!doc) return;
+  const wb = $("watchBadge");
+  if (doc.watching) {
+    wb.hidden = false;
+    wb.textContent = "LIVE SYNC · " + doc.watching;
+    wb.title = "Bidirectionally synced with " + doc.watching + " and its .notes.json sidecar";
+  } else {
+    wb.hidden = true;
+  }
+  const lb = $("lintBadge");
+  const report = doc.lint;
+  if (report) {
+    lb.classList.remove("ok", "warn", "err");
+    if (report.errors > 0) {
+      lb.classList.add("err");
+      lb.textContent = `Lint · ${report.errors} err`;
+    } else if (report.warnings > 0) {
+      lb.classList.add("warn");
+      lb.textContent = `Lint · ${report.warnings} warn`;
+    } else {
+      lb.classList.add("ok");
+      lb.textContent = "Lint OK";
+    }
+  }
+  const openCount = (doc.notes || []).filter((n) => n.status === "open").length;
+  $("notesCount").textContent = openCount ? `(${openCount})` : "";
+}
+
+function startWatchSync() {
+  if (syncInterval) clearInterval(syncInterval);
+  if (!doc?.watching) return;
+  syncInterval = setInterval(async () => {
+    if (!doc?.watching || busy || playing || timer || sheet.open) return;
+    try {
+      const res = await (await api("sync")).json();
+      if (!res.changed) return;
+      if (res.reason === "movie" && res.state) {
+        const keepFrame = frame;
+        const keepSel = selection;
+        load(res.state, false);
+        selection = keepSel;
+        seek(Math.min(frames() - 1, keepFrame), true);
+        status("Synced external AI update from " + doc.watching);
+      } else if (res.reason === "notes" && Array.isArray(res.notes)) {
+        doc.notes = res.notes;
+        if (Array.isArray(res.locks)) doc.locks = res.locks;
+        updateHeaderBadges();
+        renderNotesPanel();
+        panels();
+        overlays();
+        status("Director Notes & Locks updated by external agent");
+      }
+    } catch {
+      // Ignore transient poll errors while server is busy.
+    }
+  }, 1500);
+}
+
+window.directorOnLoad = function (state) {
+  updateHeaderBadges();
+  renderNotesPanel();
+  if (!$("biblePanel").hidden) renderBiblePanel();
+  startWatchSync();
+};
+
+function openNoteComposer({ point = null, region = null, objectId = null }) {
+  if (!scene || !doc) return;
+  const nowSec = +((tick() / 48000)).toFixed(2);
+  dialog("Pin Director Note for AI");
+  const targetLabel = objectId
+    ? `Scene "${scene.id}" at ${nowSec}s · Target: ${objectId}`
+    : `Scene "${scene.id}" at ${nowSec}s`;
+  message(
+    targetLabel +
+      (point ? ` · Point [${Math.round(point[0])}, ${Math.round(point[1])}]` : "") +
+      (region
+        ? ` · Box [${Math.round(region[0])}, ${Math.round(region[1])}, ${Math.round(region[2])}×${Math.round(region[3])}]`
+        : ""),
+  );
+  const objInput = field(fields, "Target object (optional)", objectId || "", "text");
+  objInput.required = false;
+  const endInput = field(fields, "Optional end time (s) for range", "", "number");
+  endInput.required = false;
+  endInput.step = "0.1";
+  const lbl = el("label", fields, "Direction for AI");
+  const noteArea = el("textarea", lbl);
+  noteArea.rows = 4;
+  noteArea.placeholder =
+    "e.g. Tilt Aya's head 12 degrees higher toward the lantern and make the warm rim stronger here.";
+  setTimeout(() => noteArea.focus(), 20);
+
+  action(
+    "Save Note",
+    async () => {
+      const text = noteArea.value.trim();
+      if (!text) throw Error("Enter your direction note.");
+      const payload = {
+        scene_id: scene.id,
+        time_sec: nowSec,
+        text,
+      };
+      if (endInput.value.trim() !== "") {
+        payload.end_sec = Number(endInput.value);
+      }
+      if (point) payload.point = point;
+      if (region) payload.region = region;
+      if (objInput.value.trim() !== "") payload.object_id = objInput.value.trim();
+      const res = await (
+        await api("notes/" + doc.revision + "/add", JSON.stringify(payload))
+      ).json();
+      doc.notes = res.notes;
+      updateHeaderBadges();
+      overlays();
+      setRightTab("notes");
+      sheet.close();
+      status(
+        doc.watching
+          ? `Pinned ${res.note.id} (synced to sidecar for MCP agents)`
+          : `Pinned ${res.note.id} — click "Copy for AI" to paste into ChatGPT/Gemini/Claude`,
+      );
+    },
+    true,
+  );
+}
+
+// Canvas Point-at-Frame click or box-drag handler when Pin Note mode is enabled.
+$("hits").addEventListener("pointerdown", (e) => {
+  if (!window.pinModeActive || guard() || e.button !== 0 || !scene) return;
+  if (e.target.classList.contains("notePin")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const hits = $("hits");
+  const box = hits.getBoundingClientRect();
+  const toWorld = (ev) => [
+    +(((ev.clientX - box.left) / box.width) * m.size[0]).toFixed(1),
+    +(((ev.clientY - box.top) / box.height) * m.size[1]).toFixed(1),
+  ];
+  const startPx = [e.clientX - box.left, e.clientY - box.top];
+  const startWorld = toWorld(e);
+  let draftBox = null;
+  let moved = false;
+
+  const onMove = (ev) => {
+    const curPx = [ev.clientX - box.left, ev.clientY - box.top];
+    if (Math.hypot(curPx[0] - startPx[0], curPx[1] - startPx[1]) > 8) {
+      moved = true;
+      if (!draftBox) draftBox = el("div", hits, undefined, "noteDraftBox");
+      const x = Math.min(startPx[0], curPx[0]);
+      const y = Math.min(startPx[1], curPx[1]);
+      const w = Math.abs(curPx[0] - startPx[0]);
+      const h = Math.abs(curPx[1] - startPx[1]);
+      Object.assign(draftBox.style, {
+        left: x + "px",
+        top: y + "px",
+        width: w + "px",
+        height: h + "px",
+      });
+    }
+  };
+  const onUp = async (ev) => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    if (draftBox) draftBox.remove();
+    const endWorld = toWorld(ev);
+    let point = startWorld;
+    let region = null;
+    if (moved) {
+      const rx = Math.min(startWorld[0], endWorld[0]);
+      const ry = Math.min(startWorld[1], endWorld[1]);
+      const rw = Math.max(4, Math.abs(endWorld[0] - startWorld[0]));
+      const rh = Math.max(4, Math.abs(endWorld[1] - startWorld[1]));
+      region = [+rx.toFixed(1), +ry.toFixed(1), +rw.toFixed(1), +rh.toFixed(1)];
+      point = [+(rx + rw / 2).toFixed(1), +(ry + rh / 2).toFixed(1)];
+    }
+    let hitObject = null;
+    try {
+      const sec = +(tick() / 48000).toFixed(3);
+      const layout = await (
+        await api("layout/" + doc.revision + "/" + sec)
+      ).json();
+      for (let i = layout.nodes.length - 1; i >= 0; i--) {
+        const node = layout.nodes[i];
+        if (!node.visible || !node.bounds) continue;
+        const { x: bx, y: by, w: bw, h: bh } = node.bounds;
+        if (
+          point[0] >= bx &&
+          point[0] <= bx + bw &&
+          point[1] >= by &&
+          point[1] <= by + bh
+        ) {
+          if (node.kind !== "group") {
+            hitObject = node.id;
+            break;
+          }
+          if (!hitObject) hitObject = node.id;
+        }
+      }
+    } catch {
+      // Fallback gracefully if layout call fails.
+    }
+    openNoteComposer({ point, region, objectId: hitObject });
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+});
+
+window.renderNotePins = function (hits) {
+  if (!doc?.notes?.length || !scene) return;
+  const nowSec = tick() / 48000;
+  doc.notes.forEach((note, idx) => {
+    if (note.scene_id !== scene.id) return;
+    const inSpan =
+      note.end_sec != null
+        ? nowSec >= note.time_sec - 0.25 && nowSec <= note.end_sec + 0.25
+        : Math.abs(nowSec - note.time_sec) <= 1.25;
+    if (!inSpan && !window.pinModeActive) return;
+    if (note.region) {
+      const [rx, ry, rw, rh] = note.region;
+      const box = el(
+        "div",
+        hits,
+        undefined,
+        "noteBox" + (note.status === "resolved" ? " resolved" : ""),
+      );
+      Object.assign(box.style, {
+        left: (rx / m.size[0]) * 100 + "%",
+        top: (ry / m.size[1]) * 100 + "%",
+        width: (rw / m.size[0]) * 100 + "%",
+        height: (rh / m.size[1]) * 100 + "%",
+      });
+    }
+    const pt =
+      note.point ||
+      (note.object_bounds
+        ? [
+            note.object_bounds[0] + note.object_bounds[2] / 2,
+            note.object_bounds[1] + note.object_bounds[3] / 2,
+          ]
+        : null);
+    if (pt) {
+      const pin = el(
+        "div",
+        hits,
+        String(idx + 1),
+        "notePin" + (note.status === "resolved" ? " resolved" : ""),
+      );
+      pin.title = `${note.id}: ${note.text}`;
+      pin.style.left = (pt[0] / m.size[0]) * 100 + "%";
+      pin.style.top = (pt[1] / m.size[1]) * 100 + "%";
+      pin.onclick = (ev) => {
+        ev.stopPropagation();
+        setRightTab("notes");
+        if (note.object_id) choose(note.object_id);
+      };
+    }
+  });
+};
+
+async function copyNotePrompt(noteId) {
+  try {
+    const res = await (
+      await api("notes/" + doc.revision + "/brief", JSON.stringify({ id: noteId }))
+    ).json();
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(res.prompt);
+      status(`Copied AI director brief for ${noteId} to clipboard`);
+    } else {
+      dialog("Director Brief for AI (" + noteId + ")");
+      const ta = el("textarea", fields);
+      ta.rows = 12;
+      ta.value = res.prompt;
+      ta.readOnly = true;
+      action("Close", () => sheet.close(), true);
+    }
+  } catch (e) {
+    fail(e);
+  }
+}
+
+function formatPatchOp(op, idx) {
+  const head = op.op || "op";
+  if (op.scene && op.object && op.property) {
+    return `${idx + 1}. ${head} ${op.scene}/${op.object}.${op.property}` +
+      (op.value !== undefined ? ` = ${op.value}` : "");
+  }
+  if (op.scene && op.object && op.command) {
+    return `${idx + 1}. ${head} ${op.scene}/${op.object}: ${op.command}`;
+  }
+  if (op.scene && op.property) {
+    return `${idx + 1}. ${head} ${op.scene}.${op.property} = ${op.value ?? ""}`;
+  }
+  if (op.property) {
+    return `${idx + 1}. ${head} movie.${op.property} = ${op.value ?? ""}`;
+  }
+  return `${idx + 1}. ${JSON.stringify(op).slice(0, 80)}`;
+}
+
+function openApplyAiPatchDialog() {
+  if (guard()) return;
+  dialog("Visual AI Patch Review & Diff");
+  message(
+    `Current base_source_sha256: ${doc.source_sha256 || ""}\nPaste the JSON semantic patch returned by ChatGPT, Gemini, or Claude, then preview the Before/After wipe diff.`,
+  );
+  const ta = el("textarea", fields);
+  ta.rows = 7;
+  ta.placeholder = JSON.stringify(
+    {
+      version: 1,
+      base_source_sha256: doc.source_sha256 || "<sha256>",
+      ops: [
+        {
+          op: "set_object",
+          scene: scene?.id || "scene1",
+          object: selection || "hero",
+          property: "Rotation",
+          value: "-12",
+        },
+      ],
+    },
+    null,
+    2,
+  );
+  const frameRow = el("div", fields, undefined, "row");
+  const frameInput = field(frameRow, "Inspect frame", frame, "number");
+  frameInput.min = "0";
+  frameInput.max = String(Math.max(0, frames() - 1));
+
+  const diffMount = el("div", fields);
+  let parsedPatch = null;
+  let checkedOps = [];
+
+  const renderPreview = async () => {
+    const activeOps = parsedPatch.ops.filter((_, i) => checkedOps[i]);
+    if (!activeOps.length) {
+      message("Select at least one operation to preview.", true);
+      return;
+    }
+    const subPatch = { ...parsedPatch, ops: activeOps };
+    const fIdx = Math.max(
+      0,
+      Math.min(frames() - 1, Math.round(Number(frameInput.value) || 0)),
+    );
+    message("Rendering Before / After diff…");
+    const res = await (
+      await api(
+        "preview-semantic-patch/" + doc.revision + "/" + fIdx,
+        JSON.stringify(subPatch),
+      )
+    ).json();
+    const errs = res.lint?.errors ?? 0;
+    const warns = res.lint?.warnings ?? 0;
+    message(
+      `Preview frame ${res.frame} (${res.patch.applied_ops} op(s) selected) · Lint after patch: ${errs} err, ${warns} warn.`,
+      errs > 0,
+    );
+    let wrap = diffMount.querySelector(".diffWrap");
+    if (!wrap) {
+      wrap = el("div", diffMount, undefined, "diffWrap");
+      const stage = el("div", wrap, undefined, "diffStage");
+      const imgBefore = el("img", stage);
+      imgBefore.className = "diffBeforeImg";
+      imgBefore.alt = "Before patch";
+      const imgAfter = el("img", stage);
+      imgAfter.className = "diffAfterImg";
+      imgAfter.alt = "After patch";
+      const line = el("div", stage, undefined, "diffLine");
+      const labels = el("div", stage, undefined, "diffLabels");
+      el("span", labels, "BEFORE");
+      el("span", labels, "AFTER (AI PATCH)");
+      const slider = el("input", wrap, undefined, "diffSlider");
+      slider.type = "range";
+      slider.min = "0";
+      slider.max = "100";
+      slider.value = "50";
+      const updateWipe = (pct) => {
+        imgAfter.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        line.style.left = pct + "%";
+      };
+      slider.oninput = () => updateWipe(Number(slider.value));
+      updateWipe(50);
+    }
+    wrap.querySelector(".diffBeforeImg").src = res.before_png;
+    wrap.querySelector(".diffAfterImg").src = res.after_png;
+  };
+
+  const buildChecklistAndPreview = async () => {
+    parsedPatch = JSON.parse(ta.value);
+    if (!Array.isArray(parsedPatch.ops) || !parsedPatch.ops.length) {
+      throw Error("Patch JSON must include a non-empty ops array.");
+    }
+    checkedOps = parsedPatch.ops.map(() => true);
+    diffMount.replaceChildren();
+    el("small", diffMount, "Cherry-pick AI patch operations:");
+    const list = el("div", diffMount, undefined, "opList");
+    parsedPatch.ops.forEach((op, idx) => {
+      const rowLbl = el("label", list, undefined, "opRow");
+      const cb = el("input", rowLbl);
+      cb.type = "checkbox";
+      cb.checked = true;
+      cb.onchange = () => {
+        checkedOps[idx] = cb.checked;
+        renderPreview().catch((e) => message(e.message, true));
+      };
+      el("span", rowLbl, formatPatchOp(op, idx));
+    });
+    await renderPreview();
+  };
+
+  frameInput.onchange = () => {
+    if (parsedPatch) renderPreview().catch((e) => message(e.message, true));
+  };
+
+  action("Preview Visual Diff", buildChecklistAndPreview);
+  action(
+    "Accept Selected Ops",
+    async () => {
+      const patchToApply = parsedPatch
+        ? {
+            ...parsedPatch,
+            ops: parsedPatch.ops.filter((_, i) => checkedOps[i]),
+          }
+        : JSON.parse(ta.value);
+      if (!patchToApply.ops?.length) {
+        throw Error("Select at least one operation to apply.");
+      }
+      const next = await (
+        await api(
+          "apply-semantic-patch/" + doc.revision,
+          JSON.stringify(patchToApply),
+        )
+      ).json();
+      load(next);
+      sheet.close();
+      status(
+        `Applied ${patchToApply.ops.length} AI semantic patch operation(s)`,
+      );
+    },
+    true,
+  );
+}
+
+function renderNotesPanel() {
+  const panel = $("notesPanel");
+  if (!panel || !doc) return;
+  panel.replaceChildren();
+  const top = el("div", panel, undefined, "row");
+  button(top, "+ Pin here", () =>
+    openNoteComposer({ objectId: selection || null }),
+  );
+  button(top, "Apply AI Patch", openApplyAiPatchDialog);
+  const notes = doc.notes || [];
+  if (!notes.length) {
+    el(
+      "small",
+      panel,
+      'No Director Notes yet. Click "Pin Note" in the canvas toolbar, then click or drag a box anywhere on the frame to direct an AI agent.',
+    );
+    return;
+  }
+  notes.forEach((note, idx) => {
+    const card = el(
+      "div",
+      panel,
+      undefined,
+      "noteCard" + (note.status === "resolved" ? " resolved" : ""),
+    );
+    const meta = el("div", card, undefined, "noteMeta");
+    el("b", meta, `#${idx + 1} ${note.id}`);
+    el(
+      "span",
+      meta,
+      `${note.scene_id} · ${note.time_sec.toFixed(2)}s` +
+        (note.end_sec != null ? `–${note.end_sec.toFixed(2)}s` : ""),
+    );
+    if (note.object_id) el("span", meta, `@${note.object_id}`);
+    el("div", card, note.text, "noteText");
+    if (note.resolution) {
+      el("div", card, "Resolved: " + note.resolution, "noteRes");
+    }
+    const acts = el("div", card, undefined, "noteActions");
+    button(acts, "Jump", () => {
+      if (note.object_id) selection = note.object_id;
+      seek(Math.min(frames() - 1, Math.round(note.time_sec * fps())));
+    });
+    button(acts, "Copy for AI", () => copyNotePrompt(note.id));
+    button(
+      acts,
+      note.status === "open" ? "Resolve" : "Reopen",
+      async () => {
+        try {
+          const res = await (
+            await api(
+              "notes/" + doc.revision + "/resolve",
+              JSON.stringify({
+                id: note.id,
+                reopen: note.status === "resolved",
+                resolution: note.status === "open" ? "Resolved in Studio" : null,
+              }),
+            )
+          ).json();
+          doc.notes = res.notes;
+          updateHeaderBadges();
+          renderNotesPanel();
+          overlays();
+        } catch (e) {
+          fail(e);
+        }
+      },
+    );
+    button(acts, "Delete", async () => {
+      try {
+        const res = await (
+          await api(
+            "notes/" + doc.revision + "/delete",
+            JSON.stringify({ id: note.id }),
+          )
+        ).json();
+        doc.notes = res.notes;
+        updateHeaderBadges();
+        renderNotesPanel();
+        overlays();
+      } catch (e) {
+        fail(e);
+      }
+    });
+  });
+}
+
+// Record a keyframe segment landing at the current playhead timestamp in video.txt.
+window.recordKeyframe = function (n, verb, targetVal) {
+  const localMs = Math.round(((tick() - scene.start) * 1000) / 48000);
+  if (localMs <= 0) {
+    // At scene start (0ms), update the initial static property directly.
+    const propMap = {
+      Move: "Center",
+      Rotate: "Rotation",
+      Scale: "Scale",
+      Opacity: "Opacity",
+      ScaleX: "ScaleX",
+      ScaleY: "ScaleY",
+      ShearX: "ShearX",
+      ShearY: "ShearY",
+      Blur: "Blur",
+    };
+    prop(n, propMap[verb] || verb, targetVal);
+    return;
+  }
+  const a = lines();
+  const [, hi] = range(a);
+  const vLow = verb.toLowerCase();
+  let lastEndMs = 0;
+  let lastVal =
+    verb === "Move"
+      ? fmt(n.center[0]) + "," + fmt(n.center[1])
+      : fmt(
+          track(
+            n,
+            {
+              Rotate: "rotation",
+              Scale: "scale",
+              Opacity: "opacity",
+              ScaleX: "scale_x",
+              ScaleY: "scale_y",
+              ShearX: "shear_x",
+              ShearY: "shear_y",
+              Blur: "blur",
+            }[verb] || vLow,
+            verb === "Scale" || verb === "ScaleX" || verb === "ScaleY" || verb === "Opacity"
+              ? 1
+              : 0,
+          ),
+        );
+  let insertLine = hi;
+  let replaced = false;
+  const parseTimeMs = (tok) =>
+    tok.endsWith("ms") ? parseFloat(tok) : parseFloat(tok) * 1000;
+
+  commands(a, n, (w, k, idx) => {
+    if (k !== vLow) return;
+    const sMs = parseTimeMs(w[7]);
+    const eMs = parseTimeMs(w[9]);
+    if (Math.abs(eMs - localMs) <= 25) {
+      w[5] = targetVal;
+      const raw = code(a[idx]);
+      a[idx] = raw.match(/^\s*/)[0] + w.join(" ") + a[idx].slice(raw.trimEnd().length);
+      replaced = true;
+    } else if (eMs < localMs && eMs >= lastEndMs) {
+      lastEndMs = Math.round(eMs);
+      lastVal = w[5];
+      insertLine = idx + 1;
+    }
+  });
+  if (!replaced) {
+    a.splice(
+      insertLine,
+      0,
+      `  ${verb} ${n.id} from ${lastVal} to ${targetVal} from ${lastEndMs}ms to ${localMs}ms ease ease-in-out`,
+    );
+  }
+  edit(join(a));
+};
+
+// Visual Cinema Grade presets + RC56 sliders + Rack Focus assistant in Scene Properties.
+window.directorCinemaGrade = function (p, row) {
+  const grade = scene.grade || {};
+  const writeGrade = (nextGrade) => {
+    const a = lines();
+    const [lo, hi] = range(a);
+    const index = a.findIndex(
+      (v, i) => i > lo && i < hi && /^\s*grade\s*:/i.test(v),
+    );
+    const line = nextGrade ? "  Grade: " + JSON.stringify(nextGrade) : null;
+    if (index >= 0) a.splice(index, 1, ...(line ? [line] : []));
+    else if (line) a.splice(lo + 1, 0, line);
+    edit(join(a));
+  };
+
+  const styles = cinemaPresets.styles || {};
+  const names = Object.keys(styles);
+  if (names.length) {
+    el("small", p, "Cinema Style presets");
+    const chips = el("div", p, undefined, "chipRow");
+    for (const name of names) {
+      const b = el(
+        "button",
+        chips,
+        name,
+        grade.filter === styles[name].filter ? "active" : "",
+      );
+      b.onclick = () => writeGrade(styles[name]);
+    }
+  }
+
+  if (scene.grade) {
+    for (const keys of [
+      ["bloom", "bloom_radius"],
+      ["temperature", "tint"],
+    ]) {
+      const r = row();
+      for (const key of keys) {
+        const def = key === "bloom_radius" ? 18 : 0;
+        input(
+          r,
+          key.replace("_", " "),
+          grade[key] ?? def,
+          (v) => writeGrade({ ...grade, [key]: v }),
+        );
+      }
+    }
+  }
+
+  // Visual Rack Focus assistant
+  if (scene.nodes.length >= 2) {
+    el("h4", p, "Rack Focus Pull");
+    const ids = scene.nodes.map((n) => n.id);
+    const r1 = row();
+    const fromSel = el("select", el("label", r1, "Sharp first (From)"));
+    const toSel = el("select", el("label", r1, "Sharp next (To)"));
+    for (const id of ids) {
+      el("option", fromSel, id);
+      el("option", toSel, id);
+    }
+    if (ids.length > 1) toSel.value = ids[1];
+    const r2 = row();
+    const atVal = input(
+      r2,
+      "At (s)",
+      +((tick() - scene.start) / 48000).toFixed(2),
+      () => {},
+    );
+    const durVal = input(r2, "Dur (s)", 1.0, () => {});
+    const blurVal = input(p, "Max blur (px)", 8.0, () => {});
+    atVal.onchange = durVal.onchange = blurVal.onchange = null;
+    button(
+      p,
+      "Apply Rack Focus",
+      () => {
+        const fromId = fromSel.value;
+        const toId = toSel.value;
+        if (fromId === toId) {
+          fail(Error("Pick two different layers for Rack Focus"));
+          return;
+        }
+        const t0 = Math.max(0, Math.round(Number(atVal.value) * 1000));
+        const dur = Math.max(100, Math.round(Number(durVal.value) * 1000));
+        const maxBlur = Math.max(0.5, Math.min(48, Number(blurVal.value) || 8));
+        const sceneMs = Math.round(((scene.end - scene.start) * 1000) / 48000);
+        const t1 = Math.min(sceneMs, t0 + dur);
+        if (t1 <= t0) {
+          fail(Error("Rack Focus timing must fit inside the scene"));
+          return;
+        }
+        const a = lines();
+        const [lo, hi] = range(a);
+        // Remove prior Blur commands for the two targets inside this scene.
+        const filtered = a.filter((line, idx) => {
+          if (idx <= lo || idx >= hi) return true;
+          const t = code(line).trim();
+          const mBlur = t.match(/^Blur\s+(\S+)\s+from\b/i);
+          return !(mBlur && (mBlur[1] === fromId || mBlur[1] === toId));
+        });
+        const findNode = (id) => scene.nodes.find((n) => n.id === id);
+        for (const [id, startB, endB] of [
+          [fromId, 0, maxBlur],
+          [toId, maxBlur, 0],
+        ]) {
+          const node = findNode(id);
+          if (!node) continue;
+          // Re-locate node header line in filtered array
+          const headerIdx = filtered.findIndex(
+            (l, idx) =>
+              idx > lo &&
+              new RegExp(`^\\s*Object\\s+${id}\\s+`, "i").test(code(l)),
+          );
+          if (headerIdx < 0) continue;
+          const fakeNode = { ...node, line: headerIdx + 1 };
+          if (kind(node) === "Group") setProp(filtered, fakeNode, "Composite", "true");
+          setProp(filtered, fakeNode, "Blur", fmt(startB));
+          const [, endScene] = range(filtered);
+          const cmds = [];
+          if (t0 > 0) {
+            cmds.push(
+              `  Blur ${id} from ${fmt(startB)} to ${fmt(startB)} from 0ms to ${t0}ms ease hold`,
+            );
+          }
+          cmds.push(
+            `  Blur ${id} from ${fmt(startB)} to ${fmt(endB)} from ${t0}ms to ${t1}ms ease ease-in-out`,
+          );
+          filtered.splice(endScene, 0, ...cmds);
+        }
+        edit(join(filtered));
+      },
+      "plus",
+    );
+  }
+};
+
+// Visual Cinema Lighting / FX / Composite / On-2s controls for any selected Layer.
+window.directorLayerCinema = function (p, n, row) {
+  el("h4", p, "Cinema Lighting & Feel");
+  const isGroup = kind(n) === "Group";
+  const tRow = el("div", p, undefined, "toggleRow");
+  if (isGroup) {
+    button(
+      tRow,
+      n.composite ? "Composite: ON" : "Composite: OFF",
+      () =>
+        n.composite
+          ? clearField(n, "composite")
+          : prop(n, "Composite", "true"),
+      undefined,
+      !!n.composite,
+    );
+  }
+  const onTwos = (n.step_frames || 1) === 2;
+  button(
+    tRow,
+    onTwos ? "On 2s (Step 2): ON" : "Animate on 2s",
+    () => (onTwos ? clearField(n, "step") : prop(n, "Step", "2")),
+    undefined,
+    onTwos,
+  );
+  button(tRow, "Key @ playhead", () => {
+    const pos = center(n);
+    const rot = track(n, "rotation", 0);
+    window.recordKeyframe(n, "Rotate", fmt(rot));
+    status(`Keyed ${n.id} rotation (${fmt(rot)}°) at playhead`);
+  });
+
+  const applyFx = (fxObj) => {
+    const a = lines();
+    if (fxObj) {
+      if (isGroup && !n.composite) setProp(a, n, "Composite", "true");
+      setProp(a, n, "Fx", JSON.stringify(fxObj));
+    } else {
+      const i = a.findIndex(
+        (v, idx) =>
+          idx >= n.line &&
+          idx < end(a, n.line - 1) &&
+          /^\s*fx\s*:/i.test(v),
+      );
+      if (i >= 0) a.splice(i, 1);
+    }
+    edit(join(a));
+  };
+
+  const lighting = cinemaPresets.lighting || {};
+  const presetNames = Object.keys(lighting);
+  if (presetNames.length) {
+    el("small", p, "Lighting presets");
+    const chips = el("div", p, undefined, "chipRow");
+    for (const name of presetNames) {
+      const b = el("button", chips, name);
+      b.onclick = () => applyFx(lighting[name]);
+    }
+    if (n.fx) {
+      const clr = el("button", chips, "Clear FX");
+      clr.onclick = () => applyFx(null);
+    }
+  }
+
+  const fx = n.fx || {};
+  const blurNow = track(n, "blur", 0);
+  const r1 = row();
+  input(r1, "Blur (px)", blurNow, (v) =>
+    window.autoKeyActive
+      ? window.recordKeyframe(n, "Blur", fmt(Math.max(0, v)))
+      : prop(n, "Blur", fmt(Math.max(0, v))),
+  );
+  input(r1, "Step frames", n.step_frames || 1, (v) =>
+    v <= 1 ? clearField(n, "step") : prop(n, "Step", String(Math.round(v))),
+  );
+  if (fx.rim) {
+    const rr = row();
+    input(rr, "Rim angle", fx.rim.angle, (v) =>
+      applyFx({ ...fx, rim: { ...fx.rim, angle: v } }),
+    );
+    input(rr, "Rim intensity", fx.rim.intensity, (v) =>
+      applyFx({ ...fx, rim: { ...fx.rim, intensity: v } }),
+    );
+    input(
+      p,
+      "Rim color",
+      fx.rim.color || "#FFD982",
+      (v) => applyFx({ ...fx, rim: { ...fx.rim, color: v } }),
+      "color",
+    );
+  }
+  if (fx.outline) {
+    const ro = row();
+    input(ro, "Ink width", fx.outline.width, (v) =>
+      applyFx({ ...fx, outline: { ...fx.outline, width: v } }),
+    );
+    input(
+      ro,
+      "Ink color",
+      fx.outline.color || "#171128",
+      (v) => applyFx({ ...fx, outline: { ...fx.outline, color: v } }),
+      "color",
+    );
+  }
+  if (fx.glow) {
+    const rg = row();
+    input(rg, "Glow radius", fx.glow.radius, (v) =>
+      applyFx({ ...fx, glow: { ...fx.glow, radius: v } }),
+    );
+    input(rg, "Glow intensity", fx.glow.intensity, (v) =>
+      applyFx({ ...fx, glow: { ...fx.glow, intensity: v } }),
+    );
+  }
+};
+
+// --- Phase 4: Human Layer Locks (blocks AI MCP/patch overwrites) ---
+window.isLocked = function (sceneId, objectId) {
+  const locks = doc?.locks || [];
+  return locks.some((l) => {
+    if (l.scene_id !== sceneId) return false;
+    if (!l.object_id) return true;
+    if (!objectId) return false;
+    return l.object_id === objectId || objectId.startsWith(l.object_id + "__");
+  });
+};
+
+window.toggleLock = async function (sceneId, objectId) {
+  if (guard()) return;
+  try {
+    const payload = { scene_id: sceneId };
+    if (objectId) payload.object_id = objectId;
+    const res = await (
+      await api("locks/" + doc.revision + "/toggle", JSON.stringify(payload))
+    ).json();
+    doc.locks = res.locks || [];
+    panels();
+    status(
+      (res.locked ? "Locked " : "Unlocked ") +
+        (objectId ? `${sceneId}/${objectId}` : `scene ${sceneId}`) +
+        (res.locked ? " — AI patches cannot modify it" : " — AI patches allowed"),
+    );
+  } catch (e) {
+    fail(e);
+  }
+};
+
+window.directorLockControl = function (p, sceneId, objectId) {
+  const exactLocked = (doc?.locks || []).some(
+    (l) => l.scene_id === sceneId && (l.object_id || null) === (objectId || null),
+  );
+  const inheritedLock = !exactLocked && window.isLocked(sceneId, objectId);
+  const bar = el("div", p, undefined, "lockBar");
+  const btn = el(
+    "button",
+    bar,
+    exactLocked
+      ? "🔒 Locked from AI (Unlock)"
+      : inheritedLock
+        ? "🔒 Locked via parent/scene"
+        : "🔓 Lock from AI",
+    "lockBtn" + (exactLocked || inheritedLock ? " locked" : ""),
+  );
+  btn.title =
+    "When locked, MCP agents and AI semantic patches are blocked from editing this layer or scene.";
+  btn.disabled = inheritedLock;
+  btn.onclick = () => window.toggleLock(sceneId, objectId);
+};
+
+// --- Phase 3: Human Asset Swap (replace SVG/PNG/WAV in-place across all shots) ---
+window.swapAssetDialog = function (alias) {
+  if (guard()) return;
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = ".svg,.png,.jpg,.jpeg,.wav";
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    pause();
+    busy = true;
+    flags();
+    status(`Swapping asset '${alias}'…`);
+    try {
+      const next = await (
+        await api("asset-replace/" + doc.revision + "/" + alias, file)
+      ).json();
+      load(next);
+      status(`Swapped '${alias}' across all scenes`);
+    } catch (e) {
+      fail(e);
+    } finally {
+      busy = false;
+      flags();
+    }
+  };
+  picker.click();
+};
+
+function insertAudioClipAtPlayhead(alias, ticks) {
+  if (!scene || !doc) return;
+  const sceneLen = scene.end - scene.start;
+  let startTicks = Math.max(0, Math.round(tick() - scene.start));
+  if (startTicks >= sceneLen - 2400) startTicks = 0;
+  const endTicks = Math.min(sceneLen, startTicks + Math.max(2400, ticks));
+  const a = lines();
+  a.splice(
+    range(a)[1],
+    0,
+    `  Clip ${alias} from ${ms(startTicks)} to ${ms(endTicks)}`,
+  );
+  edit(join(a));
+}
+
+// --- Phase 3: Human Voice Drop-In (Record Mic or Upload Audio -> 48 kHz WAV) ---
+function openVoiceDropInDialog() {
+  if (guard() || !scene) return;
+  dialog("Voice / Audio Drop-In");
+  message(
+    "Record directly from your microphone or upload WAV, MP3, OGG, FLAC, or WebM. Studio normalizes audio to 48 kHz PCM16 stereo WAV.",
+  );
+  const aliasInput = field(fields, "Audio alias", "voice_take1", "text");
+  const placeRow = el("label", fields, undefined, "opRow");
+  const placeCb = el("input", placeRow);
+  placeCb.type = "checkbox";
+  placeCb.checked = true;
+  el("span", placeRow, `Insert Clip into scene "${scene.id}" at playhead`);
+
+  let recordedBlob = null;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let recTimer = null;
+  let recSecs = 0;
+
+  const recBar = el("div", fields, undefined, "row");
+  const recBtn = el("button", recBar, "● Record Mic");
+  const fileBtn = el("button", recBar, "Choose Audio File…");
+  const fileStatus = el("small", fields, "No audio recorded or selected yet.");
+  const filePicker = document.createElement("input");
+  filePicker.type = "file";
+  filePicker.accept = ".wav,.mp3,.ogg,.flac,.webm,.m4a";
+
+  fileBtn.onclick = () => filePicker.click();
+  filePicker.onchange = () => {
+    const f = filePicker.files?.[0];
+    if (!f) return;
+    recordedBlob = f;
+    const base = f.name
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^A-Za-z0-9_-]/g, "_");
+    if (/^[A-Za-z]/.test(base)) aliasInput.value = base;
+    fileStatus.textContent = `Selected: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+  };
+
+  recBtn.onclick = async () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      clearInterval(recTimer);
+      recBtn.textContent = "● Record Mic";
+      recBtn.classList.remove("active");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      message("Microphone recording is unavailable in this browser; upload an audio file instead.", true);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) recChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        recordedBlob = new Blob(recChunks, {
+          type: mediaRecorder.mimeType || "audio/webm",
+        });
+        fileStatus.textContent = `Recorded ${recSecs}s (${(recordedBlob.size / 1024).toFixed(1)} KB) — ready to ingest`;
+      };
+      mediaRecorder.start();
+      recSecs = 0;
+      recBtn.textContent = "■ Stop Recording (0s)";
+      recBtn.classList.add("active");
+      recTimer = setInterval(() => {
+        recSecs += 1;
+        recBtn.textContent = `■ Stop Recording (${recSecs}s)`;
+      }, 1000);
+    } catch (e) {
+      message("Microphone error: " + e.message, true);
+    }
+  };
+
+  sheet.addEventListener(
+    "close",
+    () => {
+      if (recTimer) clearInterval(recTimer);
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    },
+    { once: true },
+  );
+
+  action(
+    "Ingest & Add Audio",
+    async () => {
+      const alias = aliasInput.value.trim();
+      if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(alias)) {
+        throw Error("Alias must start with a letter and contain only letters, digits, _ or -.");
+      }
+      if (!recordedBlob) {
+        throw Error("Record from microphone or choose an audio file first.");
+      }
+      message("Normalizing to 48 kHz PCM16 stereo WAV…");
+      const res = await (
+        await api("ingest-audio/" + doc.revision + "/" + alias, recordedBlob)
+      ).json();
+      doc.revision = res.revision;
+      if (!doc.assets.includes(res.alias)) doc.assets.push(res.alias);
+      doc.durations[res.alias] = res.ticks;
+      sheet.close();
+      if (placeCb.checked) {
+        insertAudioClipAtPlayhead(res.alias, res.ticks);
+        status(`Ingested '${res.alias}' (${res.duration_sec.toFixed(2)}s) and inserted into ${scene.id}`);
+      } else {
+        panels();
+        if (!$("biblePanel").hidden) renderBiblePanel();
+        status(`Ingested '${res.alias}' (${res.duration_sec.toFixed(2)}s) into asset pool`);
+      }
+    },
+    true,
+  );
+}
+
+// --- Phase 3: Visual Show Bible Board ---
+async function renderBiblePanel() {
+  const panel = $("biblePanel");
+  if (!panel || !doc) return;
+  panel.replaceChildren();
+
+  const bar = el("div", panel, undefined, "bibleActions");
+  button(bar, "Import Bible", () => {
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = ".json";
+    picker.onchange = async () => {
+      const f = picker.files?.[0];
+      if (!f || guard()) return;
+      try {
+        status("Importing Show Bible…");
+        const res = await (
+          await api("library/" + doc.revision + "/import", f)
+        ).json();
+        doc.revision = res.revision;
+        doc.assets = res.assets || doc.assets;
+        panels();
+        renderBiblePanel();
+        status(
+          `Imported Show Bible (${res.imported.imported_components} comp, ${res.imported.imported_art} art, ${res.imported.imported_cels} cels)`,
+        );
+      } catch (e) {
+        fail(e);
+      }
+    };
+    picker.click();
+  });
+  button(bar, "Export Bible", async () => {
+    if (guard()) return;
+    try {
+      const blob = await (
+        await api("library/" + doc.revision + "/export")
+      ).blob();
+      const a = document.createElement("a");
+      a.download =
+        (m.title.replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 60) || "show") +
+        "-bible.json";
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      status("Show Bible JSON downloaded");
+    } catch (e) {
+      fail(e);
+    }
+  });
+  button(bar, "Voice Drop-In", openVoiceDropInDialog);
+
+  const loading = el("small", panel, "Inspecting Show Bible…");
+  let data;
+  try {
+    data = await (await api("library/" + doc.revision + "/inspect")).json();
+  } catch (e) {
+    loading.textContent = "Could not inspect Show Bible: " + e.message;
+    return;
+  }
+  loading.remove();
+
+  const summary = data.summary || {};
+  const catalog = summary.catalog || {};
+  const thumbs = data.thumbnails || {};
+  const comps = catalog.components || [];
+  const artList = catalog.art || [];
+  const celList = catalog.cels || [];
+  const audioList = data.audio_assets || [];
+
+  // 1. Reusable Components
+  el("div", panel, `Characters & Props (${comps.length})`, "bibleSection");
+  if (!comps.length) {
+    el(
+      "small",
+      panel,
+      "No reusable component rigs yet. Import a Show Bible JSON or group layers in your project.",
+    );
+  } else {
+    const grid = el("div", panel, undefined, "bibleGrid");
+    for (const comp of comps) {
+      const card = el("div", grid, undefined, "bibleCard");
+      const thumbKey = Object.keys(thumbs).find(
+        (k) =>
+          k === comp.id ||
+          k.startsWith(comp.id + "_") ||
+          (comp.parts || []).some((pt) => k.includes(pt)),
+      );
+      if (thumbKey) {
+        const img = el("img", card, undefined, "bibleThumb");
+        img.src = thumbs[thumbKey];
+        img.alt = comp.id;
+      }
+      el("div", card, comp.id, "bibleTitle");
+      el(
+        "div",
+        card,
+        `${(comp.parts || []).length} part(s)` +
+          (comp.imported ? " · imported" : ""),
+        "bibleMeta",
+      );
+      button(card, "+ Place in Scene", async () => {
+        if (guard() || !scene) return;
+        try {
+          status(`Placing '${comp.id}' into ${scene.id}…`);
+          const next = await (
+            await api(
+              "library/" + doc.revision + "/place/" + comp.id,
+              JSON.stringify({ scene_id: scene.id }),
+            )
+          ).json();
+          load(next);
+          status(`Placed '${comp.id}' in ${scene.id}`);
+        } catch (e) {
+          fail(e);
+        }
+      });
+    }
+  }
+
+  // 2. Art & Cel Assets (with 1-click Human Swap Art)
+  const visualAliases = [
+    ...new Set([
+      ...artList.map((a) => (typeof a === "string" ? a : a.id)),
+      ...celList.map((c) => (typeof c === "string" ? c : c.id)),
+      ...Object.keys(thumbs),
+    ]),
+  ];
+  el("div", panel, `Art & Cels (${visualAliases.length})`, "bibleSection");
+  if (!visualAliases.length) {
+    el("small", panel, "No SVG/PNG/cel artwork in the asset pool yet.");
+  } else {
+    const grid = el("div", panel, undefined, "bibleGrid");
+    for (const alias of visualAliases) {
+      const card = el("div", grid, undefined, "bibleCard");
+      if (thumbs[alias]) {
+        const img = el("img", card, undefined, "bibleThumb");
+        img.src = thumbs[alias];
+        img.alt = alias;
+      }
+      el("div", card, alias, "bibleTitle");
+      button(card, "Swap Art", () => window.swapAssetDialog(alias));
+    }
+  }
+
+  // 3. Audio & Voice Tracks
+  el("div", panel, `Audio & Voice (${audioList.length})`, "bibleSection");
+  if (!audioList.length) {
+    el("small", panel, 'No voice/audio assets yet. Click "Voice Drop-In" above.');
+  } else {
+    for (const alias of audioList) {
+      const card = el("div", panel, undefined, "bibleCard");
+      const r = el("div", card, undefined, "row");
+      el("div", r, alias, "bibleTitle");
+      el("div", r, undefined, "grow");
+      const ticks = doc.durations?.[alias] || 48000;
+      el("small", r, (ticks / 48000).toFixed(2) + "s");
+      const acts = el("div", card, undefined, "noteActions");
+      button(acts, "+ Insert Clip", () => {
+        insertAudioClipAtPlayhead(alias, ticks);
+        status(`Inserted audio clip '${alias}' into ${scene.id}`);
+      });
+      button(acts, "Swap WAV", () => window.swapAssetDialog(alias));
+    }
+  }
+}
+

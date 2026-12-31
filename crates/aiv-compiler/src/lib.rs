@@ -1,4 +1,5 @@
 pub mod lint;
+pub mod notes;
 pub mod patch;
 pub mod story;
 use aiv_assets::{Assets, image_size, resolve};

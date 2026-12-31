@@ -53,8 +53,11 @@ aiv sheet film.aiv --out review.png --samples 6 --cols 3 --overlay --json
 ```
 Inspect `review.png` (or the base64 `image` returned directly by MCP `aiv_render_contact_sheet`). Check character joint alignment (magenta `+` pivots), title safe margins (green text boxes inside amber 5% frame), and lighting/focus transitions.
 
-### 5. Direct Iteratively with Hash-Guarded Semantic Patches
-For small adjustments (colors, lighting `Fx`, `Grade`, positions, text, or blur/motion tracks), patch directly instead of regenerating the entire storyboard:
+### 5. Direct Iteratively with Hash-Guarded Semantic Patches & Human Director Notes
+When collaborating live with a human running `aiv-studio --watch film.aiv`:
+- Read pinned Point-at-Frame Director Notes via MCP `aiv_get_director_notes` (gives exact `scene_id`, `time_sec`, clicked world `[x, y]`, hit `object_id`, and `current_source_sha256`).
+- Apply surgical fixes with `aiv_patch` (Studio live-reloads automatically) and mark the note done with `aiv_resolve_note`.
+For CLI adjustments (colors, lighting `Fx`, `Grade`, positions, text, or blur/motion tracks), patch directly instead of regenerating the entire storyboard:
 ```sh
 aiv patch film.aiv --patch tweaks.json --dry-run --json
 aiv patch film.aiv --patch tweaks.json --out film.aiv --force --json
@@ -70,8 +73,10 @@ aiv render film.aiv --out film.mp4
 aiv render film.aiv --out film.fcpxml
 aiv render film.aiv --out film.otio
 ```
+Humans can also open `aiv-studio --watch film.aiv` for live co-directing: pin Point-at-Frame Director Notes, lock finalized layers/scenes from AI overwrites, browse/place/swap Show Bible characters & voice recordings, review AI semantic patches with a Before/After split-screen diff slider + per-op cherry-picking, and export `.mp4`, `.wav`, `.fcpxml`, `.otio`, Show Bible `.json`, or debug contact sheets directly from Studio.
 
 ## Critical Guardrails
+- **Human Layer Locks**: Always call `aiv_get_director_notes` before patching; `locks` lists layers/scenes locked by the human director. `aiv_patch` refuses edits targeting locked objects (or children of locked groups/scenes) until the human unlocks them in Studio.
 - **Rig Pivot Rule**: On any child layer with `pivot: [px, py]`, `center` positions the **pivot joint** in parent space (not the geometric box center). Always verify with `aiv lint` and `aiv sheet --overlay`.
 - **Inert SVG Only**: Use `<defs>`, `<linearGradient>`, `<radialGradient>`, `<stop>`, and `<clipPath>` with strictly local `url(#id)`. Never emit `<script>`, `<style>`, `<text>`, `<image>`, `<use>`, `<foreignObject>`, or external URLs inside SVG.
 - **No Unused Art**: Every declared `art` ID must be referenced by at least one layer or `cels` frame.

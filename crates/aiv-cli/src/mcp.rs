@@ -334,6 +334,32 @@ fn tools_schema() -> Value {
                     "file": {"type": "string", "description": "Show Bible or storyboard .json path inside workspace root."}
                 }
             }
+        },
+        {
+            "name": "aiv_get_director_notes",
+            "description": "Read human Point-at-Frame Director Notes pinned on a movie in aiv-studio (<stem>.notes.json), including exact scene_id, time_sec, clicked world coordinates, hit object_id, bounds, and current movie source_sha256.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                    "file": {"type": "string", "description": "Movie .aiv path (or .notes.json sidecar path) inside workspace root."},
+                    "status": {"type": "string", "enum": ["open", "resolved", "all"], "default": "open"}
+                }
+            }
+        },
+        {
+            "name": "aiv_resolve_note",
+            "description": "Mark a human Director Note as resolved (or reopen it) with an explanation after applying fixes, updating the live sidecar so aiv-studio reflects the change immediately.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["file", "note_id"],
+                "properties": {
+                    "file": {"type": "string", "description": "Movie .aiv path (or .notes.json sidecar path) inside workspace root."},
+                    "note_id": {"type": "string", "description": "Director note ID, e.g. note-1."},
+                    "resolution": {"type": "string", "description": "Short summary of how the note was addressed."},
+                    "reopen": {"type": "boolean", "default": false}
+                }
+            }
         }
     ])
 }
@@ -741,6 +767,11 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                 base_source_sha256: base.to_owned(),
                 ops,
             };
+            let notes_path = aiv_compiler::notes::sidecar_path(&file);
+            if notes_path.exists() {
+                let book = aiv_compiler::notes::load(&notes_path)?;
+                book.check_patch_locks(&sp)?;
+            }
             let orig_extras = aiv_compiler::optional_chunks(&file)?;
             let loaded = open(&file)?;
             let (updated, outcome) = patch::apply(loaded, &sp)?;
@@ -1113,6 +1144,86 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
             let summary = story::library::inspect(text)?;
             Ok(json!({
                 "content": [{"type": "text", "text": serde_json::to_string_pretty(&summary)?}]
+            }))
+        }
+        "aiv_get_director_notes" => {
+            let file = resolve_path(
+                root,
+                args.get("file")
+                    .and_then(Value::as_str)
+                    .context("missing file")?,
+            )?;
+            let status_filter = args.get("status").and_then(Value::as_str).unwrap_or("open");
+            let is_aiv = file.extension().and_then(|e| e.to_str()) == Some("aiv");
+            let notes_path = if is_aiv {
+                aiv_compiler::notes::sidecar_path(&file)
+            } else {
+                file.clone()
+            };
+            let book = aiv_compiler::notes::load(&notes_path)?;
+            let filtered: Vec<_> = book
+                .notes
+                .iter()
+                .filter(|n| match status_filter {
+                    "open" => n.status == aiv_compiler::notes::NoteStatus::Open,
+                    "resolved" => n.status == aiv_compiler::notes::NoteStatus::Resolved,
+                    "all" => true,
+                    _ => true,
+                })
+                .cloned()
+                .collect();
+            let mut payload = json!({
+                "notes_file": notes_path.display().to_string(),
+                "total": book.notes.len(),
+                "open": book.notes.iter().filter(|n| n.status == aiv_compiler::notes::NoteStatus::Open).count(),
+                "resolved": book.notes.iter().filter(|n| n.status == aiv_compiler::notes::NoteStatus::Resolved).count(),
+                "notes": filtered,
+                "locks": book.locks,
+            });
+            if is_aiv && file.exists() {
+                let proj = open(&file)?;
+                payload["current_source_sha256"] = json!(hash(proj.source.as_bytes()));
+                payload["movie_title"] = json!(proj.movie.title);
+            }
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&payload)?}]
+            }))
+        }
+        "aiv_resolve_note" => {
+            let file = resolve_path(
+                root,
+                args.get("file")
+                    .and_then(Value::as_str)
+                    .context("missing file")?,
+            )?;
+            let note_id = args
+                .get("note_id")
+                .and_then(Value::as_str)
+                .context("missing note_id")?;
+            let reopen = args.get("reopen").and_then(Value::as_bool).unwrap_or(false);
+            let resolution = args
+                .get("resolution")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            let notes_path = if file.extension().and_then(|e| e.to_str()) == Some("aiv") {
+                aiv_compiler::notes::sidecar_path(&file)
+            } else {
+                file
+            };
+            let mut book = aiv_compiler::notes::load(&notes_path)?;
+            let updated = if reopen {
+                book.reopen(note_id)?.clone()
+            } else {
+                book.resolve(note_id, resolution)?.clone()
+            };
+            aiv_compiler::notes::save(&notes_path, &book)?;
+            let res = json!({
+                "ok": true,
+                "notes_file": notes_path.display().to_string(),
+                "note": updated,
+            });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
             }))
         }
         other => bail!("unknown tool '{other}'"),

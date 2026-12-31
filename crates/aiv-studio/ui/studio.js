@@ -111,6 +111,10 @@ async function api(path, body = "") {
   return r;
 }
 function sourceMode(on) {
+  if (window.setRightTab) {
+    window.setRightTab(on ? "code" : "props");
+    return;
+  }
   document.body.classList.toggle("source", on);
   $("code").classList.toggle("active", on);
   $("props").classList.toggle("active", !on);
@@ -394,8 +398,11 @@ function load(state, reset = false) {
   $("recover").disabled = !doc.recover;
   status(
     doc.autosave || "Source synchronized",
-    !!doc.autosave && doc.autosave !== "Autosaved",
+    !!doc.autosave &&
+      doc.autosave !== "Autosaved" &&
+      doc.autosave !== "Synced to disk",
   );
+  if (window.directorOnLoad) window.directorOnLoad(doc);
 }
 function snapshot() {
   return { source: doc.source, selection, frame };
@@ -638,11 +645,17 @@ function overlays() {
       height: ((h * s) / m.size[1]) * 100 + "%",
       transform: "translate(-50%,-50%) rotate(" + angle + "deg)",
     });
-    if (!group && n.id === selection && !n.tracks?.scale?.keys.length)
-      el("div", hit, undefined, "handle");
+    if (!group && n.id === selection && !window.pinModeActive) {
+      if (!n.tracks?.scale?.keys.length || window.autoKeyActive)
+        el("div", hit, undefined, "handle");
+      const rh = el("div", hit, undefined, "rotHandle");
+      rh.title = "Drag to rotate around pivot";
+    }
+    const ownRot = track(n, "rotation", 0);
     hit.onpointerdown = (e) => {
-      if (guard() || e.button !== 0) return;
-      let resize = e.target.classList.contains("handle");
+      if (guard() || e.button !== 0 || window.pinModeActive) return;
+      const resize = e.target.classList.contains("handle");
+      const rotating = e.target.classList.contains("rotHandle");
       selection = n.id;
       panels();
       hits
@@ -655,12 +668,29 @@ function overlays() {
             v.clientX - box.left - x / ratio,
             v.clientY - box.top - y / ratio,
           ),
-        initial = dist(e);
+        initial = dist(e),
+        pivX = box.left + jointX / ratio,
+        pivY = box.top + jointY / ratio,
+        startDeg = (Math.atan2(e.clientY - pivY, e.clientX - pivX) * 180) / Math.PI;
       hit.setPointerCapture(e.pointerId);
       let dx = 0,
         dy = 0,
-        factor = own;
+        factor = own,
+        nextRot = ownRot;
       hit.onpointermove = (v) => {
+        if (rotating) {
+          const curDeg =
+            (Math.atan2(v.clientY - pivY, v.clientX - pivX) * 180) / Math.PI;
+          let delta = curDeg - startDeg;
+          while (delta > 180) delta -= 360;
+          while (delta < -180) delta += 360;
+          nextRot = +(ownRot + delta).toFixed(2);
+          hit.style.transform =
+            "translate(-50%,-50%) rotate(" + (angle + delta) + "deg)";
+          prop(n, "Rotation", fmt(nextRot), true);
+          status("Rotation " + fmt(nextRot) + "°");
+          return;
+        }
         if (resize) {
           factor = Math.max(
             0.01,
@@ -691,13 +721,29 @@ function overlays() {
       };
       hit.onpointerup = () => {
         hit.onpointermove = null;
-        if (resize && factor !== own) prop(n, "Scale", fmt(factor));
-        else if (dx || dy) move(n, n.center[0] + dx, n.center[1] + dy);
-        else seek(frame);
+        if (rotating && nextRot !== ownRot) {
+          if (window.autoKeyActive && window.recordKeyframe)
+            window.recordKeyframe(n, "Rotate", fmt(nextRot));
+          else prop(n, "Rotation", fmt(nextRot));
+        } else if (resize && factor !== own) {
+          if (window.autoKeyActive && window.recordKeyframe)
+            window.recordKeyframe(n, "Scale", fmt(factor));
+          else prop(n, "Scale", fmt(factor));
+        } else if (dx || dy) {
+          const curPos = center(n);
+          if (window.autoKeyActive && window.recordKeyframe)
+            window.recordKeyframe(
+              n,
+              "Move",
+              fmt(curPos[0] + dx) + "," + fmt(curPos[1] + dy),
+            );
+          else move(n, n.center[0] + dx, n.center[1] + dy);
+        } else seek(frame);
       };
       hit.onpointercancel = () => seek(frame);
     };
   }
+  if (window.renderNotePins) window.renderNotePins(hits);
 }
 function unique(base) {
   let i = 1;
@@ -896,7 +942,19 @@ function compositeControls(p, n, row) {
     options(
       p,
       "Blend mode",
-      ["normal", "screen", "multiply", "overlay", "add", "difference"],
+      [
+        "normal",
+        "screen",
+        "multiply",
+        "overlay",
+        "add",
+        "difference",
+        "soft-light",
+        "hard-light",
+        "darken",
+        "lighten",
+        "color-dodge",
+      ],
       n.blend || "normal",
       (v) => (v === "normal" ? clearField(n, "blend") : prop(n, "Blend", v)),
     );
@@ -940,6 +998,7 @@ function compositeControls(p, n, row) {
       () => prop(n, "Clip", JSON.stringify([0, 0, ...m.size])),
       "plus",
     );
+  if (window.directorLayerCinema) window.directorLayerCinema(p, n, row);
 }
 function gradeControls(p, row) {
   const grade = scene.grade || {};
@@ -957,10 +1016,22 @@ function gradeControls(p, row) {
   options(
     p,
     "Film filter",
-    ["none", "sunset", "teal", "vintage", "noir"],
+    [
+      "none",
+      "cinema",
+      "ghibli",
+      "golden",
+      "moonlight",
+      "anime",
+      "sunset",
+      "teal",
+      "vintage",
+      "noir",
+    ],
     grade.filter || "none",
     (v) => update({ filter: v === "none" ? undefined : v }),
   );
+  if (window.directorCinemaGrade) window.directorCinemaGrade(p, row);
   if (!scene.grade) {
     button(p, "Color grade", () => update({}), "plus");
     return;
@@ -991,6 +1062,8 @@ function inspector() {
   }
   const row = () => el("div", p, undefined, "row");
   el("h3", p, n ? n.id : "Scene · " + scene.id);
+  if (window.directorLockControl)
+    window.directorLockControl(p, scene.id, n ? n.id : null);
   if (n) {
     const s = shape(n),
       k = kind(n);
@@ -1034,7 +1107,13 @@ function inspector() {
         edit(join(a));
       };
     }
-    if (k === "Image") el("small", p, "Image  /  " + s.asset);
+    if (k === "Image") {
+      const ar = row();
+      el("small", ar, "Image / " + s.asset);
+      el("div", ar, undefined, "grow");
+      if (window.swapAssetDialog)
+        button(ar, "Swap Art", () => window.swapAssetDialog(s.asset));
+    }
     let r = row();
     input(r, "Center X", n.center[0], (x) => move(n, x, n.center[1]));
     input(r, "Center Y", n.center[1], (y) => move(n, n.center[0], y));
@@ -1220,7 +1299,17 @@ function inspector() {
     let motion = row();
     const choice = el("select", motion);
     choice.setAttribute("aria-label", "Animation type");
-    for (const name of ["Move", "Rotate", "Scale", "Opacity"])
+    for (const name of [
+      "Move",
+      "Rotate",
+      "Scale",
+      "Opacity",
+      "ScaleX",
+      "ScaleY",
+      "ShearX",
+      "ShearY",
+      "Blur",
+    ])
       el("option", choice, name);
     button(motion, "Add animation", () => animate(n, choice.value), "plus");
     let a = lines();
@@ -1252,8 +1341,20 @@ function inspector() {
       const actions = row(),
         ease = el("select", actions);
       ease.setAttribute("aria-label", "Easing");
-      for (const label of ["smooth", "linear"]) el("option", ease, label);
-      ease.value = w[11].toLowerCase();
+      const eases = [
+        "smooth",
+        "linear",
+        "hold",
+        "ease-in",
+        "ease-out",
+        "ease-in-out",
+        "overshoot",
+        "bounce",
+      ];
+      const curEase = w[11].toLowerCase();
+      if (!eases.includes(curEase)) eases.push(w[11]);
+      for (const label of eases) el("option", ease, label);
+      ease.value = eases.includes(curEase) ? curEase : w[11];
       ease.onchange = () => change(11, ease.value);
       button(
         actions,
@@ -1322,9 +1423,10 @@ function panels() {
   layers.replaceChildren();
   assets.replaceChildren();
   for (const s of m.scenes) {
+    const locked = window.isLocked?.(s.id, null);
     let b = button(
       scenes,
-      s.id,
+      (locked ? "🔒 " : "") + s.id,
       () => {
         pause();
         selection = "";
@@ -1339,7 +1441,14 @@ function panels() {
   }
   const nodes = scene?.nodes || [];
   for (const n of nodes.slice().reverse()) {
-    let b = button(layers, n.id, () => choose(n.id), kind(n), n === node);
+    const locked = window.isLocked?.(scene.id, n.id);
+    let b = button(
+      layers,
+      (locked ? "🔒 " : "") + n.id,
+      () => choose(n.id),
+      kind(n),
+      n === node,
+    );
     el("small", b, n.layer);
   }
   for (const id of ["delete", "up", "down", "copy"]) $(id).disabled = !node;
@@ -1362,14 +1471,23 @@ function panels() {
   timeline();
 }
 function animate(n, verb) {
-  const name = verb === "Rotate" ? "rotation" : verb.toLowerCase();
+  const trackMap = {
+    Rotate: "rotation",
+    ScaleX: "scale_x",
+    ScaleY: "scale_y",
+    ShearX: "shear_x",
+    ShearY: "shear_y",
+  };
+  const name = trackMap[verb] || verb.toLowerCase();
   const track = n.tracks?.[name],
     prev = (verb === "Move" ? n.moves : track?.keys)?.at(-1);
+  const defaultInit =
+    verb === "Rotate" || verb === "ShearX" || verb === "ShearY" || verb === "Blur"
+      ? 0
+      : 1;
   const from =
     prev?.to ??
-    (verb === "Move"
-      ? n.center
-      : (track?.initial ?? (verb === "Rotate" ? 0 : 1)));
+    (verb === "Move" ? n.center : (track?.initial ?? defaultInit));
   const length = scene.end - scene.start,
     start = prev?.end ?? 0;
   if (start >= length) {
@@ -1382,12 +1500,16 @@ function animate(n, verb) {
     verb === "Move"
       ? [+fmt(from[0] + m.size[0] * 0.1), from[1]]
       : verb === "Rotate"
-        ? +fmt(from + 90)
-        : verb === "Scale"
-          ? +fmt(from >= 1.5 ? 1 : from * 1.25)
-          : from > 0.5
-            ? 0
-            : 1;
+        ? +fmt(from + 20)
+        : verb === "Scale" || verb === "ScaleX" || verb === "ScaleY"
+          ? +fmt(from >= 1.5 ? 1 : from * 1.15)
+          : verb === "ShearX" || verb === "ShearY"
+            ? +fmt(from === 0 ? 0.15 : 0)
+            : verb === "Blur"
+              ? +fmt(from > 0 ? 0 : 8)
+              : from > 0.5
+                ? 0
+                : 1;
   const b = lines();
   b.splice(
     range(b)[1],
