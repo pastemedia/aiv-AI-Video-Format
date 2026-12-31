@@ -191,3 +191,30 @@ test "bloodshot_bridge generates valid film, project JSON, manifest JSON, and ha
     reel.title = ""
     assert (try blood_aiv.bloodshot_bridge.generate_bloodshot_film(reel, "bad")).is_err()
 }
+
+test "cinema_blender validates options and builds deterministic Blender CLI args" {
+    blood_aiv.cinema_blender.validate_pixar_options(432u32, 768u32, 24u32, 20u32)?
+    assert (try blood_aiv.cinema_blender.validate_pixar_options(32u32, 640u32, 24u32, 20u32)).is_err()
+    assert (try blood_aiv.cinema_blender.validate_pixar_options(432u32, 768u32, 0u32, 20u32)).is_err()
+    assert (try blood_aiv.cinema_blender.validate_pixar_options(432u32, 768u32, 24u32, 0u32)).is_err()
+
+    let args = blood_aiv.cinema_blender.build_pixar_args(
+        "scripts/pixar_cinema_render.py",
+        "out/source_reel.json",
+        "out",
+        432u32,
+        768u32,
+        24u32,
+        20u32,
+        "out/audio.wav",
+        "out/sheet.png",
+        "out/reel.mp4",
+        true,
+    )
+    assert args[0] == "--background"
+    assert args[1] == "--python"
+    assert args[2] == "scripts/pixar_cinema_render.py"
+    assert args[3] == "--"
+    assert args[4] == "out/source_reel.json"
+    assert args[args.len() - 1] == "--sheet-only"
+}

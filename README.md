@@ -45,6 +45,16 @@ and Pro NLE timeline export (`aiv render --out film.fcpxml` / `film.otio` for
 Final Cut Pro, DaVinci Resolve, and Premiere Pro). See the
 [AI-Native Authoring Guide](docs/ai-authoring.md).
 
+## Experimental 3D, Photoreal & AI Reels Drama Studio (Blood)
+
+On branch `feat/3d-video`, [`experimental/blood-aiv/`](experimental/blood-aiv/README.md) houses a standalone **Blood (`v0.0.28`)** prototype exploring 2D, 2.5D, 3D, photorealistic path tracing, and multi-shot **9:16 vertical AI Reels Drama** authoring alongside the untouched Rust workspace. It keeps `.aiv` containers strictly inert (`spec/rfcs/0001.md` §3.1–3.4) and adds:
+
+- **AI-Native Authoring Loop:** millisecond CPU QA (`drama-qa --audio --json`), fail-closed semantic JSON patching (`drama-patch`), and auto-fix loops.
+- **Three Pluggable Render Backends:** a pure-Blood 4-core CPU PBR engine (`drama-render`), a local **Blender 4.0+ Cycles + AgX** Pixar-style 3D cinema backend (`pixar-render`), and a **[Bloodshot](https://github.com/anomalyco/bloodshot) `v0.1.x` cinema bridge** (`bloodshot-export`).
+- **Included Vertical Reels:** *LAST TRAIN HOME* (10s romance), *THE LAST SIGNAL* (12s noir thriller), and *BEFORE SUNSET* (7.5s golden-hour reunion).
+
+See [`experimental/blood-aiv/README.md`](experimental/blood-aiv/README.md) for setup, CLI reference, and architecture.
+
 ## Crossing paths
 
 Write `Mira crosses Kai for 3s` to swap two neighbors while they speak.

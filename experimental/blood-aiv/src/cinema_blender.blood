@@ -1,0 +1,60 @@
+namespace blood_aiv.cinema_blender
+
+pub fn validate_pixar_options(width: u32, height: u32, fps: u32, samples: u32) fails { blood_aiv.drama.DramaError } {
+    if (width < 64u32 || width > 4096u32 || height < 64u32 || height > 4096u32) {
+        fail blood_aiv.drama.DramaError { message: "pixar-render dimensions must be in 64..=4096" }
+    }
+    if (fps == 0u32 || fps > 60u32) {
+        fail blood_aiv.drama.DramaError { message: "pixar-render fps must be in 1..=60" }
+    }
+    if (samples == 0u32 || samples > 512u32) {
+        fail blood_aiv.drama.DramaError { message: "pixar-render samples must be in 1..=512" }
+    }
+}
+
+pub fn build_pixar_args(
+    script_path: str,
+    reel_json_path: str,
+    out_dir: str,
+    width: u32,
+    height: u32,
+    fps: u32,
+    samples: u32,
+    audio_path: str,
+    contact_sheet_path: str,
+    mp4_path: str,
+    sheet_only: bool,
+) -> Vec<str> {
+    let args = Vec.new<str>()
+    args.push("--background")
+    args.push("--python")
+    args.push(script_path.clone())
+    args.push("--")
+    args.push(reel_json_path.clone())
+    args.push("--out-dir")
+    args.push(out_dir.clone())
+    args.push("--width")
+    args.push(std.text.show(width).clone())
+    args.push("--height")
+    args.push(std.text.show(height).clone())
+    args.push("--fps")
+    args.push(std.text.show(fps).clone())
+    args.push("--samples")
+    args.push(std.text.show(samples).clone())
+    if (!audio_path.is_empty()) {
+        args.push("--audio")
+        args.push(audio_path.clone())
+    }
+    if (!contact_sheet_path.is_empty()) {
+        args.push("--contact-sheet")
+        args.push(contact_sheet_path.clone())
+    }
+    if (!mp4_path.is_empty()) {
+        args.push("--mp4")
+        args.push(mp4_path.clone())
+    }
+    if (sheet_only) {
+        args.push("--sheet-only")
+    }
+    args
+}

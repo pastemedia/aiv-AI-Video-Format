@@ -42,6 +42,7 @@ fn usage_text() -> str {
     u.push("  drama-qa <reel.json|reel.aiv> [--audio] [--auto-fix <out.json>] [--out-aiv <out.aiv>] [--json]\n")
     u.push("  drama-patch <reel.json|reel.aiv> --patch <patch.json> --out <out.json> [--out-aiv <out.aiv>] [--force]\n")
     u.push("  bloodshot-export <reel.json|reel.aiv> --out-dir <dir> [--slug <name>] [--with-audio]\n")
+    u.push("  pixar-render <reel.json|reel.aiv> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]\n")
     u
 }
 
@@ -799,6 +800,95 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } 
             write_file_bytes(wav_path, wav.view_of())?
         }
         print_out("exported Bloodshot bridge bundle to ${out_dir} (slug=${slug})\n")?
+        return
+    }
+    if (cmd == "pixar-render") {
+        if (args.len() < 2) {
+            fail cli_err("usage: pixar-render <reel.json|reel.aiv> --out-dir <dir> [--width W] [--height H] [--fps F] [--samples N] [--mp4 <out.mp4>] [--aiv <out.aiv>] [--contact-sheet <sheet.png>] [--sheet-only]")
+        }
+        let target = args[1]
+        let out_dir = ""
+        let width_opt: Option<u32> = .None
+        let height_opt: Option<u32> = .None
+        let fps_opt: Option<u32> = .None
+        let samples_opt: Option<u32> = .None
+        let mp4_path = ""
+        let aiv_path = ""
+        let sheet_path = ""
+        let sheet_only = false
+        let i: u64 = 2
+        while (i < args.len()) {
+            let a = args[i]
+            if (a == "--out-dir" && i + 1 < args.len()) { out_dir = args[i + 1]; i = i + 2 }
+            else if (a == "--width" && i + 1 < args.len()) { width_opt = .Some(parse_u32_arg(args[i + 1], "--width")?); i = i + 2 }
+            else if (a == "--height" && i + 1 < args.len()) { height_opt = .Some(parse_u32_arg(args[i + 1], "--height")?); i = i + 2 }
+            else if (a == "--fps" && i + 1 < args.len()) { fps_opt = .Some(parse_u32_arg(args[i + 1], "--fps")?); i = i + 2 }
+            else if (a == "--samples" && i + 1 < args.len()) { samples_opt = .Some(parse_u32_arg(args[i + 1], "--samples")?); i = i + 2 }
+            else if (a == "--mp4" && i + 1 < args.len()) { mp4_path = args[i + 1]; i = i + 2 }
+            else if (a == "--aiv" && i + 1 < args.len()) { aiv_path = args[i + 1]; i = i + 2 }
+            else if (a == "--contact-sheet" && i + 1 < args.len()) { sheet_path = args[i + 1]; i = i + 2 }
+            else if (a == "--sheet-only") { sheet_only = true; i = i + 1 }
+            else { fail cli_err("unknown or incomplete flag '${a}'") }
+        }
+        if (out_dir.is_empty()) { fail cli_err("missing required --out-dir <dir>") }
+        ensure_dir(out_dir)?
+        let reel = load_drama_input(target)?
+        let w = width_opt ?? 432u32
+        let h = height_opt ?? 768u32
+        let fps = fps_opt ?? reel.fps
+        let spp = samples_opt ?? 20u32
+        blood_aiv.cinema_blender.validate_pixar_options(w, h, fps, spp) catch {
+            e => fail cli_err("invalid pixar-render options: ${e.message}")
+        }
+        let report = blood_aiv.drama_qa.analyze_drama_reel(reel, true) catch {
+            e => fail cli_err("pre-render QA failed: ${e.message}")
+        }
+        print_out(blood_aiv.drama_qa.format_qa_summary(report))?
+
+        let src_json = blood_aiv.drama.encode_drama_reel(reel)
+        let src_bytes = std.bytes.of_str(src_json)
+        let src_path = std.path.join(out_dir, "source_reel.json")
+        write_file_bytes(src_path, src_bytes.view_of())?
+
+        let wav = blood_aiv.audio.synthesize_reel_wav(reel)
+        let wav_path = std.path.join(out_dir, "audio.wav")
+        write_file_bytes(wav_path, wav.view_of())?
+
+        let b_args = blood_aiv.cinema_blender.build_pixar_args(
+            "scripts/pixar_cinema_render.py",
+            src_path,
+            out_dir,
+            w,
+            h,
+            fps,
+            spp,
+            wav_path,
+            sheet_path,
+            mp4_path,
+            sheet_only,
+        )
+        let bcmd = std.sys.command("blender")
+        for bi in 0..b_args.len() {
+            std.sys.arg(mut bcmd, b_args[bi])
+        }
+        let _ = std.sys.Process.run(bcmd) catch {
+            _ => fail cli_err("blender pixar-render failed")
+        }
+
+        if (!aiv_path.is_empty()) {
+            let poster_path = if (!sheet_path.is_empty() && file_exists(sheet_path)) {
+                sheet_path.clone()
+            } else {
+                std.path.join(out_dir, "shot_0000_${reel.shots[0].id}.png")
+            }
+            let poster_bytes = if (file_exists(poster_path)) { read_file_bytes(poster_path)? } else { Vec.new<u8>() }
+            let packed = blood_aiv.drama_pipeline.pack_drama_reel_aiv(reel, src_bytes.view_of(), poster_bytes.view_of(), wav.view_of()) catch {
+                e => fail cli_err("pixar AIV pack failed: ${e.message}")
+            }
+            write_file_bytes(aiv_path, packed.view_of())?
+            print_out("packed Pixar drama AIV ${aiv_path} (${std.text.show(packed.len())} bytes)\n")?
+        }
+        print_out("pixar-render complete -> ${out_dir}\n")?
         return
     }
     if (cmd == "pack") {
