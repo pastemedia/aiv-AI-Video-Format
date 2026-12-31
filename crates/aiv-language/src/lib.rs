@@ -299,6 +299,7 @@ fn scalar(name: &str, value: &str) -> Result<f64> {
 struct ObjectMeta {
     parent_loc: Option<(usize, usize)>,
     mask_loc: Option<(usize, usize)>,
+    span_loc: Option<(usize, usize)>,
 }
 
 fn object(
@@ -560,7 +561,7 @@ fn object(
             );
         }
     }
-    let span = if let Some(fv) = p.remove("span") {
+    let (span, span_loc) = if let Some(fv) = p.remove("span") {
         let v: Vec<_> = fv.value.split_whitespace().collect();
         if !matches!(v.len(), 2 | 3) {
             return Err(diag_err(
@@ -586,9 +587,12 @@ fn object(
                 None,
             ));
         }
-        Some(Span { start, end, offset })
+        (
+            Some(Span { start, end, offset }),
+            Some((fv.line, fv.val_col)),
+        )
     } else {
-        None
+        (None, None)
     };
     let (parent, parent_loc) = if let Some(fv) = p.remove("parent") {
         let par = id(fv.value)
@@ -641,6 +645,7 @@ fn object(
         ObjectMeta {
             parent_loc,
             mask_loc,
+            span_loc,
         },
     ))
 }
@@ -984,15 +989,15 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                 );
                 track.keys.push(k);
             }
-            ensure!(
-                sc.nodes
-                    .iter()
-                    .all(|n| n.span.as_ref().is_none_or(|s| s.end <= end - start)),
-                "span exceeds scene"
-            );
-            for (node, meta) in sc.nodes.iter().zip(&metas) {
+            for (node_idx, (node, meta)) in sc.nodes.iter().zip(&metas).enumerate() {
                 line = node.line;
                 col = 1;
+                if let Some(span) = &node.span
+                    && span.end > end - start
+                {
+                    let (sl, sc_col) = meta.span_loc.unwrap_or((node.line, 1));
+                    return Err(diag_err("AIV-E001", sl, sc_col, "span exceeds scene", None));
+                }
                 if let Some(mask) = &node.mask {
                     let (ml, mc) = meta.mask_loc.unwrap_or((node.line, 1));
                     let Some(&idx) = names.get(mask.as_str()) else {
@@ -1026,10 +1031,12 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                         "text reveal exceeds layer"
                     );
                 }
-                let mut parent = node.parent.as_deref();
+                let mut cur_idx = node_idx;
                 let mut depth = 0;
-                while let Some(id) = parent {
-                    let (pl, pc) = meta.parent_loc.unwrap_or((node.line, 1));
+                while let Some(id) = sc.nodes[cur_idx].parent.as_deref() {
+                    let (pl, pc) = metas[cur_idx]
+                        .parent_loc
+                        .unwrap_or((sc.nodes[cur_idx].line, 1));
                     line = pl;
                     col = pc;
                     ensure!(id != node.id, "parent cycle at {}", node.id);
@@ -1044,7 +1051,7 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                             suggest(id, names.keys().copied()),
                         ));
                     };
-                    parent = sc.nodes[idx].parent.as_deref();
+                    cur_idx = idx;
                 }
             }
             sc.nodes.sort_by_key(|n| n.layer);

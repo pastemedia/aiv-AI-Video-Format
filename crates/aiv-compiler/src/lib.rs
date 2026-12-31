@@ -321,6 +321,7 @@ pub struct CheckedProject {
     pub compiler: String,
     pub features: Value,
     pub rebuilt: Vec<String>,
+    pub warnings: Vec<aiv_language::Diagnostic>,
 }
 /// Recovery only tolerates damage to derived payloads. Always verify source,
 /// manifest, asset references and container structure before returning.
@@ -350,7 +351,9 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
         "unsupported feature set"
     );
     let source = String::from_utf8(doc.kind("SRCE")?)?;
-    let movie = aiv_language::parse(&source)?;
+    let report = aiv_language::parse_with_diagnostics(&source).map_err(anyhow::Error::new)?;
+    let movie = report.movie;
+    let warnings = report.warnings;
     let mut loaded = std::collections::BTreeSet::new();
     let assets = load_assets(&movie, |n, _| {
         let id = manifest["assets"][n]["chunks"][0]
@@ -389,6 +392,7 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
             _ => ensure!(doc.read(&id)? == *bytes, "stale or invalid {kind}"),
         }
     }
+    let mut seen_known_opt = std::collections::BTreeSet::new();
     for i in 0..doc.entries().len() {
         let e = &doc.entries()[i];
         if !(1..=parts.len()).contains(&e.id.parse::<usize>()?) {
@@ -398,6 +402,10 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
             let id = e.id.clone();
             let data = doc.read(&id)?;
             if matches!(kind.as_str(), "POST" | "PROV") {
+                ensure!(
+                    seen_known_opt.insert(kind.clone()),
+                    "duplicate optional chunk {kind}"
+                );
                 validate_optional(&kind, &data)?;
             }
         }
@@ -407,6 +415,7 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
         compiler: version.into(),
         features: manifest["required_features"].clone(),
         rebuilt,
+        warnings,
     })
 }
 

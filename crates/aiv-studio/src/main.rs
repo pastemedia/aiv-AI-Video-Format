@@ -14,9 +14,12 @@ use std::{
 };
 use tiny_http::{Header, Method, Request, Response, Server};
 
+type OptionalChunks = Vec<(String, Vec<u8>)>;
+
 struct Editor {
     project: Project,
     pool: Assets,
+    optional: OptionalChunks,
     revision: u64,
     recovery: Option<recovery::Recovery>,
     autosave: String,
@@ -24,9 +27,14 @@ struct Editor {
     cache: aiv_render_cpu::Cache,
 }
 fn package(bytes: &[u8]) -> Result<Project> {
+    Ok(package_with_optional(bytes)?.0)
+}
+fn package_with_optional(bytes: &[u8]) -> Result<(Project, OptionalChunks)> {
     let mut tmp = tempfile::NamedTempFile::new()?;
     tmp.write_all(bytes)?;
-    aiv_compiler::open(tmp.path())
+    let project = aiv_compiler::open(tmp.path())?;
+    let optional = aiv_compiler::optional_chunks(tmp.path())?;
+    Ok((project, optional))
 }
 fn demo() -> Result<Project> {
     package(include_bytes!("../../../examples/output/orbit.aiv"))
@@ -47,19 +55,53 @@ fn preview_size([w, h]: [u32; 2]) -> [u32; 2] {
     let factor = (960. / w as f64).min(640. / h as f64).min(1.);
     [w, h].map(|n| ((n as f64 * factor).round() as u32).max(1))
 }
+fn poster_size([w, h]: [u32; 2]) -> [u32; 2] {
+    let factor = (640. / w as f64).min(360. / h as f64).min(1.);
+    [w, h].map(|n| ((n as f64 * factor).round() as u32).max(1))
+}
 impl Editor {
     fn new(project: Project) -> Self {
+        Self::with_optional(project, Vec::new())
+    }
+    fn with_optional(project: Project, optional: OptionalChunks) -> Self {
         let mut pool = project.assets.clone();
         pool.retain(|k, _| !k.starts_with('@'));
         Self {
             project,
             pool,
+            optional,
             revision: 0,
             recovery: None,
             autosave: String::new(),
             job: None,
             cache: aiv_render_cpu::Cache::default(),
         }
+    }
+    fn encode(&mut self) -> Result<Vec<u8>> {
+        if self.optional.is_empty() {
+            return self.project.encode();
+        }
+        let mut opt = self.optional.clone();
+        if opt.iter().any(|(k, _)| k == "POST") {
+            let mid = self.project.movie.frames() / 2;
+            let size = poster_size(self.project.movie.size);
+            let png = aiv_render_cpu::render_cached(
+                &self.project.movie,
+                &self.project.assets,
+                self.project.movie.tick(mid),
+                size,
+                &mut self.cache,
+            )?
+            .encode_png()?;
+            aiv_compiler::validate_optional("POST", &png)?;
+            for (k, v) in &mut opt {
+                if k == "POST" {
+                    *v = png.clone();
+                }
+            }
+        }
+        let refs: Vec<(&str, Vec<u8>)> = opt.iter().map(|(k, v)| (k.as_str(), v.clone())).collect();
+        self.project.encode_with_options(3, &refs)
     }
     fn storyboard(
         &self,
@@ -515,7 +557,7 @@ impl Editor {
                 return Ok((json, b"{}".to_vec()));
             }
             "save" => {
-                let data = p.encode()?;
+                let data = self.encode()?;
                 package(&data)?;
                 return Ok(("application/octet-stream", data));
             }
@@ -545,12 +587,18 @@ impl Editor {
                 };
                 self.job = None;
                 self.project = next;
-                self.autosave = match &mut self.recovery {
-                    Some(recovery) => match recovery.save(&self.project) {
+                self.autosave = if self.recovery.is_some() {
+                    match self.encode().and_then(|bytes| {
+                        self.recovery
+                            .as_mut()
+                            .context("recovery")?
+                            .save_bytes(&bytes)
+                    }) {
                         Ok(()) => "Autosaved".into(),
                         Err(e) => format!("Autosave failed: {e}"),
-                    },
-                    None => "Autosave unavailable".into(),
+                    }
+                } else {
+                    "Autosave unavailable".into()
                 };
             }
             "video" => {
@@ -616,26 +664,29 @@ impl Editor {
                 ));
             }
             "open" | "demo" | "new" | "recover" => {
-                let next = match op {
-                    "open" => package(&content(req, 300 * MIB)?)?,
-                    "demo" => demo()?,
+                let (next, optional) = match op {
+                    "open" => package_with_optional(&content(req, 300 * MIB)?)?,
+                    "demo" => (demo()?, Vec::new()),
                     "recover" => {
                         let path = self.recovery.as_ref()
                             .and_then(recovery::Recovery::latest)
                             .context("No recovery available")?;
-                        aiv_compiler::open(&path)?
+                        (aiv_compiler::open(&path)?, aiv_compiler::optional_chunks(&path)?)
                     }
-                    _ => compile_source(
-                        "AIV 1.0\nTitle: \"Untitled\"\nSize: 1280x720\nFPS: 30\nDuration: 6s\nScene main from 0s to 6s\n  Background: #101B30\nEnd\n".to_owned(),
-                        &Assets::new(),
-                    )?,
+                    _ => (
+                        compile_source(
+                            "AIV 1.0\nTitle: \"Untitled\"\nSize: 1280x720\nFPS: 30\nDuration: 6s\nScene main from 0s to 6s\n  Background: #101B30\nEnd\n".to_owned(),
+                            &Assets::new(),
+                        )?,
+                        Vec::new(),
+                    ),
                 };
                 let rev = self.revision;
                 let mut recovery = self.recovery.take();
                 if let Some(r) = &mut recovery {
                     r.reset();
                 }
-                *self = Self::new(next);
+                *self = Self::with_optional(next, optional);
                 self.recovery = recovery;
                 self.revision = rev;
             }
@@ -800,5 +851,31 @@ mod tests {
         assert!(post(&mut e, "/asset/0/deep", deep_svg).is_err());
         assert_eq!(e.revision, 0);
         assert_eq!(e.pool.len(), 1);
+    }
+    #[test]
+    fn optional_chunks_survive_studio_edit_and_save() {
+        let proj = demo().unwrap();
+        let prov = br#"{"tool":"studio-test","signed":false}"#.to_vec();
+        let poster_before = aiv_render_cpu::render(&proj.movie, &proj.assets, 0., [64, 36])
+            .unwrap()
+            .encode_png()
+            .unwrap();
+        let bytes = proj
+            .encode_with_options(
+                3,
+                &[("PROV", prov.clone()), ("POST", poster_before.clone())],
+            )
+            .unwrap();
+        let (opened, optional) = package_with_optional(&bytes).unwrap();
+        assert_eq!(optional.len(), 2);
+        let mut e = Editor::with_optional(opened, optional);
+        post(&mut e, "/edit/0", SAMPLE).unwrap();
+        let saved = post(&mut e, "/save/1", "").unwrap();
+        let (_, saved_opt) = package_with_optional(&saved).unwrap();
+        let saved_prov = saved_opt.iter().find(|(k, _)| k == "PROV").unwrap();
+        assert_eq!(saved_prov.1, prov);
+        let saved_post = saved_opt.iter().find(|(k, _)| k == "POST").unwrap();
+        assert_ne!(saved_post.1, poster_before);
+        aiv_compiler::validate_optional("POST", &saved_post.1).unwrap();
     }
 }

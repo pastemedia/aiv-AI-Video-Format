@@ -138,14 +138,27 @@ fn over(dst: &mut [u8], src: &[u8], opacity: f32) {
     }
 }
 const MAX_CACHE_BYTES: usize = 128 * 1024 * 1024;
+const MAX_VIDEO_BYTES: usize = 64 * 1024 * 1024;
+const MAX_VIDEO_FRAMES: usize = 16;
 const MAX_SVG_ENTRIES: usize = 128;
+const MAX_TEXT_ENTRIES: usize = 256;
 
 type AssetKey = (String, usize, u64, u64);
+type StyleKey = (u64, u64, Option<String>, bool);
+type TextKey = (AssetKey, String, u32, Option<StyleKey>);
 
 fn asset_key(alias: &str, bytes: &[u8]) -> AssetKey {
     let mut h1 = 0xcbf2_9ce4_8422_2325u64;
     let mut h2 = 0x8422_2325_cbf2_9ce4u64;
-    for &b in bytes {
+    let mut chunks = bytes.chunks_exact(8);
+    for chunk in &mut chunks {
+        let word = u64::from_le_bytes(chunk.try_into().unwrap());
+        h1 ^= word;
+        h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
+        h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ word;
+        h2 = h2.rotate_left(13);
+    }
+    for &b in chunks.remainder() {
         h1 ^= u64::from(b);
         h1 = h1.wrapping_mul(0x0000_0100_0000_01b3);
         h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
@@ -154,27 +167,34 @@ fn asset_key(alias: &str, bytes: &[u8]) -> AssetKey {
     (alias.to_owned(), bytes.len(), h1, h2)
 }
 
-/// Bounded cross-frame cache for decoded raster images and parsed SVG trees.
+/// Bounded cross-frame cache for decoded raster images, parsed SVG trees,
+/// decoded video frames, and statically shaped text paths.
 #[derive(Default)]
 pub struct Cache {
     pngs: std::collections::HashMap<AssetKey, Pixmap>,
     svgs: std::collections::HashMap<AssetKey, aiv_assets::SvgTree>,
+    videos: std::collections::HashMap<(AssetKey, u64), Pixmap>,
+    texts: std::collections::HashMap<TextKey, Option<Path>>,
     png_bytes: usize,
+    video_bytes: usize,
 }
 
 impl Cache {
     pub fn clear(&mut self) {
         self.pngs.clear();
         self.svgs.clear();
+        self.videos.clear();
+        self.texts.clear();
         self.png_bytes = 0;
+        self.video_bytes = 0;
     }
 
     pub fn len(&self) -> usize {
-        self.pngs.len() + self.svgs.len()
+        self.pngs.len() + self.svgs.len() + self.videos.len() + self.texts.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.pngs.is_empty() && self.svgs.is_empty()
+        self.len() == 0
     }
 
     fn png(&mut self, alias: &str, bytes: &[u8]) -> Result<&Pixmap> {
@@ -203,6 +223,60 @@ impl Cache {
             self.svgs.insert(key.clone(), tree);
         }
         Ok(&self.svgs[&key])
+    }
+
+    fn video(&mut self, alias: &str, bytes: &[u8], video_tick: u64) -> Result<&Pixmap> {
+        let key = (asset_key(alias, bytes), video_tick / 1600);
+        if !self.videos.contains_key(&key) {
+            let img = aiv_assets::footage::frame(bytes, video_tick)?;
+            let cost = img.data().len();
+            if self.videos.len() >= MAX_VIDEO_FRAMES
+                || self.video_bytes.saturating_add(cost) > MAX_VIDEO_BYTES
+            {
+                self.videos.clear();
+                self.video_bytes = 0;
+            }
+            self.video_bytes = self.video_bytes.saturating_add(cost);
+            self.videos.insert(key.clone(), img);
+        }
+        Ok(&self.videos[&key])
+    }
+
+    fn text_path(
+        &mut self,
+        font_alias: &str,
+        font: &[u8],
+        value: &str,
+        size: f32,
+        style: Option<&Typography>,
+    ) -> Result<Option<Path>> {
+        let style_key = style.map(|s| {
+            (
+                s.tracking.to_bits(),
+                s.leading.unwrap_or(1.15).to_bits(),
+                s.align.clone(),
+                s.bold,
+            )
+        });
+        let key = (
+            asset_key(font_alias, font),
+            value.to_owned(),
+            size.to_bits(),
+            style_key,
+        );
+        if let Some(cached) = self.texts.get(&key) {
+            return Ok(cached.clone());
+        }
+        let path = if let Some(s) = style {
+            composite::styled(font, value, size, s, 1.)?
+        } else {
+            text(font, value, size)?
+        };
+        if self.texts.len() >= MAX_TEXT_ENTRIES {
+            self.texts.clear();
+        }
+        self.texts.insert(key, path.clone());
+        Ok(path)
     }
 }
 
@@ -400,23 +474,27 @@ fn render_at(
                 PathBuilder::from_circle(0., 0., *radius as f32).context("circle")?
             }
             Shape::Text { value, size, font } => {
-                let font = assets.get(font).context("missing font")?;
+                let font_bytes = assets.get(font).context("missing font")?;
                 let layout = if let Some(style) = &n.typography {
-                    let len = n
-                        .span
-                        .as_ref()
-                        .map_or(scene.end - scene.start, |s| s.end - s.start)
-                        as f64;
-                    let duration = style.seconds.map_or(len.min(48000.), |s| s * 48000.);
-                    composite::styled(
-                        font,
-                        value,
-                        *size as f32,
-                        style,
-                        (source_tick / duration).clamp(0., 1.) as f32,
-                    )?
+                    if style.reveal.is_none() {
+                        cache.text_path(font, font_bytes, value, *size as f32, Some(style))?
+                    } else {
+                        let len = n
+                            .span
+                            .as_ref()
+                            .map_or(scene.end - scene.start, |s| s.end - s.start)
+                            as f64;
+                        let duration = style.seconds.map_or(len.min(48000.), |s| s * 48000.);
+                        composite::styled(
+                            font_bytes,
+                            value,
+                            *size as f32,
+                            style,
+                            (source_tick / duration).clamp(0., 1.) as f32,
+                        )?
+                    }
                 } else {
-                    text(font, value, *size as f32)?
+                    cache.text_path(font, font_bytes, value, *size as f32, None)?
                 };
                 let Some(p) = layout else {
                     continue;
@@ -441,7 +519,6 @@ fn render_at(
         let opacity = pose.opacity as f32;
         let zoom = scale * pose.scale as f32;
         let (sin, cos) = (pose.angle as f32).to_radians().sin_cos();
-        let mut video_frame: Option<Pixmap> = None;
         // Offset the silhouette before clipping so a caster outside the canvas
         // can still cast a visible shadow. Only allocate a tile for its bounds.
         for shadow in n.shadow.iter().map(Some).chain(std::iter::once(None)) {
@@ -489,10 +566,7 @@ fn render_at(
                         None,
                     );
                 } else if aiv_assets::footage::is_video(bytes) {
-                    if video_frame.is_none() {
-                        video_frame = Some(aiv_assets::footage::frame(bytes, video_tick)?);
-                    }
-                    let img = video_frame.as_ref().unwrap();
+                    let img = cache.video(alias, bytes, video_tick)?;
                     tile.draw_pixmap(
                         0,
                         0,

@@ -627,3 +627,249 @@ fn seeded_mutation_fuzzing_never_panics() {
         }
     }
 }
+
+#[test]
+fn edit_preserves_provenance_refreshes_poster_and_optimize_force_works() {
+    let dir = tempdir().unwrap();
+    let prov_path = dir.path().join("prov.json");
+    let prov_json = json!({"author": "test", "version": 1});
+    fs::write(&prov_path, serde_json::to_vec(&prov_json).unwrap()).unwrap();
+
+    let rich = dir.path().join("rich.aiv");
+    let st = Command::new(aiv_bin())
+        .args(["compile"])
+        .arg(sunrise_project_dir())
+        .args(["--poster", "--provenance"])
+        .arg(&prov_path)
+        .args(["--out"])
+        .arg(&rich)
+        .status()
+        .unwrap();
+    assert!(st.success());
+
+    let poster_before = dir.path().join("before.png");
+    assert!(
+        Command::new(aiv_bin())
+            .args(["extract"])
+            .arg(&rich)
+            .args(["--poster", "--out"])
+            .arg(&poster_before)
+            .status()
+            .unwrap()
+            .success()
+    );
+
+    // Edit color via red.json -> PROV preserved verbatim, POST refreshed to new color
+    let edited = dir.path().join("edited.aiv");
+    assert!(
+        Command::new(aiv_bin())
+            .args(["edit"])
+            .arg(&rich)
+            .args(["--patch"])
+            .arg(sunrise_project_dir().join("red.json"))
+            .args(["--out"])
+            .arg(&edited)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(aiv_compiler::check(&edited, false).is_ok());
+    let insp = Command::new(aiv_bin())
+        .args(["inspect"])
+        .arg(&edited)
+        .arg("--provenance")
+        .output()
+        .unwrap();
+    assert!(insp.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&insp.stdout).unwrap(),
+        prov_json
+    );
+    let poster_after = dir.path().join("after.png");
+    assert!(
+        Command::new(aiv_bin())
+            .args(["extract"])
+            .arg(&edited)
+            .args(["--poster", "--out"])
+            .arg(&poster_after)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert_ne!(
+        fs::read(&poster_before).unwrap(),
+        fs::read(&poster_after).unwrap()
+    );
+
+    // Optimize in-place without --force fails cleanly; with --force succeeds atomically
+    let fail = Command::new(aiv_bin())
+        .args(["optimize"])
+        .arg(&edited)
+        .args(["--out"])
+        .arg(&edited)
+        .output()
+        .unwrap();
+    assert!(!fail.status.success());
+    assert!(
+        String::from_utf8_lossy(&fail.stderr).contains("--force"),
+        "{}",
+        String::from_utf8_lossy(&fail.stderr)
+    );
+
+    let ok = Command::new(aiv_bin())
+        .args(["optimize"])
+        .arg(&edited)
+        .args(["--preset", "max", "--out"])
+        .arg(&edited)
+        .args(["--force", "--json"])
+        .output()
+        .unwrap();
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    assert!(aiv_compiler::check(&edited, false).is_ok());
+
+    // Duplicate POST or PROV optional chunks are rejected by pack_with_options
+    let base = aiv_compiler::compile(&sunrise_project_dir()).unwrap();
+    assert!(
+        base.encode_with_options(3, &[("PROV", b"{}".to_vec()), ("PROV", b"{}".to_vec())])
+            .is_err()
+    );
+    let png = minimal_png([1, 2, 3, 255]);
+    assert!(
+        base.encode_with_options(3, &[("POST", png.clone()), ("POST", png)])
+            .is_err()
+    );
+}
+
+#[test]
+fn span_and_multihop_parent_locations_and_json_warnings() {
+    // 1. Span exceeding scene reports the exact Span: line and column (line 12, col 11)
+    let bad_span = "\
+AIV 1.0
+Title: \"SpanLoc\"
+Size: 320x180
+FPS: 30
+Duration: 2s
+Scene main from 0s to 2s
+  Background: #000000
+  Object dot Circle
+    Center: 50,50
+    Radius: 10px
+    Color: #FFFFFF
+    Span: 0s 5s
+  End
+End
+";
+    let diag = parse_with_diagnostics(bad_span).unwrap_err();
+    assert_eq!(diag.code, "AIV-E001");
+    assert_eq!(diag.line, 12);
+    assert_eq!(diag.column, 11);
+    assert!(diag.message.contains("span exceeds scene"));
+
+    // 2. Multi-hop missing Parent reports the middle node's Parent: line, not child's
+    let bad_chain = "\
+AIV 1.0
+Title: \"Chain\"
+Size: 320x180
+FPS: 30
+Duration: 1s
+Scene main from 0s to 1s
+  Object child Circle
+    Center: 0,0
+    Radius: 5px
+    Color: #FFFFFF
+    Parent: mid
+  End
+  Object mid Group
+    Center: 50,50
+    Parent: root1
+  End
+  Object root Group
+    Center: 10,10
+  End
+End
+";
+    let diag = parse_with_diagnostics(bad_chain).unwrap_err();
+    assert_eq!(diag.code, "AIV-E021");
+    assert_eq!(diag.line, 15);
+    assert_eq!(diag.column, 13);
+    assert_eq!(diag.suggestion.as_deref(), Some("did you mean 'root'?"));
+
+    // 3. Warnings surfaced in `aiv compile --json` and `aiv validate --json`
+    let warn_src = "\
+AIV 1.0
+Title: \"WarnJson\"
+Size: 320x180
+FPS: 30
+Duration: 1.00001s
+Scene main from 0s to 1.00001s
+  Background: #000000
+End
+";
+    let dir = tempdir().unwrap();
+    fs::write(dir.path().join("video.txt"), warn_src).unwrap();
+    let out_aiv = dir.path().join("warn.aiv");
+    let comp = Command::new(aiv_bin())
+        .args(["compile"])
+        .arg(dir.path())
+        .args(["--out"])
+        .arg(&out_aiv)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(comp.status.success());
+    let comp_json: Value = serde_json::from_slice(&comp.stdout).unwrap();
+    let comp_warns = comp_json["warnings"].as_array().unwrap();
+    assert!(!comp_warns.is_empty());
+    assert_eq!(comp_warns[0]["code"], "AIV-W001");
+
+    let val = Command::new(aiv_bin())
+        .args(["validate"])
+        .arg(&out_aiv)
+        .args(["--strict", "--json"])
+        .output()
+        .unwrap();
+    assert!(val.status.success());
+    let val_json: Value = serde_json::from_slice(&val.stdout).unwrap();
+    let val_warns = val_json["warnings"].as_array().unwrap();
+    assert!(!val_warns.is_empty());
+    assert_eq!(val_warns[0]["code"], "AIV-W001");
+}
+
+#[test]
+fn renderer_cache_covers_static_text_and_aivmj_video_frames() {
+    // Static text (sunrise.aiv)
+    let sunrise_path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/output/sunrise.aiv");
+    let sunrise = aiv_compiler::open(&sunrise_path).unwrap();
+    let mut cache = Cache::default();
+    for frame in [0u64, 30, 150] {
+        let t = sunrise.movie.tick(frame);
+        let a = render(&sunrise.movie, &sunrise.assets, t, [320, 180]).unwrap();
+        let b = render_cached(&sunrise.movie, &sunrise.assets, t, [320, 180], &mut cache).unwrap();
+        assert_eq!(a.data(), b.data());
+    }
+    assert!(!cache.is_empty(), "expected shaped text to populate cache");
+
+    // AIVMJ video (timeline.aiv)
+    let timeline_path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/output/timeline.aiv");
+    let timeline = aiv_compiler::open(&timeline_path).unwrap();
+    cache.clear();
+    for tick in [48000. * 5., 48000. * 5. + 400., 48000. * 7.] {
+        let a = render(&timeline.movie, &timeline.assets, tick, [320, 180]).unwrap();
+        let b = render_cached(
+            &timeline.movie,
+            &timeline.assets,
+            tick,
+            [320, 180],
+            &mut cache,
+        )
+        .unwrap();
+        assert_eq!(a.data(), b.data());
+    }
+    assert!(!cache.is_empty(), "expected video frames to populate cache");
+}

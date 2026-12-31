@@ -88,6 +88,9 @@ enum Action {
         provenance: Option<PathBuf>,
         #[arg(long)]
         out: PathBuf,
+        /// Atomically overwrite an existing output file (supports in-place optimization).
+        #[arg(long)]
+        force: bool,
         #[arg(long)]
         json: bool,
     },
@@ -355,18 +358,27 @@ fn run(action: Action) -> Result<()> {
                 p.encode_with_options(3, &optional)?
             };
             save(&out, &bytes, true)?;
+            let warnings: Vec<_> = aiv_language::parse_with_diagnostics(&p.source)
+                .map(|r| r.warnings)
+                .unwrap_or_default();
             if json {
-                println!(
-                    "{}",
-                    json!({
-                        "valid": true,
-                        "frames": p.movie.frames(),
-                        "scenes": p.movie.scenes.len(),
-                        "assets": p.assets.len(),
-                        "bytes": bytes.len(),
-                        "out": out,
-                    })
-                );
+                let mut payload = json!({
+                    "valid": true,
+                    "frames": p.movie.frames(),
+                    "scenes": p.movie.scenes.len(),
+                    "assets": p.assets.len(),
+                    "bytes": bytes.len(),
+                    "out": out,
+                });
+                if !warnings.is_empty() {
+                    payload["warnings"] = json!(
+                        warnings
+                            .iter()
+                            .map(aiv_language::Diagnostic::to_json)
+                            .collect::<Vec<_>>()
+                    );
+                }
+                println!("{payload}");
             }
         }
         Action::Optimize {
@@ -375,6 +387,7 @@ fn run(action: Action) -> Result<()> {
             poster,
             provenance,
             out,
+            force,
             json,
         } => {
             let level = match preset.as_str() {
@@ -383,6 +396,10 @@ fn run(action: Action) -> Result<()> {
                 "max" => 19,
                 _ => bail!("unsupported preset {preset} (use fast, balanced or max)"),
             };
+            ensure!(
+                force || !out.exists(),
+                "output exists (pass --force to overwrite)"
+            );
             let input_bytes = fs::metadata(&file)?.len();
             let checked = aiv_compiler::check(&file, false)?;
             verify_media(&checked.project)?;
@@ -400,7 +417,7 @@ fn run(action: Action) -> Result<()> {
                 .map(|(kind, data)| (kind.as_str(), data.clone()))
                 .collect();
             let bytes = checked.project.encode_with_options(level, &opt_refs)?;
-            save(&out, &bytes, true)?;
+            aiv_container::save_with_overwrite(&out, &bytes, true, force)?;
             let output_bytes = bytes.len() as u64;
             let saved_bytes = input_bytes as i64 - output_bytes as i64;
             let optional_kinds: Vec<&str> = optional.iter().map(|(k, _)| k.as_str()).collect();
@@ -492,10 +509,25 @@ fn run(action: Action) -> Result<()> {
                 verify_media(&p)?;
             }
             if json {
-                println!(
-                    "{}",
-                    json!({"valid":true,"compiler":checked.compiler,"required_features":checked.features,"scenes":p.movie.scenes.len(),"duration_ticks":p.movie.duration.to_string(),"frames":p.movie.frames(),"assets":p.assets.len()})
-                )
+                let mut payload = json!({
+                    "valid": true,
+                    "compiler": checked.compiler,
+                    "required_features": checked.features,
+                    "scenes": p.movie.scenes.len(),
+                    "duration_ticks": p.movie.duration.to_string(),
+                    "frames": p.movie.frames(),
+                    "assets": p.assets.len(),
+                });
+                if !checked.warnings.is_empty() {
+                    payload["warnings"] = json!(
+                        checked
+                            .warnings
+                            .iter()
+                            .map(aiv_language::Diagnostic::to_json)
+                            .collect::<Vec<_>>()
+                    );
+                }
+                println!("{payload}")
             } else {
                 println!(
                     "Valid AIV | {} frames | {} assets",
@@ -545,7 +577,25 @@ fn run(action: Action) -> Result<()> {
             if dry_run {
                 print!("{}", p.source)
             } else {
-                save(&out, &p.encode()?, true)?
+                let mut optional = aiv_compiler::optional_chunks(&file)?;
+                let bytes = if optional.is_empty() {
+                    p.encode()?
+                } else {
+                    if optional.iter().any(|(kind, _)| kind == "POST") {
+                        let png = render_poster(&p)?;
+                        for (kind, data) in &mut optional {
+                            if kind == "POST" {
+                                *data = png.clone();
+                            }
+                        }
+                    }
+                    let refs: Vec<(&str, Vec<u8>)> = optional
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v.clone()))
+                        .collect();
+                    p.encode_with_options(3, &refs)?
+                };
+                save(&out, &bytes, true)?
             }
         }
         Action::Extract {

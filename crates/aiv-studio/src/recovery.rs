@@ -1,4 +1,3 @@
-use aiv_compiler::Project;
 use anyhow::{Context, Result};
 use std::{io::Write, path::PathBuf};
 
@@ -34,7 +33,7 @@ impl Recovery {
     pub fn reset(&mut self) {
         self.slot = None
     }
-    pub fn save(&mut self, p: &Project) -> Result<()> {
+    pub fn save_bytes(&mut self, bytes: &[u8]) -> Result<()> {
         std::fs::create_dir_all(&self.dir)?;
         #[cfg(unix)]
         {
@@ -42,7 +41,7 @@ impl Recovery {
             let _ = std::fs::set_permissions(&self.dir, std::fs::Permissions::from_mode(0o700));
         }
         let mut file = tempfile::NamedTempFile::new_in(&self.dir)?;
-        file.write_all(&p.encode()?)?;
+        file.write_all(bytes)?;
         file.as_file().sync_all()?;
         aiv_compiler::open(file.path())?;
         if let Some(slot) = &self.slot {

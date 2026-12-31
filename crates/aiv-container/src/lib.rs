@@ -301,11 +301,15 @@ pub fn pack_with_options(
     for (i, (k, d)) in critical.iter().enumerate() {
         entries.push(chunk(&mut out, k, 1 + i as u64, 1, level, d)?);
     }
+    let mut seen_known_opt = std::collections::BTreeSet::new();
     for (i, (k, d)) in optional.iter().enumerate() {
         ensure!(
             !matches!(*k, "MANF" | "SRCE" | "IRJS" | "TMAP" | "ASST" | "INDX"),
             "reserved chunk type {k}"
         );
+        if matches!(*k, "POST" | "PROV") {
+            ensure!(seen_known_opt.insert(*k), "duplicate optional chunk {k}");
+        }
         entries.push(chunk(
             &mut out,
             k,
@@ -331,6 +335,9 @@ pub fn pack_with_options(
     Ok(out)
 }
 pub fn save(path: &Path, bytes: &[u8], verify: bool) -> Result<()> {
+    save_with_overwrite(path, bytes, verify, false)
+}
+pub fn save_with_overwrite(path: &Path, bytes: &[u8], verify: bool, overwrite: bool) -> Result<()> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -341,6 +348,10 @@ pub fn save(path: &Path, bytes: &[u8], verify: bool) -> Result<()> {
     if verify {
         Document::open(temp.path())?.verify()?;
     }
-    temp.persist_noclobber(path)?;
+    if overwrite {
+        temp.persist(path)?;
+    } else {
+        temp.persist_noclobber(path)?;
+    }
     Ok(())
 }
