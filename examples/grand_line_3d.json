@@ -1,0 +1,527 @@
+{
+  "title": "Horizon of Gold",
+  "size": [1280, 720],
+  "fps": 24,
+  "bpm": 136,
+  "art": [
+    {
+      "id": "sunset_sky",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><defs><linearGradient id='skyG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#0C1C3E'/><stop offset='28%' stop-color='#214578'/><stop offset='56%' stop-color='#A44B5F'/><stop offset='78%' stop-color='#EC8246'/><stop offset='100%' stop-color='#FFE08C'/></linearGradient><radialGradient id='sunG' cx='0.52' cy='0.56' r='0.44'><stop offset='0%' stop-color='#FFFDF0'/><stop offset='28%' stop-color='#FFE694' stop-opacity='0.92'/><stop offset='65%' stop-color='#FF8D47' stop-opacity='0.38'/><stop offset='100%' stop-color='#FF6B3D' stop-opacity='0'/></radialGradient><linearGradient id='cloudLit' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#FFF5D6'/><stop offset='55%' stop-color='#FFB37A'/><stop offset='100%' stop-color='#6D3D66'/></linearGradient><linearGradient id='cloudMid' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#FFE0A8'/><stop offset='60%' stop-color='#C6656E'/><stop offset='100%' stop-color='#3A2A56'/></linearGradient></defs><rect width='1280' height='720' fill='url(#skyG)'/><circle cx='665' cy='402' r='310' fill='url(#sunG)'/><polygon points='665,402 180,0 380,0' fill='#FFE8A8' opacity='0.09'/><polygon points='665,402 740,0 920,0' fill='#FFE8A8' opacity='0.08'/><polygon points='665,402 1060,0 1280,120' fill='#FFE8A8' opacity='0.07'/><path d='M-40 310 Q60 220 175 255 Q245 160 370 198 Q465 135 585 202 Q665 178 730 232 Q845 140 990 195 Q1095 150 1210 218 Q1265 200 1320 245 L1320 390 L-40 390 Z' fill='url(#cloudMid)' opacity='0.72'/><path d='M-20 365 Q110 265 250 308 Q340 230 470 285 Q580 250 670 305 Q780 238 920 282 Q1040 228 1185 292 Q1250 278 1310 318 L1310 430 L-20 430 Z' fill='url(#cloudLit)' opacity='0.88'/><circle cx='665' cy='402' r='64' fill='#FFFCE4'/><path d='M80 412 Q260 388 450 408 Q640 392 840 410 Q1050 392 1220 412' fill='none' stroke='#FFF2C2' stroke-width='5' opacity='0.45'/></svg>"
+    },
+    {
+      "id": "horizon_mist",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 260'><defs><linearGradient id='mistG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#FFD994' stop-opacity='0'/><stop offset='50%' stop-color='#FFE3A8' stop-opacity='0.42'/><stop offset='100%' stop-color='#FF9D5C' stop-opacity='0'/></linearGradient></defs><rect width='1280' height='260' fill='url(#mistG)'/></svg>"
+    },
+    {
+      "id": "ocean_far",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 340'><defs><linearGradient id='seaFarG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#27698E'/><stop offset='32%' stop-color='#15486E'/><stop offset='100%' stop-color='#092340'/></linearGradient><linearGradient id='sunPath' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#FFF4BE' stop-opacity='0.88'/><stop offset='55%' stop-color='#FFAD5A' stop-opacity='0.45'/><stop offset='100%' stop-color='#FF7D42' stop-opacity='0'/></linearGradient></defs><path d='M0 44 Q180 22 360 44 T720 44 T1080 44 T1440 44 L1440 340 L0 340 Z' fill='url(#seaFarG)'/><polygon points='620,44 860,44 960,260 520,260' fill='url(#sunPath)'/><path d='M650 66 L830 66 M625 88 L855 88 M600 116 L880 116 M640 148 L845 148 M675 182 L810 182' stroke='#FFF6CF' stroke-width='5' stroke-linecap='round' opacity='0.65'/><path d='M0 46 Q180 24 360 46 T720 46 T1080 46 T1440 46' fill='none' stroke='#FFDFA0' stroke-width='4' opacity='0.7'/></svg>"
+    },
+    {
+      "id": "ocean_near",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1560 280'><defs><linearGradient id='seaNearG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#1F789C'/><stop offset='38%' stop-color='#0F4B73'/><stop offset='100%' stop-color='#061B33'/></linearGradient></defs><path d='M0 64 Q130 14 260 58 Q390 100 520 52 Q650 8 780 56 Q910 98 1040 50 Q1170 10 1300 58 Q1430 98 1560 54 L1560 280 L0 280 Z' fill='url(#seaNearG)'/><path d='M0 66 Q130 16 260 60 Q390 102 520 54 Q650 10 780 58 Q910 100 1040 52 Q1170 12 1300 60 Q1430 100 1560 56' fill='none' stroke='#ECFAFF' stroke-width='6.5' opacity='0.88'/><path d='M40 112 Q180 78 320 114 T600 112 T880 114 T1160 110 T1440 114' fill='none' stroke='#69C7EC' stroke-width='4' opacity='0.42'/><path d='M120 165 Q280 138 440 165 T760 165 T1080 165 T1400 165' fill='none' stroke='#FFE09A' stroke-width='3' opacity='0.28'/></svg>"
+    },
+    {
+      "id": "battle_sky",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><defs><radialGradient id='bSkyG' cx='0.38' cy='0.52' r='0.78'><stop offset='0%' stop-color='#9A1F3D'/><stop offset='38%' stop-color='#3E123B'/><stop offset='76%' stop-color='#150A24'/><stop offset='100%' stop-color='#080412'/></radialGradient><radialGradient id='bFlash' cx='0.68' cy='0.48' r='0.36'><stop offset='0%' stop-color='#7AEFFF' stop-opacity='0.32'/><stop offset='100%' stop-color='#150A24' stop-opacity='0'/></radialGradient></defs><rect width='1280' height='720' fill='url(#bSkyG)'/><rect width='1280' height='720' fill='url(#bFlash)'/><polygon points='490,375 0,0 240,0' fill='#FF3B6B' opacity='0.14'/><polygon points='490,375 1040,0 1280,140' fill='#5BE4FF' opacity='0.13'/><polygon points='490,375 1280,460 1280,680' fill='#FF3B6B' opacity='0.12'/><polygon points='490,375 0,540 0,720' fill='#FF8A47' opacity='0.12'/></svg>"
+    },
+    {
+      "id": "captain_bust",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 440'><defs><linearGradient id='coatG' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#E33042'/><stop offset='55%' stop-color='#B51A2E'/><stop offset='100%' stop-color='#6A0D1E'/></linearGradient><linearGradient id='skinG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#FCD8B6'/><stop offset='100%' stop-color='#EAB38B'/></linearGradient><linearGradient id='hatG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#FFE98A'/><stop offset='60%' stop-color='#E3AD3E'/><stop offset='100%' stop-color='#A8711D'/></linearGradient><linearGradient id='hairG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#2A273D'/><stop offset='100%' stop-color='#0F0D18'/></linearGradient></defs><path d='M52 435 Q76 312 146 286 L274 286 Q344 312 368 435 Z' fill='url(#coatG)' stroke='#140A14' stroke-width='6' stroke-linejoin='round'/><path d='M138 292 L210 435 L282 292 Q210 310 138 292 Z' fill='#1B1726' stroke='#140A14' stroke-width='5'/><path d='M146 286 L186 435 L154 435 L112 308 Z' fill='#F2C14E' stroke='#140A14' stroke-width='4'/><path d='M274 286 L234 435 L266 435 L308 308 Z' fill='#F2C14E' stroke='#140A14' stroke-width='4'/><path d='M78 308 Q106 278 144 288 L138 320 Q100 326 78 308 Z' fill='#F7CA52' stroke='#140A14' stroke-width='4.5'/><path d='M342 308 Q314 278 276 288 L282 320 Q320 326 342 308 Z' fill='#F7CA52' stroke='#140A14' stroke-width='4.5'/><path d='M180 248 L180 302 Q210 320 240 302 L240 248 Z' fill='#DFA47C' stroke='#140A14' stroke-width='5'/><path d='M180 256 Q210 278 240 256 L240 274 Q210 294 180 274 Z' fill='#B37655' opacity='0.55'/><path d='M134 166 Q134 228 164 256 L210 280 L256 256 Q286 228 286 166 Q282 108 210 106 Q138 108 134 166 Z' fill='url(#skinG)' stroke='#140A14' stroke-width='6' stroke-linejoin='round'/><path d='M135 152 Q210 166 285 152 L285 178 Q210 192 135 178 Z' fill='#9E654A' opacity='0.36'/><path d='M104 164 L126 112 L152 134 L182 94 L208 132 L238 96 L266 134 L296 112 L316 164 L286 178 L272 142 L244 176 L212 134 L178 176 L148 142 L134 178 Z' fill='url(#hairG)' stroke='#0D0A14' stroke-width='5' stroke-linejoin='round'/><path d='M36 134 Q210 74 384 134 Q210 170 36 134 Z' fill='url(#hatG)' stroke='#140A14' stroke-width='6' stroke-linejoin='round'/><path d='M118 122 Q126 42 210 38 Q294 42 302 122 Z' fill='url(#hatG)' stroke='#140A14' stroke-width='6'/><path d='M118 104 Q210 126 302 104 L302 124 Q210 146 118 124 Z' fill='#D92438' stroke='#140A14' stroke-width='4.5'/><path d='M140 68 Q210 56 278 68' fill='none' stroke='#FFF6C2' stroke-width='4' opacity='0.6' stroke-linecap='round'/><path d='M146 184 L190 194' stroke='#140A14' stroke-width='6.5' stroke-linecap='round'/><path d='M274 184 L230 194' stroke='#140A14' stroke-width='6.5' stroke-linecap='round'/><path d='M150 202 Q170 192 188 202 Q172 216 150 202 Z' fill='#FFFFFF' stroke='#140A14' stroke-width='4'/><circle cx='172' cy='203' r='6.5' fill='#2A1A14'/><circle cx='173' cy='203' r='3' fill='#D97B29'/><circle cx='175' cy='200' r='2.2' fill='#FFFFFF'/><path d='M270 202 Q250 192 232 202 Q248 216 270 202 Z' fill='#FFFFFF' stroke='#140A14' stroke-width='4'/><circle cx='248' cy='203' r='6.5' fill='#2A1A14'/><circle cx='247' cy='203' r='3' fill='#D97B29'/><circle cx='245' cy='200' r='2.2' fill='#FFFFFF'/><path d='M208 208 L215 224 L204 227' fill='none' stroke='#A86B4C' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><path d='M148 220 Q162 227 178 221' fill='none' stroke='#9E2D38' stroke-width='3.5' stroke-linecap='round'/><line x1='157' y1='218' x2='155' y2='227' stroke='#9E2D38' stroke-width='2.5'/><line x1='168' y1='219' x2='166' y2='228' stroke='#9E2D38' stroke-width='2.5'/></svg>"
+    },
+    {
+      "id": "treasure_deck",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><defs><linearGradient id='nightG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#060E24'/><stop offset='54%' stop-color='#152A54'/><stop offset='100%' stop-color='#2B2246'/></linearGradient><linearGradient id='deckG' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#6A3E24'/><stop offset='35%' stop-color='#472616'/><stop offset='100%' stop-color='#1F0F09'/></linearGradient><radialGradient id='chestHalo' cx='0.5' cy='0.58' r='0.42'><stop offset='0%' stop-color='#FFF1A8' stop-opacity='0.82'/><stop offset='42%' stop-color='#FFA838' stop-opacity='0.34'/><stop offset='100%' stop-color='#FF7828' stop-opacity='0'/></radialGradient><radialGradient id='lHalo' cx='0.5' cy='0.5' r='0.5'><stop offset='0%' stop-color='#FFE694' stop-opacity='0.55'/><stop offset='100%' stop-color='#FF9838' stop-opacity='0'/></radialGradient></defs><rect width='1280' height='720' fill='url(#nightG)'/><circle cx='140' cy='96' r='2.5' fill='#FFF9D6'/><circle cx='275' cy='150' r='2' fill='#B8DCFF'/><circle cx='420' cy='72' r='3' fill='#FFF9D6'/><circle cx='880' cy='88' r='2.5' fill='#FFF9D6'/><circle cx='1035' cy='138' r='3' fill='#FFE7A8'/><circle cx='1165' cy='82' r='2' fill='#B8DCFF'/><path d='M0 495 L1280 495 L1280 720 L0 720 Z' fill='url(#deckG)' stroke='#140A06' stroke-width='5'/><line x1='0' y1='535' x2='1280' y2='535' stroke='#26130A' stroke-width='3'/><line x1='0' y1='588' x2='1280' y2='588' stroke='#1E0E07' stroke-width='4'/><line x1='0' y1='655' x2='1280' y2='655' stroke='#180B06' stroke-width='4'/><line x1='380' y1='495' x2='140' y2='720' stroke='#22110A' stroke-width='3' opacity='0.7'/><line x1='640' y1='495' x2='640' y2='720' stroke='#22110A' stroke-width='3' opacity='0.7'/><line x1='900' y1='495' x2='1140' y2='720' stroke='#22110A' stroke-width='3' opacity='0.7'/><circle cx='640' cy='410' r='360' fill='url(#chestHalo)'/><circle cx='290' cy='425' r='160' fill='url(#lHalo)'/><circle cx='990' cy='425' r='160' fill='url(#lHalo)'/></svg>"
+    }
+  ],
+  "cloth": [
+    {
+      "id": "captain_cape",
+      "size": [260, 260],
+      "fps": 12,
+      "duration": 3.0,
+      "cols": 8,
+      "rows": 8,
+      "wind": [540.0, -90.0],
+      "gust": 260.0,
+      "gravity": 210.0,
+      "color": "#C92434",
+      "shadeColor": "#721122",
+      "outlineColor": "#160A14",
+      "outlineWidth": 3.4,
+      "loop": true
+    }
+  ],
+  "fluidFx": [
+    {
+      "id": "ocean_spray",
+      "kind": "water-splash",
+      "size": [280, 160],
+      "fps": 12,
+      "duration": 2.0,
+      "color": "#4BC4F6",
+      "coreColor": "#F7FDFF",
+      "outlineColor": "#0C395A",
+      "intensity": 1.15,
+      "loop": true
+    },
+    {
+      "id": "haki_fx",
+      "kind": "haki-aura",
+      "size": [360, 360],
+      "fps": 12,
+      "duration": 2.0,
+      "color": "#E61C4D",
+      "coreColor": "#16061A",
+      "outlineColor": "#FF8BA8",
+      "intensity": 1.35,
+      "loop": true
+    },
+    {
+      "id": "battle_lines",
+      "kind": "speed-lines",
+      "size": [480, 270],
+      "fps": 12,
+      "duration": 1.5,
+      "color": "#FFFFFF",
+      "intensity": 1.15,
+      "loop": true
+    },
+    {
+      "id": "blade_slash",
+      "kind": "slash-smear",
+      "size": [480, 320],
+      "fps": 12,
+      "duration": 1.5,
+      "color": "#4FE6FF",
+      "coreColor": "#FFFFFF",
+      "outlineColor": "#10325C",
+      "intensity": 1.25,
+      "loop": true
+    },
+    {
+      "id": "gold_flames",
+      "kind": "fire",
+      "size": [240, 220],
+      "fps": 12,
+      "duration": 2.0,
+      "color": "#FFA62B",
+      "coreColor": "#FFF7C2",
+      "outlineColor": "#5E1E0C",
+      "intensity": 1.05,
+      "loop": true
+    }
+  ],
+  "meshes": [
+    {
+      "id": "galleon_3d",
+      "preset": "pirate-ship",
+      "color": "#9B522D",
+      "accent": "#F8C850"
+    },
+    {
+      "id": "golden_island",
+      "preset": "island",
+      "color": "#7E726B",
+      "accent": "#4EB864"
+    },
+    {
+      "id": "hero_katana",
+      "preset": "sword",
+      "color": "#E4F0FC",
+      "accent": "#F6C84C"
+    },
+    {
+      "id": "gold_chest",
+      "preset": "treasure-chest",
+      "color": "#964E28",
+      "accent": "#FFD356"
+    },
+    {
+      "id": "deck_lantern",
+      "preset": "lantern",
+      "color": "#342E42",
+      "accent": "#FFE48A"
+    }
+  ],
+  "sfx": [
+    {"id": "sfx_ocean", "preset": "ocean-waves", "duration": 4.5, "seed": 2},
+    {"id": "sfx_taiko", "preset": "taiko-hit", "duration": 1.1, "seed": 5},
+    {"id": "sfx_slash", "preset": "sword-slash", "pitch": 1.05, "seed": 7},
+    {"id": "sfx_clash", "preset": "metal-clash", "pitch": 0.96, "seed": 9},
+    {"id": "sfx_haki", "preset": "haki-boom", "duration": 1.4, "seed": 11},
+    {"id": "sfx_sparkle", "preset": "sparkle", "duration": 1.2, "seed": 13}
+  ],
+  "music": [
+    {
+      "id": "grand_score",
+      "mood": "pirate-adventure",
+      "bpm": 136,
+      "duration": 12.0,
+      "seed": 4
+    }
+  ],
+  "tts": [
+    {
+      "id": "line_horizon",
+      "text": "Look ahead! The Golden Island is finally in sight!",
+      "voice": "hero",
+      "rate": 1.08,
+      "engine": "builtin"
+    },
+    {
+      "id": "line_blades",
+      "text": "Draw your blades! Nothing can stop our crew!",
+      "voice": "hero",
+      "rate": 1.12,
+      "engine": "builtin",
+      "mouthAlias": "captain_mouth_cel"
+    },
+    {
+      "id": "line_treasure",
+      "text": "The legend was real! Horizon of Gold!",
+      "voice": "captain",
+      "rate": 0.98,
+      "engine": "builtin"
+    }
+  ],
+  "audio": [
+    {"asset": "grand_score", "at": 0.0, "duration": 12.0, "gain": 0.24, "duck": 0.45, "compress": 0.35, "fade": [0.25, 0.7]}
+  ],
+  "scenes": [
+    {
+      "id": "voyage_open",
+      "duration": 4.5,
+      "background": "#0C1C3E",
+      "cinemaStyle": "golden",
+      "camera3d": {
+        "fov": 46,
+        "pos": [-26, -8, 45],
+        "rot": [1.5, -3.5, 0],
+        "dofFocus": 880,
+        "dofStrength": 0.45,
+        "keys": [
+          {"at": 4.5, "pos": [26, -4, -35], "rot": [0, 3.0, 0], "dofFocus": 800, "ease": "ease-in-out"}
+        ]
+      },
+      "layers": [
+        {
+          "id": "sky_bg",
+          "kind": "image",
+          "asset": "sunset_sky",
+          "center": [640, 360],
+          "size": [1960, 1100],
+          "z3d": -320,
+          "depth": 1
+        },
+        {
+          "id": "island_mesh",
+          "kind": "mesh",
+          "asset": "golden_island",
+          "center": [950, 365],
+          "size": [420, 320],
+          "z3d": -210,
+          "rotY": 24,
+          "depth": 5
+        },
+        {
+          "id": "mist_band",
+          "kind": "image",
+          "asset": "horizon_mist",
+          "center": [640, 415],
+          "size": [1960, 290],
+          "z3d": -175,
+          "depth": 7
+        },
+        {
+          "id": "sea_far",
+          "kind": "image",
+          "asset": "ocean_far",
+          "center": [640, 560],
+          "size": [1980, 420],
+          "z3d": -140,
+          "depth": 8,
+          "keys": [
+            {"at": 4.5, "center": [600, 558], "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "pirate_ship_3d",
+          "kind": "mesh",
+          "asset": "galleon_3d",
+          "center": [520, 428],
+          "size": [590, 490],
+          "z3d": 5,
+          "rotX": 4,
+          "rotY": -32,
+          "depth": 16,
+          "keys": [
+            {"at": 2.2, "center": [585, 418], "rotX": -3, "rotY": -8, "z3d": 25, "ease": "ease-in-out"},
+            {"at": 4.5, "center": [640, 430], "rotX": 4, "rotY": 16, "z3d": 45, "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "bow_spray",
+          "kind": "image",
+          "asset": "ocean_spray",
+          "center": [650, 540],
+          "size": [360, 190],
+          "z3d": 60,
+          "blend": "screen",
+          "depth": 20,
+          "keys": [
+            {"at": 4.5, "center": [760, 540], "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "sea_near",
+          "kind": "image",
+          "asset": "ocean_near",
+          "center": [640, 650],
+          "size": [1960, 310],
+          "z3d": 90,
+          "depth": 24,
+          "keys": [
+            {"at": 4.5, "center": [690, 655], "ease": "ease-in-out"}
+          ]
+        }
+      ],
+      "audio": [
+        {"asset": "sfx_ocean", "at": 0.0, "duration": 4.5, "gain": 0.16, "fade": [0.2, 0.4]},
+        {"asset": "sfx_taiko", "at": 0.05, "gain": 0.42},
+        {"asset": "line_horizon", "at": 0.85, "gain": 0.58, "voice": true}
+      ]
+    },
+    {
+      "id": "blade_awakening",
+      "duration": 4.0,
+      "transition": "slide",
+      "transitionDuration": 0.35,
+      "background": "#12071E",
+      "cinemaStyle": "anime",
+      "camera3d": {
+        "fov": 50,
+        "pos": [8, 0, 28],
+        "rot": [1, 3, -2],
+        "dofFocus": 790,
+        "dofStrength": 0.35,
+        "keys": [
+          {"at": 2.0, "pos": [-8, -4, -30], "rot": [-1, -2.5, 1.5], "dofFocus": 730, "ease": "ease-out"},
+          {"at": 4.0, "pos": [-16, -6, -62], "rot": [0, -4, 0], "dofFocus": 700, "ease": "ease-in-out"}
+        ]
+      },
+      "layers": [
+        {
+          "id": "battle_bg",
+          "kind": "image",
+          "asset": "battle_sky",
+          "center": [640, 360],
+          "size": [1960, 1100],
+          "z3d": -280,
+          "depth": 1
+        },
+        {
+          "id": "haki_aura",
+          "kind": "image",
+          "asset": "haki_fx",
+          "center": [455, 430],
+          "size": [720, 720],
+          "z3d": -65,
+          "blend": "screen",
+          "depth": 6
+        },
+        {
+          "id": "hero_cape_sim",
+          "kind": "image",
+          "asset": "captain_cape",
+          "center": [410, 565],
+          "size": [480, 420],
+          "z3d": -30,
+          "rotY": 12,
+          "depth": 10
+        },
+        {
+          "id": "hero_captain",
+          "kind": "image",
+          "asset": "captain_bust",
+          "center": [455, 495],
+          "size": [490, 515],
+          "z3d": 10,
+          "lighting": "klaus-warm",
+          "stepFrames": 2,
+          "depth": 14,
+          "keys": [
+            {"at": 2.0, "center": [468, 488], "scale": 1.03, "ease": "ease-out"},
+            {"at": 4.0, "center": [478, 494], "scale": 1.05, "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "hero_mouth",
+          "kind": "image",
+          "asset": "captain_mouth_cel",
+          "center": [455, 528],
+          "size": [58, 38],
+          "z3d": 13,
+          "start": 0.45,
+          "end": 2.65,
+          "depth": 16,
+          "keys": [
+            {"at": 1.55, "center": [468, 521], "ease": "ease-out"},
+            {"at": 2.2, "center": [473, 524], "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "katana_3d",
+          "kind": "mesh",
+          "asset": "hero_katana",
+          "center": [855, 365],
+          "size": [470, 470],
+          "z3d": 45,
+          "rotX": 20,
+          "rotY": -72,
+          "rotation": -26,
+          "depth": 20,
+          "keys": [
+            {"at": 1.8, "center": [815, 345], "rotX": -14, "rotY": 62, "rotation": 18, "z3d": 92, "ease": "overshoot"},
+            {"at": 4.0, "center": [835, 360], "rotX": 8, "rotY": 130, "rotation": -12, "z3d": 68, "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "slash_arc",
+          "kind": "image",
+          "asset": "blade_slash",
+          "center": [780, 360],
+          "size": [920, 610],
+          "z3d": 85,
+          "blend": "screen",
+          "depth": 24
+        },
+        {
+          "id": "speed_lines_fx",
+          "kind": "image",
+          "asset": "battle_lines",
+          "center": [640, 360],
+          "size": [1560, 880],
+          "z3d": 105,
+          "opacity": 0.45,
+          "blend": "screen",
+          "depth": 28
+        }
+      ],
+      "audio": [
+        {"asset": "line_blades", "at": 0.45, "gain": 0.58, "voice": true},
+        {"asset": "sfx_slash", "at": 1.35, "gain": 0.48},
+        {"asset": "sfx_clash", "at": 1.70, "gain": 0.44},
+        {"asset": "sfx_haki", "at": 2.20, "gain": 0.46}
+      ]
+    },
+    {
+      "id": "golden_reveal",
+      "duration": 3.5,
+      "transition": "dissolve",
+      "transitionDuration": 0.45,
+      "background": "#060E24",
+      "cinemaStyle": "golden",
+      "camera3d": {
+        "fov": 45,
+        "pos": [-20, -4, 24],
+        "rot": [1.5, -4, 0],
+        "dofFocus": 880,
+        "dofStrength": 0.4,
+        "keys": [
+          {"at": 3.5, "pos": [20, -8, -40], "rot": [0, 4, 0], "dofFocus": 810, "ease": "ease-in-out"}
+        ]
+      },
+      "layers": [
+        {
+          "id": "deck_bg",
+          "kind": "image",
+          "asset": "treasure_deck",
+          "center": [640, 360],
+          "size": [1960, 1100],
+          "z3d": -260,
+          "depth": 1
+        },
+        {
+          "id": "lantern_left",
+          "kind": "mesh",
+          "asset": "deck_lantern",
+          "center": [285, 425],
+          "size": [220, 260],
+          "z3d": -25,
+          "rotY": 22,
+          "depth": 10,
+          "keys": [
+            {"at": 3.5, "rotY": -25, "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "lantern_right",
+          "kind": "mesh",
+          "asset": "deck_lantern",
+          "center": [995, 425],
+          "size": [220, 260],
+          "z3d": -25,
+          "rotY": -22,
+          "depth": 10,
+          "keys": [
+            {"at": 3.5, "rotY": 25, "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "chest_flames",
+          "kind": "image",
+          "asset": "gold_flames",
+          "center": [640, 395],
+          "size": [380, 340],
+          "z3d": -5,
+          "blend": "screen",
+          "opacity": 0.72,
+          "depth": 12
+        },
+        {
+          "id": "chest_3d",
+          "kind": "mesh",
+          "asset": "gold_chest",
+          "center": [640, 475],
+          "size": [450, 380],
+          "z3d": 35,
+          "rotX": 10,
+          "rotY": -28,
+          "depth": 16,
+          "keys": [
+            {"at": 3.5, "rotX": 6, "rotY": 24, "z3d": 65, "ease": "ease-in-out"}
+          ]
+        },
+        {
+          "id": "title_main",
+          "kind": "text",
+          "text": "HORIZON OF GOLD",
+          "center": [640, 145],
+          "font": 66,
+          "color": "#FFF6D1",
+          "gradient": "#F5B841",
+          "z3d": 40,
+          "depth": 28,
+          "fade": [0.45, 0.0],
+          "typography": {"align": "center", "reveal": "rise", "seconds": 0.9}
+        },
+        {
+          "id": "title_sub",
+          "kind": "text",
+          "text": "Native 3D Camera · Sculpted Toon Meshes · Cloth & FX · Offline Audio",
+          "center": [640, 212],
+          "font": 23,
+          "color": "#D4E8FF",
+          "z3d": 40,
+          "depth": 29,
+          "fade": [0.7, 0.0]
+        }
+      ],
+      "audio": [
+        {"asset": "sfx_sparkle", "at": 0.25, "gain": 0.45},
+        {"asset": "line_treasure", "at": 0.55, "gain": 0.58, "voice": true},
+        {"asset": "sfx_taiko", "at": 2.45, "gain": 0.44}
+      ]
+    }
+  ]
+}

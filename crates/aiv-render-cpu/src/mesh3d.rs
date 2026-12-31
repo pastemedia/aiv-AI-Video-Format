@@ -36,21 +36,41 @@ fn mat3_vec(m: [[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     ]
 }
 
+fn lerp_rgb(a: [u8; 3], b: [u8; 3], t: f64) -> [u8; 3] {
+    let t = t.clamp(0.0, 1.0);
+    [
+        (f64::from(a[0]) + (f64::from(b[0]) - f64::from(a[0])) * t).round() as u8,
+        (f64::from(a[1]) + (f64::from(b[1]) - f64::from(a[1])) * t).round() as u8,
+        (f64::from(a[2]) + (f64::from(b[2]) - f64::from(a[2])) * t).round() as u8,
+    ]
+}
+
 fn shade_toon(mat: &MeshMaterial, n_cam: [f64; 3], light_dir: [f64; 3]) -> [u8; 3] {
     if mat.unlit {
         return mat.base_rgb;
     }
     let ndotl = dot3(n_cam, light_dir);
-    // Crisp 2-band anime cel shading + grazing rim highlight.
+    // Half-vector between view (0, 0, 1) and key light for crisp anime specular gleam.
+    let half_v = norm3([light_dir[0], light_dir[1], light_dir[2] + 1.0]);
+    let ndoth = dot3(n_cam, half_v).max(0.0);
+    // Grazing Fresnel rim light for dramatic anime backlight separation.
     let view_facing = n_cam[2].abs().clamp(0.0, 1.0);
-    let rim = (1.0 - view_facing).powf(2.4);
-    if rim > 0.52 && ndotl > -0.15 {
+    let rim = (1.0 - view_facing).powf(2.5);
+    if rim > 0.56 && ndotl > -0.25 {
         return mat.rim_rgb;
     }
-    if ndotl > 0.14 {
+    if ndoth > 0.92 && ndotl > 0.25 {
+        return lerp_rgb(mat.base_rgb, [255, 252, 240], 0.55);
+    }
+    if ndotl > 0.50 {
+        lerp_rgb(mat.base_rgb, mat.rim_rgb, 0.26)
+    } else if ndotl > 0.06 {
         mat.base_rgb
-    } else {
+    } else if ndotl > -0.45 {
         mat.shade_rgb
+    } else {
+        // Subtle cool-indigo shadow core depth
+        lerp_rgb(mat.shade_rgb, [22, 18, 42], 0.28)
     }
 }
 
@@ -249,26 +269,28 @@ pub fn render_mesh(
         }
     }
 
-    // Crisp anime silhouette & crease ink outline pass using Z-buffer + normal discontinuity.
-    let ink_radius = ((f64::from(max_outline) * cam.scale).round() as i32).clamp(0, 5);
-    if ink_radius > 0 {
+    // Smooth anti-aliased anime silhouette & delicate crease ink outline pass.
+    let ink_r_f = (f64::from(max_outline) * cam.scale).clamp(0.0, 4.5);
+    let ink_radius = ink_r_f.ceil() as i32;
+    if ink_radius > 0 && ink_r_f >= 0.35 {
         let z_orig = zbuf.clone();
         let n_orig = nbuf.clone();
-        let ink = [20u8, 16, 28, 255];
+        let ink_rgb = [22.0f64, 15.0, 28.0];
         for py in 0..hi {
             for px in 0..wi {
                 let idx = py * wi + px;
                 let z = z_orig[idx];
                 if !z.is_finite() {
-                    // Outside mesh: check if adjacent to any opaque pixel with outline > 0.
-                    let mut hit = false;
-                    'outer: for dy in -ink_radius..=ink_radius {
+                    let mut best_d2 = f64::INFINITY;
+                    let mut local_r = 0.0f64;
+                    for dy in -ink_radius..=ink_radius {
                         let ny = py as i32 + dy;
                         if ny < 0 || ny >= hi as i32 {
                             continue;
                         }
                         for dx in -ink_radius..=ink_radius {
-                            if dx * dx + dy * dy > ink_radius * ink_radius + 1 {
+                            let d2 = f64::from(dx * dx + dy * dy);
+                            if d2 >= best_d2 {
                                 continue;
                             }
                             let nx = px as i32 + dx;
@@ -277,19 +299,28 @@ pub fn render_mesh(
                             }
                             let nidx = ny as usize * wi + nx as usize;
                             if z_orig[nidx].is_finite() && obuf[nidx] > 0.0 {
-                                hit = true;
-                                break 'outer;
+                                best_d2 = d2;
+                                local_r = (f64::from(obuf[nidx]) * cam.scale).clamp(0.5, 4.5);
                             }
                         }
                     }
-                    if hit {
-                        let off = idx * 4;
-                        odata[off..off + 4].copy_from_slice(&ink);
+                    if best_d2.is_finite() {
+                        let d = best_d2.sqrt();
+                        let alpha = ((local_r + 0.35 - d) / 1.05).clamp(0.0, 1.0);
+                        if alpha > 0.02 {
+                            let a = (alpha * 255.0).round() as u8;
+                            let off = idx * 4;
+                            // Premultiplied RGBA
+                            odata[off] = (ink_rgb[0] * alpha).round() as u8;
+                            odata[off + 1] = (ink_rgb[1] * alpha).round() as u8;
+                            odata[off + 2] = (ink_rgb[2] * alpha).round() as u8;
+                            odata[off + 3] = a;
+                        }
                     }
                 } else if obuf[idx] > 0.0 {
-                    // Inside mesh: detect sharp crease or internal occlusion silhouette.
+                    // Inside mesh: delicate crease / occlusion line blended cleanly.
                     let n0 = n_orig[idx];
-                    let mut crease = false;
+                    let mut strength = 0.0f64;
                     for (dx, dy) in [(1i32, 0i32), (0, 1)] {
                         let nx = px as i32 + dx;
                         let ny = py as i32 + dy;
@@ -302,15 +333,22 @@ pub fn render_mesh(
                             let n1 = n_orig[nidx];
                             let nd = n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2];
                             let dz = (z - zn).abs() / z.max(1.0);
-                            if nd < 0.42 || dz > 0.06 {
-                                crease = true;
-                                break;
+                            if dz > 0.075 {
+                                strength = strength.max(0.88);
+                            } else if nd < 0.34 {
+                                strength = strength.max(0.68);
                             }
                         }
                     }
-                    if crease {
+                    if strength > 0.0 {
                         let off = idx * 4;
-                        odata[off..off + 4].copy_from_slice(&ink);
+                        let inv = 1.0 - strength;
+                        odata[off] =
+                            (f64::from(odata[off]) * inv + ink_rgb[0] * strength).round() as u8;
+                        odata[off + 1] =
+                            (f64::from(odata[off + 1]) * inv + ink_rgb[1] * strength).round() as u8;
+                        odata[off + 2] =
+                            (f64::from(odata[off + 2]) * inv + ink_rgb[2] * strength).round() as u8;
                     }
                 }
             }

@@ -86,6 +86,8 @@ pub(super) struct TtsDef {
     pub engine: String,
     #[serde(default = "default_one")]
     pub rate: f64,
+    #[serde(rename = "mouthAlias")]
+    pub mouth_alias: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -123,6 +125,33 @@ fn parse_rgb(hex: &str) -> Result<[u8; 3]> {
         u8::from_str_radix(&s[3..5], 16)?,
         u8::from_str_radix(&s[5..7], 16)?,
     ])
+}
+
+fn anime_viseme_svg(viseme: &str) -> &'static [u8] {
+    match viseme {
+        "A" => br##"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64'><path d='M12 16 Q48 10 84 16 Q80 54 48 56 Q16 54 12 16 Z' fill='#6D1426' stroke='#1B0D16' stroke-width='4.5' stroke-linejoin='round'/><path d='M18 18 Q48 14 78 18 L74 28 Q48 30 22 28 Z' fill='#FFFFFF'/><path d='M28 45 Q48 35 68 45 Q60 54 48 54 Q36 54 28 45 Z' fill='#E46278'/></svg>"##,
+        "E" => br##"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64'><path d='M10 20 Q48 14 86 20 Q82 44 48 46 Q14 44 10 20 Z' fill='#6D1426' stroke='#1B0D16' stroke-width='4.5' stroke-linejoin='round'/><path d='M16 21 Q48 18 80 21 L77 30 Q48 32 19 30 Z' fill='#FFFFFF'/><path d='M24 39 Q48 34 72 39 Q62 44 48 44 Q34 44 24 39 Z' fill='#E46278'/></svg>"##,
+        "I" => br##"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64'><path d='M14 26 Q48 22 82 26 Q78 40 48 40 Q18 40 14 26 Z' fill='#FFFFFF' stroke='#1B0D16' stroke-width='4.5' stroke-linejoin='round'/><line x1='22' y1='32' x2='74' y2='32' stroke='#C8B8C2' stroke-width='2'/></svg>"##,
+        "O" => br##"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64'><ellipse cx='48' cy='34' rx='22' ry='21' fill='#6D1426' stroke='#1B0D16' stroke-width='4.5'/><path d='M33 22 Q48 18 63 22 L60 28 Q48 29 36 28 Z' fill='#FFFFFF'/><path d='M35 46 Q48 39 61 46 Q55 53 48 53 Q41 53 35 46 Z' fill='#E46278'/></svg>"##,
+        "U" => br##"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64'><ellipse cx='48' cy='34' rx='15' ry='14' fill='#6D1426' stroke='#1B0D16' stroke-width='4.5'/><path d='M39 42 Q48 37 57 42 Q53 46 48 46 Q43 46 39 42 Z' fill='#E46278'/></svg>"##,
+        _ => br##"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64'><path d='M16 32 Q48 38 80 28' fill='none' stroke='#1B0D16' stroke-width='5' stroke-linecap='round'/></svg>"##,
+    }
+}
+
+fn bake_anime_mouth_cel(visemes: &[VisemeCue], duration_sec: f64) -> Result<Vec<u8>> {
+    let fps = 12u32;
+    let total = ((duration_sec.max(0.25) * f64::from(fps)).ceil() as usize).clamp(2, 600);
+    let mut frames: Vec<&[u8]> = Vec::with_capacity(total);
+    for f in 0..total {
+        let t = (f as f64 + 0.5) / f64::from(fps);
+        let vis = visemes
+            .iter()
+            .find(|c| t >= c.start_sec && t < c.end_sec)
+            .map(|c| c.viseme)
+            .unwrap_or("closed");
+        frames.push(anime_viseme_svg(vis));
+    }
+    aiv_assets::cel::encode_frames_mixed(&frames, [96, 64], [fps, 1], false)
 }
 
 /// Pre-synthesize SFX, Music, TTS (with viseme table), Cloth/FluidFx simulations, and 3D Meshes
@@ -166,7 +195,7 @@ pub(super) fn prepare_generated_assets(
         story.generated.insert(alias, wav);
     }
 
-    // Phase E: Built-in TTS + Automatic Visemes
+    // Phase E: Built-in TTS + Automatic Visemes (+ optional Anime Mouth .aivcel)
     ensure!(story.tts.len() <= 64, "maximum 64 TTS lines per story");
     for (i, t) in story.tts.iter().enumerate() {
         let alias = aiv_language::id(&t.id).with_context(|| format!("tts[{i}].id"))?;
@@ -176,6 +205,17 @@ pub(super) fn prepare_generated_assets(
         );
         let res = aiv_audio::tts::synthesize(&t.text, &t.voice, &t.engine, t.rate)
             .with_context(|| format!("tts[{i}] ({alias})"))?;
+        if let Some(mouth_raw) = &t.mouth_alias {
+            let mouth_id =
+                aiv_language::id(mouth_raw).with_context(|| format!("tts[{i}].mouthAlias"))?;
+            ensure!(
+                mouth_id.len() <= 64 && !story.generated.contains_key(&mouth_id),
+                "tts[{i}] duplicate or oversized mouthAlias '{mouth_id}'"
+            );
+            let mouth_cel = bake_anime_mouth_cel(&res.visemes, res.duration_sec)
+                .with_context(|| format!("tts[{i}] mouthAlias '{mouth_id}'"))?;
+            story.generated.insert(mouth_id, mouth_cel);
+        }
         viseme_map.insert(alias.clone(), res.visemes);
         voices.insert(alias.clone(), res.wav.clone());
         story.generated.insert(alias, res.wav);

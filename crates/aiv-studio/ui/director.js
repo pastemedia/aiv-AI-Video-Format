@@ -888,14 +888,14 @@ window.directorCinemaGrade = function (p, row) {
       c3
         ? writeCam3d(null)
         : writeCam3d({
-            fov: 45,
-            x: m.size[0] * 0.5,
-            y: m.size[1] * 0.5,
-            z: 900,
+            fov: 48,
+            x: 0,
+            y: 0,
+            z: 0,
             yaw: 0,
             pitch: 0,
             roll: 0,
-            dof_focus: 900,
+            dof_focus: 800,
             dof_strength: 0,
           }),
     undefined,
@@ -904,14 +904,14 @@ window.directorCinemaGrade = function (p, row) {
   if (c3) {
     const camVal = (k, def) => c3[k]?.initial ?? def;
     const camObj = () => ({
-      fov: camVal("fov", 45),
-      x: camVal("x", m.size[0] * 0.5),
-      y: camVal("y", m.size[1] * 0.5),
-      z: camVal("z", 900),
+      fov: camVal("fov", 48),
+      x: camVal("x", 0),
+      y: camVal("y", 0),
+      z: camVal("z", 0),
       yaw: camVal("yaw", 0),
       pitch: camVal("pitch", 0),
       roll: camVal("roll", 0),
-      dof_focus: camVal("dof_focus", 900),
+      dof_focus: camVal("dof_focus", 800),
       dof_strength: camVal("dof_strength", 0),
     });
     const rFov = row();

@@ -395,6 +395,141 @@ impl Builder {
         }
     }
 
+    /// Loft a smooth 2D grid of 3D points `[rows][cols]` with smooth averaged vertex normals.
+    fn add_smooth_grid(&mut self, grid: &[Vec<[f32; 3]>], wrap_u: bool, mat: u16) {
+        let rows = grid.len();
+        if rows < 2 {
+            return;
+        }
+        let cols = grid[0].len();
+        if cols < 2 {
+            return;
+        }
+        let mut normals = vec![vec![[0.0f32; 3]; cols]; rows];
+        let u_lim = if wrap_u { cols } else { cols - 1 };
+        for r in 0..rows - 1 {
+            for c in 0..u_lim {
+                let c1 = (c + 1) % cols;
+                let a = grid[r][c];
+                let b = grid[r][c1];
+                let d = grid[r + 1][c];
+                let e = grid[r + 1][c1];
+                let n1 = cross3(sub3(b, a), sub3(e, a));
+                let n2 = cross3(sub3(e, a), sub3(d, a));
+                for (rr, cc, n) in [
+                    (r, c, n1),
+                    (r, c1, n1),
+                    (r + 1, c1, n1),
+                    (r, c, n2),
+                    (r + 1, c1, n2),
+                    (r + 1, c, n2),
+                ] {
+                    normals[rr][cc][0] += n[0];
+                    normals[rr][cc][1] += n[1];
+                    normals[rr][cc][2] += n[2];
+                }
+            }
+        }
+        let base = self.vertices.len() as u32;
+        for r in 0..rows {
+            for c in 0..cols {
+                self.vertices.push(MeshVertex {
+                    pos: grid[r][c],
+                    normal: norm3(normals[r][c]),
+                });
+            }
+        }
+        let stride = cols as u32;
+        for r in 0..(rows - 1) as u32 {
+            for c in 0..u_lim as u32 {
+                let c1 = (c + 1) % stride;
+                let i0 = base + r * stride + c;
+                let i1 = base + r * stride + c1;
+                let i2 = base + (r + 1) * stride + c;
+                let i3 = base + (r + 1) * stride + c1;
+                self.triangles.push(MeshTriangle {
+                    indices: [i0, i1, i3],
+                    material: mat,
+                });
+                self.triangles.push(MeshTriangle {
+                    indices: [i0, i3, i2],
+                    material: mat,
+                });
+            }
+        }
+    }
+
+    /// Add a tapered smooth 3D tube between `a` and `b` (for curved bowsprits, masts, rigging, handles).
+    fn add_tube(&mut self, a: [f32; 3], b: [f32; 3], r0: f32, r1: f32, segs: usize, mat: u16) {
+        let axis = norm3(sub3(b, a));
+        let up = if axis[1].abs() < 0.9 {
+            [0.0, 1.0, 0.0]
+        } else {
+            [1.0, 0.0, 0.0]
+        };
+        let u = norm3(cross3(axis, up));
+        let v = norm3(cross3(axis, u));
+        let mut ring0 = Vec::with_capacity(segs);
+        let mut ring1 = Vec::with_capacity(segs);
+        for i in 0..segs {
+            let ang = TAU * (i as f32) / (segs as f32);
+            let (s, c) = ang.sin_cos();
+            let dir = [
+                u[0] * c + v[0] * s,
+                u[1] * c + v[1] * s,
+                u[2] * c + v[2] * s,
+            ];
+            ring0.push([a[0] + dir[0] * r0, a[1] + dir[1] * r0, a[2] + dir[2] * r0]);
+            ring1.push([b[0] + dir[0] * r1, b[1] + dir[1] * r1, b[2] + dir[2] * r1]);
+        }
+        self.add_smooth_grid(&[ring0, ring1], true, mat);
+    }
+
+    /// Add a doubly-curved wind-billowing canvas sail with smooth vertex normals.
+    #[allow(clippy::too_many_arguments)]
+    fn add_curved_sail(
+        &mut self,
+        tl: [f32; 3],
+        tr: [f32; 3],
+        bl: [f32; 3],
+        br: [f32; 3],
+        bulge: [f32; 3],
+        rows: usize,
+        cols: usize,
+        mat: u16,
+    ) {
+        let mut grid = Vec::with_capacity(rows + 1);
+        for r in 0..=rows {
+            let v = r as f32 / rows as f32;
+            let sv = (v * PI).sin();
+            let mut row = Vec::with_capacity(cols + 1);
+            for c in 0..=cols {
+                let u = c as f32 / cols as f32;
+                let su = (u * PI).sin().max(0.0).powf(0.65);
+                let b = sv * (0.38 + 0.62 * su);
+                let top = [
+                    tl[0] + (tr[0] - tl[0]) * u,
+                    tl[1] + (tr[1] - tl[1]) * u,
+                    tl[2] + (tr[2] - tl[2]) * u,
+                ];
+                let bot = [
+                    bl[0] + (br[0] - bl[0]) * u,
+                    bl[1] + (br[1] - bl[1]) * u,
+                    bl[2] + (br[2] - bl[2]) * u,
+                ];
+                // Subtle scallop curve along bottom leech
+                let arch = -0.045 * (u * PI).sin() * v;
+                row.push([
+                    top[0] + (bot[0] - top[0]) * v + bulge[0] * b,
+                    top[1] + (bot[1] - top[1]) * v + bulge[1] * b + arch,
+                    top[2] + (bot[2] - top[2]) * v + bulge[2] * b,
+                ]);
+            }
+            grid.push(row);
+        }
+        self.add_smooth_grid(&grid, false, mat);
+    }
+
     fn finish(self) -> Result<MeshData> {
         let data = MeshData {
             materials: self.materials,
@@ -603,126 +738,445 @@ pub fn preset(
             }
         }
         "pirate-ship" | "ship" => {
-            let wood = b.add_mat(material_from_rgb(
-                primary_rgb.unwrap_or([158, 92, 48]),
-                2.2,
+            let hull_wood = b.add_mat(material_from_rgb(
+                primary_rgb.unwrap_or([152, 82, 46]),
+                2.0,
                 false,
             ));
-            let trim = b.add_mat(material_from_rgb(
-                accent_rgb.unwrap_or([238, 188, 72]),
-                1.8,
+            let dark_wood = b.add_mat(material_from_rgb([92, 48, 30], 1.8, false));
+            let gold = b.add_mat(material_from_rgb(
+                accent_rgb.unwrap_or([246, 198, 76]),
+                1.6,
                 false,
             ));
-            let sail = b.add_mat(material_from_rgb([248, 242, 226], 2.0, false));
-            let flag = b.add_mat(material_from_rgb([30, 32, 42], 1.8, false));
+            let sail_cream = b.add_mat(material_from_rgb([250, 244, 228], 1.8, false));
+            let sail_red = b.add_mat(material_from_rgb([204, 46, 56], 1.6, false));
+            let flag_blk = b.add_mat(material_from_rgb([26, 24, 34], 1.6, false));
+            let window_glow = b.add_mat(material_from_rgb([255, 228, 132], 0.8, true));
 
-            // Tapered hull (layered boat profile along X, bow at +X, stern at -X)
-            b.add_box([0.0, 0.38, 0.0], [0.72, 0.22, 0.34], wood);
-            b.add_box([0.0, 0.56, 0.0], [0.58, 0.12, 0.24], wood);
-            // Raised stern cabin + golden rail trim
-            b.add_box([-0.46, 0.14, 0.0], [0.28, 0.16, 0.32], wood);
-            b.add_box([0.0, 0.16, 0.35], [0.72, 0.04, 0.03], trim);
-            b.add_box([0.0, 0.16, -0.35], [0.72, 0.04, 0.03], trim);
-            // Bow prow & bowsprit
-            b.add_box([0.78, 0.24, 0.0], [0.16, 0.14, 0.22], wood);
-            b.add_box([1.02, 0.12, 0.0], [0.22, 0.04, 0.04], trim);
-            // Main mast + crow's nest + yardarm
-            b.add_cylinder([0.06, -0.22, 0.0], 0.04, 0.055, 1.12, 10, wood);
-            b.add_cylinder([0.06, -0.66, 0.0], 0.12, 0.09, 0.10, 10, trim);
-            b.add_box([0.06, -0.48, 0.0], [0.04, 0.04, 0.58], wood);
-            // Billowing curved mainsail (5 vertical strips curving forward toward +X)
-            let strips = 5usize;
-            for i in 0..strips {
-                let t0 = i as f32 / strips as f32;
-                let t1 = (i + 1) as f32 / strips as f32;
-                let y0 = -0.46 + t0 * 0.54;
-                let y1 = -0.46 + t1 * 0.54;
-                let b0 = (t0 * PI).sin() * 0.22;
-                let b1 = (t1 * PI).sin() * 0.22;
-                let x0 = 0.10 + b0;
-                let x1 = 0.10 + b1;
-                b.push_quad(
-                    [x0, y0, -0.48],
-                    [x0, y0, 0.48],
-                    [x1, y1, 0.48],
-                    [x1, y1, -0.48],
-                    sail,
-                );
-                b.push_quad(
-                    [x0 - 0.01, y0, 0.48],
-                    [x0 - 0.01, y0, -0.48],
-                    [x1 - 0.01, y1, -0.48],
-                    [x1 - 0.01, y1, 0.48],
-                    sail,
-                );
+            // 1. Sculpted sweeping galleon hull lofted along X (stern -0.78 -> prow +0.86)
+            let stations = 13usize;
+            let ring_pts = 11usize;
+            let mut hull_grid: Vec<Vec<[f32; 3]>> = Vec::with_capacity(stations);
+            for si in 0..stations {
+                let s = si as f32 / (stations - 1) as f32; // 0 = stern, 1 = bow
+                let x = -0.78 + s * 1.64;
+                // Dramatic anime ship sheer curve: high ornate stern, graceful dip midship, sweeping upturned bow!
+                let sheer_y = 0.24 - 0.22 * (1.0 - s).powf(2.4) - 0.16 * s.powf(2.6);
+                let keel_y = 0.62 - 0.14 * (1.0 - s).powf(3.0) - 0.28 * s.powf(2.4);
+                let beam = if s < 0.12 {
+                    0.24 * (0.45 + 0.55 * (s / 0.12))
+                } else if s > 0.72 {
+                    0.34 * ((1.0 - s) / 0.28).max(0.0).powf(0.75)
+                } else {
+                    0.34 * (0.85 + 0.15 * ((s - 0.12) / 0.60 * PI).sin())
+                };
+                let mut ring = Vec::with_capacity(ring_pts);
+                for pi in 0..ring_pts {
+                    let u = pi as f32 / (ring_pts - 1) as f32; // 0 = port gunwale -> 0.5 = keel -> 1 = stbd gunwale
+                    let theta = (u - 0.5) * PI; // -pi/2 .. +pi/2
+                    let ct = theta.cos().max(0.0);
+                    let z = theta.sin() * beam * (0.72 + 0.28 * ct.powf(0.4));
+                    let y = sheer_y + (keel_y - sheer_y) * ct.powf(0.75);
+                    ring.push([x, y, z]);
+                }
+                hull_grid.push(ring);
             }
-            // Top pirate flag
-            b.add_box([-0.10, -0.82, 0.0], [0.16, 0.09, 0.02], flag);
+            b.add_smooth_grid(&hull_grid, false, hull_wood);
+
+            // Deck cap & curved golden gunwale sheer rails along port/starboard
+            let mut port_rail = Vec::with_capacity(stations);
+            let mut stbd_rail = Vec::with_capacity(stations);
+            for ring in &hull_grid {
+                port_rail.push(ring[0]);
+                stbd_rail.push(*ring.last().unwrap());
+            }
+            b.add_smooth_grid(&[port_rail.clone(), stbd_rail.clone()], false, dark_wood);
+            for i in 0..stations - 1 {
+                b.add_tube(port_rail[i], port_rail[i + 1], 0.028, 0.028, 6, gold);
+                b.add_tube(stbd_rail[i], stbd_rail[i + 1], 0.028, 0.028, 6, gold);
+            }
+
+            // Stern captain's cabin & glowing arched stern windows
+            let mut cabin_rings: Vec<Vec<[f32; 3]>> = Vec::new();
+            for &(cx, rx, ry, rz) in &[
+                (-0.76f32, 0.0f32, 0.08f32, 0.22f32),
+                (-0.58, 0.0, 0.06, 0.28),
+                (-0.40, 0.0, 0.14, 0.26),
+            ] {
+                let _ = rx;
+                let mut r = Vec::new();
+                for k in 0..7 {
+                    let a = (k as f32 / 6.0 - 0.5) * PI;
+                    r.push([cx, ry + 0.14 * (1.0 - a.cos()), a.sin() * rz]);
+                }
+                cabin_rings.push(r);
+            }
+            b.add_smooth_grid(&cabin_rings, false, dark_wood);
+            // Glowing stern lantern windows
+            for wz in [-0.11f32, 0.0, 0.11] {
+                b.add_sphere([-0.75, 0.16, wz], 0.042, 6, 8, window_glow);
+            }
+            // Golden figurehead orb & upturned curved bowsprit spar
+            b.add_sphere([0.85, 0.14, 0.0], 0.075, 8, 10, gold);
+            b.add_tube(
+                [0.62, 0.18, 0.0],
+                [1.14, -0.08, 0.0],
+                0.036,
+                0.016,
+                8,
+                dark_wood,
+            );
+
+            // 2. Twin tapering masts (Mainmast + Mizzenmast) & crow's nest + yardarms
+            b.add_tube(
+                [0.08, 0.24, 0.0],
+                [0.06, -0.84, 0.0],
+                0.046,
+                0.020,
+                10,
+                dark_wood,
+            );
+            b.add_cylinder([0.06, -0.66, 0.0], 0.10, 0.07, 0.09, 10, gold);
+            // Main lower & upper curved yardarms
+            b.add_tube(
+                [0.08, -0.36, -0.52],
+                [0.08, -0.36, 0.52],
+                0.018,
+                0.018,
+                6,
+                dark_wood,
+            );
+            b.add_tube(
+                [0.07, -0.62, -0.34],
+                [0.07, -0.62, 0.34],
+                0.015,
+                0.015,
+                6,
+                dark_wood,
+            );
+            // Mizzen mast & yardarm
+            b.add_tube(
+                [-0.42, 0.10, 0.0],
+                [-0.45, -0.56, 0.0],
+                0.032,
+                0.015,
+                8,
+                dark_wood,
+            );
+            b.add_tube(
+                [-0.44, -0.38, -0.30],
+                [-0.44, -0.38, 0.30],
+                0.014,
+                0.014,
+                6,
+                dark_wood,
+            );
+
+            // 3. Lush doubly-curved wind-billowing sails (Main + Topsail + Mizzen + Jib)
+            b.add_curved_sail(
+                [0.10, -0.35, -0.50],
+                [0.10, -0.35, 0.50],
+                [0.14, 0.14, -0.44],
+                [0.14, 0.14, 0.44],
+                [0.24, -0.02, 0.0],
+                7,
+                8,
+                sail_cream,
+            );
+            b.add_curved_sail(
+                [0.09, -0.61, -0.32],
+                [0.09, -0.61, 0.32],
+                [0.10, -0.38, -0.42],
+                [0.10, -0.38, 0.42],
+                [0.16, -0.01, 0.0],
+                5,
+                6,
+                sail_cream,
+            );
+            b.add_curved_sail(
+                [-0.42, -0.37, -0.29],
+                [-0.42, -0.37, 0.29],
+                [-0.38, -0.02, -0.25],
+                [-0.38, -0.02, 0.25],
+                [0.15, -0.01, 0.0],
+                5,
+                6,
+                sail_red,
+            );
+            // Triangular billowing jib sail from bowsprit to mainmast
+            b.add_curved_sail(
+                [0.10, -0.58, 0.0],
+                [0.12, -0.55, 0.02],
+                [0.54, 0.08, -0.04],
+                [1.08, -0.06, 0.02],
+                [0.06, -0.03, 0.14],
+                5,
+                5,
+                sail_cream,
+            );
+
+            // Rigging stay ropes & wavy dark pirate flag at mainmast peak
+            b.add_tube(
+                [0.06, -0.78, 0.0],
+                [1.10, -0.06, 0.0],
+                0.008,
+                0.008,
+                5,
+                flag_blk,
+            );
+            b.add_tube(
+                [0.06, -0.76, 0.0],
+                [-0.45, -0.52, 0.0],
+                0.008,
+                0.008,
+                5,
+                flag_blk,
+            );
+            b.add_curved_sail(
+                [0.06, -0.86, 0.0],
+                [-0.24, -0.82, 0.04],
+                [0.06, -0.73, 0.0],
+                [-0.22, -0.70, 0.04],
+                [0.0, 0.01, 0.07],
+                3,
+                5,
+                flag_blk,
+            );
         }
         "sword" | "katana" => {
             let steel = b.add_mat(material_from_rgb(
-                primary_rgb.unwrap_or([226, 236, 248]),
-                2.0,
-                false,
-            ));
-            let gold = b.add_mat(material_from_rgb(
-                accent_rgb.unwrap_or([238, 192, 72]),
+                primary_rgb.unwrap_or([228, 238, 250]),
                 1.8,
                 false,
             ));
-            let wrap = b.add_mat(material_from_rgb([54, 34, 62], 1.8, false));
-            b.add_box([0.0, -0.26, 0.0], [0.055, 0.66, 0.022], steel);
-            b.add_cylinder([0.0, 0.42, 0.0], 0.16, 0.16, 0.04, 12, gold);
-            b.add_cylinder([0.0, 0.64, 0.0], 0.042, 0.042, 0.40, 10, wrap);
-            b.add_sphere([0.0, 0.85, 0.0], 0.055, 6, 10, gold);
+            let steel_spine = b.add_mat(material_from_rgb([156, 174, 198], 1.6, false));
+            let gold = b.add_mat(material_from_rgb(
+                accent_rgb.unwrap_or([246, 196, 68]),
+                1.6,
+                false,
+            ));
+            let wrap = b.add_mat(material_from_rgb([44, 24, 54], 1.6, false));
+            let crimson = b.add_mat(material_from_rgb([196, 36, 52], 1.4, false));
+
+            // 1. Sleek curved `sori` anime katana blade with sharp diamond cross-section & kissaki tip
+            let segs = 14usize;
+            let mut blade_grid: Vec<Vec<[f32; 3]>> = Vec::with_capacity(segs + 1);
+            for i in 0..=segs {
+                let t = i as f32 / segs as f32; // 0 = habaki collar, 1 = razor tip
+                let y = 0.36 - t * 1.24;
+                // Graceful katana sori curvature toward +X
+                let curve_x = 0.14 * t * t;
+                let width = if t > 0.86 {
+                    0.068 * ((1.0 - t) / 0.14).max(0.0).powf(0.65)
+                } else {
+                    0.068 * (1.0 - 0.18 * t)
+                };
+                let thick = if t > 0.86 {
+                    0.022 * ((1.0 - t) / 0.14)
+                } else {
+                    0.022 * (1.0 - 0.25 * t)
+                };
+                // 4-point beveled diamond cross section (sharp front edge, shinogi ridge left/right, spine)
+                blade_grid.push(vec![
+                    [curve_x + width, y, 0.0],
+                    [curve_x - width * 0.15, y, thick],
+                    [curve_x - width * 0.72, y, 0.0],
+                    [curve_x - width * 0.15, y, -thick],
+                ]);
+            }
+            b.add_smooth_grid(&blade_grid, true, steel);
+            // Golden habaki blade collar & ornate sculpted circular tsuba guard
+            b.add_cylinder([0.0, 0.36, 0.0], 0.052, 0.058, 0.08, 10, gold);
+            b.add_cylinder([0.0, 0.42, 0.0], 0.165, 0.165, 0.032, 18, gold);
+            b.add_cylinder([0.0, 0.42, 0.0], 0.132, 0.132, 0.040, 14, steel_spine);
+            // Curved wrapped tsuka hilt with crimson diamond accents & golden pommel
+            b.add_tube([0.0, 0.44, 0.0], [-0.03, 0.84, 0.0], 0.042, 0.038, 10, wrap);
+            for k in 0..4 {
+                let y = 0.50 + k as f32 * 0.085;
+                b.add_cylinder([-0.008 * k as f32, y, 0.0], 0.046, 0.046, 0.024, 8, crimson);
+            }
+            b.add_sphere([-0.035, 0.86, 0.0], 0.052, 8, 10, gold);
         }
         "island" => {
             let rock = b.add_mat(material_from_rgb(
-                primary_rgb.unwrap_or([122, 114, 108]),
-                2.2,
-                false,
-            ));
-            let grass = b.add_mat(material_from_rgb(
-                accent_rgb.unwrap_or([88, 182, 92]),
-                2.0,
-                false,
-            ));
-            b.add_cylinder([0.0, 0.25, 0.0], 0.72, 0.92, 0.50, 12, rock);
-            b.add_cylinder([-0.15, -0.10, -0.05], 0.44, 0.60, 0.34, 10, rock);
-            b.add_cylinder([0.0, -0.02, 0.0], 0.74, 0.76, 0.08, 12, grass);
-            b.add_cylinder([-0.15, -0.28, -0.05], 0.46, 0.48, 0.08, 10, grass);
-        }
-        "treasure-chest" | "chest" => {
-            let wood = b.add_mat(material_from_rgb(
-                primary_rgb.unwrap_or([146, 86, 44]),
-                2.2,
-                false,
-            ));
-            let gold = b.add_mat(material_from_rgb(
-                accent_rgb.unwrap_or([244, 198, 72]),
+                primary_rgb.unwrap_or([124, 112, 104]),
                 1.8,
                 false,
             ));
-            b.add_box([0.0, 0.16, 0.0], [0.64, 0.34, 0.40], wood);
-            b.add_box([0.0, -0.22, 0.0], [0.64, 0.18, 0.38], wood);
-            b.add_box([0.0, -0.02, 0.41], [0.12, 0.14, 0.04], gold);
-            b.add_box([-0.46, 0.0, 0.0], [0.06, 0.54, 0.42], gold);
-            b.add_box([0.46, 0.0, 0.0], [0.06, 0.54, 0.42], gold);
+            let cliff_dark = b.add_mat(material_from_rgb([86, 78, 76], 1.8, false));
+            let grass = b.add_mat(material_from_rgb(
+                accent_rgb.unwrap_or([76, 178, 92]),
+                1.6,
+                false,
+            ));
+            let sand = b.add_mat(material_from_rgb([238, 212, 152], 1.4, false));
+            let water = b.add_mat(material_from_rgb([126, 224, 255], 0.8, true));
+
+            // 1. Organic fluted rocky archipelago base lofted with sinusoidal crags
+            let segs = 18usize;
+            let mut base_grid: Vec<Vec<[f32; 3]>> = Vec::new();
+            for &(y, rx, rz, crag) in &[
+                (0.50f32, 0.96f32, 0.78f32, 0.14f32),
+                (0.32, 0.84, 0.68, 0.16),
+                (0.10, 0.68, 0.54, 0.14),
+                (-0.04, 0.52, 0.42, 0.10),
+            ] {
+                let mut ring = Vec::with_capacity(segs);
+                for s in 0..segs {
+                    let a = TAU * s as f32 / segs as f32;
+                    let wobble = 1.0 + crag * (a * 3.0).sin() + crag * 0.5 * (a * 5.0 + 1.1).cos();
+                    ring.push([a.cos() * rx * wobble, y, a.sin() * rz * wobble]);
+                }
+                base_grid.push(ring);
+            }
+            b.add_smooth_grid(&base_grid, true, rock);
+
+            // Golden beach cove rim & sculpted twin dramatic anime cliff peaks
+            b.add_sphere([0.28, 0.42, 0.34], 0.28, 8, 12, sand);
+            let mut peak_grid: Vec<Vec<[f32; 3]>> = Vec::new();
+            for &(y, r, ox, oz) in &[
+                (0.12f32, 0.46f32, -0.22f32, -0.06f32),
+                (-0.14, 0.34, -0.24, -0.08),
+                (-0.42, 0.18, -0.20, -0.06),
+                (-0.66, 0.04, -0.16, -0.04),
+            ] {
+                let mut ring = Vec::with_capacity(14);
+                for s in 0..14 {
+                    let a = TAU * s as f32 / 14.0;
+                    let w = 1.0 + 0.18 * (a * 3.0 + 0.7).cos();
+                    ring.push([ox + a.cos() * r * w, y, oz + a.sin() * r * 0.85 * w]);
+                }
+                peak_grid.push(ring);
+            }
+            b.add_smooth_grid(&peak_grid, true, cliff_dark);
+
+            // Lush layered emerald foliage canopy domes & bright waterfall ribbon
+            for &(cx, cy, cz, rad) in &[
+                (-0.20f32, -0.12f32, 0.12f32, 0.26f32),
+                (0.16, 0.02, -0.04, 0.28),
+                (0.36, 0.12, 0.12, 0.22),
+                (-0.42, 0.06, -0.10, 0.24),
+                (-0.14, -0.34, 0.02, 0.18),
+            ] {
+                b.add_sphere([cx, cy, cz], rad, 8, 12, grass);
+            }
+            b.add_curved_sail(
+                [-0.08, -0.04, 0.36],
+                [0.04, -0.04, 0.38],
+                [-0.10, 0.48, 0.56],
+                [0.06, 0.48, 0.58],
+                [0.0, 0.0, 0.08],
+                5,
+                3,
+                water,
+            );
         }
-        "lantern" => {
-            let iron = b.add_mat(material_from_rgb(
-                primary_rgb.unwrap_or([48, 52, 66]),
+        "treasure-chest" | "chest" => {
+            let wood = b.add_mat(material_from_rgb(
+                primary_rgb.unwrap_or([146, 78, 40]),
                 2.0,
                 false,
             ));
-            let flame = b.add_mat(material_from_rgb(
+            let wood_dark = b.add_mat(material_from_rgb([96, 48, 24], 1.8, false));
+            let gold = b.add_mat(material_from_rgb(
+                accent_rgb.unwrap_or([248, 202, 72]),
+                1.6,
+                false,
+            ));
+            let treasure_glow = b.add_mat(material_from_rgb([255, 232, 118], 1.0, true));
+            let ruby = b.add_mat(material_from_rgb([236, 46, 78], 1.2, false));
+
+            // 1. Flared carved wooden chest lower body (wider at top than base)
+            let mut body_grid: Vec<Vec<[f32; 3]>> = Vec::new();
+            for &(y, hw, hd) in &[(0.46f32, 0.58f32, 0.34f32), (0.04, 0.66, 0.40)] {
+                body_grid.push(vec![[-hw, y, hd], [hw, y, hd], [hw, y, -hd], [-hw, y, -hd]]);
+            }
+            b.add_smooth_grid(&body_grid, true, wood);
+            b.add_box([0.0, 0.46, 0.0], [0.58, 0.03, 0.34], wood_dark);
+
+            // 2. Overflowing mound of glowing golden coins & faceted rubies inside!
+            b.add_sphere([0.0, 0.04, 0.0], 0.36, 8, 12, treasure_glow);
+            b.add_sphere([-0.26, 0.08, 0.04], 0.24, 6, 10, treasure_glow);
+            b.add_sphere([0.26, 0.08, 0.04], 0.24, 6, 10, treasure_glow);
+            b.add_sphere([0.10, -0.08, 0.16], 0.09, 6, 8, ruby);
+            b.add_sphere([-0.18, -0.04, 0.18], 0.075, 6, 8, ruby);
+
+            // 3. Arched barrel-vaulted lid tilted slightly open (hinged at back z = -0.38)
+            let lid_segs = 10usize;
+            let mut lid_grid: Vec<Vec<[f32; 3]>> = Vec::with_capacity(lid_segs + 1);
+            let open_rad = -0.32f32; // Tilted slightly back to show golden glow!
+            let (so, co) = open_rad.sin_cos();
+            let rot_lid = |p: [f32; 3]| -> [f32; 3] {
+                let ry = p[1] - 0.02;
+                let rz = p[2] + 0.38;
+                [p[0], 0.02 + ry * co - rz * so, -0.38 + ry * so + rz * co]
+            };
+            for i in 0..=lid_segs {
+                let u = i as f32 / lid_segs as f32;
+                let ang = u * PI; // 0 = front (+Z) -> PI = back (-Z)
+                let z = ang.cos() * 0.40;
+                let y = 0.02 - ang.sin() * 0.32;
+                lid_grid.push(vec![
+                    rot_lid([-0.66, y, z]),
+                    rot_lid([-0.42, y, z]),
+                    rot_lid([0.42, y, z]),
+                    rot_lid([0.66, y, z]),
+                ]);
+            }
+            b.add_smooth_grid(&lid_grid, false, wood);
+            // Curved golden iron straps arching over both body and vaulted lid
+            for &sx in &[-0.46f32, 0.46] {
+                b.add_box([sx, 0.25, 0.0], [0.065, 0.23, 0.42], gold);
+                for i in 0..lid_segs {
+                    let a0 = i as f32 / lid_segs as f32 * PI;
+                    let a1 = (i + 1) as f32 / lid_segs as f32 * PI;
+                    let p0 = rot_lid([sx, 0.01 - a0.sin() * 0.34, a0.cos() * 0.42]);
+                    let p1 = rot_lid([sx, 0.01 - a1.sin() * 0.34, a1.cos() * 0.42]);
+                    b.add_tube(p0, p1, 0.036, 0.036, 6, gold);
+                }
+            }
+            // Ornate brass front lockplate & corner trim
+            b.add_box([0.0, 0.09, 0.41], [0.13, 0.14, 0.04], gold);
+            b.add_sphere([0.0, 0.11, 0.44], 0.035, 6, 8, wood_dark);
+        }
+        "lantern" => {
+            let bronze = b.add_mat(material_from_rgb(
+                primary_rgb.unwrap_or([52, 46, 64]),
+                1.8,
+                false,
+            ));
+            let brass = b.add_mat(material_from_rgb([216, 174, 84], 1.6, false));
+            let glow = b.add_mat(material_from_rgb(
                 accent_rgb.unwrap_or([255, 224, 118]),
-                1.2,
+                1.0,
                 true,
             ));
-            b.add_cylinder([0.0, -0.52, 0.0], 0.10, 0.38, 0.22, 10, iron);
-            b.add_cylinder([0.0, 0.52, 0.0], 0.34, 0.28, 0.14, 10, iron);
-            b.add_cylinder([0.0, 0.0, 0.0], 0.24, 0.22, 0.80, 10, flame);
+            let core = b.add_mat(material_from_rgb([255, 250, 220], 0.0, true));
+
+            // Sculpted curved storm-lantern dome cap + brass finial + hanging ring
+            b.add_cylinder([0.0, -0.44, 0.0], 0.22, 0.44, 0.16, 14, bronze);
+            b.add_cylinder([0.0, -0.58, 0.0], 0.09, 0.22, 0.14, 12, brass);
+            b.add_sphere([0.0, -0.70, 0.0], 0.075, 6, 10, brass);
+            // Stepped pedestal base
+            b.add_cylinder([0.0, 0.46, 0.0], 0.36, 0.42, 0.12, 14, bronze);
+            b.add_cylinder([0.0, 0.56, 0.0], 0.42, 0.46, 0.08, 14, brass);
+            // Glowing tapered amber glass lantern chamber + hot inner flame
+            b.add_cylinder([0.0, 0.02, 0.0], 0.27, 0.23, 0.78, 14, glow);
+            b.add_sphere([0.0, 0.06, 0.0], 0.13, 8, 10, core);
+            // 4 sleek bronze vertical cage bars framing the glowing glass
+            for i in 0..4 {
+                let a = (i as f32 + 0.5) * TAU * 0.25;
+                let (s, c) = a.sin_cos();
+                b.add_tube(
+                    [c * 0.31, -0.38, s * 0.31],
+                    [c * 0.28, 0.42, s * 0.28],
+                    0.024,
+                    0.024,
+                    6,
+                    bronze,
+                );
+            }
         }
         other => bail!(
             "unknown 3D mesh preset '{other}'. Use pirate-ship, island, sword, treasure-chest, lantern, cube, sphere, cylinder, cone, or torus"

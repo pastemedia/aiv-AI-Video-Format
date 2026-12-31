@@ -302,54 +302,77 @@ pub fn bake_cloth(cfg: &ClothSim) -> Result<Vec<u8>> {
             );
         }
         let mut pix = Pixmap::new(w, h).context("cloth pixmap")?;
-        // Fill quads with crisp 2-tone cel fold shading based on horizontal wave curvature.
-        for r in 0..rows - 1 {
-            for c in 0..cols - 1 {
-                let p00 = pos[r * cols + c];
-                let p10 = pos[r * cols + c + 1];
-                let p11 = pos[(r + 1) * cols + c + 1];
-                let p01 = pos[(r + 1) * cols + c];
-                let slope = (p11[0] - p00[0]) - (p10[0] - p01[0]);
-                let in_fold = slope < -2.0 || r >= rows - 2 && c % 2 == 1;
-                let mut pb = PathBuilder::new();
-                pb.move_to(p00[0] as f32, p00[1] as f32);
-                pb.line_to(p10[0] as f32, p10[1] as f32);
-                pb.line_to(p11[0] as f32, p11[1] as f32);
-                pb.line_to(p01[0] as f32, p01[1] as f32);
-                pb.close();
-                if let Some(path) = pb.finish() {
+
+        // 1. Seamless outer silhouette polygon (zero subpixel quad-grid cracks!).
+        let mut outer = PathBuilder::new();
+        outer.move_to(pos[0][0] as f32, pos[0][1] as f32);
+        for p in &pos[1..cols] {
+            outer.line_to(p[0] as f32, p[1] as f32);
+        }
+        for r in 1..rows {
+            let p = pos[r * cols + (cols - 1)];
+            outer.line_to(p[0] as f32, p[1] as f32);
+        }
+        for c in (0..cols - 1).rev() {
+            let p = pos[(rows - 1) * cols + c];
+            outer.line_to(p[0] as f32, p[1] as f32);
+        }
+        for r in (0..rows - 1).rev() {
+            let p = pos[r * cols];
+            outer.line_to(p[0] as f32, p[1] as f32);
+        }
+        outer.close();
+        if let Some(outer_path) = outer.finish() {
+            pix.fill_path(
+                &outer_path,
+                &base_paint,
+                FillRule::Winding,
+                Transform::identity(),
+                None,
+            );
+
+            // 2. Smooth sweeping anime cel shadow fold strips along concave columns (no checkerboard).
+            for c in (0..cols - 1).step_by(2) {
+                let mut fb = PathBuilder::new();
+                for r in 0..rows {
+                    let p = pos[r * cols + c];
+                    if r == 0 {
+                        fb.move_to(p[0] as f32, p[1] as f32);
+                    } else {
+                        fb.line_to(p[0] as f32, p[1] as f32);
+                    }
+                }
+                for r in (0..rows).rev() {
+                    let t = (r as f64 / (rows - 1) as f64).clamp(0.0, 1.0);
+                    let p0 = pos[r * cols + c];
+                    let p1 = pos[r * cols + c + 1];
+                    // Taper shadow fold gracefully from shoulder to billowing hem
+                    let frac = 0.25 + 0.55 * t;
+                    let x = p0[0] + (p1[0] - p0[0]) * frac;
+                    let y = p0[1] + (p1[1] - p0[1]) * frac;
+                    fb.line_to(x as f32, y as f32);
+                }
+                fb.close();
+                if let Some(fpath) = fb.finish() {
                     pix.fill_path(
-                        &path,
-                        if in_fold { &shade_paint } else { &base_paint },
+                        &fpath,
+                        &shade_paint,
                         FillRule::Winding,
                         Transform::identity(),
                         None,
                     );
                 }
             }
-        }
-        // Crisp outer ink perimeter of the cloth mesh.
-        if cfg.outline_width > 0.0 {
-            let mut pb = PathBuilder::new();
-            pb.move_to(pos[0][0] as f32, pos[0][1] as f32);
-            for p in &pos[1..cols] {
-                pb.line_to(p[0] as f32, p[1] as f32);
-            }
-            for r in 1..rows {
-                let p = pos[r * cols + (cols - 1)];
-                pb.line_to(p[0] as f32, p[1] as f32);
-            }
-            for c in (0..cols - 1).rev() {
-                let p = pos[(rows - 1) * cols + c];
-                pb.line_to(p[0] as f32, p[1] as f32);
-            }
-            for r in (0..rows - 1).rev() {
-                let p = pos[r * cols];
-                pb.line_to(p[0] as f32, p[1] as f32);
-            }
-            pb.close();
-            if let Some(path) = pb.finish() {
-                pix.stroke_path(&path, &ink_paint, &stroke, Transform::identity(), None);
+
+            // 3. Crisp outer ink perimeter of the cloth silhouette.
+            if cfg.outline_width > 0.0 {
+                pix.stroke_path(
+                    &outer_path,
+                    &ink_paint,
+                    &stroke,
+                    Transform::identity(),
+                    None,
+                );
             }
         }
         png_frames.push(pix.encode_png()?);
@@ -646,29 +669,30 @@ pub fn bake_fluid_fx(cfg: &FluidFxSim) -> Result<Vec<u8>> {
             }
         }
         _ => {
-            // "slash-smear" sweeping anime sword crescent smear
-            let cx = w as f32 * 0.5;
-            let cy = h as f32 * 0.55;
-            let radius = (w.min(h) as f32) * 0.42;
+            // "slash-smear" dramatic full-canvas sweeping anime sword crescent smear
+            let cx = w as f32 * 0.48;
+            let cy = h as f32 * 0.56;
+            let rx = w as f32 * 0.45;
+            let ry = h as f32 * 0.40;
+            let mut p_aura = Paint::default();
+            p_aura.set_color_rgba8(mid_rgb[0], mid_rgb[1], mid_rgb[2], 120);
+            p_aura.anti_alias = true;
             let mut p_mid = Paint::default();
-            p_mid.set_color_rgba8(mid_rgb[0], mid_rgb[1], mid_rgb[2], 230);
+            p_mid.set_color_rgba8(mid_rgb[0], mid_rgb[1], mid_rgb[2], 235);
             p_mid.anti_alias = true;
             let mut p_core = Paint::default();
             p_core.set_color_rgba8(core_rgb[0], core_rgb[1], core_rgb[2], 255);
             p_core.anti_alias = true;
-            for f in 0..frames {
-                let mut pix = Pixmap::new(w, h).context("slash pixmap")?;
-                let u = f as f32 / (frames.saturating_sub(1).max(1)) as f32;
-                let head = -2.4 + u * 3.1;
-                let tail = (head - 1.35 * (1.0 - (u - 0.5).abs() * 1.4).max(0.25)).max(-2.5);
-                let steps = 16;
+
+            let build_crescent = |head: f32, tail: f32, scale_r: f32, max_thick: f32| {
+                let steps = 28usize;
                 let mut pb = PathBuilder::new();
                 for i in 0..=steps {
                     let t = i as f32 / steps as f32;
                     let a = tail + (head - tail) * t;
-                    let r_out = radius * (1.0 + 0.14 * (t * std::f32::consts::PI).sin());
-                    let x = cx + r_out * a.cos();
-                    let y = cy + r_out * 0.72 * a.sin();
+                    let r_out = scale_r * (0.94 + 0.12 * (t * std::f32::consts::PI).sin());
+                    let x = cx + rx * r_out * a.cos();
+                    let y = cy + ry * r_out * a.sin();
                     if i == 0 {
                         pb.move_to(x, y);
                     } else {
@@ -678,12 +702,38 @@ pub fn bake_fluid_fx(cfg: &FluidFxSim) -> Result<Vec<u8>> {
                 for i in (0..=steps).rev() {
                     let t = i as f32 / steps as f32;
                     let a = tail + (head - tail) * t;
-                    let thick = 0.32 * (t * std::f32::consts::PI).sin() * intensity as f32;
-                    let r_in = radius * (1.0 - thick.clamp(0.04, 0.55));
-                    pb.line_to(cx + r_in * a.cos(), cy + r_in * 0.72 * a.sin());
+                    // Razor-sharp leading tip, sweeping tapered body, wispy feathered tail
+                    let env =
+                        (t * std::f32::consts::PI).sin().max(0.0).powf(0.75) * (0.35 + 0.65 * t);
+                    let r_in = scale_r * (1.0 - (max_thick * env).clamp(0.01, 0.58));
+                    pb.line_to(cx + rx * r_in * a.cos(), cy + ry * r_in * a.sin());
                 }
                 pb.close();
-                if let Some(path) = pb.finish() {
+                pb.finish()
+            };
+
+            for f in 0..frames {
+                let mut pix = Pixmap::new(w, h).context("slash pixmap")?;
+                let u = f as f32 / (frames.saturating_sub(1).max(1)) as f32;
+                // Continuous dramatic sweeping phase across [-2.7 .. +1.2] radians
+                let head = -1.6 + u * 3.1;
+                let span = 1.9 + 0.75 * (u * std::f32::consts::PI).sin();
+                let tail = head - span;
+
+                // 1. Wide outer aura smear
+                if let Some(path) =
+                    build_crescent(head + 0.06, tail - 0.20, 1.04, 0.34 * intensity as f32)
+                {
+                    pix.fill_path(
+                        &path,
+                        &p_aura,
+                        FillRule::Winding,
+                        Transform::identity(),
+                        None,
+                    );
+                }
+                // 2. Bold cel crescent body
+                if let Some(path) = build_crescent(head, tail, 1.0, 0.22 * intensity as f32) {
                     pix.fill_path(
                         &path,
                         &p_mid,
@@ -691,16 +741,46 @@ pub fn bake_fluid_fx(cfg: &FluidFxSim) -> Result<Vec<u8>> {
                         Transform::identity(),
                         None,
                     );
-                    pix.stroke_path(
+                }
+                // 3. Blazing pure-white leading razor core
+                if let Some(path) =
+                    build_crescent(head, head - span * 0.68, 0.99, 0.095 * intensity as f32)
+                {
+                    pix.fill_path(
                         &path,
                         &p_core,
-                        &Stroke {
-                            width: 3.5,
-                            ..Default::default()
-                        },
+                        FillRule::Winding,
                         Transform::identity(),
                         None,
                     );
+                }
+                // 4. Trailing anime speed streaks & tip sparks
+                let mut frng = Rng::new(cfg.seed.wrapping_add((f as u64 + 1) * 4099));
+                for s in 0..6 {
+                    let st = 0.25 + 0.70 * (s as f32 / 5.0);
+                    let ang = tail + (head - tail) * st;
+                    let r0 = 0.88 + frng.f64() as f32 * 0.22;
+                    let mut sp = PathBuilder::new();
+                    let sx = cx + rx * r0 * ang.cos();
+                    let sy = cy + ry * r0 * ang.sin();
+                    let ang2 = ang - 0.32 - frng.f64() as f32 * 0.28;
+                    let ex = cx + rx * (r0 + 0.03) * ang2.cos();
+                    let ey = cy + ry * (r0 + 0.03) * ang2.sin();
+                    sp.move_to(sx, sy);
+                    sp.line_to(ex, ey);
+                    if let Some(spath) = sp.finish() {
+                        pix.stroke_path(
+                            &spath,
+                            if s % 2 == 0 { &p_core } else { &p_mid },
+                            &Stroke {
+                                width: 2.6,
+                                line_cap: LineCap::Round,
+                                ..Default::default()
+                            },
+                            Transform::identity(),
+                            None,
+                        );
+                    }
                 }
                 png_frames.push(pix.encode_png()?);
             }
