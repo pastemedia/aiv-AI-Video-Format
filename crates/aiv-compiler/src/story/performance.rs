@@ -1,4 +1,4 @@
-//! A paired exchange uses two existing human rigs and a shared scene clock.
+//! Coordinated human performances on one scene clock.
 use super::*;
 use acting::Gesture;
 use direction::{Beat, Head, Pose};
@@ -84,6 +84,7 @@ pub(super) fn time(
     Ok(())
 }
 
+#[derive(Clone, Copy)]
 struct Role(&'static str, Pose, Gesture, &'static str);
 
 fn roles(action: &str) -> Result<[Role; 2]> {
@@ -155,6 +156,10 @@ fn animate(l: &mut Layer, start: u64, role: Role) {
 
 pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
     let Some(first) = scene.performances.first() else {
+        ensure!(
+            scene.acting_group.is_none(),
+            "actingGroup needs performances"
+        );
         return Ok(());
     };
     ensure!(
@@ -193,19 +198,36 @@ pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
         );
         Ok(i)
     };
-    let a = find(&first.actor)?;
-    let b = find(&first.partner)?;
-    ensure!(a != b, "actor and partner must differ");
-    for (i, j) in [(a, b), (b, a)] {
-        let target = &scene.layers[j];
-        let id = target.id.clone().unwrap();
-        let x = target.center.unwrap()[0];
-        let actor = &mut scene.layers[i];
-        let dx = x - actor.center.unwrap()[0];
-        ensure!(dx != 0., "separate performers horizontally");
-        actor.look_at = Some(motion::Target::Eyes(id));
-        actor.head = Some(if dx > 0. { Head::Right } else { Head::Left });
+    let group = scene.acting_group.is_some();
+    let names = scene
+        .acting_group
+        .clone()
+        .unwrap_or_else(|| vec![first.actor.clone(), first.partner.clone()]);
+    if group {
+        ensure!(
+            (3..=4).contains(&names.len()) && scene.performances.len() <= 10,
+            "use 3–4 group members and up to 10 turns"
+        );
     }
+    let mut cast = std::collections::BTreeMap::new();
+    let mut order = Vec::new();
+    for name in &names {
+        let index = find(name)?;
+        ensure!(
+            (!group || !name.eq_ignore_ascii_case("everyone"))
+                && cast.insert(name, index).is_none(),
+            "duplicate or reserved performer {name}"
+        );
+        ensure!(
+            order
+                .iter()
+                .all(|&i: &usize| scene.layers[i].center.unwrap()[0]
+                    != scene.layers[index].center.unwrap()[0]),
+            "separate performers horizontally"
+        );
+        order.push(index);
+    }
+    let mut focus = vec![Vec::new(); order.len()];
     let mut next = 0;
     for cue in &scene.performances {
         let at = ms(cue.at.context("missing performance time")?)?;
@@ -213,13 +235,24 @@ pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
             at >= next && at + 1400 <= duration,
             "allow 1.4s for each performance in time order"
         );
-        let (i, j) = if cue.actor == first.actor && cue.partner == first.partner {
-            (a, b)
-        } else if cue.actor == first.partner && cue.partner == first.actor {
-            (b, a)
+        let i = *cast.get(&cue.actor).context("unknown speaker")?;
+        let everyone = group && cue.partner == "everyone";
+        let j = if everyone {
+            // Address the far side of the group without turning away from it.
+            *order
+                .iter()
+                .max_by(|&&a, &&b| {
+                    let distance = |k: usize| {
+                        (scene.layers[k].center.unwrap()[0] - scene.layers[i].center.unwrap()[0])
+                            .abs()
+                    };
+                    distance(a).total_cmp(&distance(b))
+                })
+                .unwrap()
         } else {
-            bail!("use the same two performers within a scene")
+            *cast.get(&cue.partner).context("unknown listener")?
         };
+        ensure!(i != j, "speaker and listener must differ");
         let [lead, response] = roles(&cue.action)?;
         let actor = &mut scene.layers[i];
         if let Some(text) = &cue.text {
@@ -234,8 +267,98 @@ pub(super) fn prepare(scene: &mut Scene) -> Result<()> {
             actor.drive.turns.push((at, at + cue.length));
         }
         animate(actor, at, lead);
-        animate(&mut scene.layers[j], at + cue.response, response);
+        let mut stagger = 0;
+        for (slot, &k) in order.iter().enumerate() {
+            focus[slot].push((at, if k == i { j } else { i }));
+            if k == i {
+                continue;
+            }
+            let listener = &mut scene.layers[k];
+            if everyone || k == j {
+                animate(listener, at + cue.response + stagger, response);
+                stagger += 30;
+            } else {
+                listener.expressions.push(rig::Expression {
+                    at: (at + cue.response + 100) as f64 / 1000.,
+                    name: response.3.into(),
+                });
+            }
+        }
         next = at + cue.response + 750;
+    }
+    for (&i, targets) in order.iter().zip(focus) {
+        if group {
+            direct_attention(scene, i, &targets, duration)?;
+        } else {
+            let target = &scene.layers[targets[0].1];
+            let id = target.id.clone().unwrap();
+            let x = target.center.unwrap()[0];
+            let actor = &mut scene.layers[i];
+            actor.look_at = Some(motion::Target::Eyes(id));
+            actor.head = Some(if x > actor.center.unwrap()[0] {
+                Head::Right
+            } else {
+                Head::Left
+            });
+        }
+    }
+    Ok(())
+}
+
+// Each turn can contribute four pose beats and two head beats. Merge a
+// simultaneous head and pose key so their clocks remain strictly increasing.
+fn direct_attention(
+    scene: &mut Scene,
+    index: usize,
+    targets: &[(u64, usize)],
+    duration: u64,
+) -> Result<()> {
+    let actor = &scene.layers[index];
+    let [x, y] = actor.center.unwrap();
+    let scale = actor.scale.unwrap_or(1.);
+    scalar(2, scale)?;
+    let mut points = Vec::new();
+    for &(at, k) in targets {
+        let other = &scene.layers[k];
+        let [tx, ty] = other.center.unwrap();
+        points.push((
+            at,
+            [
+                (tx - x) / scale,
+                (ty - y - 120. * other.scale.unwrap_or(1.)) / scale,
+            ],
+        ));
+    }
+    let l = &mut scene.layers[index];
+    let facing = |dx: f64| if dx > 0. { Head::Right } else { Head::Left };
+    l.head = Some(facing(points[0].1[0]));
+    for pair in points.windows(2) {
+        let (at, p) = pair[1];
+        let old = pair[0].1[0];
+        if old.signum() == p[0].signum() {
+            continue;
+        }
+        for (t, dx) in [(at, old), (at + 160, p[0])] {
+            let head = Some(facing(dx));
+            let time = t as f64 / 1000.;
+            match l.beats.binary_search_by(|b| b.at.total_cmp(&time)) {
+                Ok(n) => l.beats[n].head = head,
+                Err(n) => l.beats.insert(
+                    n,
+                    Beat {
+                        at: time,
+                        head,
+                        pose: None,
+                    },
+                ),
+            }
+        }
+    }
+    let samples = duration.div_ceil(50).min(128);
+    for step in 0..=samples {
+        let t = step * duration / samples;
+        let n = points.partition_point(|(at, _)| *at <= t).saturating_sub(1);
+        l.drive.gaze.push(points[n].1);
     }
     Ok(())
 }

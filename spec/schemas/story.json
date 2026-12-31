@@ -3695,6 +3695,10 @@
         "lightsAt":{"type":"number","exclusiveMinimum":0},
         "weatherAt":{"type":"number","exclusiveMinimum":0},
         "weatherFrom":{"enum":["clear","rain","snow"]},
+        "actingGroup":{
+          "type":"array","minItems":3,"maxItems":4,"uniqueItems":true,
+          "items":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$","not":{"const":"everyone"}}
+        },
         "fitDialogue":{"type":"boolean"},
         "performances":{"type":"array","maxItems":16,"items":{
           "type":"object","additionalProperties":false,"required":["actor","partner","action"],

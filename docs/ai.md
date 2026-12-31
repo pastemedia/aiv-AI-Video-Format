@@ -99,6 +99,43 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Group conversations
+
+Declare three or four people in left-to-right order after the Scene
+header. A speaker can address one person or everyone. This complete
+[text-only example](../examples/quick-circle.json) needs no assets.
+
+```json
+{
+  "title":"The lookout",
+  "directions":"Scene mountains at sunset\nGroup Mira Kai Jo\nMira asks everyone: See that light?\nJo answers Mira: A ship!\nKai reassures Jo: They found us.\nCamera auto"
+}
+```
+
+The speaker looks toward the named listener. Others turn toward the
+speaker as the conversation changes hands. A named listener gestures
+while the others respond with expressions. Addressing `everyone`
+staggers the listeners' gestures by 30 ms in group order. With
+`Camera auto`, the camera cuts from the speaker to the listener or
+opens wide for a shared reaction. Subtitles include the speaker's name.
+
+Use the six [acting verbs](#paired-acting). Omit times on spoken lines
+for automatic pacing. Silent gestures after the first turn need an
+explicit time. Use at most ten turns per scene. Declare a fresh Group
+in each scene and keep members stationary. Names must be distinct.
+Reserve `everyone` for the target. For two people use [paired
+dialogue](#paired-dialogue) without a Group line.
+
+[Star Party](../examples/starparty.json) reuses two recordings and ends
+with a silent group celebration. Its recipe works with the declared
+names even if you change their positions. In expanded storyboards,
+`actingGroup` lists character names and `performances` holds the turns.
+To build the demo from the repository root, run
+
+```sh
+aiv story examples/starparty.json --assets examples --out starparty.aiv
+```
+
 ## Paired dialogue
 
 Add a colon and speech after the partner's name. This complete story

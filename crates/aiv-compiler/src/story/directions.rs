@@ -111,6 +111,24 @@ impl Reader {
         ensure!(self.count <= 512, "maximum 512 expanded instructions");
         let words: Vec<_> = line.split_whitespace().collect();
         let (first, rest) = words.split_first().context("empty instruction")?;
+        if first.eq_ignore_ascii_case("group") {
+            ensure!(
+                (3..=4).contains(&rest.len())
+                    && shot.subjects.is_empty()
+                    && shot.furniture.is_empty(),
+                "use Group Mira Kai Jo before actions in a fresh Scene"
+            );
+            for member in rest {
+                let id = name(Some(member), "", 0)?;
+                ensure!(
+                    !id.eq_ignore_ascii_case("everyone") && !shot.group.contains(&id),
+                    "duplicate or reserved group member {id}"
+                );
+                shot.group.push(id.clone());
+                shot.subjects.push(Subject::Actor(id, "perform"));
+            }
+            return Ok(());
+        }
         if first.eq_ignore_ascii_case("at") {
             let [time, who, action @ ..] = rest else {
                 bail!("use At 0.4s Mira presses remote")
@@ -275,7 +293,11 @@ impl Reader {
             "use named destinations for all actors in a custom room"
         );
         ensure!(
-            shot.performances.is_empty() || shot.subjects.len() == 2,
+            if shot.group.is_empty() {
+                shot.checking_recipe || shot.performances.is_empty() || shot.subjects.len() == 2
+            } else {
+                shot.subjects.len() == shot.group.len()
+            },
             "use a single acting pair per scene"
         );
         ensure!(shot.subjects.len() <= 4, "maximum four subjects per scene");
@@ -294,6 +316,8 @@ struct Shot {
     duration: Option<f64>,
     title: Option<String>,
     subtitle: Option<String>,
+    group: Vec<String>,
+    checking_recipe: bool,
     performances: Vec<Value>,
     shots: Vec<Value>,
     automatic: bool,
@@ -336,19 +360,32 @@ impl Shot {
             actor != partner,
             "a performance requires two different people"
         );
-        for id in [&actor, &partner] {
-            if !self
-                .subjects
-                .iter()
-                .any(|s| matches!(s,Subject::Actor(a,"perform") if a==id))
-            {
-                self.subjects.push(Subject::Actor(id.clone(), "perform"));
+        let partner = if !self.group.is_empty() && partner.eq_ignore_ascii_case("everyone") {
+            "everyone".to_string()
+        } else {
+            partner
+        };
+        if !self.group.is_empty() {
+            ensure!(
+                self.group.contains(&actor)
+                    && (partner == "everyone" || self.group.contains(&partner)),
+                "use names declared in Group or address everyone"
+            );
+        } else if !self.checking_recipe {
+            for id in [&actor, &partner] {
+                if !self
+                    .subjects
+                    .iter()
+                    .any(|s| matches!(s,Subject::Actor(a,"perform") if a==id))
+                {
+                    self.subjects.push(Subject::Actor(id.clone(), "perform"));
+                }
             }
+            ensure!(
+                self.subjects.len() == 2,
+                "use a single acting pair per scene"
+            );
         }
-        ensure!(
-            self.subjects.len() == 2,
-            "use a single acting pair per scene"
-        );
         let mut cue = json!({"actor":actor,"partner":partner,"action":action});
         if spoken {
             let text = tail.join(" ");
@@ -441,6 +478,9 @@ impl Shot {
                 scene["fitDialogue"] = json!(true);
             }
             scene["performances"] = json!(self.performances);
+            if !self.group.is_empty() {
+                scene["actingGroup"] = json!(self.group);
+            }
         }
         if self.automatic {
             scene["camera"] = json!({"shots":"auto"});
@@ -474,7 +514,8 @@ impl Shot {
                         layers.push(json!({"id":format!("subject{i}"),"kind":"character","character":id,"scale":scale,"center":[start*w,h*0.83-190.*scale],"goTo":target}));
                         continue;
                     }
-                    let scale = (h / 810.).min(lane / 490.);
+                    let scale =
+                        (h / 810.).min(lane / if self.group.is_empty() { 490. } else { 400. });
                     let floor = y + scale * 211.;
                     let mut shadow = json!({"kind":"ellipse","center":[x,floor],"size":[scale*226.,scale*24.],"color":"#0F0B25","opacity":0.42});
                     let mut actor = json!({"id":format!("subject{i}"),"kind":"character","character":id,"expression":"happy","scale":scale,"natural":true});
@@ -557,6 +598,7 @@ pub(super) fn plan(
         let mut check = Reader::default();
         let mut sample = Shot {
             place: "library",
+            checking_recipe: true,
             ..Default::default()
         };
         for (j, line) in body.lines().map(str::trim).enumerate() {
@@ -717,6 +759,11 @@ pub(super) fn plan(
         let mut state = continuity::Room::default();
         let mut output = Vec::new();
         for (i, mut shot) in shots.into_iter().enumerate() {
+            ensure!(
+                shot.group.is_empty()
+                    || (!shot.performances.is_empty() && shot.furniture.is_empty()),
+                "Group needs a performance and no named furniture"
+            );
             let link = std::mem::take(&mut shot.link);
             let mut scene = shot.emit(i + 1, size.map(f64::from), &mut cast, &mut envs);
             state

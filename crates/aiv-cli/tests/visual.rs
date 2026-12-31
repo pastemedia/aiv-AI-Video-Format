@@ -1882,3 +1882,69 @@ fn paired_dialogue_accepts_text_without_assets_and_rejects_invalid_timing() {
     bad["voices"] = json!({"Mira":["missing"]});
     assert!(story::compile(&bad.to_string(), |_| anyhow::bail!("missing")).is_err());
 }
+
+#[test]
+fn group_dialogue_stages_named_speakers_and_reopens_at_each_turn() {
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/quick-circle.json"), |_| {
+            panic!("external media")
+        })
+        .unwrap();
+    let mut board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        board["scenes"][0]["actingGroup"],
+        json!(["Mira", "Kai", "Jo"])
+    );
+    for label in [
+        "Mira: See that light?",
+        "Jo: A ship!",
+        "Kai: They found us.",
+    ] {
+        assert!(p.source.contains(label), "{label}");
+    }
+    for i in 0..3 {
+        assert!(p.source.contains(&format!("subject{i}__face__sound")));
+    }
+    let bytes = p.encode().unwrap();
+    assert_eq!(bytes, compile(board.clone()).unwrap().encode().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("circle.aiv");
+    std::fs::write(&path, bytes).unwrap();
+    let q = open(&path).unwrap();
+    for at in [4.1, 1.8, 0., 3.2, 1.1] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    board["scenes"][0]["actingGroup"] = json!(["Mira", "Jo", "Absent"]);
+    assert!(compile(board).is_err());
+}
+
+#[test]
+fn group_recipes_allow_ten_turns_and_validate_roster_and_timing() {
+    let mut cues = vec![];
+    for i in 0..10 {
+        let who = ["Ana", "Bo", "Cy", "Dee"][i % 4];
+        cues.push(format!("{who} asks everyone: Ready?"));
+    }
+    let group = |turns: &[String]| json!({"title":"Team","recipes":{"round":turns.join("\n")},"directions":"Scene forest\nGroup Ana Bo Cy Dee\nUse round\nCamera auto"});
+    compile(group(&cues)).unwrap();
+    cues.push("Bo asks Ana: Go?".into());
+    assert!(compile(group(&cues)).is_err());
+    for script in [
+        "Group Ana Bo\nAna asks Bo: Go?",
+        "Group Ana Bo Cy Cy\nAna asks Bo: Go?",
+        "Group Ana Bo Cy Dee Eli\nAna asks Bo: Go?",
+        "Group Ana everyone Cy\nAna asks Cy: Go?",
+        "Group Ana Bo Cy",
+        "Group Ana Bo Cy\nAna asks Max: Go?",
+        "Group Ana Bo Cy\nMax asks everyone: Go?",
+        "Group Ana Bo Cy\nAna asks Ana: Go?",
+        "Group Ana Bo Cy\nAna asks Bo: Go?\nAt 0.2s Cy thanks everyone",
+        "Group Ana Bo Cy\nAna asks Bo: Go?\nDee waves",
+    ] {
+        assert!(
+            compile(json!({"title":"Bad","directions":format!("Scene forest\n{script}")})).is_err(),
+            "{script}"
+        );
+    }
+}

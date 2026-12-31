@@ -151,6 +151,8 @@ struct Scene {
     dialogue: Vec<direction::Line>,
     #[serde(default)]
     performances: Vec<performance::Cue>,
+    #[serde(rename = "actingGroup")]
+    acting_group: Option<Vec<String>>,
     #[serde(default, rename = "fitDialogue")]
     fit_dialogue: bool,
     captions: Option<bool>,

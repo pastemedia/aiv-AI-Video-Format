@@ -1,0 +1,7 @@
+{
+  "title":"Star Party",
+  "fps":24,
+  "voices":{"Stella":["gift"],"Pip":["thanks"]},
+  "recipes":{"wish":"At 0.41s Stella surprises Pip: Pip, I saved this star for you.\nPip thanks Stella: For me? Wow. Thank you, Stella!\nAt 6.4s Jo congratulates everyone"},
+  "directions":"Scene mountains at night for 8s\nGroup Stella Jo Pip Max\nUse wish\nCamera auto"
+}

@@ -1,0 +1,199 @@
+{
+  "characters": [
+    {
+      "human": {
+        "hair": "bun",
+        "outfit": "jacket",
+        "shirt": "#E35742"
+      },
+      "id": "Stella"
+    },
+    {
+      "human": {
+        "hair": "curls",
+        "outfit": "hoodie",
+        "shirt": "#178E9C"
+      },
+      "id": "Jo"
+    },
+    {
+      "human": {
+        "hair": "bob",
+        "outfit": "tee",
+        "shirt": "#E7AB37"
+      },
+      "id": "Pip"
+    },
+    {
+      "human": {
+        "hair": "crop",
+        "outfit": "jacket",
+        "shirt": "#5764BC"
+      },
+      "id": "Max"
+    }
+  ],
+  "environments": [
+    {
+      "id": "setting_mountains_night",
+      "landscape": "mountains",
+      "seed": 17,
+      "time": "night"
+    }
+  ],
+  "fps": 24,
+  "scenes": [
+    {
+      "actingGroup": [
+        "Stella",
+        "Jo",
+        "Pip",
+        "Max"
+      ],
+      "camera": {
+        "shots": "auto"
+      },
+      "duration": 8.0,
+      "environment": "setting_mountains_night",
+      "id": "scene1",
+      "layers": [
+        {
+          "center": [
+            217.6,
+            591.344
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            159.104,
+            16.896
+          ]
+        },
+        {
+          "center": [
+            217.6,
+            442.8
+          ],
+          "character": "Stella",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject0",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.7040000000000001
+        },
+        {
+          "center": [
+            499.2000000000001,
+            591.344
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            159.104,
+            16.896
+          ]
+        },
+        {
+          "center": [
+            499.2000000000001,
+            442.8
+          ],
+          "character": "Jo",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject1",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.7040000000000001
+        },
+        {
+          "center": [
+            780.8,
+            591.344
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            159.104,
+            16.896
+          ]
+        },
+        {
+          "center": [
+            780.8,
+            442.8
+          ],
+          "character": "Pip",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject2",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.7040000000000001
+        },
+        {
+          "center": [
+            1062.4,
+            591.344
+          ],
+          "color": "#0F0B25",
+          "kind": "ellipse",
+          "opacity": 0.42,
+          "size": [
+            159.104,
+            16.896
+          ]
+        },
+        {
+          "center": [
+            1062.4,
+            442.8
+          ],
+          "character": "Max",
+          "expression": "neutral",
+          "facial": {
+            "blend": 0.18
+          },
+          "id": "subject3",
+          "kind": "character",
+          "natural": true,
+          "scale": 0.7040000000000001
+        }
+      ],
+      "performances": [
+        {
+          "action": "surprises",
+          "actor": "Stella",
+          "at": 0.41,
+          "partner": "Pip",
+          "text": "Pip, I saved this star for you.",
+          "voice": "gift"
+        },
+        {
+          "action": "thanks",
+          "actor": "Pip",
+          "partner": "Stella",
+          "text": "For me? Wow. Thank you, Stella!",
+          "voice": "thanks"
+        },
+        {
+          "action": "congratulates",
+          "actor": "Jo",
+          "at": 6.4,
+          "partner": "everyone"
+        }
+      ]
+    }
+  ],
+  "title": "Star Party"
+}

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.53
+
+Adds staged group conversations, shifting gaze, shared reactions, speaker
+labels and automatic group shots. Includes Star Party and reads RC52 files.
+
 ## 1.0.0-rc.52
 
 Adds paired dialogue with optional WAV recordings, timed subtitles,

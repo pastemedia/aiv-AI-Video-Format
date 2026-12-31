@@ -115,7 +115,12 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
     for cue in &scene.performances {
         let at = ms(cue.at.context("missing performance time")?)?;
         events.push((at, face(scene, &cue.actor, false)?));
-        events.push((at + cue.response, face(scene, &cue.partner, true)?));
+        let reaction = if scene.acting_group.is_some() && cue.partner == "everyone" {
+            Wide
+        } else {
+            face(scene, &cue.partner, true)?
+        };
+        events.push((at + cue.response, reaction));
     }
     for cue in &scene.reactions {
         events.push((ms(cue.at)?, face(scene, &cue.actor, true)?));

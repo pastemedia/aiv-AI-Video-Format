@@ -286,6 +286,14 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a group conversation
+
+Choose **AI story → Circle demo → Preview**. Watch Jo turn when Pip
+begins speaking. Scrub to 7.4 seconds to see the whole group react.
+Replace `Jo congratulates everyone` with `Jo congratulates Pip` and
+preview again to compare the reaction shot and the other actors' gestures.
+See [group conversations](ai.md#group-conversations).
+
 ## Preview a conversation
 
 Choose **AI story → Conversation demo → Preview**. Starlight loads two

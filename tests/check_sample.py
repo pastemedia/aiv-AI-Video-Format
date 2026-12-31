@@ -25,6 +25,7 @@ hello = sample.name == "hello.aiv"
 stella = sample.name == "stella.aiv"
 gift = sample.name == "gift.aiv"
 lanterns = sample.name == "lanterns.aiv"
+starparty = sample.name == "starparty.aiv"
 starlight = sample.name == "starlight.aiv"
 kindness = sample.name == "kindness.aiv"
 spotlight = sample.name == "spotlight.aiv"
@@ -70,7 +71,7 @@ tide = sample.name == "tide.aiv"
 snowline = sample.name == "snowline.aiv"
 radio = sample.name == "radio.aiv"
 atlas = sample.name == "atlas.aiv"
-if video or story or flight or hello or stella or gift or lanterns or atlas or radio or snowline or tide or encore or reunion or delivery or tarn or journey or replay or focus or ripple or signal or beacon or ramble or lagoon or gust or ferry or ascent or vigil or avenue or parade or glance or compass or hurdles or arrival or together or relay or glow or keepsake or chime or summit or crew or roundtable or afterhours or rendezvous or crossing or parcel or keyring or nightshift or firefly or cascade or spotlight or kindness or starlight:
+if video or story or flight or hello or stella or gift or lanterns or atlas or radio or snowline or tide or encore or reunion or delivery or tarn or journey or replay or focus or ripple or signal or beacon or ramble or lagoon or gust or ferry or ascent or vigil or avenue or parade or glance or compass or hurdles or arrival or together or relay or glow or keepsake or chime or summit or crew or roundtable or afterhours or rendezvous or crossing or parcel or keyring or nightshift or firefly or cascade or spotlight or kindness or starlight or starparty:
     source = sample.with_suffix(".txt")
 
 
@@ -112,6 +113,21 @@ manifest, ir, timeline = (json.loads(chunks[k]) for k in ("1","3","4"))
 schema("manifest", manifest)
 schema("ir", ir)
 schema("time-map", timeline)
+if starparty:
+    schema("story", json.loads(sample.with_suffix(".json").read_bytes()))
+    for name in ["quick-circle", "starparty"]:
+        schema("story", json.loads((root / f"examples/{name}.json").read_bytes()))
+    scene = ir["movie"]["scenes"][0]
+    nodes = {n["id"]: n for n in scene["nodes"]}
+    assert [(t["asset"], t["start"], t["end"]) for t in scene["audio"]] == [
+        ("gift", 19680, 134160), ("thanks", 154800, 281760)]
+    gaze = nodes["subject1__face__gaze"]
+    assert gaze["center"][0] < 0 and any(m["to"][0] > 0 for m in gaze["moves"])
+    for actor, start in [(0, 7160), (2, 7190), (3, 7220)]:
+        hands = [n["span"]["start"] for name, n in nodes.items() if name.startswith(f"subject{actor}__rightHand") and "span" in n]
+        assert start * 48 in hands
+    keys = nodes["cameraView"]["tracks"]["scale"]["keys"]
+    assert any(k["end"] == 7050 * 48 and k["to"] == 1 for k in keys)
 if starlight:
     schema("story", json.loads(sample.with_suffix(".json").read_bytes()))
     for name in ["quick-talk", "starlight"]:
@@ -596,7 +612,7 @@ if flight:
         descriptor = manifest["assets"][art["id"]]
         assert descriptor["mime"] == "image/svg+xml"
         assert chunks[descriptor["chunks"][0]] == art["svg"].encode()
-if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery and not tarn and not journey and not replay and not focus and not ripple and not signal and not beacon and not ramble and not lagoon and not gust and not ferry and not ascent and not vigil and not avenue and not parade and not glance and not compass and not hurdles and not arrival and not together and not relay and not glow and not keepsake and not chime and not summit and not crew and not roundtable and not afterhours and not rendezvous and not crossing and not parcel and not keyring and not nightshift and not firefly and not cascade and not spotlight and not kindness and not starlight:
+if not sync and not orbit and not video and not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery and not tarn and not journey and not replay and not focus and not ripple and not signal and not beacon and not ramble and not lagoon and not gust and not ferry and not ascent and not vigil and not avenue and not parade and not glance and not compass and not hurdles and not arrival and not together and not relay and not glow and not keepsake and not chime and not summit and not crew and not roundtable and not afterhours and not rendezvous and not crossing and not parcel and not keyring and not nightshift and not firefly and not cascade and not spotlight and not kindness and not starlight and not starparty:
     schema("color-patch", json.loads((source.parent / "red.json").read_bytes()))
 assert manifest["build"] == ir["build"]
 assert manifest["build"]["source_sha256"] == sha256(chunks["2"]).hexdigest()
@@ -626,6 +642,6 @@ elif sync:
     click = manifest["assets"]["click"]
     assert chunks[click["chunks"][0]] == (source.parent / "assets/click.wav").read_bytes()
     assert ir["movie"]["scenes"][0]["audio"][0]["start"] == 72000
-elif not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery and not tarn and not journey and not replay and not focus and not ripple and not signal and not beacon and not ramble and not lagoon and not gust and not ferry and not ascent and not vigil and not avenue and not parade and not glance and not compass and not hurdles and not arrival and not together and not relay and not glow and not keepsake and not chime and not summit and not crew and not roundtable and not afterhours and not rendezvous and not crossing and not parcel and not keyring and not nightshift and not firefly and not cascade and not spotlight and not kindness and not starlight:
+elif not story and not flight and not hello and not stella and not gift and not lanterns and not atlas and not radio and not snowline and not tide and not encore and not reunion and not delivery and not tarn and not journey and not replay and not focus and not ripple and not signal and not beacon and not ramble and not lagoon and not gust and not ferry and not ascent and not vigil and not avenue and not parade and not glance and not compass and not hurdles and not arrival and not together and not relay and not glow and not keepsake and not chime and not summit and not crew and not roundtable and not afterhours and not rendezvous and not crossing and not parcel and not keyring and not nightshift and not firefly and not cascade and not spotlight and not kindness and not starlight and not starparty:
     assert timeline == [{"id":"sunrise", "start":"0", "end":"480000"}]
 print(sample.name, "verified:", len(entries), "chunks,", len(data), "bytes")

@@ -306,7 +306,16 @@ pub(super) fn prepare(
             s.clips.push((alias.clone(), start, end));
         }
         if s.captions.unwrap_or(true) {
-            caption(&mut titles, "caption", i, &line.text, start, end);
+            if s.acting_group.is_some() {
+                let label = format!(
+                    "{}: {}",
+                    l.character.as_deref().context("missing group speaker")?,
+                    line.text
+                );
+                caption(&mut titles, "caption", i, &label, start, end);
+            } else {
+                caption(&mut titles, "caption", i, &line.text, start, end);
+            }
         }
         cursor = end;
     }
