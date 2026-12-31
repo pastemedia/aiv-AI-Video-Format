@@ -443,7 +443,7 @@ fn mcp_server_closed_loop_and_modular_prompts() {
     assert_eq!(responses[0]["result"]["serverInfo"]["name"], "omega-aiv");
     assert_eq!(
         responses[1]["result"]["tools"].as_array().unwrap().len(),
-        10
+        12
     );
     assert!(
         responses[2]["result"]["contents"][0]["text"]
@@ -477,4 +477,315 @@ fn mcp_server_closed_loop_and_modular_prompts() {
 
     // Path traversal blocked
     assert_eq!(responses[8]["result"]["isError"], true);
+}
+
+#[test]
+fn nle_fcpxml_and_otio_export() {
+    let dir = tempdir().unwrap();
+    let fcpxml_path = dir.path().join("harbor.fcpxml");
+    let otio_path = dir.path().join("harbor.otio");
+
+    // 1. Timeline-only exports of the 2-scene cinema showcase
+    let out_fcp = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "render",
+            "../../examples/output/cinema_harbor.aiv",
+            "--out",
+            fcpxml_path.to_str().unwrap(),
+            "--timeline-only",
+        ])
+        .output()
+        .unwrap();
+    assert!(out_fcp.status.success(), "{:?}", out_fcp);
+    let xml = std::fs::read_to_string(&fcpxml_path).unwrap();
+    assert!(xml.contains("<!DOCTYPE fcpxml>"));
+    assert!(xml.contains("<fcpxml version=\"1.10\">"));
+    assert!(xml.contains("harbor_release"));
+    assert!(xml.contains("skyward_closeup"));
+    assert!(xml.contains("<transition name=\"dissolve\""));
+    assert!(xml.contains("<marker "));
+    assert!(xml.contains("role=\"music\""));
+    assert!(xml.contains("role=\"dialogue\""));
+
+    let out_otio = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "render",
+            "../../examples/output/cinema_harbor.aiv",
+            "--out",
+            otio_path.to_str().unwrap(),
+            "--timeline-only",
+        ])
+        .output()
+        .unwrap();
+    assert!(out_otio.status.success(), "{:?}", out_otio);
+    let otio: Value = serde_json::from_slice(&std::fs::read(&otio_path).unwrap()).unwrap();
+    assert_eq!(otio["OTIO_SCHEMA"], "Timeline.1");
+    let tracks = otio["tracks"]["children"].as_array().unwrap();
+    assert_eq!(
+        tracks.len(),
+        3,
+        "expected V1 + A1 movie score + A2 scene SFX"
+    );
+    assert_eq!(tracks[0]["kind"], "Video");
+    assert_eq!(tracks[1]["kind"], "Audio");
+    assert_eq!(tracks[2]["kind"], "Audio");
+    assert!(
+        tracks[0]["children"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["OTIO_SCHEMA"] == "Transition.1" && c["transition_type"] == "SMPTE_Dissolve")
+    );
+
+    // 2. Full-media NLE export on a short 0.5s scene verifies master MP4 + WAV stem generation
+    let mini_aiv = dir.path().join("mini.aiv");
+    let mini_otio = dir.path().join("mini.otio");
+    let mini_proj = story::compile(
+        &json!({
+            "title": "MiniNLE",
+            "size": [160, 90],
+            "fps": 24,
+            "audio": [{"sound": "chime", "at": 0.0, "duration": 0.5, "gain": 0.6}],
+            "scenes": [{
+                "id": "only",
+                "duration": 0.5,
+                "layers": [{"id": "dot", "kind": "circle", "center": [80, 45], "radius": 18, "color": "#FFD26A"}]
+            }]
+        })
+        .to_string(),
+        |_| panic!("unexpected"),
+    )
+    .unwrap();
+    std::fs::write(&mini_aiv, mini_proj.encode().unwrap()).unwrap();
+    let full_nle = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "render",
+            mini_aiv.to_str().unwrap(),
+            "--out",
+            mini_otio.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(full_nle.status.success(), "{:?}", full_nle);
+    assert!(dir.path().join("mini_media/mini.mp4").exists());
+    assert!(dir.path().join("mini_media/mini_mix.wav").exists());
+}
+
+#[test]
+fn ingest_voice_captions_sheet_and_provenance() {
+    let dir = tempdir().unwrap();
+    let assets_dir = dir.path().join("assets");
+
+    // 1. Create a tiny valid 48kHz stereo WAV + Whisper word-level JSON captions
+    let src_wav = dir.path().join("raw_voice.wav");
+    let mini = story::compile(
+        &json!({
+            "title": "Seed",
+            "size": [64, 64],
+            "audio": [{"sound": "chime", "at": 0.0, "duration": 1.0, "gain": 0.6}],
+            "scenes": [{"duration": 1.0, "layers": [{"kind": "circle", "radius": 8}]}]
+        })
+        .to_string(),
+        |_| panic!("unexpected"),
+    )
+    .unwrap();
+    let mut f = std::fs::File::create(&src_wav).unwrap();
+    aiv_audio::write_wav(&mini.movie, &mini.assets, &mut f).unwrap();
+
+    let whisper_json = dir.path().join("words.json");
+    std::fs::write(
+        &whisper_json,
+        serde_json::to_vec(&json!({
+            "words": [
+                {"word": "Follow", "start": 0.05, "end": 0.25},
+                {"word": "the", "start": 0.26, "end": 0.35},
+                {"word": "lantern.", "start": 0.36, "end": 0.85}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    let voice_out = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "ingest",
+            "voice",
+            src_wav.to_str().unwrap(),
+            "--alias",
+            "narrator",
+            "--speaker",
+            "Aya",
+            "--captions",
+            whisper_json.to_str().unwrap(),
+            "--generator",
+            "tts-local",
+            "--model",
+            "kokoro-v1",
+            "--out-dir",
+            assets_dir.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(voice_out.status.success(), "{:?}", voice_out);
+    let vr: Value = serde_json::from_slice(&voice_out.stdout).unwrap();
+    assert_eq!(vr["ok"], true);
+    assert_eq!(vr["captions_count"], 1);
+    assert_eq!(vr["caption_layers"][0]["text"], "Follow the lantern.");
+    assert_eq!(vr["dialogue"]["speaker"], "Aya");
+    assert!(assets_dir.join("narrator.wav").exists());
+
+    // 2. Create a 64x64 2x2 sprite sheet with solid #12D830 background and test --auto-key!
+    let mut sheet = tiny_skia::Pixmap::new(64, 64).unwrap();
+    sheet.fill(tiny_skia::Color::from_rgba8(0x12, 0xD8, 0x30, 255));
+    for cy in 0..2 {
+        for cx in 0..2 {
+            for y in 10..22 {
+                for x in 10..22 {
+                    let idx = 4 * ((cy * 32 + y) * 64 + (cx * 32 + x));
+                    sheet.data_mut()[idx..idx + 4].copy_from_slice(&[240, 80, 40, 255]);
+                }
+            }
+        }
+    }
+    let sheet_png = dir.path().join("auto_sheet.png");
+    std::fs::write(&sheet_png, sheet.encode_png().unwrap()).unwrap();
+
+    let sheet_out = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "ingest",
+            "sheet",
+            sheet_png.to_str().unwrap(),
+            "--alias",
+            "flameLoop",
+            "--grid",
+            "2x2",
+            "--auto-key",
+            "--fps",
+            "12",
+            "--loop",
+            "--generator",
+            "imagen",
+            "--out-dir",
+            assets_dir.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(sheet_out.status.success(), "{:?}", sheet_out);
+    let sr: Value = serde_json::from_slice(&sheet_out.stdout).unwrap();
+    assert_eq!(sr["ok"], true);
+    assert_eq!(sr["keyed_color"], "#12D830");
+    assert_eq!(sr["frames"], 4);
+    let cel_bytes = std::fs::read(assets_dir.join("flameLoop.aivcel")).unwrap();
+    let f0 = aiv_assets::cel::frame_by_index(&cel_bytes, 0).unwrap();
+    assert_eq!(f0.pixel(1, 1).unwrap().alpha(), 0);
+    assert_eq!(f0.pixel(16, 16).unwrap().alpha(), 255);
+
+    // 3. Build consolidated PROV provenance manifest and embed into a compiled .aiv!
+    let prov_path = dir.path().join("prov.json");
+    let prov_out = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "ingest",
+            "provenance",
+            assets_dir.join("narrator.wav").to_str().unwrap(),
+            assets_dir.join("flameLoop.aivcel").to_str().unwrap(),
+            "--generator",
+            "gemini+imagen",
+            "--out",
+            prov_path.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(prov_out.status.success(), "{:?}", prov_out);
+
+    let board_path = dir.path().join("film.json");
+    let film_aiv = dir.path().join("film.aiv");
+    std::fs::write(
+        &board_path,
+        serde_json::to_vec(&json!({
+            "title": "IngestedFilm",
+            "size": [320, 180],
+            "fps": 24,
+            "audio": [vr["audio_cue"]],
+            "scenes": [{
+                "id": "s1",
+                "duration": 1.0,
+                "layers": [
+                    {"id": "fx", "kind": "image", "asset": "flameLoop", "center": [160, 90], "size": [64, 64]}
+                ]
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let build = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "story",
+            board_path.to_str().unwrap(),
+            "--assets",
+            assets_dir.to_str().unwrap(),
+            "--provenance",
+            prov_path.to_str().unwrap(),
+            "--out",
+            film_aiv.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(build.status.success(), "{:?}", build);
+    let insp_prov = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["inspect", film_aiv.to_str().unwrap(), "--provenance"])
+        .output()
+        .unwrap();
+    assert!(insp_prov.status.success(), "{:?}", insp_prov);
+    let prov_doc: Value = serde_json::from_slice(&insp_prov.stdout).unwrap();
+    assert_eq!(prov_doc["generator"], "gemini+imagen");
+    assert_eq!(prov_doc["assets"].as_array().unwrap().len(), 2);
+
+    // Negative: invalid alias rejected
+    let bad = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args([
+            "ingest",
+            "voice",
+            src_wav.to_str().unwrap(),
+            "--alias",
+            "123bad",
+            "--out-dir",
+            assets_dir.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(!bad.status.success());
+}
+
+#[test]
+fn agent_skill_print_and_install() {
+    let printed = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["skill", "--print"])
+        .output()
+        .unwrap();
+    assert!(printed.status.success(), "{:?}", printed);
+    let text = String::from_utf8(printed.stdout).unwrap();
+    assert!(text.starts_with("---\nname: omega-aiv\n"));
+
+    let dir = tempdir().unwrap();
+    let install = Command::new(env!("CARGO_BIN_EXE_aiv"))
+        .args(["skill", "--install", dir.path().to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(install.status.success(), "{:?}", install);
+    assert!(dir.path().join("omega-aiv/SKILL.md").exists());
+    assert!(
+        dir.path()
+            .join("omega-aiv/references/cinema-recipes.md")
+            .exists()
+    );
+    assert!(
+        dir.path()
+            .join("omega-aiv/references/mcp-and-nle.md")
+            .exists()
+    );
 }

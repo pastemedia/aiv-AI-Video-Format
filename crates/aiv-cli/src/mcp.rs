@@ -253,14 +253,57 @@ fn tools_schema() -> Value {
         },
         {
             "name": "aiv_export",
-            "description": "Export an .aiv movie to H.264/AAC .mp4 or 48kHz PCM .wav.",
+            "description": "Export an .aiv movie to H.264/AAC .mp4, 48kHz PCM .wav, Final Cut/Resolve/Premiere .fcpxml, or OpenTimelineIO .otio.",
             "inputSchema": {
                 "type": "object",
                 "required": ["file", "out"],
                 "properties": {
                     "file": {"type": "string"},
                     "out": {"type": "string"},
-                    "size": {"type": "string"}
+                    "size": {"type": "string"},
+                    "timeline_only": {"type": "boolean", "default": false, "description": "For .fcpxml/.otio: omit rendering MP4/WAV media stems."}
+                }
+            }
+        },
+        {
+            "name": "aiv_ingest_voice",
+            "description": "Normalize external TTS audio (WAV/MP3/M4A/OGG/FLAC) into 48kHz PCM16 WAV, parse optional .srt/.vtt/Whisper JSON captions into storyboard layers, and stamp PROV provenance.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["file", "alias", "out_dir"],
+                "properties": {
+                    "file": {"type": "string"},
+                    "alias": {"type": "string"},
+                    "out_dir": {"type": "string"},
+                    "captions": {"type": "string"},
+                    "speaker": {"type": "string"},
+                    "size": {"type": "string", "default": "1280x720"},
+                    "generator": {"type": "string"},
+                    "model": {"type": "string"},
+                    "prompt": {"type": "string"}
+                }
+            }
+        },
+        {
+            "name": "aiv_ingest_sheet",
+            "description": "Convert and slice an AI-generated sprite sheet (PNG/JPG/WebP) with optional automatic corner chroma-key matting into a lossless RGBA .aivcel flipbook + PROV provenance.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["file", "alias", "grid", "out_dir"],
+                "properties": {
+                    "file": {"type": "string"},
+                    "alias": {"type": "string"},
+                    "grid": {"type": "string", "description": "COLSxROWS grid, e.g. 4x2."},
+                    "out_dir": {"type": "string"},
+                    "auto_key": {"type": "boolean", "default": true},
+                    "chroma_key": {"type": "string"},
+                    "tolerance": {"type": "integer", "default": 45},
+                    "fps": {"type": "string", "default": "12"},
+                    "loop": {"type": "boolean", "default": true},
+                    "frames": {"type": "integer"},
+                    "generator": {"type": "string"},
+                    "model": {"type": "string"},
+                    "prompt": {"type": "string"}
                 }
             }
         }
@@ -709,6 +752,11 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                 Some(s) => parse_size(s)?,
                 None => p.movie.size,
             };
+            let timeline_only = args
+                .get("timeline_only")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let mut extra = json!({});
             match out_path.extension().and_then(|e| e.to_str()) {
                 Some("mp4") => aiv_export::video(&p, sz, &out_path, |_| Ok(()))?,
                 Some("wav") => {
@@ -721,14 +769,169 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                     wav.as_file().sync_all()?;
                     wav.persist_noclobber(&out_path)?;
                 }
-                _ => bail!("aiv_export supports .mp4 or .wav outputs"),
+                Some("fcpxml") => {
+                    let r = aiv_export::nle::export_fcpxml(
+                        &p,
+                        &out_path,
+                        &aiv_export::nle::NleOptions {
+                            render_media: !timeline_only,
+                            size: Some(sz),
+                        },
+                    )?;
+                    extra = json!({
+                        "format": "fcpxml",
+                        "scenes": r.scenes,
+                        "audio_clips": r.audio_clips,
+                        "media_dir": r.media_dir.map(|d| d.display().to_string()),
+                    });
+                }
+                Some("otio") => {
+                    let r = aiv_export::nle::export_otio(
+                        &p,
+                        &out_path,
+                        &aiv_export::nle::NleOptions {
+                            render_media: !timeline_only,
+                            size: Some(sz),
+                        },
+                    )?;
+                    extra = json!({
+                        "format": "otio",
+                        "scenes": r.scenes,
+                        "audio_clips": r.audio_clips,
+                        "media_dir": r.media_dir.map(|d| d.display().to_string()),
+                    });
+                }
+                _ => bail!("aiv_export supports .mp4, .wav, .fcpxml, or .otio outputs"),
             }
             let meta = fs::metadata(&out_path)?;
             let res = json!({
                 "ok": true,
                 "out": out_path.display().to_string(),
                 "bytes": meta.len(),
+                "details": extra,
             });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_ingest_voice" => {
+            let file = resolve_path(
+                root,
+                args.get("file")
+                    .and_then(Value::as_str)
+                    .context("missing file")?,
+            )?;
+            let alias = args
+                .get("alias")
+                .and_then(Value::as_str)
+                .context("missing alias")?
+                .to_owned();
+            let out_dir = resolve_path(
+                root,
+                args.get("out_dir")
+                    .and_then(Value::as_str)
+                    .context("missing out_dir")?,
+            )?;
+            let captions = args
+                .get("captions")
+                .and_then(Value::as_str)
+                .map(|c| resolve_path(root, c))
+                .transpose()?;
+            let canvas = match args.get("size").and_then(Value::as_str) {
+                Some(s) => parse_size(s)?,
+                None => [1280, 720],
+            };
+            let out_wav = out_dir.join(format!("{alias}.wav"));
+            let res = aiv_export::ingest::ingest_voice(
+                &file,
+                &out_wav,
+                &aiv_export::ingest::VoiceIngestOptions {
+                    alias,
+                    speaker: args
+                        .get("speaker")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                    captions,
+                    generator: args
+                        .get("generator")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                    model: args.get("model").and_then(Value::as_str).map(str::to_owned),
+                    prompt: args
+                        .get("prompt")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                    canvas,
+                },
+            )?;
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_ingest_sheet" => {
+            let file = resolve_path(
+                root,
+                args.get("file")
+                    .and_then(Value::as_str)
+                    .context("missing file")?,
+            )?;
+            let alias = args
+                .get("alias")
+                .and_then(Value::as_str)
+                .context("missing alias")?
+                .to_owned();
+            let grid = args
+                .get("grid")
+                .and_then(Value::as_str)
+                .context("missing grid")?;
+            let [cols, rows] = parse_size(grid)?;
+            let out_dir = resolve_path(
+                root,
+                args.get("out_dir")
+                    .and_then(Value::as_str)
+                    .context("missing out_dir")?,
+            )?;
+            let auto_key = args
+                .get("auto_key")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let chroma_key = args
+                .get("chroma_key")
+                .and_then(Value::as_str)
+                .map(parse_hex_rgb)
+                .transpose()?;
+            let tolerance = args.get("tolerance").and_then(Value::as_u64).unwrap_or(45) as u8;
+            let fps = parse_fps_rat(args.get("fps").and_then(Value::as_str).unwrap_or("12"))?;
+            let looping = args.get("loop").and_then(Value::as_bool).unwrap_or(true);
+            let frame_limit = args
+                .get("frames")
+                .and_then(Value::as_u64)
+                .map(|v| v as usize);
+            let out_cel = out_dir.join(format!("{alias}.aivcel"));
+            let res = aiv_export::ingest::ingest_sheet(
+                &file,
+                &out_cel,
+                &aiv_export::ingest::SheetIngestOptions {
+                    alias,
+                    cols,
+                    rows,
+                    fps,
+                    looping,
+                    chroma_key,
+                    auto_key,
+                    tolerance,
+                    frame_limit,
+                    generator: args
+                        .get("generator")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                    model: args.get("model").and_then(Value::as_str).map(str::to_owned),
+                    prompt: args
+                        .get("prompt")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                },
+            )?;
             Ok(json!({
                 "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
             }))
@@ -780,7 +983,8 @@ fn handle_request(root: &Path, req: &Value) -> Option<Value> {
                 {"uri": "aiv://prompts/directions", "name": "Directions & Cast Prompt", "mimeType": "text/plain"},
                 {"uri": "aiv://prompts/full", "name": "Full Omega AIV Prompt", "mimeType": "text/plain"},
                 {"uri": "aiv://schema/story", "name": "Storyboard JSON Schema", "mimeType": "application/schema+json"},
-                {"uri": "aiv://examples/cinema_harbor", "name": "The Paper Lantern Cinema Showcase", "mimeType": "application/json"}
+                {"uri": "aiv://examples/cinema_harbor", "name": "The Paper Lantern Cinema Showcase", "mimeType": "application/json"},
+                {"uri": "aiv://skill/omega-aiv", "name": "Omega AIV Agent Skill (SKILL.md)", "mimeType": "text/markdown"}
             ]
         })),
         "resources/read" => {
@@ -791,6 +995,10 @@ fn handle_request(root: &Path, req: &Value) -> Option<Value> {
                 "aiv://prompts/full" => ("text/plain", story::PROMPT),
                 "aiv://schema/story" => ("application/schema+json", story::SCHEMA),
                 "aiv://examples/cinema_harbor" => ("application/json", story::CINEMA_SAMPLE),
+                "aiv://skill/omega-aiv" => (
+                    "text/markdown",
+                    include_str!("../../../skills/omega-aiv/SKILL.md"),
+                ),
                 _ => {
                     return Some(json!({
                         "jsonrpc": "2.0",

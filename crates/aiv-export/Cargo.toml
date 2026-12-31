@@ -10,5 +10,8 @@ aiv-assets = { path = "../aiv-assets" }
 anyhow.workspace = true
 tempfile.workspace = true
 aiv-compiler = { path = "../aiv-compiler" }
+aiv-container = { path = "../aiv-container" }
+aiv-ir = { path = "../aiv-ir" }
 aiv-render-cpu = { path = "../aiv-render-cpu" }
 aiv-audio = { path = "../aiv-audio" }
+tiny-skia.workspace = true

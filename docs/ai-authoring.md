@@ -74,11 +74,22 @@ General-purpose models don't have to hand-tune low-level shader/keyframe JSON:
 | `aiv_render_contact_sheet` | Render an N-panel timestamped contact sheet PNG (with optional debug overlays) as an MCP `image` |
 | `aiv_patch` | Hash-guarded semantic patch on `.aiv` (`set_object`, `set_scene`, `add_track`, `clear_tracks`, `set_movie`) or RFC 6902 JSON Patch on storyboard `.json` |
 | `aiv_pack_cel` | Pack PNG/SVG frames or slice a grid sprite sheet PNG (with optional chroma-key matting) into lossless RGBA `.aivcel` |
-| `aiv_export` | Export `.aiv` to `.mp4` or `.wav` |
+| `aiv_ingest_voice` | Normalize external TTS audio (MP3/M4A/WAV) into 48 kHz PCM16 WAV + parse `.srt`/`.vtt`/Whisper JSON captions + `PROV` |
+| `aiv_ingest_sheet` | Convert, slice, and auto-key an AI sprite sheet (PNG/JPG/WebP) into lossless RGBA `.aivcel` + `PROV` |
+| `aiv_export` | Export `.aiv` to `.mp4`, `.wav`, Final Cut/Resolve/Premiere `.fcpxml`, or OpenTimelineIO `.otio` |
 
 ### Exposed MCP Prompts & Resources
 - **Prompts**: `author_cinema_2d`, `author_directions`
-- **Resources**: `aiv://prompts/cinema`, `aiv://prompts/directions`, `aiv://prompts/full`, `aiv://schema/story`, `aiv://examples/cinema_harbor`
+- **Resources**: `aiv://prompts/cinema`, `aiv://prompts/directions`, `aiv://prompts/full`, `aiv://schema/story`, `aiv://examples/cinema_harbor`, `aiv://skill/omega-aiv`
+
+### Installable Agent Skill (`skills/omega-aiv/`)
+Install the bundled skill into Claude Code, Codex, Cursor, Gemini CLI, or any Agent Skills-compatible directory in one offline command:
+
+```sh
+aiv skill --install ~/.claude/skills
+# or inspect SKILL.md directly:
+aiv skill --print
+```
 
 ---
 
@@ -106,12 +117,38 @@ aiv patch film.aiv --patch tweaks.json --dry-run --json
 
 ---
 
-## 4. Generative Asset Ingestion (Baked Inert into `.aiv`)
+## 4. Pro NLE Timeline Handoff (Final Cut Pro, DaVinci Resolve, Premiere Pro)
 
-Turn an AI-generated sprite sheet (e.g., green-screen walk cycle, fire FX, or water splash) into a lossless transparent `.aivcel` flipbook:
+Export scene cuts, transitions, title/dialogue markers, rendered master MP4, and separated lossless 48 kHz WAV stems directly to industry NLE formats:
 
 ```sh
-aiv pack-cel walk_sheet.png --sheet 4x2 --chroma-key #00FF00 --tolerance 45 --fps 12 --loop --out walk.aivcel
+# Apple Final Cut Pro / DaVinci Resolve / Adobe Premiere Pro (FCPXML 1.10):
+aiv render film.aiv --out film.fcpxml
+
+# Pixar / ASWF OpenTimelineIO (.otio):
+aiv render film.aiv --out film.otio
+
+# Fast timeline-only export without rendering media stems:
+aiv render film.aiv --out film.otio --timeline-only
 ```
 
-Reference `walk` via `--assets <dir>` in any storyboard layer (`{"kind": "image", "asset": "walk", ...}`) and stamp generator metadata into the container's standard `PROV` chunk with `--provenance prov.json`.
+---
+
+## 5. Generative Asset Ingestion (`aiv ingest`, Baked Inert into `.aiv`)
+
+Normalize external AI-generated voiceovers, subtitle/word timestamps, and sprite sheets into inert local Omega AIV assets with cryptographic `PROV` provenance:
+
+```sh
+# 1. Normalize TTS audio (MP3/M4A/WAV) -> 48kHz PCM16 WAV + timed captions (.srt/.vtt/Whisper JSON):
+aiv ingest voice narration.mp3 --alias narrator --speaker Aya --captions narration.srt \
+  --generator elevenlabs --model eleven_multilingual_v2 --out-dir assets --provenance-out prov.json --json
+
+# 2. Slice & auto-key an AI sprite sheet (PNG/JPG/WebP) -> lossless RGBA .aivcel:
+aiv ingest sheet walk_sheet.png --alias walk --grid 4x2 --auto-key --fps 12 --loop \
+  --generator imagen --model imagen-4 --out-dir assets --json
+
+# 3. Consolidate PROV provenance across multiple generated assets:
+aiv ingest provenance assets/narrator.wav assets/walk.aivcel --generator "gemini+imagen" --out prov.json
+```
+
+Reference ingested aliases via `--assets assets` in `aiv story` and embed `prov.json` with `--provenance prov.json`.

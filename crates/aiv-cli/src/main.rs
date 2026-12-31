@@ -144,6 +144,9 @@ enum Action {
         at: Option<String>,
         #[arg(long)]
         size: Option<String>,
+        /// For .fcpxml / .otio timelines: write timeline file without rendering MP4/WAV media stems.
+        #[arg(long)]
+        timeline_only: bool,
     },
     /// Open the native AIV player.
     Play {
@@ -234,11 +237,100 @@ enum Action {
         #[arg(long)]
         json: bool,
     },
+    /// Ingest external AI-generated voiceovers, subtitles, or sprite sheets into inert AIV assets + PROV.
+    Ingest {
+        #[command(subcommand)]
+        kind: IngestAction,
+    },
+    /// Print or install the omega-aiv Agent Skill bundle for Claude Code, Codex, Cursor, and Gemini CLI.
+    Skill {
+        /// Print SKILL.md to stdout.
+        #[arg(long, required_unless_present = "install", conflicts_with = "install")]
+        print: bool,
+        /// Install omega-aiv/SKILL.md and references/ into this skills directory (e.g. ~/.claude/skills).
+        #[arg(long, conflicts_with = "print")]
+        install: Option<PathBuf>,
+    },
     /// Start the Model Context Protocol (MCP) JSON-RPC 2.0 stdio server for AI agents.
     Mcp {
         /// Workspace root directory allowed for MCP file operations (defaults to CWD).
         #[arg(long)]
         root: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand)]
+enum IngestAction {
+    /// Normalize TTS audio (WAV/MP3/M4A/OGG/FLAC) to 48kHz PCM16 WAV + timed captions (.srt/.vtt/JSON) + PROV.
+    Voice {
+        file: PathBuf,
+        #[arg(long)]
+        alias: String,
+        #[arg(long)]
+        out_dir: PathBuf,
+        #[arg(long)]
+        captions: Option<PathBuf>,
+        #[arg(long)]
+        speaker: Option<String>,
+        #[arg(long, default_value = "1280x720")]
+        size: String,
+        #[arg(long)]
+        generator: Option<String>,
+        #[arg(long)]
+        model: Option<String>,
+        #[arg(long)]
+        prompt: Option<String>,
+        #[arg(long)]
+        provenance_out: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Slice and optionally auto-key an AI sprite sheet (PNG/JPG/WebP) into a lossless RGBA .aivcel + PROV.
+    Sheet {
+        file: PathBuf,
+        #[arg(long)]
+        alias: String,
+        #[arg(long)]
+        grid: String,
+        #[arg(long)]
+        out_dir: PathBuf,
+        #[arg(long)]
+        auto_key: bool,
+        #[arg(long)]
+        chroma_key: Option<String>,
+        #[arg(long, default_value_t = 45)]
+        tolerance: u8,
+        #[arg(long, default_value = "12")]
+        fps: String,
+        #[arg(long = "loop")]
+        looping: bool,
+        #[arg(long)]
+        frames: Option<usize>,
+        #[arg(long)]
+        generator: Option<String>,
+        #[arg(long)]
+        model: Option<String>,
+        #[arg(long)]
+        prompt: Option<String>,
+        #[arg(long)]
+        provenance_out: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Build a consolidated PROV provenance manifest for generated local assets.
+    Provenance {
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        generator: Option<String>,
+        #[arg(long)]
+        model: Option<String>,
+        #[arg(long)]
+        prompt: Option<String>,
+        #[arg(long)]
+        json: bool,
     },
 }
 fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
@@ -776,6 +868,7 @@ fn run(action: Action) -> Result<()> {
             out,
             at,
             size,
+            timeline_only,
         } => {
             ensure!(!out.exists(), "output exists");
             let p = open(&file)?;
@@ -808,7 +901,21 @@ fn run(action: Action) -> Result<()> {
                 Some("mp4") if at.is_none() => {
                     aiv_export::video(&p, size, &out, |_| Ok(())).context("render MP4")?
                 }
-                _ => bail!("expected .png, .wav or .mp4 (use --at only for PNG)"),
+                Some("fcpxml") if at.is_none() => {
+                    let opts = aiv_export::nle::NleOptions {
+                        render_media: !timeline_only,
+                        size: Some(size),
+                    };
+                    aiv_export::nle::export_fcpxml(&p, &out, &opts).context("export FCPXML")?;
+                }
+                Some("otio") if at.is_none() => {
+                    let opts = aiv_export::nle::NleOptions {
+                        render_media: !timeline_only,
+                        size: Some(size),
+                    };
+                    aiv_export::nle::export_otio(&p, &out, &opts).context("export OTIO")?;
+                }
+                _ => bail!("expected .png, .wav, .mp4, .fcpxml or .otio (use --at only for PNG)"),
             }
         }
         Action::Play { file, exit_at_end } => aiv_cli::play(Some(file), exit_at_end)?,
@@ -1022,6 +1129,155 @@ fn run(action: Action) -> Result<()> {
                 print!("{}", outcome.diff);
             }
         }
+        Action::Ingest { kind } => match kind {
+            IngestAction::Voice {
+                file,
+                alias,
+                out_dir,
+                captions,
+                speaker,
+                size,
+                generator,
+                model,
+                prompt,
+                provenance_out,
+                json,
+            } => {
+                let canvas = dimensions(&size)?;
+                let out_wav = out_dir.join(format!("{alias}.wav"));
+                let res = aiv_export::ingest::ingest_voice(
+                    &file,
+                    &out_wav,
+                    &aiv_export::ingest::VoiceIngestOptions {
+                        alias,
+                        speaker,
+                        captions,
+                        generator,
+                        model,
+                        prompt,
+                        canvas,
+                    },
+                )?;
+                if let Some(p_out) = provenance_out {
+                    fs::write(&p_out, serde_json::to_vec_pretty(&res["provenance"])?)?;
+                }
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&res)?);
+                } else {
+                    println!(
+                        "Ingested voice '{}' -> {} ({:.2}s, {} captions)",
+                        res["alias"].as_str().unwrap_or(""),
+                        res["out"].as_str().unwrap_or(""),
+                        res["duration_sec"].as_f64().unwrap_or(0.0),
+                        res["captions_count"].as_u64().unwrap_or(0),
+                    );
+                }
+            }
+            IngestAction::Sheet {
+                file,
+                alias,
+                grid,
+                out_dir,
+                auto_key,
+                chroma_key,
+                tolerance,
+                fps,
+                looping,
+                frames,
+                generator,
+                model,
+                prompt,
+                provenance_out,
+                json,
+            } => {
+                let [cols, rows] = dimensions(&grid)?;
+                let (a, b) = fps.split_once('/').unwrap_or((&fps, "1"));
+                let rate = [a.parse()?, b.parse()?];
+                let chroma = chroma_key
+                    .as_deref()
+                    .map(|c| -> Result<[u8; 3]> {
+                        let hex = c.trim().trim_start_matches('#');
+                        ensure!(
+                            hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()),
+                            "chroma-key must be #RRGGBB"
+                        );
+                        let v = u32::from_str_radix(hex, 16)?;
+                        Ok([(v >> 16) as u8, (v >> 8) as u8, v as u8])
+                    })
+                    .transpose()?;
+                let out_cel = out_dir.join(format!("{alias}.aivcel"));
+                let res = aiv_export::ingest::ingest_sheet(
+                    &file,
+                    &out_cel,
+                    &aiv_export::ingest::SheetIngestOptions {
+                        alias,
+                        cols,
+                        rows,
+                        fps: rate,
+                        looping,
+                        chroma_key: chroma,
+                        auto_key,
+                        tolerance,
+                        frame_limit: frames,
+                        generator,
+                        model,
+                        prompt,
+                    },
+                )?;
+                if let Some(p_out) = provenance_out {
+                    fs::write(&p_out, serde_json::to_vec_pretty(&res["provenance"])?)?;
+                }
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&res)?);
+                } else {
+                    println!(
+                        "Ingested cel '{}' -> {} ({} frames)",
+                        res["alias"].as_str().unwrap_or(""),
+                        res["out"].as_str().unwrap_or(""),
+                        res["frames"].as_u64().unwrap_or(0),
+                    );
+                }
+            }
+            IngestAction::Provenance {
+                files,
+                out,
+                generator,
+                model,
+                prompt,
+                json,
+            } => {
+                let doc = aiv_export::ingest::build_provenance_manifest(
+                    &files,
+                    generator.as_deref(),
+                    model.as_deref(),
+                    prompt.as_deref(),
+                )?;
+                fs::write(&out, serde_json::to_vec_pretty(&doc)?)?;
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&doc)?);
+                } else {
+                    println!("Wrote provenance manifest -> {}", out.display());
+                }
+            }
+        },
+        Action::Skill { print, install } => {
+            const SKILL_MD: &str = include_str!("../../../skills/omega-aiv/SKILL.md");
+            const RECIPES_MD: &str =
+                include_str!("../../../skills/omega-aiv/references/cinema-recipes.md");
+            const MCP_NLE_MD: &str =
+                include_str!("../../../skills/omega-aiv/references/mcp-and-nle.md");
+            if print {
+                print!("{SKILL_MD}");
+            } else if let Some(dir) = install {
+                let target = dir.join("omega-aiv");
+                let refs = target.join("references");
+                fs::create_dir_all(&refs)?;
+                fs::write(target.join("SKILL.md"), SKILL_MD)?;
+                fs::write(refs.join("cinema-recipes.md"), RECIPES_MD)?;
+                fs::write(refs.join("mcp-and-nle.md"), MCP_NLE_MD)?;
+                println!("Installed omega-aiv Agent Skill -> {}", target.display());
+            }
+        }
         Action::Mcp { root } => mcp::serve(root)?,
     }
     Ok(())
@@ -1062,6 +1318,11 @@ fn main() {
             | Action::Lint { json: true, .. }
             | Action::Sheet { json: true, .. }
             | Action::Patch { json: true, .. }
+            | Action::Ingest {
+                kind: IngestAction::Voice { json: true, .. }
+                    | IngestAction::Sheet { json: true, .. }
+                    | IngestAction::Provenance { json: true, .. }
+            }
     );
     if let Err(e) = run(cli.action) {
         let msg = format!("{e:#}");

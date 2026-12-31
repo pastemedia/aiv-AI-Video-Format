@@ -92,10 +92,13 @@ dependencies = [
  "aiv-assets",
  "aiv-audio",
  "aiv-compiler",
+ "aiv-container",
+ "aiv-ir",
  "aiv-render-cpu",
  "anyhow",
  "serde_json",
  "tempfile",
+ "tiny-skia",
 ]
 
 [[package]]

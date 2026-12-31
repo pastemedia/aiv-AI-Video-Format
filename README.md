@@ -30,16 +30,19 @@ local SVG gradients and `<clipPath>`, native lossless RGBA `.aivcel` cel
 flipbooks (`aiv pack-cel`), and cross-scene movie-level audio with deterministic
 reverb, filters and compression.
 
-### AI-native authoring (Gemini, Claude, ChatGPT & MCP)
+### AI-native authoring (Gemini, Claude, ChatGPT, MCP & Agent Skill)
 
 Any general-purpose AI can author movie-grade 2D animation directly—either via
 copy-paste/Structured Outputs using the compact cinema prompt and JSON Schema
 (`aiv story --prompt cinema`, `aiv story --schema`) with high-level macros
 (`cinemaStyle`, `lighting`, `rackFocus`), or in a closed visual-feedback loop
-via the built-in MCP server (`aiv mcp`), deterministic spatial/audio linter
-(`aiv lint`), timestamped contact sheets (`aiv sheet --overlay`), hash-guarded
-semantic patching (`aiv patch`), and sprite-sheet cel matting
-(`aiv pack-cel --sheet 4x2 --chroma-key #00FF00`). See the
+via the built-in MCP server (`aiv mcp`), installable Agent Skill bundle
+([`skills/omega-aiv/SKILL.md`](skills/omega-aiv/SKILL.md) / `aiv skill --install`),
+deterministic spatial/audio linter (`aiv lint`), timestamped contact sheets
+(`aiv sheet --overlay`), hash-guarded semantic patching (`aiv patch`),
+authoring-time TTS/caption/sprite-sheet ingestion (`aiv ingest voice|sheet`),
+and Pro NLE timeline export (`aiv render --out film.fcpxml` / `film.otio` for
+Final Cut Pro, DaVinci Resolve, and Premiere Pro). See the
 [AI-Native Authoring Guide](docs/ai-authoring.md).
 
 ## Crossing paths
