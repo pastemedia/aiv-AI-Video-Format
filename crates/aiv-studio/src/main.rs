@@ -810,6 +810,9 @@ impl Editor {
                 } else if aiv_assets::cel::is_cel(b) {
                     let ci = aiv_assets::cel::inspect(b)?;
                     json!({"duration":ci.duration_ticks,"size":ci.size,"frames":ci.frames,"ext":"aivcel"})
+                } else if aiv_assets::mesh::is_mesh(b) {
+                    let mi = aiv_assets::mesh::inspect(b)?;
+                    json!({"vertices":mi.vertices,"triangles":mi.triangles,"materials":mi.materials,"ext":"aivmesh"})
                 } else {
                     json!({"size":aiv_assets::image_size(b)?,"ext":if aiv_assets::is_png(b){"png"}else{"svg"}})
                 };
@@ -1073,6 +1076,8 @@ impl Editor {
                     aiv_assets::footage::inspect(&bytes)?;
                 } else if aiv_assets::cel::is_cel(&bytes) {
                     aiv_assets::cel::inspect(&bytes)?;
+                } else if aiv_assets::mesh::is_mesh(&bytes) {
+                    aiv_assets::mesh::decode(&bytes)?;
                 } else {
                     aiv_assets::validate_image(&bytes)?;
                 }
@@ -1081,6 +1086,165 @@ impl Editor {
                 let next = compile_source(self.project.source.clone(), &next_pool)?;
                 self.pool = next_pool;
                 self.commit_project(next);
+            }
+            "gen" => {
+                let body: serde_json::Value = serde_json::from_slice(&content(req, 64 * 1024)?)?;
+                let alias = aiv_language::id(
+                    body.get("alias")
+                        .and_then(serde_json::Value::as_str)
+                        .context("Missing alias")?,
+                )?;
+                let parse_hex = |s: &str| -> Result<[u8; 3]> {
+                    let h = s.trim().trim_start_matches('#');
+                    ensure!(
+                        h.len() == 6 && h.bytes().all(|b| b.is_ascii_hexdigit()),
+                        "expected #RRGGBB color"
+                    );
+                    let v = u32::from_str_radix(h, 16)?;
+                    Ok([(v >> 16) as u8, (v >> 8) as u8, v as u8])
+                };
+                let (bytes, payload_extra) = match arg {
+                    "sfx" => {
+                        let preset = body
+                            .get("preset")
+                            .and_then(serde_json::Value::as_str)
+                            .context("Missing preset")?;
+                        let dur = body.get("duration").and_then(serde_json::Value::as_f64);
+                        let pitch = body
+                            .get("pitch")
+                            .and_then(serde_json::Value::as_f64)
+                            .unwrap_or(1.0);
+                        let seed = body
+                            .get("seed")
+                            .and_then(serde_json::Value::as_u64)
+                            .unwrap_or(1);
+                        let wav = aiv_audio::synth::render_sfx(preset, dur, pitch, seed)?;
+                        let ticks = aiv_audio::parse(&wav)?.frames();
+                        (
+                            wav,
+                            json!({"kind": "sfx", "ticks": ticks, "duration_sec": ticks as f64 / 48000.0}),
+                        )
+                    }
+                    "music" => {
+                        let mood = body
+                            .get("mood")
+                            .and_then(serde_json::Value::as_str)
+                            .context("Missing mood")?;
+                        let bpm = body
+                            .get("bpm")
+                            .and_then(serde_json::Value::as_f64)
+                            .unwrap_or(132.0);
+                        let dur = body
+                            .get("duration")
+                            .and_then(serde_json::Value::as_f64)
+                            .unwrap_or(8.0);
+                        let seed = body
+                            .get("seed")
+                            .and_then(serde_json::Value::as_u64)
+                            .unwrap_or(1);
+                        let wav = aiv_audio::synth::render_music(mood, bpm, dur, seed)?;
+                        let ticks = aiv_audio::parse(&wav)?.frames();
+                        (
+                            wav,
+                            json!({"kind": "music", "ticks": ticks, "duration_sec": ticks as f64 / 48000.0}),
+                        )
+                    }
+                    "tts" => {
+                        let text = body
+                            .get("text")
+                            .and_then(serde_json::Value::as_str)
+                            .context("Missing text")?;
+                        let voice = body
+                            .get("voice")
+                            .and_then(serde_json::Value::as_str)
+                            .unwrap_or("hero");
+                        let rate = body
+                            .get("rate")
+                            .and_then(serde_json::Value::as_f64)
+                            .unwrap_or(1.0);
+                        let engine = body
+                            .get("engine")
+                            .and_then(serde_json::Value::as_str)
+                            .unwrap_or("builtin");
+                        let res = aiv_audio::tts::synthesize(text, voice, engine, rate)?;
+                        let ticks = aiv_audio::parse(&res.wav)?.frames();
+                        let visemes: Vec<serde_json::Value> = res
+                            .visemes
+                            .iter()
+                            .map(|v| {
+                                json!({
+                                    "start_sec": (v.start_sec * 1000.0).round() / 1000.0,
+                                    "end_sec": (v.end_sec * 1000.0).round() / 1000.0,
+                                    "viseme": v.viseme,
+                                })
+                            })
+                            .collect();
+                        (
+                            res.wav,
+                            json!({
+                                "kind": "tts",
+                                "engine": res.engine_used,
+                                "ticks": ticks,
+                                "duration_sec": ticks as f64 / 48000.0,
+                                "visemes": visemes,
+                            }),
+                        )
+                    }
+                    "mesh" => {
+                        let preset = body
+                            .get("preset")
+                            .and_then(serde_json::Value::as_str)
+                            .unwrap_or("pirate-ship");
+                        let color = body
+                            .get("color")
+                            .and_then(serde_json::Value::as_str)
+                            .filter(|s| !s.trim().is_empty())
+                            .map(parse_hex)
+                            .transpose()?;
+                        let accent = body
+                            .get("accent")
+                            .and_then(serde_json::Value::as_str)
+                            .filter(|s| !s.trim().is_empty())
+                            .map(parse_hex)
+                            .transpose()?;
+                        let mesh = aiv_assets::mesh::preset(preset, color, accent)?;
+                        let raw = aiv_assets::mesh::encode(&mesh)?;
+                        let info = aiv_assets::mesh::inspect(&raw)?;
+                        (
+                            raw,
+                            json!({
+                                "kind": "mesh",
+                                "vertices": info.vertices,
+                                "triangles": info.triangles,
+                                "materials": info.materials,
+                            }),
+                        )
+                    }
+                    _ => bail!("Unknown gen kind '{arg}' (use sfx, music, tts, or mesh)"),
+                };
+                let old_len = self.pool.get(&alias).map_or(0, Vec::len);
+                let total = self.pool.values().map(Vec::len).sum::<usize>();
+                ensure!(
+                    total.saturating_sub(old_len) + bytes.len() <= 384 * MIB,
+                    "Asset budget exceeded"
+                );
+                self.pool.insert(alias.clone(), bytes);
+                if self.project.assets.contains_key(&alias) {
+                    let next = compile_source(self.project.source.clone(), &self.pool)?;
+                    self.commit_project(next);
+                } else {
+                    self.job = None;
+                }
+                self.revision += 1;
+                return Ok((
+                    json,
+                    serde_json::to_vec(&json!({
+                        "revision": self.revision,
+                        "alias": alias,
+                        "info": payload_extra,
+                        "assets": self.pool.keys().collect::<Vec<_>>(),
+                    }))?,
+                ));
             }
             "ingest-audio" => {
                 let name = aiv_language::id(arg)?;
@@ -1194,6 +1358,9 @@ impl Editor {
                 } else if aiv_assets::cel::is_cel(&bytes) {
                     let info = aiv_assets::cel::inspect(&bytes)?;
                     json!({"size":info.size,"duration":info.duration_ticks,"frames":info.frames,"loop":info.looping})
+                } else if aiv_assets::mesh::is_mesh(&bytes) {
+                    let info = aiv_assets::mesh::inspect(&bytes)?;
+                    json!({"vertices":info.vertices,"triangles":info.triangles,"materials":info.materials})
                 } else {
                     json!({"size":aiv_assets::validate_image(&bytes)?})
                 };
@@ -1666,5 +1833,93 @@ mod tests {
             serde_json::from_slice(&post(&mut e, "/export-nle/4/otio", "").unwrap()).unwrap();
         assert!(otio["OTIO_SCHEMA"].as_str().unwrap().contains("Timeline"));
         assert!(post(&mut e, "/export-nle/4/edl", "").is_err());
+    }
+
+    #[test]
+    fn studio_offline_generators_and_3d_mesh_roundtrip() {
+        let mut e = Editor::new(demo().unwrap());
+
+        // 1. Generate SFX, Music, TTS, and 3D Mesh directly into Studio asset pool.
+        let sfx: serde_json::Value = serde_json::from_slice(
+            &post(
+                &mut e,
+                "/gen/0/sfx",
+                r#"{"alias":"slash_fx","preset":"sword-slash","pitch":1.1}"#,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(sfx["revision"], 1);
+        assert!(sfx["info"]["ticks"].as_u64().unwrap() > 10_000);
+        assert!(e.pool.contains_key("slash_fx"));
+
+        let bgm: serde_json::Value = serde_json::from_slice(
+            &post(
+                &mut e,
+                "/gen/1/music",
+                r#"{"alias":"sea_bgm","mood":"pirate-adventure","bpm":136,"duration":2.0}"#,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(bgm["revision"], 2);
+        assert!(e.pool.contains_key("sea_bgm"));
+
+        let tts: serde_json::Value = serde_json::from_slice(
+            &post(
+                &mut e,
+                "/gen/2/tts",
+                r#"{"alias":"cap_line","text":"Set sail now!","voice":"hero","engine":"builtin"}"#,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(tts["revision"], 3);
+        assert!(
+            !tts["info"]["visemes"].as_array().unwrap().is_empty(),
+            "TTS must return lip-sync viseme cues"
+        );
+
+        let mesh: serde_json::Value = serde_json::from_slice(
+            &post(
+                &mut e,
+                "/gen/3/mesh",
+                r##"{"alias":"galleon","preset":"pirate-ship","color":"#9E5C30","accent":"#EEBC48"}"##,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(mesh["revision"], 4);
+        assert!(mesh["info"]["triangles"].as_u64().unwrap() > 20);
+
+        // 2. Inspect .aivmesh via /info and /library/inspect.
+        let info: serde_json::Value =
+            serde_json::from_slice(&post(&mut e, "/info/4/galleon", "").unwrap()).unwrap();
+        assert_eq!(info["ext"], "aivmesh");
+        assert_eq!(info["triangles"], mesh["info"]["triangles"]);
+
+        let bible: serde_json::Value =
+            serde_json::from_slice(&post(&mut e, "/library/4/inspect", "").unwrap()).unwrap();
+        assert_eq!(bible["mesh_assets"].as_array().unwrap().len(), 1);
+        assert_eq!(bible["mesh_assets"][0]["alias"], "galleon");
+
+        // 3. Negative checks: invalid gen kind, invalid SFX preset, bad hex color.
+        assert!(post(&mut e, "/gen/4/unknown", r#"{"alias":"x"}"#).is_err());
+        assert!(
+            post(
+                &mut e,
+                "/gen/4/sfx",
+                r#"{"alias":"bad_fx","preset":"nonexistent-sfx"}"#
+            )
+            .is_err()
+        );
+        assert!(
+            post(
+                &mut e,
+                "/gen/4/mesh",
+                r#"{"alias":"bad_m","preset":"cube","color":"not-hex"}"#
+            )
+            .is_err()
+        );
     }
 }

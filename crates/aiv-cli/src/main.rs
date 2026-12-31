@@ -265,6 +265,11 @@ enum Action {
         #[arg(long)]
         root: Option<PathBuf>,
     },
+    /// Built-in offline generators for anime SFX, BPM-locked BGM, TTS + lip-sync visemes, and toon 3D meshes.
+    Gen {
+        #[command(subcommand)]
+        kind: GenAction,
+    },
 }
 
 #[derive(Subcommand)]
@@ -371,6 +376,105 @@ enum IngestAction {
         json: bool,
     },
 }
+#[derive(Subcommand)]
+enum GenAction {
+    /// Synthesize a 48kHz stereo anime SFX WAV (sword-slash, haki-boom, explosion, taiko-hit, ocean-waves, ...).
+    Sfx {
+        /// SFX preset name (e.g. sword-slash, metal-clash, haki-boom, explosion, taiko-hit, ocean-waves).
+        #[arg(long)]
+        preset: String,
+        /// Optional duration in seconds (uses preset default if omitted).
+        #[arg(long)]
+        duration: Option<f64>,
+        /// Pitch multiplier (0.25-4.0, default 1.0).
+        #[arg(long, default_value_t = 1.0)]
+        pitch: f64,
+        /// Deterministic RNG seed.
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Synthesize a BPM-locked multi-track anime background score WAV.
+    Music {
+        /// Mood preset: pirate-adventure, anime-battle, emotional, mystery, victory.
+        #[arg(long)]
+        mood: String,
+        /// Tempo in beats per minute (60-200).
+        #[arg(long, default_value_t = 132.0)]
+        bpm: f64,
+        /// Duration in seconds (1.0-60.0).
+        #[arg(long, default_value_t = 8.0)]
+        duration: f64,
+        /// Deterministic RNG seed.
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Generate offline voice dialogue WAV + automatic anime mouth lip-sync visemes (closed|A|E|I|O|U).
+    Tts {
+        /// Spoken dialogue line.
+        #[arg(long)]
+        text: String,
+        /// Voice profile: hero, deep, bright, narrator (or piper/espeak voice name).
+        #[arg(long, default_value = "hero")]
+        voice: String,
+        /// Speech rate multiplier (0.5-2.0, default 1.0).
+        #[arg(long, default_value_t = 1.0)]
+        rate: f64,
+        /// TTS engine: builtin (100% offline deterministic), auto (piper -> espeak -> builtin), piper, espeak.
+        #[arg(long, default_value = "builtin")]
+        engine: String,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Generate an inert toon-shaded 3D .aivmesh from a built-in anime preset or Wavefront .obj file.
+    Mesh {
+        /// Built-in preset: pirate-ship, island, sword, treasure-chest, lantern, cube, sphere, cylinder, cone, torus.
+        #[arg(long, required_unless_present = "obj", conflicts_with = "obj")]
+        preset: Option<String>,
+        /// Import a Wavefront .obj mesh file into cel-shaded .aivmesh.
+        #[arg(long, conflicts_with = "preset")]
+        obj: Option<PathBuf>,
+        /// Optional primary base color (#RRGGBB).
+        #[arg(long)]
+        color: Option<String>,
+        /// Optional accent color (#RRGGBB, for presets).
+        #[arg(long)]
+        accent: Option<String>,
+        /// Anime ink outline width for OBJ imports (0.0-16.0, default 2.2).
+        #[arg(long, default_value_t = 2.2)]
+        outline: f32,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+}
+fn parse_hex_rgb(s: &str) -> Result<[u8; 3]> {
+    let hex = s.trim().trim_start_matches('#');
+    ensure!(
+        hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()),
+        "expected #RRGGBB color, got '{s}'"
+    );
+    let v = u32::from_str_radix(hex, 16)?;
+    Ok([(v >> 16) as u8, (v >> 8) as u8, v as u8])
+}
 fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
     for (name, b) in &p.assets {
         if aiv_assets::footage::is_video(b) {
@@ -385,6 +489,8 @@ fn verify_media(p: &aiv_compiler::Project) -> Result<()> {
                 aiv_assets::cel::frame_by_index(b, i)
                     .with_context(|| format!("Decode cel {name} frame {i}"))?;
             }
+        } else if aiv_assets::mesh::is_mesh(b) {
+            aiv_assets::mesh::decode(b).with_context(|| format!("Decode 3D mesh {name}"))?;
         }
     }
 
@@ -1480,6 +1586,176 @@ fn run(action: Action) -> Result<()> {
             }
         },
         Action::Mcp { root } => mcp::serve(root)?,
+        Action::Gen { kind } => match kind {
+            GenAction::Sfx {
+                preset,
+                duration,
+                pitch,
+                seed,
+                out,
+                force,
+                json,
+            } => {
+                let wav = aiv_audio::synth::render_sfx(&preset, duration, pitch, seed)?;
+                let parsed = aiv_audio::parse(&wav)?;
+                let dur = parsed.frames() as f64 / f64::from(aiv_audio::synth::SAMPLE_RATE);
+                save(&out, &wav, force)?;
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&json!({
+                            "ok": true,
+                            "kind": "sfx",
+                            "preset": preset,
+                            "duration_sec": (dur * 1000.0).round() / 1000.0,
+                            "bytes": wav.len(),
+                            "out": out.display().to_string(),
+                        }))?
+                    );
+                } else {
+                    println!(
+                        "Generated SFX '{preset}' ({:.2}s, {} bytes) -> {}",
+                        dur,
+                        wav.len(),
+                        out.display()
+                    );
+                }
+            }
+            GenAction::Music {
+                mood,
+                bpm,
+                duration,
+                seed,
+                out,
+                force,
+                json,
+            } => {
+                let wav = aiv_audio::synth::render_music(&mood, bpm, duration, seed)?;
+                let parsed = aiv_audio::parse(&wav)?;
+                let dur = parsed.frames() as f64 / f64::from(aiv_audio::synth::SAMPLE_RATE);
+                save(&out, &wav, force)?;
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&json!({
+                            "ok": true,
+                            "kind": "music",
+                            "mood": mood,
+                            "bpm": bpm,
+                            "duration_sec": (dur * 1000.0).round() / 1000.0,
+                            "bytes": wav.len(),
+                            "out": out.display().to_string(),
+                        }))?
+                    );
+                } else {
+                    println!(
+                        "Generated Music '{mood}' @ {bpm:.0} BPM ({:.2}s, {} bytes) -> {}",
+                        dur,
+                        wav.len(),
+                        out.display()
+                    );
+                }
+            }
+            GenAction::Tts {
+                text,
+                voice,
+                rate,
+                engine,
+                out,
+                force,
+                json,
+            } => {
+                let res = aiv_audio::tts::synthesize(&text, &voice, &engine, rate)?;
+                save(&out, &res.wav, force)?;
+                if json {
+                    let visemes: Vec<serde_json::Value> = res
+                        .visemes
+                        .iter()
+                        .map(|v| {
+                            json!({
+                                "start_sec": (v.start_sec * 1000.0).round() / 1000.0,
+                                "end_sec": (v.end_sec * 1000.0).round() / 1000.0,
+                                "viseme": v.viseme,
+                            })
+                        })
+                        .collect();
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&json!({
+                            "ok": true,
+                            "kind": "tts",
+                            "engine": res.engine_used,
+                            "voice": voice,
+                            "duration_sec": (res.duration_sec * 1000.0).round() / 1000.0,
+                            "bytes": res.wav.len(),
+                            "visemes": visemes,
+                            "out": out.display().to_string(),
+                        }))?
+                    );
+                } else {
+                    println!(
+                        "Generated TTS ({}, {:.2}s, {} visemes, {} bytes) -> {}",
+                        res.engine_used,
+                        res.duration_sec,
+                        res.visemes.len(),
+                        res.wav.len(),
+                        out.display()
+                    );
+                }
+            }
+            GenAction::Mesh {
+                preset,
+                obj,
+                color,
+                accent,
+                outline,
+                out,
+                force,
+                json,
+            } => {
+                let primary_rgb = color.as_deref().map(parse_hex_rgb).transpose()?;
+                let accent_rgb = accent.as_deref().map(parse_hex_rgb).transpose()?;
+                let mesh = if let Some(obj_path) = obj {
+                    let raw = bounded(&obj_path, 16 * MIB)?;
+                    let text = std::str::from_utf8(&raw).context("OBJ file must be UTF-8")?;
+                    let mat = aiv_assets::mesh::material_from_rgb(
+                        primary_rgb.unwrap_or([215, 200, 178]),
+                        outline,
+                        false,
+                    );
+                    aiv_assets::mesh::parse_obj(text, mat)?
+                } else {
+                    let name = preset.as_deref().unwrap_or("pirate-ship");
+                    aiv_assets::mesh::preset(name, primary_rgb, accent_rgb)?
+                };
+                let bytes = aiv_assets::mesh::encode(&mesh)?;
+                let info = aiv_assets::mesh::inspect(&bytes)?;
+                save(&out, &bytes, force)?;
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&json!({
+                            "ok": true,
+                            "kind": "mesh",
+                            "vertices": info.vertices,
+                            "triangles": info.triangles,
+                            "materials": info.materials,
+                            "bytes": bytes.len(),
+                            "out": out.display().to_string(),
+                        }))?
+                    );
+                } else {
+                    println!(
+                        "Generated 3D .aivmesh ({} verts, {} tris, {} mats, {} bytes) -> {}",
+                        info.vertices,
+                        info.triangles,
+                        info.materials,
+                        bytes.len(),
+                        out.display()
+                    );
+                }
+            }
+        },
     }
     Ok(())
 }
@@ -1527,6 +1803,12 @@ fn main() {
                 kind: IngestAction::Voice { json: true, .. }
                     | IngestAction::Sheet { json: true, .. }
                     | IngestAction::Provenance { json: true, .. }
+            }
+            | Action::Gen {
+                kind: GenAction::Sfx { json: true, .. }
+                    | GenAction::Music { json: true, .. }
+                    | GenAction::Tts { json: true, .. }
+                    | GenAction::Mesh { json: true, .. }
             }
     );
     if let Err(e) = run(cli.action) {

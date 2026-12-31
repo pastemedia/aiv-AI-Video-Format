@@ -36,6 +36,12 @@ const ARRAY_SECTIONS: &[&str] = &[
     "presets",
     "templates",
     "audioPresets",
+    "cloth",
+    "fluidFx",
+    "meshes",
+    "sfx",
+    "music",
+    "tts",
 ];
 
 /// Top-level object-map sections merged by property name.
@@ -408,6 +414,11 @@ fn node_to_layer_json(
         }
         Shape::Image { asset, size } => {
             map.insert("kind".into(), json!("image"));
+            map.insert("asset".into(), json!(asset));
+            map.insert("size".into(), json!([size[0], size[1]]));
+        }
+        Shape::Mesh { asset, size } => {
+            map.insert("kind".into(), json!("mesh"));
             map.insert("asset".into(), json!(asset));
             map.insert("size".into(), json!([size[0], size[1]]));
         }

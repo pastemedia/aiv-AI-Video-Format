@@ -865,10 +865,102 @@ window.directorCinemaGrade = function (p, row) {
       "plus",
     );
   }
+
+  // Phase A: Native 3D Perspective Camera (Camera3D)
+  el("h4", p, "3D Perspective Camera");
+  const writeCam3d = (nextCam) => {
+    const a = lines();
+    const [lo, hi] = range(a);
+    const index = a.findIndex(
+      (v, i) => i > lo && i < hi && /^\s*camera3d\s*:/i.test(v),
+    );
+    const line = nextCam ? "  Camera3D: " + JSON.stringify(nextCam) : null;
+    if (index >= 0) a.splice(index, 1, ...(line ? [line] : []));
+    else if (line) a.splice(lo + 1, 0, line);
+    edit(join(a));
+  };
+  const c3 = scene.camera3d;
+  const c3Row = el("div", p, undefined, "toggleRow");
+  button(
+    c3Row,
+    c3 ? "3D Camera: ON" : "Enable 3D Camera",
+    () =>
+      c3
+        ? writeCam3d(null)
+        : writeCam3d({
+            fov: 45,
+            x: m.size[0] * 0.5,
+            y: m.size[1] * 0.5,
+            z: 900,
+            yaw: 0,
+            pitch: 0,
+            roll: 0,
+            dof_focus: 900,
+            dof_strength: 0,
+          }),
+    undefined,
+    !!c3,
+  );
+  if (c3) {
+    const camVal = (k, def) => c3[k]?.initial ?? def;
+    const camObj = () => ({
+      fov: camVal("fov", 45),
+      x: camVal("x", m.size[0] * 0.5),
+      y: camVal("y", m.size[1] * 0.5),
+      z: camVal("z", 900),
+      yaw: camVal("yaw", 0),
+      pitch: camVal("pitch", 0),
+      roll: camVal("roll", 0),
+      dof_focus: camVal("dof_focus", 900),
+      dof_strength: camVal("dof_strength", 0),
+    });
+    const rFov = row();
+    input(rFov, "FOV (°)", camVal("fov", 45), (v) =>
+      writeCam3d({ ...camObj(), fov: Math.max(15, Math.min(120, v)) }),
+    );
+    input(rFov, "Cam Z", camVal("z", 900), (v) =>
+      writeCam3d({ ...camObj(), z: v }),
+    );
+    const rRot = row();
+    input(rRot, "Yaw (°)", camVal("yaw", 0), (v) =>
+      writeCam3d({ ...camObj(), yaw: v }),
+    );
+    input(rRot, "Pitch (°)", camVal("pitch", 0), (v) =>
+      writeCam3d({ ...camObj(), pitch: v }),
+    );
+    const rDof = row();
+    input(rDof, "DoF focus", camVal("dof_focus", 900), (v) =>
+      writeCam3d({ ...camObj(), dof_focus: Math.max(10, v) }),
+    );
+    input(rDof, "DoF blur", camVal("dof_strength", 0), (v) =>
+      writeCam3d({ ...camObj(), dof_strength: Math.max(0, Math.min(32, v)) }),
+    );
+  }
 };
 
-// Visual Cinema Lighting / FX / Composite / On-2s controls for any selected Layer.
+// Visual Cinema Lighting / FX / Composite / On-2s / 3D Transform controls for any selected Layer.
 window.directorLayerCinema = function (p, n, row) {
+  el("h4", p, "3D Depth & Tilt");
+  const zNow = track(n, "z", 0);
+  const rxNow = track(n, "rot_x", 0);
+  const ryNow = track(n, "rot_y", 0);
+  const r3a = row();
+  input(r3a, "Z Depth", zNow, (v) =>
+    window.autoKeyActive
+      ? window.recordKeyframe(n, "Z", fmt(v))
+      : prop(n, "Z", fmt(v)),
+  );
+  input(r3a, "RotX (°)", rxNow, (v) =>
+    window.autoKeyActive
+      ? window.recordKeyframe(n, "RotX", fmt(v))
+      : prop(n, "RotX", fmt(v)),
+  );
+  input(p, "RotY (°)", ryNow, (v) =>
+    window.autoKeyActive
+      ? window.recordKeyframe(n, "RotY", fmt(v))
+      : prop(n, "RotY", fmt(v)),
+  );
+
   el("h4", p, "Cinema Lighting & Feel");
   const isGroup = kind(n) === "Group";
   const tRow = el("div", p, undefined, "toggleRow");
@@ -1035,12 +1127,12 @@ window.directorLockControl = function (p, sceneId, objectId) {
   btn.onclick = () => window.toggleLock(sceneId, objectId);
 };
 
-// --- Phase 3: Human Asset Swap (replace SVG/PNG/WAV in-place across all shots) ---
+// --- Phase 3: Human Asset Swap (replace SVG/PNG/WAV/AIVMESH in-place across all shots) ---
 window.swapAssetDialog = function (alias) {
   if (guard()) return;
   const picker = document.createElement("input");
   picker.type = "file";
-  picker.accept = ".svg,.png,.jpg,.jpeg,.wav";
+  picker.accept = ".svg,.png,.jpg,.jpeg,.wav,.aivmesh";
   picker.onchange = async () => {
     const file = picker.files?.[0];
     if (!file) return;
@@ -1063,6 +1155,177 @@ window.swapAssetDialog = function (alias) {
   };
   picker.click();
 };
+
+function insertMeshObjectInScene(alias) {
+  if (!scene || !doc) return;
+  const existing = new Set(scene.nodes.map((n) => n.id));
+  let id = alias;
+  let k = 1;
+  while (existing.has(id)) id = `${alias}_${k++}`;
+  const cx = Math.round(m.size[0] * 0.5);
+  const cy = Math.round(m.size[1] * 0.52);
+  const a = lines();
+  a.splice(
+    range(a)[1],
+    0,
+    `  Object ${id} mesh`,
+    `    Asset: ${alias}`,
+    `    Center: ${cx}, ${cy}`,
+    `    Size: 360, 360`,
+    `    RotY: 20`,
+    `    Layer: 10`,
+  );
+  edit(join(a), { selection: id });
+}
+
+function openOfflineGenDialog(kind) {
+  if (guard() || !scene) return;
+  const titles = {
+    sfx: "Generate Anime SFX (Offline)",
+    music: "Generate BPM-Locked Score (Offline)",
+    tts: "Generate Voice TTS + Lip-Sync (Offline)",
+    mesh: "Generate Toon 3D Mesh (Offline)",
+  };
+  dialog(titles[kind] || "Generate Asset");
+  const defaultAlias = {
+    sfx: "sfx_slash",
+    music: "bgm_adventure",
+    tts: "voice_line1",
+    mesh: "pirate_ship",
+  }[kind];
+  const aliasInput = field(fields, "Asset alias", defaultAlias, "text");
+
+  let presetSel, moodSel, bpmInput, durInput, pitchInput, textArea, voiceSel, colorInput, accentInput;
+  if (kind === "sfx") {
+    presetSel = el("select", el("label", fields, "Anime SFX preset"));
+    for (const p of [
+      "sword-slash",
+      "metal-clash",
+      "whoosh",
+      "punch-impact",
+      "haki-boom",
+      "explosion",
+      "energy-charge",
+      "taiko-hit",
+      "ocean-waves",
+      "wind-gust",
+      "thunder",
+      "sparkle",
+      "riser",
+      "heartbeat",
+    ]) {
+      el("option", presetSel, p);
+    }
+    pitchInput = field(fields, "Pitch multiplier", "1.0", "number");
+    pitchInput.step = "0.05";
+  } else if (kind === "music") {
+    moodSel = el("select", el("label", fields, "Score mood"));
+    for (const mName of [
+      "pirate-adventure",
+      "anime-battle",
+      "emotional",
+      "mystery",
+      "victory",
+    ]) {
+      el("option", moodSel, mName);
+    }
+    bpmInput = field(fields, "Tempo (BPM)", "132", "number");
+    durInput = field(fields, "Duration (sec)", "8", "number");
+  } else if (kind === "tts") {
+    const lbl = el("label", fields, "Spoken dialogue");
+    textArea = el("textarea", lbl);
+    textArea.rows = 3;
+    textArea.value = "Set sail for the Grand Line! Nothing can stop our crew!";
+    voiceSel = el("select", el("label", fields, "Voice profile"));
+    for (const v of ["hero", "deep", "bright", "narrator"]) {
+      el("option", voiceSel, v);
+    }
+  } else if (kind === "mesh") {
+    presetSel = el("select", el("label", fields, "3D Toon Mesh preset"));
+    for (const mp of [
+      "pirate-ship",
+      "island",
+      "sword",
+      "treasure-chest",
+      "lantern",
+      "cube",
+      "sphere",
+      "cylinder",
+      "cone",
+      "torus",
+    ]) {
+      el("option", presetSel, mp);
+    }
+    colorInput = field(fields, "Primary color", "#9E5C30", "color");
+    accentInput = field(fields, "Accent color", "#EEBC48", "color");
+  }
+
+  const placeRow = el("label", fields, undefined, "opRow");
+  const placeCb = el("input", placeRow);
+  placeCb.type = "checkbox";
+  placeCb.checked = true;
+  el(
+    "span",
+    placeRow,
+    kind === "mesh"
+      ? `Place 3D Mesh object in scene "${scene.id}"`
+      : `Insert Clip in scene "${scene.id}" at playhead`,
+  );
+
+  action(
+    "Generate",
+    async () => {
+      const alias = aliasInput.value.trim();
+      if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(alias)) {
+        throw Error("Alias must start with a letter and use only letters, digits, _ or -.");
+      }
+      const payload = { alias };
+      if (kind === "sfx") {
+        payload.preset = presetSel.value;
+        payload.pitch = Number(pitchInput.value) || 1.0;
+      } else if (kind === "music") {
+        payload.mood = moodSel.value;
+        payload.bpm = Number(bpmInput.value) || 132;
+        payload.duration = Number(durInput.value) || 8;
+      } else if (kind === "tts") {
+        const text = textArea.value.trim();
+        if (!text) throw Error("Enter spoken dialogue text.");
+        payload.text = text;
+        payload.voice = voiceSel.value;
+        payload.engine = "auto";
+      } else if (kind === "mesh") {
+        payload.preset = presetSel.value;
+        payload.color = colorInput.value;
+        payload.accent = accentInput.value;
+      }
+      const res = await (
+        await api("gen/" + doc.revision + "/" + kind, JSON.stringify(payload))
+      ).json();
+      doc.revision = res.revision;
+      if (!doc.assets.includes(res.alias)) doc.assets.push(res.alias);
+      if (res.info?.ticks) doc.durations[res.alias] = res.info.ticks;
+      sheet.close();
+      if (placeCb.checked) {
+        if (kind === "mesh") {
+          insertMeshObjectInScene(res.alias);
+          status(
+            `Generated 3D mesh '${res.alias}' (${res.info.triangles} tris) and placed in ${scene.id}`,
+          );
+        } else {
+          insertAudioClipAtPlayhead(res.alias, res.info.ticks || 48000);
+          status(
+            `Generated ${kind.toUpperCase()} '${res.alias}' (${(res.info.duration_sec || 0).toFixed(2)}s) and inserted into ${scene.id}`,
+          );
+        }
+      } else {
+        panels();
+        if (!$("biblePanel").hidden) renderBiblePanel();
+        status(`Generated '${res.alias}' in asset pool`);
+      }
+    },
+    true,
+  );
+}
 
 function insertAudioClipAtPlayhead(alias, ticks) {
   if (!scene || !doc) return;
@@ -1251,6 +1514,11 @@ async function renderBiblePanel() {
     }
   });
   button(bar, "Voice Drop-In", openVoiceDropInDialog);
+  const genBar = el("div", panel, undefined, "bibleActions");
+  button(genBar, "+ SFX", () => openOfflineGenDialog("sfx"));
+  button(genBar, "+ Music", () => openOfflineGenDialog("music"));
+  button(genBar, "+ TTS", () => openOfflineGenDialog("tts"));
+  button(genBar, "+ 3D Mesh", () => openOfflineGenDialog("mesh"));
 
   const loading = el("small", panel, "Inspecting Show Bible…");
   let data;
@@ -1269,6 +1537,7 @@ async function renderBiblePanel() {
   const artList = catalog.art || [];
   const celList = catalog.cels || [];
   const audioList = data.audio_assets || [];
+  const meshList = data.mesh_assets || [];
 
   // 1. Reusable Components
   el("div", panel, `Characters & Props (${comps.length})`, "bibleSection");
@@ -1345,10 +1614,30 @@ async function renderBiblePanel() {
     }
   }
 
-  // 3. Audio & Voice Tracks
+  // 3. Toon 3D Meshes (.aivmesh)
+  el("div", panel, `Toon 3D Meshes (${meshList.length})`, "bibleSection");
+  if (!meshList.length) {
+    el("small", panel, 'No 3D meshes yet. Click "+ 3D Mesh" above to generate a pirate ship, island, sword, or prop.');
+  } else {
+    for (const mi of meshList) {
+      const card = el("div", panel, undefined, "bibleCard");
+      const r = el("div", card, undefined, "row");
+      el("div", r, mi.alias, "bibleTitle");
+      el("div", r, undefined, "grow");
+      el("small", r, `${mi.triangles} tris`);
+      const acts = el("div", card, undefined, "noteActions");
+      button(acts, "+ Place 3D Mesh", () => {
+        insertMeshObjectInScene(mi.alias);
+        status(`Placed 3D mesh '${mi.alias}' into ${scene.id}`);
+      });
+      button(acts, "Swap Mesh", () => window.swapAssetDialog(mi.alias));
+    }
+  }
+
+  // 4. Audio & Voice Tracks
   el("div", panel, `Audio & Voice (${audioList.length})`, "bibleSection");
   if (!audioList.length) {
-    el("small", panel, 'No voice/audio assets yet. Click "Voice Drop-In" above.');
+    el("small", panel, 'No voice/audio assets yet. Click "+ SFX", "+ Music", "+ TTS", or "Voice Drop-In" above.');
   } else {
     for (const alias of audioList) {
       const card = el("div", panel, undefined, "bibleCard");

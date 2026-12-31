@@ -64,7 +64,7 @@ fn node_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
     match &node.shape {
         Shape::Group {} => None,
         Shape::Circle(radius) => Some((*radius, *radius, pivot)),
-        Shape::Rect(size) | Shape::Image { size, .. } => {
+        Shape::Rect(size) | Shape::Image { size, .. } | Shape::Mesh { size, .. } => {
             Some((size[0] * 0.5, size[1] * 0.5, pivot))
         }
         Shape::Text { value, size, .. } => {

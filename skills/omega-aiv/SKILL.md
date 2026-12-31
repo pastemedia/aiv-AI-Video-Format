@@ -28,6 +28,11 @@ aiv library inspect show_bible.json --json
 # Direct Episode 2 against the same cast & sets (via --library or "libraries": ["show_bible.json"]):
 aiv story ep2.json --library show_bible.json --out ep2.aiv --poster --json
 ```
+- **Built-in Offline Anime Engine (Zero External Dependencies)**:
+  - **Native 3D Camera & 2.5D Planes**: add `camera3d` (`fov`, `pos`, `rot`, `dofFocus`, `dofStrength`, `keys`) on scenes and `z3d`, `rotX`, `rotY` on layers.
+  - **Toon 3D Meshes (`.aivmesh`)**: declare `meshes` (`pirate-ship`, `island`, `sword`, `treasure-chest`, `lantern`, `cube`, `sphere`, `cylinder`, `cone`, `torus`, or inline Wavefront `obj`) and render with `kind: "mesh"`.
+  - **Cloth / Hair & Anime Fluid FX Sims**: declare deterministic Verlet `cloth` or `fluidFx` (`fire`, `smoke`, `water-splash`, `haki-aura`, `speed-lines`, `slash-smear`) — baked into lossless `.aivcel`.
+  - **Procedural Anime SFX, BPM Music & Offline TTS + Lip-Sync**: declare `sfx` (14 presets), `music` (`pirate-adventure`, `anime-battle`, `emotional`, `mystery`, `victory`), and `tts` (`builtin` or `auto` with `piper`/`espeak-ng`) + `"lipSync": {"tts": "<id>", "at": 0.2}` on mouth layers, or generate standalone files via `aiv gen sfx|music|tts|mesh`.
 - If the user supplies external AI voiceovers, subtitles, or sprite sheets, bake them inert first:
 ```sh
 aiv ingest voice narration.mp3 --alias narrator --captions narration.srt --out-dir assets --json

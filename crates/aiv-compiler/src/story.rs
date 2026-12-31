@@ -1,5 +1,6 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
 mod acting;
+mod anime3d;
 mod blocking;
 mod choreography;
 mod cinema;
@@ -20,6 +21,7 @@ mod physics;
 mod props;
 mod rig;
 mod screenplay;
+pub mod sim;
 mod sound;
 mod templates;
 mod visual;
@@ -132,6 +134,18 @@ struct Story {
     art: Vec<Artwork>,
     #[serde(default)]
     cels: Vec<CelDef>,
+    #[serde(default)]
+    cloth: Vec<sim::ClothSim>,
+    #[serde(default, rename = "fluidFx")]
+    fluid_fx: Vec<sim::FluidFxSim>,
+    #[serde(default)]
+    meshes: Vec<anime3d::MeshDef>,
+    #[serde(default)]
+    sfx: Vec<anime3d::SfxDef>,
+    #[serde(default)]
+    music: Vec<anime3d::MusicDef>,
+    #[serde(default)]
+    tts: Vec<anime3d::TtsDef>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -181,6 +195,8 @@ struct Scene {
     #[serde(rename = "transitionDuration")]
     transition_duration: Option<f64>,
     camera: Option<rig::Camera>,
+    #[serde(rename = "camera3d")]
+    camera3d: Option<anime3d::Camera3DDef>,
     #[serde(skip)]
     cuts: Vec<(u64, rig::coverage::Shot)>,
     #[serde(default)]
@@ -362,6 +378,14 @@ struct Layer {
     #[serde(rename = "shearY")]
     shear_y: Option<f64>,
     blur: Option<f64>,
+    #[serde(rename = "z3d")]
+    z3d: Option<f64>,
+    #[serde(rename = "rotX")]
+    rot_x: Option<f64>,
+    #[serde(rename = "rotY")]
+    rot_y: Option<f64>,
+    #[serde(rename = "lipSync")]
+    lip_sync: Option<anime3d::LipSyncDef>,
     opacity: Option<f64>,
     fade: Option<[f64; 2]>,
     #[serde(default)]
@@ -388,6 +412,12 @@ struct Key {
     #[serde(rename = "shearY")]
     shear_y: Option<f64>,
     blur: Option<f64>,
+    #[serde(rename = "z3d")]
+    z3d: Option<f64>,
+    #[serde(rename = "rotX")]
+    rot_x: Option<f64>,
+    #[serde(rename = "rotY")]
+    rot_y: Option<f64>,
     opacity: Option<f64>,
     ease: Option<String>,
 }
@@ -419,6 +449,10 @@ fn scalar(index: usize, v: f64) -> Result<String> {
         3 => ensure!((0.0..=1.).contains(&v), "opacity must be 0 to 1"),
         6 | 7 => ensure!((-10.0..=10.).contains(&v), "shear must be -10 to 10"),
         8 => ensure!((0.0..=64.).contains(&v), "blur must be 0 to 64"),
+        9 => ensure!(
+            (-50000.0..=50000.0).contains(&v),
+            "z3d must be -50000 to 50000"
+        ),
         _ => (),
     }
     num(v)
@@ -477,12 +511,13 @@ impl Layer {
             "group" => "group",
             "text" => "text",
             "image" => "image",
+            "mesh" => "mesh",
             "circle" => "circle",
             "rect" | "ellipse" | "triangle" | "pill" | "hexagon" | "diamond" | "star" | "light" => {
                 "rect"
             }
             _ => bail!(
-                "unknown kind '{}'. Use a supported shape or text",
+                "unknown kind '{}'. Use a supported shape, mesh, image, group or text",
                 self.kind
             ),
         };
@@ -528,12 +563,12 @@ impl Layer {
             "radius requires kind circle"
         );
         ensure!(
-            matches!(kind, "rect" | "image") || self.size.is_none(),
+            matches!(kind, "rect" | "image" | "mesh") || self.size.is_none(),
             "use radius for circles and font for text"
         );
         ensure!(
-            kind == "image" || self.asset.is_none(),
-            "asset requires kind image"
+            matches!(kind, "image" | "mesh") || self.asset.is_none(),
+            "asset requires kind image or mesh"
         );
         match kind {
             "group" => ensure!(
@@ -557,12 +592,12 @@ impl Layer {
             _ => {
                 let [w, h] = self.size.context("missing size [width,height]")?;
                 writeln!(out, "    Size: {},{}", positive(w)?, positive(h)?)?;
-                if kind == "image" {
+                if matches!(kind, "image" | "mesh") {
                     let alias = self.asset.as_deref().context("missing asset alias")?;
                     ensure!(alias.len() <= 64, "asset alias exceeds 64 bytes");
                     ensure!(
                         self.color.is_none() && self.gradient.is_none(),
-                        "image layers take their colors from the artwork"
+                        "image and mesh layers take their colors from the asset"
                     );
                     let alias = painted.get(alias).map_or(alias, String::as_str);
                     writeln!(out, "    Asset: {}", aiv_language::id(alias)?)?;
@@ -571,7 +606,7 @@ impl Layer {
                 }
             }
         }
-        if !matches!(kind, "image" | "group") {
+        if !matches!(kind, "image" | "mesh" | "group") {
             writeln!(
                 out,
                 "    Color: {}",
@@ -598,11 +633,15 @@ impl Layer {
             scalar(6, self.shear_x.unwrap_or(0.))?,
             scalar(7, self.shear_y.unwrap_or(0.))?,
             scalar(8, self.blur.unwrap_or(0.))?,
+            scalar(9, self.z3d.unwrap_or(0.))?,
+            scalar(10, self.rot_x.unwrap_or(0.))?,
+            scalar(11, self.rot_y.unwrap_or(0.))?,
         ];
         let prop_names = [
-            "Rotation", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur",
+            "Rotation", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur", "Z",
+            "RotX", "RotY",
         ];
-        let prop_defaults = ["0", "1", "1", "1", "1", "0", "0", "0"];
+        let prop_defaults = ["0", "1", "1", "1", "1", "0", "0", "0", "0", "0", "0"];
         for (j, key) in prop_names.iter().enumerate() {
             let value = if j == 2 && fi > 0 {
                 "0"
@@ -628,10 +667,11 @@ impl Layer {
                 end - fo
             )?;
         }
-        let mut times = [start; 9];
+        let mut times = [start; 12];
         let mut previous = start;
         let cmd_names = [
             "Move", "Rotate", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur",
+            "Z", "RotX", "RotY",
         ];
         for (index, k) in self.keys.iter().enumerate() {
             let time = start + ms(k.at)?;
@@ -659,6 +699,9 @@ impl Layer {
                 k.shear_x.map(|v| scalar(6, v)).transpose()?,
                 k.shear_y.map(|v| scalar(7, v)).transpose()?,
                 k.blur.map(|v| scalar(8, v)).transpose()?,
+                k.z3d.map(|v| scalar(9, v)).transpose()?,
+                k.rot_x.map(|v| scalar(10, v)).transpose()?,
+                k.rot_y.map(|v| scalar(11, v)).transpose()?,
             ];
             ensure!(
                 next.iter().any(Option::is_some),
@@ -927,7 +970,7 @@ pub fn compile_with_libraries(
             Some(b) => b,
             None => load(alias)?,
         };
-        if aiv_assets::cel::is_cel(&bytes) {
+        if aiv_assets::cel::is_cel(&bytes) || aiv_assets::mesh::is_mesh(&bytes) {
             return Ok(bytes);
         }
         let still = aiv_assets::still_image(bytes)?;
@@ -1013,6 +1056,7 @@ fn source(
     );
     let mut body = String::new();
     let mut clock = 0;
+    let viseme_map = anime3d::prepare_generated_assets(story, voices)?;
     locomotion::ensemble::sequence::time_voices(story, voices, load)?;
     for (index, s) in story.scenes.iter().enumerate() {
         ensure!(
@@ -1022,6 +1066,7 @@ fn source(
     }
     templates::expand(story)?;
     cinema::prepare(story)?;
+    anime3d::apply_lip_sync(story, &viseme_map)?;
     locomotion::ensemble::prepare(story, size)?;
     choreography::prepare(story, size)?;
     sound::timing(story)?;
@@ -1067,6 +1112,10 @@ fn source(
         )?;
         if let Some(g) = &s.grade {
             writeln!(body, "  Grade: {}", serde_json::to_string(g)?)?;
+        }
+        if let Some(cam) = &s.camera3d {
+            anime3d::emit_camera3d(&mut body, cam, duration)
+                .with_context(|| format!("scenes[{index}].camera3d"))?;
         }
         if let Some(tr) = &s.transition {
             ensure!(

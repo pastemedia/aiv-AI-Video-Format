@@ -1,5 +1,7 @@
+mod cam3d;
 mod composite;
 mod fx;
+mod mesh3d;
 pub mod sheet;
 use aiv_assets::Assets;
 use aiv_ir::*;
@@ -179,6 +181,7 @@ pub struct Cache {
     svgs: std::collections::HashMap<AssetKey, aiv_assets::SvgTree>,
     videos: std::collections::HashMap<(AssetKey, u64), Pixmap>,
     cels: std::collections::HashMap<(AssetKey, usize), Pixmap>,
+    meshes: std::collections::HashMap<AssetKey, aiv_assets::mesh::MeshData>,
     texts: std::collections::HashMap<TextKey, Option<Path>>,
     png_bytes: usize,
     video_bytes: usize,
@@ -191,6 +194,7 @@ impl Cache {
         self.svgs.clear();
         self.videos.clear();
         self.cels.clear();
+        self.meshes.clear();
         self.texts.clear();
         self.png_bytes = 0;
         self.video_bytes = 0;
@@ -198,11 +202,28 @@ impl Cache {
     }
 
     pub fn len(&self) -> usize {
-        self.pngs.len() + self.svgs.len() + self.videos.len() + self.cels.len() + self.texts.len()
+        self.pngs.len()
+            + self.svgs.len()
+            + self.videos.len()
+            + self.cels.len()
+            + self.meshes.len()
+            + self.texts.len()
     }
 
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+
+    fn mesh(&mut self, alias: &str, bytes: &[u8]) -> Result<aiv_assets::mesh::MeshData> {
+        let key = asset_key(alias, bytes);
+        if !self.meshes.contains_key(&key) {
+            let decoded = aiv_assets::mesh::decode(bytes)?;
+            if self.meshes.len() >= 64 {
+                self.meshes.clear();
+            }
+            self.meshes.insert(key.clone(), decoded);
+        }
+        Ok(self.meshes[&key].clone())
     }
 
     fn png(&mut self, alias: &str, bytes: &[u8]) -> Result<&Pixmap> {
@@ -399,6 +420,7 @@ struct RenderCtx<'a> {
     dy: f32,
     canvas: [u32; 2],
     margin: [u32; 2],
+    cam3d: Option<cam3d::Camera3DView>,
 }
 
 struct RenderState<'a> {
@@ -495,7 +517,7 @@ fn leaf_shape_bounds(
             };
             p
         }
-        Shape::Image { size, .. } | Shape::Rect(size) => {
+        Shape::Image { size, .. } | Shape::Mesh { size, .. } | Shape::Rect(size) => {
             let [a, b] = size.map(|x| x as f32);
             silhouette(n.form.as_deref().unwrap_or("rect"), a, b)?
         }
@@ -718,7 +740,13 @@ fn render_level<'a>(
     let mut indices: Vec<usize> = (0..ctx.scene.nodes.len())
         .filter(|&i| ctx.owners[i] == owner)
         .collect();
-    if !ctx.sources.is_empty() {
+    if let Some(cam) = ctx.cam3d {
+        indices.sort_by_key(|&i| {
+            let is_src = ctx.sources.contains(ctx.scene.nodes[i].id.as_str());
+            let depth_key = -(cam.node_depth(&ctx.poses[i]) * 100.0).round() as i64;
+            (!is_src, depth_key, ctx.scene.nodes[i].layer, i)
+        });
+    } else if !ctx.sources.is_empty() {
         indices.sort_by_key(|&i| !ctx.sources.contains(ctx.scene.nodes[i].id.as_str()));
     }
 
@@ -733,6 +761,121 @@ fn render_level<'a>(
         }
         let opacity = pose.local_opacity as f32;
         if opacity == 0. || pose.opacity == 0. {
+            continue;
+        }
+
+        // Handle native 3D toon-shaded mesh objects (.aivmesh)
+        if let Shape::Mesh { asset, size } = &n.shape {
+            let cam = ctx.cam3d.unwrap_or_else(|| {
+                cam3d::Camera3DView::new(
+                    Camera3D::default().at(ctx.local_tick),
+                    ctx.movie.size,
+                    ctx.scale,
+                    [ctx.dx, ctx.dy],
+                )
+            });
+            let bytes = ctx.assets.get(asset).context("missing mesh asset")?;
+            let mesh_data = state.cache.mesh(asset, bytes)?;
+            let c_rect = clip_rect(ctx, n.clip);
+            let bounds_clip = [
+                min_x.max(c_rect[0]),
+                min_y.max(c_rect[1]),
+                max_x.min(c_rect[2]),
+                max_y.min(c_rect[3]),
+            ];
+            let remaining = FRAME_WORK_BUDGET.saturating_sub(state.work);
+            let Some((ml, mt, mut tile)) =
+                mesh3d::render_mesh(&mesh_data, *size, &pose, &cam, bounds_clip, remaining)
+            else {
+                continue;
+            };
+            let (wi, hi) = (tile.width(), tile.height());
+            state.work = state.work.saturating_add(u64::from(wi) * u64::from(hi));
+            ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
+            let dof = cam.dof_blur(cam.node_depth(&pose));
+            let blur_val =
+                (eval_track_blur(n, pose, ctx.local_tick, ctx.movie.fps) + dof).min(64.0);
+            if n.fx.is_some() || blur_val > 0.0 {
+                fx::apply(&mut tile, n.fx.as_ref(), blur_val, ctx.scale);
+            }
+            if is_source {
+                state.mask_bytes = state
+                    .mask_bytes
+                    .saturating_add(u64::from(wi) * u64::from(hi));
+                ensure!(state.mask_bytes <= 32 * 1024 * 1024, "mask budget exceeded");
+                let alpha = tile
+                    .data()
+                    .chunks_exact(4)
+                    .map(|v| (v[3] as f32 * opacity).round() as u8)
+                    .collect();
+                state.masks.insert(
+                    &n.id,
+                    composite::Matte {
+                        x: ml,
+                        y: mt,
+                        w: wi,
+                        h: hi,
+                        alpha,
+                    },
+                );
+                continue;
+            }
+            if let Some(style) = &n.shadow {
+                let alpha: Vec<u8> = tile.data().chunks_exact(4).map(|v| v[3]).collect();
+                let mask_opt = n
+                    .mask
+                    .as_deref()
+                    .and_then(|name| state.masks.get(name))
+                    .map(|m| composite::Matte {
+                        x: m.x,
+                        y: m.y,
+                        w: m.w,
+                        h: m.h,
+                        alpha: m.alpha.clone(),
+                    });
+                composite_shadow_from_alpha(
+                    &CompositeShadow {
+                        alpha: &alpha,
+                        rect: [ml, mt, wi, hi],
+                        style,
+                        opacity,
+                        clip: bounds_clip,
+                        mask: mask_opt.as_ref(),
+                    },
+                    ctx,
+                    state,
+                    target,
+                    origin,
+                )?;
+            }
+            let mask_ref = n.mask.as_deref().and_then(|name| state.masks.get(name));
+            for (i, row) in tile.data().chunks_exact(wi as usize * 4).enumerate() {
+                let cy = mt + i as u32;
+                if cy < min_y || cy >= max_y {
+                    continue;
+                }
+                let offset = 4 * (((cy - oy) as usize) * tw as usize + (ml - ox) as usize);
+                for (px_i, (d, s)) in target.data_mut()[offset..]
+                    .chunks_exact_mut(4)
+                    .zip(row.chunks_exact(4))
+                    .enumerate()
+                {
+                    if s[3] == 0 {
+                        continue;
+                    }
+                    let mut spx = [s[0], s[1], s[2], s[3]];
+                    if let Some(m) = mask_ref {
+                        let ma = u16::from(m.at(ml + px_i as u32, cy));
+                        if ma == 0 {
+                            continue;
+                        }
+                        for c in &mut spx {
+                            *c = ((u16::from(*c) * ma + 127) / 255) as u8;
+                        }
+                    }
+                    composite::blend(d, &spx, opacity, n.blend.as_deref());
+                }
+            }
             continue;
         }
 
@@ -929,7 +1072,7 @@ fn render_level<'a>(
 
         let mut image: Option<(&str, &[u8])> = None;
         let path = match &n.shape {
-            Shape::Group {} => continue,
+            Shape::Group {} | Shape::Mesh { .. } => continue,
             Shape::Circle(radius) => {
                 PathBuilder::from_circle(0., 0., *radius as f32).context("circle")?
             }
@@ -987,6 +1130,211 @@ fn render_level<'a>(
         let blur_val = eval_track_blur(n, pose, ctx.local_tick, ctx.movie.fps);
         let fx_pad = fx::extra_padding(n.fx.as_ref(), blur_val, ctx.scale);
         let c_rect = clip_rect(ctx, n.clip);
+
+        // Native 3D Camera / 2.5D perspective warp when Camera3D is active or layer has Z/RotX/RotY.
+        if let Some(cam) = ctx.cam3d
+            && (ctx.scene.camera3d.is_some() || pose.has_3d())
+            && !is_source
+        {
+            let dof = cam.dof_blur(cam.node_depth(&pose));
+            let total_blur = (blur_val + dof).min(64.0);
+            let local_fx_pad =
+                fx::extra_padding(n.fx.as_ref(), total_blur, ctx.scale) / ctx.scale.max(0.01);
+            let local_pad = (local_fx_pad + bold + 2.0) as f64;
+            let [piv_x, piv_y] = n.pivot.unwrap_or_default();
+            let lx0 = f64::from(b.left()) - local_pad;
+            let ly0 = f64::from(b.top()) - local_pad;
+            let lx1 = f64::from(b.right()) + local_pad;
+            let ly1 = f64::from(b.bottom()) + local_pad;
+            let corners_local = [[lx0, ly0], [lx1, ly0], [lx1, ly1], [lx0, ly1]];
+            let mut dst_corners = [[0.0; 2]; 4];
+            let mut all_front = true;
+            for (i, [lx, ly]) in corners_local.into_iter().enumerate() {
+                let wp = cam.node_local_to_world(&pose, [lx - piv_x, ly - piv_y]);
+                if let Some((scr, _)) = cam.project_world(wp) {
+                    dst_corners[i] = scr;
+                } else {
+                    all_front = false;
+                    break;
+                }
+            }
+            if all_front {
+                let res_scale = (f64::from(ctx.scale) * pose.effective_scale().clamp(0.25, 4.0))
+                    .clamp(0.25, 3.0);
+                let lw = ((lx1 - lx0) * res_scale).ceil().clamp(1.0, 2048.0) as u32;
+                let lh = ((ly1 - ly0) * res_scale).ceil().clamp(1.0, 2048.0) as u32;
+                state.work = state.work.saturating_add(u64::from(lw) * u64::from(lh));
+                ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
+                if let Some(mut local_tile) = Pixmap::new(lw, lh) {
+                    let sx_t = lw as f32 / (lx1 - lx0) as f32;
+                    let sy_t = lh as f32 / (ly1 - ly0) as f32;
+                    let local_xf = Transform::from_scale(sx_t, sy_t)
+                        .pre_translate(-(lx0 as f32), -(ly0 as f32));
+                    if let Some((alias, bytes)) = image {
+                        let transform = local_xf.pre_translate(b.left(), b.top());
+                        if aiv_assets::is_png(bytes) {
+                            let img = state.cache.png(alias, bytes)?;
+                            local_tile.draw_pixmap(
+                                0,
+                                0,
+                                img.as_ref(),
+                                &PixmapPaint::default(),
+                                transform.pre_scale(
+                                    b.width() / img.width() as f32,
+                                    b.height() / img.height() as f32,
+                                ),
+                                None,
+                            );
+                        } else if aiv_assets::footage::is_video(bytes) {
+                            let img = state.cache.video(alias, bytes, video_tick)?;
+                            local_tile.draw_pixmap(
+                                0,
+                                0,
+                                img.as_ref(),
+                                &PixmapPaint::default(),
+                                transform.pre_scale(
+                                    b.width() / img.width() as f32,
+                                    b.height() / img.height() as f32,
+                                ),
+                                None,
+                            );
+                        } else if aiv_assets::cel::is_cel(bytes) {
+                            let img = state.cache.cel(alias, bytes, video_tick)?;
+                            local_tile.draw_pixmap(
+                                0,
+                                0,
+                                img.as_ref(),
+                                &PixmapPaint::default(),
+                                transform.pre_scale(
+                                    b.width() / img.width() as f32,
+                                    b.height() / img.height() as f32,
+                                ),
+                                None,
+                            );
+                        } else {
+                            let tree = state.cache.svg(alias, bytes)?;
+                            aiv_assets::draw_svg_tree(
+                                tree,
+                                [b.width(), b.height()],
+                                transform,
+                                &mut local_tile,
+                            );
+                        }
+                    } else {
+                        let mut paint = Paint::default();
+                        let [r, g, blue] = rgb(n.color);
+                        if let Some(end) = n.gradient
+                            && b.top() != b.bottom()
+                        {
+                            let [r2, g2, b2] = rgb(end);
+                            paint.shader = LinearGradient::new(
+                                tiny_skia::Point::from_xy(0., b.top()),
+                                tiny_skia::Point::from_xy(0., b.bottom()),
+                                vec![
+                                    GradientStop::new(0., Color::from_rgba8(r, g, blue, 255)),
+                                    GradientStop::new(1., Color::from_rgba8(r2, g2, b2, 255)),
+                                ],
+                                SpreadMode::Pad,
+                                Transform::identity(),
+                            )
+                            .context("invalid gradient")?;
+                        } else {
+                            paint.set_color_rgba8(r, g, blue, 255);
+                        }
+                        local_tile.fill_path(&path, &paint, FillRule::Winding, local_xf, None);
+                        if bold > 0. {
+                            local_tile.stroke_path(
+                                &path,
+                                &paint,
+                                &Stroke {
+                                    width: bold,
+                                    line_join: LineJoin::Round,
+                                    ..Default::default()
+                                },
+                                local_xf,
+                                None,
+                            );
+                        }
+                    }
+                    if n.fx.is_some() || total_blur > 0.0 {
+                        fx::apply(&mut local_tile, n.fx.as_ref(), total_blur, sx_t);
+                    }
+                    let bounds_clip = [
+                        min_x.max(c_rect[0]),
+                        min_y.max(c_rect[1]),
+                        max_x.min(c_rect[2]),
+                        max_y.min(c_rect[3]),
+                    ];
+                    let remaining = FRAME_WORK_BUDGET.saturating_sub(state.work);
+                    if let Some((wl, wt, warped)) =
+                        cam3d::warp_tile_to_quad(&local_tile, dst_corners, bounds_clip, remaining)
+                    {
+                        let (wi, hi) = (warped.width(), warped.height());
+                        state.work = state.work.saturating_add(u64::from(wi) * u64::from(hi));
+                        ensure!(state.work <= FRAME_WORK_BUDGET, "frame budget exceeded");
+                        if let Some(style) = &n.shadow {
+                            let alpha: Vec<u8> =
+                                warped.data().chunks_exact(4).map(|v| v[3]).collect();
+                            let mask_opt = n
+                                .mask
+                                .as_deref()
+                                .and_then(|name| state.masks.get(name))
+                                .map(|m| composite::Matte {
+                                    x: m.x,
+                                    y: m.y,
+                                    w: m.w,
+                                    h: m.h,
+                                    alpha: m.alpha.clone(),
+                                });
+                            composite_shadow_from_alpha(
+                                &CompositeShadow {
+                                    alpha: &alpha,
+                                    rect: [wl, wt, wi, hi],
+                                    style,
+                                    opacity,
+                                    clip: bounds_clip,
+                                    mask: mask_opt.as_ref(),
+                                },
+                                ctx,
+                                state,
+                                target,
+                                origin,
+                            )?;
+                        }
+                        let mask_ref = n.mask.as_deref().and_then(|name| state.masks.get(name));
+                        for (i, row) in warped.data().chunks_exact(wi as usize * 4).enumerate() {
+                            let cy = wt + i as u32;
+                            if cy < min_y || cy >= max_y {
+                                continue;
+                            }
+                            let offset =
+                                4 * (((cy - oy) as usize) * tw as usize + (wl - ox) as usize);
+                            for (px_i, (d, s)) in target.data_mut()[offset..]
+                                .chunks_exact_mut(4)
+                                .zip(row.chunks_exact(4))
+                                .enumerate()
+                            {
+                                if s[3] == 0 {
+                                    continue;
+                                }
+                                let mut spx = [s[0], s[1], s[2], s[3]];
+                                if let Some(m) = mask_ref {
+                                    let ma = u16::from(m.at(wl + px_i as u32, cy));
+                                    if ma == 0 {
+                                        continue;
+                                    }
+                                    for c in &mut spx {
+                                        *c = ((u16::from(*c) * ma + 127) / 255) as u8;
+                                    }
+                                }
+                                composite::blend(d, &spx, opacity, n.blend.as_deref());
+                            }
+                        }
+                    }
+                }
+            }
+            continue;
+        }
 
         // Offset the silhouette before clipping so a caster outside the canvas
         // can still cast a visible shadow. Only allocate a tile for its bounds.
@@ -1251,6 +1599,19 @@ fn render_at(
         .iter()
         .filter_map(|n| n.mask.as_deref())
         .collect();
+    let has_3d = scene.camera3d.is_some()
+        || poses.iter().any(Pose::has_3d)
+        || scene
+            .nodes
+            .iter()
+            .any(|n| matches!(n.shape, Shape::Mesh { .. }));
+    let cam3d = has_3d.then(|| {
+        let st = scene
+            .camera3d
+            .as_ref()
+            .map_or_else(|| Camera3D::default().at(local_tick), |c| c.at(local_tick));
+        cam3d::Camera3DView::new(st, m.size, scale, [dx, dy])
+    });
     let ctx = RenderCtx {
         movie: m,
         scene,
@@ -1264,6 +1625,7 @@ fn render_at(
         dy,
         canvas: [w, h],
         margin: [x0, y0],
+        cam3d,
     };
     let mut state = RenderState {
         cache,

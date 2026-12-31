@@ -330,7 +330,15 @@ fn effect(sound: &str) -> Result<Vec<u8>> {
         "ocean" => 192000,
         "pad" => 192000,
         "chime" => 72000,
-        _ => bail!("use click, pop, whoosh, wind, ocean, pad or chime"),
+        other => {
+            if aiv_audio::synth::SFX_PRESETS.contains(&other) {
+                return aiv_audio::synth::render_sfx(other, None, 1.0, 1);
+            }
+            bail!(
+                "use click, pop, whoosh, wind, ocean, pad, chime, or {}",
+                aiv_audio::synth::SFX_PRESETS.join(", ")
+            );
+        }
     };
     let mut out = b"RIFF".to_vec();
     out.extend((36 + frames * 2).to_le_bytes());

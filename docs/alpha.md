@@ -257,5 +257,28 @@ byte-exact compatibility for all RC1–RC55 documents:
   and deterministic stateless DSP in `mix` (`reverb`, `lowpass`, `highpass`,
   `compress`). Safe cinema budgets raise decoded document cap to 512 MiB, asset
   bytes to 384 MiB, and total image pixels to 256 megapixels.
-
-
+- **`camera3d`**: adds native 3D perspective camera (`Camera3D: {...}` + animated
+  `Cam3D` tracks for `x`, `y`, `z`, `yaw`, `pitch`, `roll`, `fov`, `dof_focus`,
+  `dof_strength`) and per-node 3D plane transforms (`Z`, `RotX`, `RotY` +
+  animated tracks). Layers sort by camera-space depth, project with full 3×3
+  homography warping for 2.5D tilted planes, and apply distance-based Depth-of-Field
+  blur while preserving byte-exact 2D output when omitted.
+- **`mesh3d`**: adds `Object <id> mesh` and inert `model/x-aiv-mesh` (`AIVMESH1`,
+  `.aivmesh`) 3D cel/toon triangle meshes (up to 16,384 vertices, 32,768 triangles,
+  16 toon materials, 16 MiB cap). Rendered deterministically on CPU with a per-pixel
+  Z-buffer, 2-band anime cel shading, rim light, and silhouette/crease ink outlines.
+  Built-in anime presets (`pirate-ship`, `island`, `sword`, `treasure-chest`,
+  `lantern`, `cube`, `sphere`, `cylinder`, `cone`, `torus`) and Wavefront `.obj`
+  imports are available in storyboards (`meshes`), CLI (`aiv gen mesh`), MCP
+  (`aiv_gen_mesh`), and Studio.
+- **Built-in offline anime generators (baked into standard `.aivcel` / 48 kHz WAV)**:
+  - Deterministic Verlet cloth/hair (`cloth`) and cel-shaded anime fluid/FX
+    simulators (`fluidFx`: `fire`, `smoke`, `water-splash`, `haki-aura`,
+    `speed-lines`, `slash-smear`) bake into lossless `.aivcel` assets.
+  - Procedural anime SFX (`sfx` / `aiv gen sfx`, 14 presets) and BPM-locked
+    multi-track background score synthesizer (`music` / `aiv gen music`, 5 moods)
+    bake into 48 kHz stereo PCM16 WAV.
+  - Offline Text-to-Speech (`tts` / `aiv gen tts`, supporting local `piper` /
+    `espeak-ng` with 100% offline deterministic Klatt formant fallback) produces
+    48 kHz stereo WAV plus automatic anime mouth lip-sync visemes (`closed|A|E|I|O|U`)
+    driving `lipSync` mouth layers.

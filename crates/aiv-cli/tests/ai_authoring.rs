@@ -443,7 +443,7 @@ fn mcp_server_closed_loop_and_modular_prompts() {
     assert_eq!(responses[0]["result"]["serverInfo"]["name"], "omega-aiv");
     assert_eq!(
         responses[1]["result"]["tools"].as_array().unwrap().len(),
-        16
+        20
     );
     assert!(
         responses[2]["result"]["contents"][0]["text"]

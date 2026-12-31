@@ -150,7 +150,7 @@ fn local_half_extents(node: &Node) -> Option<(f64, f64, [f64; 2])> {
     match &node.shape {
         Shape::Group {} => None,
         Shape::Circle(radius) => Some((*radius, *radius, pivot)),
-        Shape::Rect(size) | Shape::Image { size, .. } => {
+        Shape::Rect(size) | Shape::Image { size, .. } | Shape::Mesh { size, .. } => {
             Some((size[0] * 0.5, size[1] * 0.5, pivot))
         }
         Shape::Text { value, size, .. } => {
@@ -207,6 +207,7 @@ fn shape_kind(node: &Node) -> &'static str {
             _ => "rect",
         },
         Shape::Image { .. } => "image",
+        Shape::Mesh { .. } => "mesh",
         Shape::Text { .. } => "text",
     }
 }
@@ -352,7 +353,7 @@ pub fn inspect_frame(project: &Project, time_sec: f64) -> FrameLayout {
         };
         let (text, asset) = match &n.shape {
             Shape::Text { value, .. } => (Some(value.clone()), None),
-            Shape::Image { asset, .. } => (None, Some(asset.clone())),
+            Shape::Image { asset, .. } | Shape::Mesh { asset, .. } => (None, Some(asset.clone())),
             _ => (None, None),
         };
         nodes.push(NodeLayout {

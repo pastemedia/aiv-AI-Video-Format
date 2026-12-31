@@ -1,4 +1,6 @@
 //! PCM samples and timeline ticks share a 48 kHz clock.
+pub mod synth;
+pub mod tts;
 use aiv_ir::Movie;
 use anyhow::{Context, Result, ensure};
 use std::{collections::BTreeMap, io::Write};

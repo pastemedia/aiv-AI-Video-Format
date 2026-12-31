@@ -14,6 +14,7 @@ fn font(alias: &str) -> Result<&'static [u8]> {
 }
 pub mod cel;
 pub mod footage;
+pub mod mesh;
 pub mod optics;
 pub mod puppet;
 pub fn image_size(data: &[u8]) -> Result<[u32; 2]> {
@@ -50,14 +51,19 @@ pub fn resolve(movie: &Movie, mut load: impl FnMut(&str) -> Result<Vec<u8>>) -> 
     let mut total = 0;
     let mut pixels = 0u64;
     for node in movie.scenes.iter().flat_map(|s| &s.nodes) {
-        let name = match &node.shape {
-            Shape::Image { asset, .. } => asset,
-            Shape::Text { font, .. } => font,
+        let (name, is_mesh_node) = match &node.shape {
+            Shape::Image { asset, .. } => (asset, false),
+            Shape::Mesh { asset, .. } => (asset, true),
+            Shape::Text { font, .. } => (font, false),
             _ => continue,
         };
         if !assets.contains_key(name) {
             let bytes = if name.starts_with('@') {
                 font(name)?.to_vec()
+            } else if is_mesh_node {
+                let bytes = load(name).with_context(|| format!("missing mesh asset {name}"))?;
+                mesh::inspect(&bytes).with_context(|| format!("invalid mesh asset {name}"))?;
+                bytes
             } else {
                 let bytes = load(name).with_context(|| format!("missing asset {name}"))?;
                 let [w, h] = image_size(&bytes)?;

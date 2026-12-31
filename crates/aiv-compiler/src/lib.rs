@@ -80,11 +80,11 @@ pub fn compile(folder: &Path) -> Result<Project> {
     let movie = aiv_language::parse(&source)?;
     let assets = load_assets(&movie, |name, ext| {
         let ext = if ext == "png" {
-            let mut found = ["png", "svg", "aivmj", "aivcel"]
+            let mut found = ["png", "svg", "aivmj", "aivcel", "aivmesh"]
                 .into_iter()
                 .filter(|e| folder.join("assets").join(format!("{name}.{e}")).exists());
-            let first = found.next().context("missing image or footage")?;
-            ensure!(found.next().is_none(), "ambiguous image alias");
+            let first = found.next().context("missing image, mesh or footage")?;
+            ensure!(found.next().is_none(), "ambiguous asset alias");
             first
         } else {
             ext
@@ -138,6 +138,7 @@ impl Project {
         let mut rich_vector = false;
         let mut video = false;
         let mut cel = false;
+        let mut mesh = false;
         for (name, data) in &self.assets {
             let digest = hash(data);
             let font = name.starts_with('@');
@@ -145,6 +146,9 @@ impl Project {
                 "font/ttf"
             } else if waves.contains_key(name) {
                 "audio/wav"
+            } else if aiv_assets::mesh::is_mesh(data) {
+                mesh = true;
+                "model/x-aiv-mesh"
             } else if aiv_assets::footage::is_video(data) {
                 video = true;
                 "video/x-aiv-mjpeg"
@@ -170,6 +174,11 @@ impl Project {
                 descriptor["channels"] = json!(w.channels);
                 descriptor["sample_rate"] = json!(48000);
                 descriptor["duration_ticks"] = json!(w.frames().to_string());
+            } else if mime == "model/x-aiv-mesh" {
+                let info = aiv_assets::mesh::inspect(data)?;
+                descriptor["vertices"] = json!(info.vertices);
+                descriptor["triangles"] = json!(info.triangles);
+                descriptor["materials"] = json!(info.materials);
             } else if !font {
                 descriptor["size"] = json!(image_size(data)?);
                 if mime == "video/x-aiv-mjpeg" {
@@ -346,6 +355,27 @@ impl Project {
             );
             features.push("movie_audio");
         }
+        if m.scenes.iter().any(|s| {
+            s.camera3d.is_some()
+                || s.nodes.iter().any(|n| {
+                    n.tracks.contains_key("z")
+                        || n.tracks.contains_key("rot_x")
+                        || n.tracks.contains_key("rot_y")
+                })
+        }) {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use camera3d"
+            );
+            features.push("camera3d");
+        }
+        if mesh {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use mesh3d"
+            );
+            features.push("mesh3d");
+        }
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
         let map: Vec<_> = m
             .scenes
@@ -446,6 +476,8 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
                         | "motion2d"
                         | "precomp2d"
                         | "movie_audio"
+                        | "camera3d"
+                        | "mesh3d"
                 )
             ))),
         "unsupported feature set"
@@ -550,9 +582,9 @@ pub fn edit(mut p: Project, patch: ColorPatch) -> Result<Project> {
     ensure!(
         !matches!(
             node.shape,
-            aiv_ir::Shape::Image { .. } | aiv_ir::Shape::Group {}
+            aiv_ir::Shape::Image { .. } | aiv_ir::Shape::Mesh { .. } | aiv_ir::Shape::Group {}
         ),
-        "image has no color"
+        "image or mesh has no color"
     );
     let mut offset = 0;
     for (i, line) in p.source.split_inclusive('\n').enumerate() {

@@ -248,6 +248,81 @@ impl Fx {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Camera3D {
+    pub fov: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub x: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub y: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub z: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub pitch: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub yaw: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub roll: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dof_focus: Option<f64>,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub dof_strength: f64,
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub tracks: std::collections::BTreeMap<String, Track>,
+}
+
+impl Default for Camera3D {
+    fn default() -> Self {
+        Self {
+            fov: 50.0,
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            pitch: 0.0,
+            yaw: 0.0,
+            roll: 0.0,
+            dof_focus: None,
+            dof_strength: 0.0,
+            tracks: std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Camera3DState {
+    pub fov: f64,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub pitch: f64,
+    pub yaw: f64,
+    pub roll: f64,
+    pub dof_focus: Option<f64>,
+    pub dof_strength: f64,
+}
+
+impl Camera3D {
+    pub fn at(&self, t: f64) -> Camera3DState {
+        let eval = |k: &str, d: f64| self.tracks.get(k).map_or(d, |tr| tr.at(t));
+        Camera3DState {
+            fov: eval("fov", self.fov).clamp(10.0, 150.0),
+            x: eval("x", self.x),
+            y: eval("y", self.y),
+            z: eval("z", self.z),
+            pitch: eval("pitch", self.pitch),
+            yaw: eval("yaw", self.yaw),
+            roll: eval("roll", self.roll),
+            dof_focus: self
+                .tracks
+                .get("dof_focus")
+                .map(|tr| tr.at(t))
+                .or(self.dof_focus),
+            dof_strength: eval("dof_strength", self.dof_strength).clamp(0.0, 4.0),
+        }
+    }
+}
+
 pub type Point = [f64; 2];
 
 #[derive(Serialize, Debug)]
@@ -269,6 +344,8 @@ pub struct Scene {
     pub background: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grade: Option<Grade>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub camera3d: Option<Camera3D>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transition: Option<Transition>,
     pub nodes: Vec<Node>,
@@ -378,13 +455,13 @@ pub struct Node {
     pub tracks: std::collections::BTreeMap<String, Track>,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Track {
     pub initial: f64,
     pub keys: Vec<Key>,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Key {
     pub start: u64,
     pub end: u64,
@@ -421,6 +498,10 @@ pub enum Shape {
         font: String,
     },
     Image {
+        asset: String,
+        size: Point,
+    },
+    Mesh {
         asset: String,
         size: Point,
     },
@@ -493,7 +574,10 @@ impl Movie {
 #[derive(Clone, Copy, Debug)]
 pub struct Pose {
     pub joint: Point,
+    pub z: f64,
     pub angle: f64,
+    pub rot_x: f64,
+    pub rot_y: f64,
     pub scale: f64,
     pub opacity: f64,
     pub local_opacity: f64,
@@ -523,6 +607,10 @@ impl Pose {
             && (self.matrix[1] + ss).abs() < 1e-9
             && (self.matrix[2] - ss).abs() < 1e-9
             && (self.matrix[3] - sc).abs() < 1e-9
+    }
+
+    pub fn has_3d(&self) -> bool {
+        self.z.abs() > 1e-6 || self.rot_x.abs() > 1e-6 || self.rot_y.abs() > 1e-6
     }
 }
 
@@ -570,8 +658,11 @@ impl Scene {
             .collect();
         let root = Pose {
             joint: [0., 0.],
+            z: 0.,
             scale: 1.,
             angle: 0.,
+            rot_x: 0.,
+            rot_y: 0.,
             opacity: 1.,
             local_opacity: 1.,
             matrix: [1., 0., 0., 1.],
@@ -610,6 +701,9 @@ impl Scene {
                     .as_ref()
                     .is_some_and(|s| t < s.start as f64 || t >= s.end as f64);
                 let angle = value("rotation", 0.);
+                let rot_x = value("rot_x", 0.);
+                let rot_y = value("rot_y", 0.);
+                let z = value("z", 0.);
                 let uni = value("scale", 1.);
                 let sx = uni * value("scale_x", 1.);
                 let sy = uni * value("scale_y", 1.);
@@ -625,7 +719,10 @@ impl Scene {
                 };
                 base = Pose {
                     joint: base.map(n.position(eval_t)),
+                    z: base.z + z * base.scale,
                     angle: base.angle + angle,
+                    rot_x: base.rot_x + rot_x,
+                    rot_y: base.rot_y + rot_y,
                     scale: combined_scale,
                     opacity: if hidden { 0. } else { base.opacity * own_alpha },
                     local_opacity: parent_local_alpha * own_alpha,

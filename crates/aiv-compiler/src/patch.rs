@@ -411,7 +411,8 @@ pub fn apply(mut p: Project, patch: &SemanticPatch) -> Result<(Project, PatchOut
     // Ensure all referenced assets still exist in the container's embedded pool.
     for s in &movie.scenes {
         for n in &s.nodes {
-            if let aiv_ir::Shape::Image { asset, .. } = &n.shape {
+            if let aiv_ir::Shape::Image { asset, .. } | aiv_ir::Shape::Mesh { asset, .. } = &n.shape
+            {
                 ensure!(
                     p.assets.contains_key(asset),
                     "patched source references missing asset '{asset}'"

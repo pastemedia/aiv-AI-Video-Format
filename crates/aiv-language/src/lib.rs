@@ -31,6 +31,9 @@ const OBJECT_PROPERTIES: &[&str] = &[
     "step",
     "composite",
     "fx",
+    "z",
+    "rotx",
+    "roty",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -302,8 +305,37 @@ fn scalar(name: &str, value: &str) -> Result<f64> {
         "shear_x" | "shear_y" => ensure!((-10.0..=10.0).contains(&n), "Shear must be -10 to 10"),
         "blur" => ensure!((0.0..=64.0).contains(&n), "Blur must be 0 to 64"),
         "opacity" => ensure!((0.0..=1.0).contains(&n), "Opacity must be 0 to 1"),
-        "rotation" => (),
+        "z" => ensure!(
+            (-50000.0..=50000.0).contains(&n),
+            "Z must be -50000 to 50000"
+        ),
+        "rotation" | "rot_x" | "rot_y" => (),
         _ => bail!("invalid track"),
+    }
+    Ok(n)
+}
+
+fn cam3d_scalar(name: &str, value: &str) -> Result<f64> {
+    let n = number(value)?;
+    match name {
+        "fov" => ensure!(
+            (10.0..=150.0).contains(&n),
+            "Camera3D fov must be 10 to 150"
+        ),
+        "x" | "y" | "z" => ensure!(
+            (-50000.0..=50000.0).contains(&n),
+            "Camera3D position must be -50000 to 50000"
+        ),
+        "pitch" | "yaw" | "roll" => (),
+        "dof_focus" => ensure!(
+            (1.0..=100000.0).contains(&n),
+            "Camera3D dof_focus must be 1 to 100000"
+        ),
+        "dof_strength" => ensure!(
+            (0.0..=4.0).contains(&n),
+            "Camera3D dof_strength must be 0 to 4"
+        ),
+        _ => bail!("unknown Camera3D track '{name}'"),
     }
     Ok(n)
 }
@@ -430,7 +462,7 @@ fn object(
     } else {
         0
     };
-    let color = if matches!(k, "image" | "group") {
+    let color = if matches!(k, "image" | "mesh" | "group") {
         0
     } else {
         let fv = get(&mut p, "color")?;
@@ -452,6 +484,16 @@ fn object(
             let sz = size(&mut p)?;
             let fv = get(&mut p, "asset")?;
             Shape::Image {
+                size: sz,
+                asset: id(fv.value).map_err(|e| {
+                    diag_err("AIV-E001", fv.line, fv.val_col, format!("{e:#}"), None)
+                })?,
+            }
+        }
+        "mesh" => {
+            let sz = size(&mut p)?;
+            let fv = get(&mut p, "asset")?;
+            Shape::Mesh {
                 size: sz,
                 asset: id(fv.value).map_err(|e| {
                     diag_err("AIV-E001", fv.line, fv.val_col, format!("{e:#}"), None)
@@ -510,8 +552,8 @@ fn object(
         })
         .transpose()?;
     ensure!(
-        gradient.is_none() || !matches!(k, "image" | "group"),
-        "Gradient cannot be used on images or groups"
+        gradient.is_none() || !matches!(k, "image" | "mesh" | "group"),
+        "Gradient cannot be used on images, meshes or groups"
     );
     let composite = if let Some(fv) = p.remove("composite") {
         let v = match fv.value.to_ascii_lowercase().as_str() {
@@ -713,6 +755,9 @@ fn object(
         ("sheary", "shear_y"),
         ("blur", "blur"),
         ("opacity", "opacity"),
+        ("z", "z"),
+        ("rotx", "rot_x"),
+        ("roty", "rot_y"),
     ] {
         if let Some(fv) = p.remove(prop_key) {
             if track_key == "blur" && (!painted_or_composite || form.as_deref() == Some("light")) {
@@ -1008,6 +1053,7 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                 end,
                 background: 0,
                 grade: None,
+                camera3d: None,
                 transition: None,
                 nodes: vec![],
                 notes: vec![],
@@ -1016,6 +1062,7 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
             let mut bg = false;
             let mut moves = vec![];
             let mut tracks = vec![];
+            let mut cam3d_tracks: Vec<(usize, usize, String, Key)> = vec![];
             let mut names = BTreeMap::new();
             let mut metas = Vec::new();
             loop {
@@ -1058,8 +1105,36 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                     )?;
                     sc.nodes.push(node);
                     metas.push(meta);
+                } else if kw(words[0], "cam3d") {
+                    let compact = compact_commas(s);
+                    let cw: Vec<_> = compact.split_whitespace().collect();
+                    ensure!(
+                        cw.len() == 12
+                            && kw(cw[2], "from")
+                            && kw(cw[4], "to")
+                            && kw(cw[6], "from")
+                            && kw(cw[8], "to")
+                            && kw(cw[10], "ease"),
+                        "invalid Cam3D animation"
+                    );
+                    let (smooth, ease) = parse_ease(cw[11])?;
+                    let prop = cw[1].to_ascii_lowercase();
+                    cam3d_tracks.push((
+                        i,
+                        nth_word_col(s, c, 1),
+                        prop.clone(),
+                        Key {
+                            start: parse_ticks(cw[7], i, nth_word_col(s, c, 7), &mut warnings)?,
+                            end: parse_ticks(cw[9], i, nth_word_col(s, c, 9), &mut warnings)?,
+                            from: cam3d_scalar(&prop, cw[3])?,
+                            to: cam3d_scalar(&prop, cw[5])?,
+                            smooth,
+                            ease,
+                        },
+                    ));
                 } else if [
                     "rotate", "scale", "scalex", "scaley", "shearx", "sheary", "blur", "opacity",
+                    "z", "rotx", "roty",
                 ]
                 .iter()
                 .any(|k| kw(words[0], k))
@@ -1084,6 +1159,9 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                         "shearx" => "shear_x",
                         "sheary" => "shear_y",
                         "blur" => "blur",
+                        "z" => "z",
+                        "rotx" => "rot_x",
+                        "roty" => "rot_y",
                         _ => "opacity",
                     };
                     tracks.push((
@@ -1121,6 +1199,28 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                                 "invalid transition"
                             );
                             sc.transition = Some(Transition { kind, duration });
+                        }
+                        "camera3d" if sc.camera3d.is_none() => {
+                            let cam: Camera3D = serde_json::from_str(val)?;
+                            ensure!(
+                                cam.tracks.is_empty()
+                                    && (10.0..=150.0).contains(&cam.fov)
+                                    && cam.x.is_finite()
+                                    && cam.x.abs() <= 50000.0
+                                    && cam.y.is_finite()
+                                    && cam.y.abs() <= 50000.0
+                                    && cam.z.is_finite()
+                                    && cam.z.abs() <= 50000.0
+                                    && cam.pitch.is_finite()
+                                    && cam.yaw.is_finite()
+                                    && cam.roll.is_finite()
+                                    && cam.dof_focus.is_none_or(
+                                        |d| d.is_finite() && (1.0..=100000.0).contains(&d)
+                                    )
+                                    && (0.0..=4.0).contains(&cam.dof_strength),
+                                "invalid Camera3D parameters"
+                            );
+                            sc.camera3d = Some(cam);
                         }
                         "grade" if sc.grade.is_none() => {
                             let g: Grade = serde_json::from_str(val)?;
@@ -1168,6 +1268,36 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                     }
                 }
             }
+            for (i, target_col, prop, k) in cam3d_tracks {
+                line = i;
+                col = target_col;
+                let cam = sc.camera3d.get_or_insert_with(Camera3D::default);
+                let default_init = match prop.as_str() {
+                    "fov" => cam.fov,
+                    "x" => cam.x,
+                    "y" => cam.y,
+                    "z" => cam.z,
+                    "pitch" => cam.pitch,
+                    "yaw" => cam.yaw,
+                    "roll" => cam.roll,
+                    "dof_focus" => cam.dof_focus.unwrap_or(k.from),
+                    "dof_strength" => cam.dof_strength,
+                    _ => bail!("unknown Camera3D track '{prop}'"),
+                };
+                let track = cam.tracks.entry(prop.clone()).or_insert_with(|| Track {
+                    initial: default_init,
+                    keys: vec![],
+                });
+                let (last, pos) = track
+                    .keys
+                    .last()
+                    .map_or((0, track.initial), |key| (key.end, key.to));
+                ensure!(
+                    last <= k.start && k.end > k.start && k.end <= end - start && pos == k.from,
+                    "overlap, discontinuity or out of range Cam3D {prop}"
+                );
+                track.keys.push(k);
+            }
             for (i, (target, target_col, m)) in moves {
                 line = i;
                 col = target_col;
@@ -1212,7 +1342,7 @@ pub fn parse_with_diagnostics(src: &str) -> std::result::Result<ParseReport, Dia
                     );
                 }
                 let default_init = match prop {
-                    "rotation" | "shear_x" | "shear_y" | "blur" => 0.,
+                    "rotation" | "shear_x" | "shear_y" | "blur" | "z" | "rot_x" | "rot_y" => 0.,
                     _ => 1.,
                 };
                 let track = sc.nodes[idx]

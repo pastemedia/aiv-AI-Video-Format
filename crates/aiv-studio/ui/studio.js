@@ -14,6 +14,7 @@ const paths = {
   Circle: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
   Rect: "M4 4h16v16H4z",
   Image: "M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 6M9 8h.1",
+  Mesh: "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10",
   up: "m5 15 7-7 7 7",
   down: "m5 9 7 7 7-7",
   copy: "M8 8h12v12H8zM4 15V4h11",
@@ -197,6 +198,7 @@ function dimensions(n) {
     case "Text":
       return doc.sizes[n.line];
     case "Image":
+    case "Mesh":
       return s.size;
     default:
       return s;
@@ -1107,12 +1109,14 @@ function inspector() {
         edit(join(a));
       };
     }
-    if (k === "Image") {
+    if (k === "Image" || k === "Mesh") {
       const ar = row();
-      el("small", ar, "Image / " + s.asset);
+      el("small", ar, (k === "Mesh" ? "3D Mesh / " : "Image / ") + s.asset);
       el("div", ar, undefined, "grow");
       if (window.swapAssetDialog)
-        button(ar, "Swap Art", () => window.swapAssetDialog(s.asset));
+        button(ar, k === "Mesh" ? "Swap Mesh" : "Swap Art", () =>
+          window.swapAssetDialog(s.asset),
+        );
     }
     let r = row();
     input(r, "Center X", n.center[0], (x) => move(n, x, n.center[1]));
@@ -1124,14 +1128,14 @@ function inspector() {
       input(r, "Font size", s.size, (v) => prop(n, "FontSize", v + "px"));
     if (k === "Circle")
       input(r, "Radius", s, (v) => prop(n, "Radius", v + "px"));
-    if (k === "Rect" || k === "Image") {
+    if (k === "Rect" || k === "Image" || k === "Mesh") {
       let [w, h] = dimensions(n);
       input(r, "Width", w, (v) => prop(n, "Size", v + ", " + h));
       input(r, "Height", h, (v) => prop(n, "Size", w + ", " + v));
       r = row();
     }
     input(r, "Layer", n.layer, (v) => prop(n, "Layer", v));
-    if (k !== "Image" && k !== "Group")
+    if (k !== "Image" && k !== "Group" && k !== "Mesh")
       input(
         p,
         "Fill",

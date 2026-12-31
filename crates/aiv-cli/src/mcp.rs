@@ -360,6 +360,71 @@ fn tools_schema() -> Value {
                     "reopen": {"type": "boolean", "default": false}
                 }
             }
+        },
+        {
+            "name": "aiv_gen_sfx",
+            "description": "Synthesize a deterministic 48kHz stereo anime SFX WAV offline (sword-slash, metal-clash, whoosh, punch-impact, haki-boom, explosion, energy-charge, taiko-hit, ocean-waves, wind-gust, thunder, sparkle, riser, heartbeat).",
+            "inputSchema": {
+                "type": "object",
+                "required": ["preset", "out"],
+                "properties": {
+                    "preset": {"type": "string"},
+                    "duration": {"type": "number", "minimum": 0.1, "maximum": 12.0},
+                    "pitch": {"type": "number", "minimum": 0.25, "maximum": 4.0, "default": 1.0},
+                    "seed": {"type": "integer", "default": 1},
+                    "out": {"type": "string"},
+                    "overwrite": {"type": "boolean", "default": true}
+                }
+            }
+        },
+        {
+            "name": "aiv_gen_music",
+            "description": "Synthesize a BPM-locked multi-track anime background score WAV offline (pirate-adventure, anime-battle, emotional, mystery, victory).",
+            "inputSchema": {
+                "type": "object",
+                "required": ["mood", "out"],
+                "properties": {
+                    "mood": {"type": "string", "enum": ["pirate-adventure", "anime-battle", "emotional", "mystery", "victory"]},
+                    "bpm": {"type": "number", "minimum": 60, "maximum": 200, "default": 132},
+                    "duration": {"type": "number", "minimum": 1, "maximum": 60, "default": 8},
+                    "seed": {"type": "integer", "default": 1},
+                    "out": {"type": "string"},
+                    "overwrite": {"type": "boolean", "default": true}
+                }
+            }
+        },
+        {
+            "name": "aiv_gen_tts",
+            "description": "Generate an offline 48kHz stereo voice dialogue WAV + automatic anime mouth lip-sync viseme cues (closed|A|E|I|O|U) using local piper/espeak-ng or the built-in deterministic formant engine.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["text", "out"],
+                "properties": {
+                    "text": {"type": "string"},
+                    "voice": {"type": "string", "default": "hero"},
+                    "rate": {"type": "number", "minimum": 0.5, "maximum": 2.0, "default": 1.0},
+                    "engine": {"type": "string", "enum": ["builtin", "auto", "piper", "espeak"], "default": "builtin"},
+                    "out": {"type": "string"},
+                    "overwrite": {"type": "boolean", "default": true}
+                }
+            }
+        },
+        {
+            "name": "aiv_gen_mesh",
+            "description": "Generate an inert cel/toon-shaded 3D .aivmesh asset from a built-in anime preset (pirate-ship, island, sword, treasure-chest, lantern, cube, sphere, cylinder, cone, torus) or convert a Wavefront .obj file.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["out"],
+                "properties": {
+                    "preset": {"type": "string"},
+                    "obj": {"type": "string", "description": "Optional Wavefront .obj path inside workspace root."},
+                    "color": {"type": "string", "description": "Optional primary base color (#RRGGBB)."},
+                    "accent": {"type": "string", "description": "Optional accent color (#RRGGBB)."},
+                    "outline": {"type": "number", "minimum": 0, "maximum": 16, "default": 2.2},
+                    "out": {"type": "string"},
+                    "overwrite": {"type": "boolean", "default": true}
+                }
+            }
         }
     ])
 }
@@ -1221,6 +1286,178 @@ fn call_tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
                 "ok": true,
                 "notes_file": notes_path.display().to_string(),
                 "note": updated,
+            });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_gen_sfx" => {
+            let preset = args
+                .get("preset")
+                .and_then(Value::as_str)
+                .context("missing preset")?;
+            let duration = args.get("duration").and_then(Value::as_f64);
+            let pitch = args.get("pitch").and_then(Value::as_f64).unwrap_or(1.0);
+            let seed = args.get("seed").and_then(Value::as_u64).unwrap_or(1);
+            let out_path = resolve_path(
+                root,
+                args.get("out")
+                    .and_then(Value::as_str)
+                    .context("missing out")?,
+            )?;
+            let overwrite = args
+                .get("overwrite")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let wav = aiv_audio::synth::render_sfx(preset, duration, pitch, seed)?;
+            let parsed = aiv_audio::parse(&wav)?;
+            let dur = parsed.frames() as f64 / f64::from(aiv_audio::synth::SAMPLE_RATE);
+            write_file_checked(&out_path, &wav, overwrite)?;
+            let res = json!({
+                "ok": true,
+                "kind": "sfx",
+                "preset": preset,
+                "duration_sec": (dur * 1000.0).round() / 1000.0,
+                "bytes": wav.len(),
+                "out": out_path.display().to_string(),
+            });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_gen_music" => {
+            let mood = args
+                .get("mood")
+                .and_then(Value::as_str)
+                .context("missing mood")?;
+            let bpm = args.get("bpm").and_then(Value::as_f64).unwrap_or(132.0);
+            let duration = args.get("duration").and_then(Value::as_f64).unwrap_or(8.0);
+            let seed = args.get("seed").and_then(Value::as_u64).unwrap_or(1);
+            let out_path = resolve_path(
+                root,
+                args.get("out")
+                    .and_then(Value::as_str)
+                    .context("missing out")?,
+            )?;
+            let overwrite = args
+                .get("overwrite")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let wav = aiv_audio::synth::render_music(mood, bpm, duration, seed)?;
+            let parsed = aiv_audio::parse(&wav)?;
+            let dur = parsed.frames() as f64 / f64::from(aiv_audio::synth::SAMPLE_RATE);
+            write_file_checked(&out_path, &wav, overwrite)?;
+            let res = json!({
+                "ok": true,
+                "kind": "music",
+                "mood": mood,
+                "bpm": bpm,
+                "duration_sec": (dur * 1000.0).round() / 1000.0,
+                "bytes": wav.len(),
+                "out": out_path.display().to_string(),
+            });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_gen_tts" => {
+            let text = args
+                .get("text")
+                .and_then(Value::as_str)
+                .context("missing text")?;
+            let voice = args.get("voice").and_then(Value::as_str).unwrap_or("hero");
+            let rate = args.get("rate").and_then(Value::as_f64).unwrap_or(1.0);
+            let engine = args
+                .get("engine")
+                .and_then(Value::as_str)
+                .unwrap_or("builtin");
+            let out_path = resolve_path(
+                root,
+                args.get("out")
+                    .and_then(Value::as_str)
+                    .context("missing out")?,
+            )?;
+            let overwrite = args
+                .get("overwrite")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let tts = aiv_audio::tts::synthesize(text, voice, engine, rate)?;
+            write_file_checked(&out_path, &tts.wav, overwrite)?;
+            let visemes: Vec<Value> = tts
+                .visemes
+                .iter()
+                .map(|v| {
+                    json!({
+                        "start_sec": (v.start_sec * 1000.0).round() / 1000.0,
+                        "end_sec": (v.end_sec * 1000.0).round() / 1000.0,
+                        "viseme": v.viseme,
+                    })
+                })
+                .collect();
+            let res = json!({
+                "ok": true,
+                "kind": "tts",
+                "engine": tts.engine_used,
+                "voice": voice,
+                "duration_sec": (tts.duration_sec * 1000.0).round() / 1000.0,
+                "bytes": tts.wav.len(),
+                "visemes": visemes,
+                "out": out_path.display().to_string(),
+            });
+            Ok(json!({
+                "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]
+            }))
+        }
+        "aiv_gen_mesh" => {
+            let out_path = resolve_path(
+                root,
+                args.get("out")
+                    .and_then(Value::as_str)
+                    .context("missing out")?,
+            )?;
+            let overwrite = args
+                .get("overwrite")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let primary_rgb = args
+                .get("color")
+                .and_then(Value::as_str)
+                .map(parse_hex_rgb)
+                .transpose()?;
+            let accent_rgb = args
+                .get("accent")
+                .and_then(Value::as_str)
+                .map(parse_hex_rgb)
+                .transpose()?;
+            let outline = args.get("outline").and_then(Value::as_f64).unwrap_or(2.2) as f32;
+            let mesh = if let Some(obj_raw) = args.get("obj").and_then(Value::as_str) {
+                let obj_path = resolve_path(root, obj_raw)?;
+                let raw = bounded(&obj_path, 16 * MIB)?;
+                let text = std::str::from_utf8(&raw).context("OBJ file must be UTF-8")?;
+                let mat = aiv_assets::mesh::material_from_rgb(
+                    primary_rgb.unwrap_or([215, 200, 178]),
+                    outline,
+                    false,
+                );
+                aiv_assets::mesh::parse_obj(text, mat)?
+            } else {
+                let preset = args
+                    .get("preset")
+                    .and_then(Value::as_str)
+                    .unwrap_or("pirate-ship");
+                aiv_assets::mesh::preset(preset, primary_rgb, accent_rgb)?
+            };
+            let bytes = aiv_assets::mesh::encode(&mesh)?;
+            let info = aiv_assets::mesh::inspect(&bytes)?;
+            write_file_checked(&out_path, &bytes, overwrite)?;
+            let res = json!({
+                "ok": true,
+                "kind": "mesh",
+                "vertices": info.vertices,
+                "triangles": info.triangles,
+                "materials": info.materials,
+                "bytes": bytes.len(),
+                "out": out_path.display().to_string(),
             });
             Ok(json!({
                 "content": [{"type": "text", "text": serde_json::to_string_pretty(&res)?}]

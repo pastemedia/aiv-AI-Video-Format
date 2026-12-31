@@ -24,7 +24,7 @@ pub(crate) fn pool_thumbnails(pool: &Assets) -> BTreeMap<String, String> {
         if bytes.len() >= 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WAVE" {
             continue;
         }
-        if aiv_assets::footage::is_video(bytes) {
+        if aiv_assets::footage::is_video(bytes) || aiv_assets::mesh::is_mesh(bytes) {
             continue;
         }
         if aiv_assets::cel::is_cel(bytes) {
@@ -96,11 +96,25 @@ pub(crate) fn inspect_bible(
         .filter(|(_, b)| b.len() >= 12 && &b[0..4] == b"RIFF" && &b[8..12] == b"WAVE")
         .map(|(k, _)| k.clone())
         .collect();
+    let mesh_assets: Vec<Value> = pool
+        .iter()
+        .filter(|(_, b)| aiv_assets::mesh::is_mesh(b))
+        .filter_map(|(k, b)| {
+            let info = aiv_assets::mesh::inspect(b).ok()?;
+            Some(json!({
+                "alias": k,
+                "vertices": info.vertices,
+                "triangles": info.triangles,
+                "materials": info.materials,
+            }))
+        })
+        .collect();
 
     Ok(json!({
         "summary": summary,
         "thumbnails": pool_thumbnails(pool),
         "audio_assets": audio_aliases,
+        "mesh_assets": mesh_assets,
     }))
 }
 
