@@ -334,7 +334,28 @@ pub(super) fn build(
             layers.push(child);
         }
     }
-    if !matches!(weather, Weather::Clear) {
+    if let Some(t) = s.lights_at {
+        ensure!(
+            indoors && (1..len).contains(&ms(t)?),
+            "lightsAt requires a time inside an indoor scene"
+        );
+    }
+    ensure!(
+        s.weather_at.is_some() == s.weather_from.is_some(),
+        "use weatherAt with weatherFrom"
+    );
+    let at = ms(s.weather_at.unwrap_or_default())?;
+    ensure!(
+        s.weather_at.is_none() || ((1..len).contains(&at) && s.weather.is_some()),
+        "weatherAt requires weather and a time inside the scene"
+    );
+    for (weather, offset, duration, prior) in [
+        (weather, at, len - at, false),
+        (s.weather_from.unwrap_or(Weather::Clear), 0, at, true),
+    ] {
+        if matches!(weather, Weather::Clear) {
+            continue;
+        }
         let mut rng = Random(seed ^ 0xa370524);
         let rain = matches!(weather, Weather::Rain);
         for i in 0..48 {
@@ -352,7 +373,13 @@ pub(super) fn build(
             } else {
                 dot(0., 0., 1.5 + 3. * z, "#F5FCFF")
             };
-            p.id = Some(format!("weather{i}"));
+            if prior {
+                p.id = Some(format!("priorWeather{i}"));
+                p.end = s.weather_at;
+            } else {
+                p.id = Some(format!("weather{i}"));
+                p.start = s.weather_at;
+            }
             p.depth = if indoors { -1001 } else { 500 };
             p.fixed = !indoors;
             p.opacity = Some(0.4 + 0.5 * z);
@@ -363,7 +390,7 @@ pub(super) fn build(
             };
             cycle(
                 &mut p,
-                (clock, len),
+                (clock + offset, duration),
                 period,
                 (rng.next() * period as f64) as u64,
                 if rain { 1 } else { 8 },

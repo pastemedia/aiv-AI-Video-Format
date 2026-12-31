@@ -1645,3 +1645,65 @@ fn devices_reject_invalid_states_cycles_and_remote_operators() {
         assert!(compile(bad).is_err(), "{field}");
     }
 }
+
+#[test]
+fn timed_chains_round_trip_and_seek_without_replaying_the_press() {
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/cascade.json"), |_| {
+            panic!("external asset")
+        })
+        .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    for scene in &board["scenes"].as_array().unwrap()[1..] {
+        assert_eq!(scene["audio"][0]["at"], 0.4);
+        assert_eq!(scene["audio"][1]["at"], 1.1);
+        assert_eq!(scene["lightsAt"], 1.1);
+        assert_eq!(scene["weatherAt"], 1.1);
+        assert_eq!(scene["reactions"][0]["at"], 1.4);
+        assert_eq!(scene["reactions"][0]["actor"], "visitor0");
+    }
+    let q = compile(board).unwrap();
+    assert_eq!(p.encode().unwrap(), q.encode().unwrap());
+    for at in [10.5, 7.2, 4.09, 4.11, 3.39, 4.41, 0.] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+    let (_, plan) = story::compile_with_plan(
+        include_str!("../../../examples/quick-delay.json"),
+        |_| panic!(),
+    )
+    .unwrap();
+    let board: Value = serde_json::from_str(&plan.unwrap().storyboard).unwrap();
+    assert_eq!(
+        board["scenes"][1]["reactions"][0],
+        json!({"at":1.0,"name":"happy","actor":"visitor1"})
+    );
+}
+
+#[test]
+fn timed_chains_reject_invalid_or_ambiguous_cues() {
+    let input: Value =
+        serde_json::from_str(include_str!("../../../examples/cascade.json")).unwrap();
+    for (key, value) in [
+        ("delay", json!(-1)),
+        ("delay", json!(2.5)),
+        ("sound", json!("unknown")),
+        ("react", json!("bad")),
+        ("reactor", json!("absent")),
+        ("reactionDelay", json!(1.9)),
+    ] {
+        let mut bad = input.clone();
+        bad["devices"]["beacon"]["states"]["bright"][key] = value;
+        assert!(compile(bad).is_err(), "{key}");
+    }
+    for time in ["0.5", "-1s", "NaNs", "3s"] {
+        let mut bad = input.clone();
+        bad["recipes"]["pulse"] = json!(format!("At {time} Mira presses remote"));
+        assert!(compile(bad).is_err(), "{time}");
+    }
+    let mut conflict = input;
+    let remote = &mut conflict["devices"]["remote"]["states"]["on"];
+    remote["react"] = json!("happy");
+    remote["reactionDelay"] = json!(1.);
+    assert!(compile(conflict).is_err());
+}

@@ -99,6 +99,49 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Timed reactions
+
+Start with [a two-person signal](../examples/quick-delay.json) or
+[Cascade](../examples/cascade.json). In a Continue shot, prefix a
+`presses`, `switches` or `sets` instruction with a time in seconds
+from the start of the shot. To repeat it, put this entry at the story
+root and write `Use pulse` in each Continue shot.
+
+```json
+"recipes": {"pulse": "At 0.4s Mira presses remote"}
+```
+
+In Cascade the remote clicks and sets the beacon to this state.
+
+```json
+"bright": {
+  "art": "glowing", "delay": 0.7, "sound": "pop",
+  "lights": true, "weather": "clear",
+  "react": "surprised", "reactionDelay": 0.3
+}
+```
+
+| Shot time | What happens |
+| --- | --- |
+| 0.40s | Remote artwork starts changing and the click plays. |
+| 1.10s | Beacon starts glowing, the pop plays, the lights turn on and rain stops. |
+| 1.40s | Mira looks surprised. |
+
+Each state's `delay` counts from the command or its parent's activation.
+Sibling delays run concurrently. Initial states only choose artwork.
+Omitted times default to zero. Sounds are built in (`click`, `pop`,
+`whoosh`, `wind`). Add `"reactor":"Kai"` to direct the expression to
+another stationary visitor. Otherwise the original operator reacts.
+Use neutral, happy, blink, surprised, sad, talk, angry, wink, laugh,
+curious or sleepy. The final expression carries into Continue.
+
+Allow at least 0.12s of shot time for each device fade (normally 0.48s).
+Schedule reactions before the cut and avoid two reactions for one actor
+at the same millisecond. Each device can change once per shot. Use a
+new Continue shot to press it again. Expanded stories store these cues
+as image crossfadeAt, lightsAt, weatherAt with weatherFrom, audio and
+reactions on carried actors. All times are in seconds.
+
 ## Switches and triggers
 
 Choose **AI story → Switch demo** or open [Firefly](../examples/firefly.json).

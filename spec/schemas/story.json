@@ -644,6 +644,11 @@
               "additionalProperties":false,
               "properties":{
                 "art":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
+                "delay":{"type":"number","minimum":0,"maximum":86400},
+                "sound":{"enum":["click","pop","whoosh","wind"]},
+                "react":{"enum":["neutral","happy","blink","surprised","sad","talk","angry","wink","laugh","curious","sleepy"]},
+                "reactor":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
+                "reactionDelay":{"type":"number","minimum":0,"maximum":86400},
                 "lights":{"type":"boolean"},
                 "weather":{"enum":["clear","rain","snow"]},
                 "set":{
@@ -2125,6 +2130,7 @@
         "passTo": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "heldBy": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
         "exchange": { "enum": ["put", "take", "eat", "drink", "unlock"] },
+        "crossfadeAt":{"type":"number","minimum":0},
         "crossfadeFrom": {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
         "changeFrom": {"enum":["book","openbook","box","openbox","lockeddoor"]},
         "openDoor": { "type": "boolean" },
@@ -3670,6 +3676,13 @@
           "minimum": 0,
           "maximum": 5000
         },
+        "lightsAt":{"type":"number","exclusiveMinimum":0},
+        "weatherAt":{"type":"number","exclusiveMinimum":0},
+        "weatherFrom":{"enum":["clear","rain","snow"]},
+        "reactions":{"type":"array","items":{
+          "type":"object","additionalProperties":false,"required":["actor","at","name"],
+          "properties":{"actor":{"type":"string"},"at":{"type":"number","minimum":0},"name":{"enum":["neutral","happy","blink","surprised","sad","talk","angry","wink","laugh","curious","sleepy"]}}
+        }},
         "lightsOff": { "type": "boolean" },
         "customFurniture": { "type": "boolean" },
         "floor": {

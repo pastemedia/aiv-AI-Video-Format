@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.0-rc.49
+
+Adds timed device instructions, cumulative delays, synchronized effects
+and character reactions. Includes Cascade in Studio and reads RC48 files.
+
 ## 1.0.0-rc.48
 
 Adds reusable devices with custom artwork, animated state changes and

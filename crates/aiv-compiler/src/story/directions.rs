@@ -111,6 +111,19 @@ impl Reader {
         ensure!(self.count <= 512, "maximum 512 expanded instructions");
         let words: Vec<_> = line.split_whitespace().collect();
         let (first, rest) = words.split_first().context("empty instruction")?;
+        if first.eq_ignore_ascii_case("at") {
+            let [time, who, action @ ..] = rest else {
+                bail!("use At 0.4s Mira presses remote")
+            };
+            let mut cue = devices::Switch::parse(who, action)?
+                .context("At requires presses, switches or sets")?;
+            cue.at = ms(time
+                .strip_suffix('s')
+                .context("use seconds like 0.4s")?
+                .parse()?)?;
+            shot.link.switches.push(cue);
+            return Ok(());
+        }
         if first.eq_ignore_ascii_case("lights") && rest.len() == 1 {
             ensure!(
                 matches!(shot.place, "library" | "cafe" | "classroom" | "lounge"),

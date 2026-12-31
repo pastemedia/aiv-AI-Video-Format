@@ -16,6 +16,13 @@ pub(in crate::story) struct Device {
 #[serde(deny_unknown_fields)]
 pub(in crate::story) struct State {
     pub art: String,
+    #[serde(default)]
+    delay: f64,
+    sound: Option<String>,
+    react: Option<String>,
+    reactor: Option<String>,
+    #[serde(default, rename = "reactionDelay")]
+    reaction_delay: f64,
     lights: Option<bool>,
     weather: Option<String>,
     #[serde(default)]
@@ -58,6 +65,29 @@ pub(in crate::story) fn validate_devices(story: &Story) -> Result<()> {
                 ),
                 "invalid weather for {id}.{mode}"
             );
+            ms(state.delay)?;
+            ms(state.reaction_delay)?;
+            ensure!(
+                matches!(
+                    state.sound.as_deref(),
+                    None | Some("click" | "whoosh" | "pop" | "wind")
+                ),
+                "unknown device sound for {id}.{mode}"
+            );
+            if let Some(face) = &state.react {
+                ensure!(
+                    rig::FACES.contains(&face.as_str()),
+                    "unknown reaction {face}"
+                );
+                if let Some(actor) = &state.reactor {
+                    name(Some(actor), "", 0)?;
+                }
+            } else {
+                ensure!(
+                    state.reactor.is_none() && state.reaction_delay == 0.,
+                    "reactor and reactionDelay require react"
+                );
+            }
             ensure!(state.set.len() <= 16, "too many triggers on {id}.{mode}");
             for (target, next) in &state.set {
                 name(Some(target), "", 0)?;
@@ -92,6 +122,7 @@ impl Catalog<'_> {
 }
 
 pub(super) struct Switch {
+    pub at: u64,
     pub who: String,
     pub item: String,
     mode: Option<String>,
@@ -112,6 +143,7 @@ impl Switch {
             _ => return Ok(None),
         };
         Ok(Some(Self {
+            at: 0,
             who: name(Some(who), "", 0)?,
             item: name(Some(item), "", 0)?,
             mode,
@@ -122,8 +154,11 @@ impl Switch {
 #[derive(Default)]
 pub(super) struct Effects {
     pub next: BTreeMap<String, String>,
-    pub lights: Option<bool>,
-    pub weather: Option<String>,
+    pub times: BTreeMap<String, u64>,
+    pub lights: Option<(u64, bool)>,
+    pub weather: Option<(u64, String)>,
+    pub sounds: Vec<(u64, String)>,
+    pub reactions: Vec<(u64, String, String)>,
 }
 impl Effects {
     pub fn trigger(
@@ -132,8 +167,8 @@ impl Effects {
         catalog: &Catalog,
         modes: &BTreeMap<String, String>,
     ) -> Result<()> {
-        let mut queue = VecDeque::from([(command.item.clone(), command.mode.clone())]);
-        while let Some((id, request)) = queue.pop_front() {
+        let mut queue = VecDeque::from([(command.item.clone(), command.mode.clone(), command.at)]);
+        while let Some((id, request, start)) = queue.pop_front() {
             ensure!(
                 !self.next.contains_key(&id),
                 "trigger cycle or duplicate change to {id}"
@@ -156,20 +191,35 @@ impl Effects {
                 .get(&next)
                 .with_context(|| format!("unknown state {id}.{next}"))?;
             ensure!(&next != old, "{id} is already {next}");
+            let at = start + ms(state.delay)?;
+            self.times.insert(id.clone(), at);
             self.next.insert(id, next);
+            if let Some(sound) = &state.sound {
+                self.sounds.push((at, sound.clone()));
+            }
+            if let Some(face) = &state.react {
+                let who = state.reactor.as_ref().unwrap_or(&command.who);
+                self.reactions
+                    .push((at + ms(state.reaction_delay)?, who.clone(), face.clone()));
+            }
             if let Some(lights) = state.lights {
                 ensure!(
-                    self.lights.replace(lights).is_none(),
+                    self.lights.replace((at, lights)).is_none(),
                     "multiple lighting triggers"
                 );
             }
             if let Some(weather) = &state.weather {
                 ensure!(
-                    self.weather.replace(weather.clone()).is_none(),
+                    self.weather.replace((at, weather.clone())).is_none(),
                     "multiple weather triggers"
                 );
             }
-            queue.extend(state.set.iter().map(|(k, v)| (k.clone(), Some(v.clone()))));
+            queue.extend(
+                state
+                    .set
+                    .iter()
+                    .map(|(k, v)| (k.clone(), Some(v.clone()), at)),
+            );
         }
         Ok(())
     }

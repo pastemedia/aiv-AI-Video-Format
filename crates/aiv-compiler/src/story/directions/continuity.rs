@@ -6,7 +6,7 @@ mod objects;
 #[derive(Default)]
 pub(super) struct Link {
     commands: Vec<objects::Command>,
-    switches: Vec<devices::Switch>,
+    pub switches: Vec<devices::Switch>,
     pub dark: Option<bool>,
     locks: BTreeMap<String, String>,
     pub keep: bool,

@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview a timed reaction
+
+Choose **AI story → Timing demo → Preview**. Scrub Cascade from 3.4s
+(remote) to 4.1s (beacon and room) to 4.4s (Mira). Change the
+beacon's `delay` to 1.2 to move its sound, lights, weather and reaction
+half a second later. [Timing guide](ai.md#timed-reactions)
+
 ## Preview a trigger
 
 Choose **AI story → Switch demo → Preview**. Scrub across three seconds

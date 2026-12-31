@@ -306,6 +306,32 @@ pub(super) fn prepare(
         let (previous, current) = story.scenes.split_at_mut(si);
         let scene = &mut current[0];
         world::carry(scene, previous.last()).with_context(|| format!("scenes[{si}].carry"))?;
+        let mut seen = std::collections::BTreeSet::new();
+        for cue in &scene.reactions {
+            let at = ms(cue.at)?;
+            ensure!(
+                at < ms(scene.duration)? && seen.insert((&cue.actor, at)),
+                "duplicate or out-of-shot reaction for {}",
+                cue.actor
+            );
+            ensure!(
+                scene.carry.contains(&cue.actor) && rig::FACES.contains(&cue.name.as_str()),
+                "reaction requires a carried character and known expression"
+            );
+            let l = scene
+                .layers
+                .iter_mut()
+                .find(|l| l.id.as_ref() == Some(&cue.actor) && l.kind == "character")
+                .context("reaction target must be a character")?;
+            if at == 0 {
+                l.expression = Some(cue.name.clone());
+            } else {
+                l.expressions.push(rig::Expression {
+                    at: cue.at,
+                    name: cue.name.clone(),
+                });
+            }
+        }
         physics::simulate(scene, size, &mut work)
             .with_context(|| format!("scenes[{si}].physics"))?;
         let titles = sound::prepare(

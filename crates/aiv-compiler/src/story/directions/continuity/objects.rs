@@ -140,6 +140,10 @@ impl Room {
             .collect();
         self.modes.retain(|id, _| self.objects.contains_key(id));
         self.states.retain(|id, _| self.objects.contains_key(id));
+        let duration = ms(scene["duration"]
+            .as_f64()
+            .context("missing scene duration")?)?;
+        let seconds = |at: u64| at as f64 / 1000.;
         let layers = scene["layers"].as_array_mut().unwrap();
         let mut changes = BTreeMap::new();
         let mut actions = BTreeMap::new();
@@ -342,6 +346,11 @@ impl Room {
                     .entry(kind.clone())
                     .or_insert_with(|| device.initial.clone());
                 if let Some(next) = cues.next.get(kind) {
+                    let at = cues.times[kind];
+                    ensure!(at + 120 <= duration, "allow 0.12s for {kind} to change");
+                    if at > 0 {
+                        item["crossfadeAt"] = json!(seconds(at));
+                    }
                     item["crossfadeFrom"] = json!(device.states[current].art);
                     *current = next.clone();
                 }
@@ -391,7 +400,36 @@ impl Room {
             }
             layers.push(item);
         }
-        if let Some(lights) = cues.lights {
+        let mut reactions = Vec::new();
+        cues.reactions.sort();
+        for (at, who, face) in cues.reactions {
+            let (actor, _) = self
+                .visitors
+                .get(&who)
+                .with_context(|| format!("unknown reactor {who}"))?;
+            ensure!(
+                !layers.iter().any(|l| l["id"] == *actor),
+                "reaction requires a stationary visitor"
+            );
+            reactions.push(json!({"actor":actor,"at":seconds(at),"name":face}));
+        }
+        if !reactions.is_empty() {
+            scene["reactions"] = Value::Array(reactions);
+        }
+        cues.sounds.sort();
+        for (at, sound) in cues.sounds {
+            if scene.get("audio").is_none() {
+                scene["audio"] = json!([]);
+            }
+            scene["audio"]
+                .as_array_mut()
+                .context("expected audio list")?
+                .push(json!({"sound":sound,"at":seconds(at)}));
+        }
+        if let Some((at, lights)) = cues.lights {
+            if at > 0 && self.dark == lights {
+                scene["lightsAt"] = json!(seconds(at));
+            }
             ensure!(
                 link.dark.is_none(),
                 "do not combine triggered lighting with Lights"
@@ -399,7 +437,12 @@ impl Room {
             self.dark = !lights;
             scene["lightsOff"] = json!(self.dark);
         }
-        if let Some(weather) = cues.weather {
+        if let Some((at, weather)) = cues.weather {
+            let prior = self.weather.clone().unwrap_or(json!("clear"));
+            if at > 0 && prior != weather {
+                scene["weatherAt"] = json!(seconds(at));
+                scene["weatherFrom"] = prior;
+            }
             scene["weather"] = json!(weather);
             self.weather = Some(json!(weather));
         }

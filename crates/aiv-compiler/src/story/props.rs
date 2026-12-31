@@ -178,6 +178,10 @@ pub(super) fn apply_changes(story: &mut Story) -> Result<()> {
     for scene in &mut story.scenes {
         let mut before = Vec::new();
         for layer in &mut scene.layers {
+            ensure!(
+                layer.crossfade_at.is_none() || layer.crossfade_from.is_some(),
+                "crossfadeAt requires crossfadeFrom"
+            );
             if let Some(asset) = layer.crossfade_from.take() {
                 ensure!(
                     layer.kind == "image"
@@ -196,18 +200,24 @@ pub(super) fn apply_changes(story: &mut Story) -> Result<()> {
                 let mut old = layer.clone();
                 old.id = Some(format!("prior{}", before.len()));
                 old.asset = Some(asset);
-                let end = ms(scene.duration)?.min(480);
-                ensure!(end >= 120, "allow 0.12s for a device change");
+                let start = ms(layer.crossfade_at.unwrap_or_default())?;
+                let end = ms(scene.duration)?.min(start + 480);
+                ensure!(end >= start + 120, "allow 0.12s for a device change");
                 let end = end as f64 / 1000.;
-                let fade = |alpha| Key {
-                    at: end,
+                let fade = |at, alpha| Key {
+                    at,
                     opacity: Some(alpha),
                     ease: Some("linear".into()),
                     ..Default::default()
                 };
-                old.keys.push(fade(0.));
+                if start > 0 {
+                    let at = start as f64 / 1000.;
+                    old.keys.push(fade(at, 1.));
+                    layer.keys.push(fade(at, 0.));
+                }
+                old.keys.push(fade(end, 0.));
                 layer.opacity = Some(0.);
-                layer.keys.push(fade(1.));
+                layer.keys.push(fade(end, 1.));
                 before.push(old);
                 continue;
             }

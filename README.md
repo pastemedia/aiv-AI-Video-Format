@@ -11,6 +11,15 @@ or remote media.
 
 ![Sunrise at five seconds, rendered by the CPU backend](examples/output/frame.png)
 
+## Timed reactions
+
+[Watch Cascade](examples/output/cascade.mp4) · [Open the AIV](examples/output/cascade.aiv) ·
+[Edit the recipe](examples/cascade.json) · [Timing guide](docs/ai.md#timed-reactions)
+
+Write `At 0.4s Mira presses remote` in a Continue shot. In Cascade the
+remote clicks, a beacon lights up 0.7 seconds later and Mira reacts
+after another 0.3 seconds. Try **AI story → Timing demo** in Studio.
+
 ## Switches and triggers
 
 [Watch Firefly](examples/output/firefly.mp4) · [Open the AIV](examples/output/firefly.aiv) ·
@@ -490,7 +499,7 @@ Use `aiv validate movie.aiv --strict --json` to check compatibility and
 
 ## Omega AIV Studio
 
-**Desktop 1.0 release candidate 48** is available for testing. The format is
+**Desktop 1.0 release candidate 49** is available for testing. The format is
 still a draft. See [release checks](docs/desktop.md) for remaining work.
 In a successful workflow run, download the package for your platform under
 Artifacts and extract both the artifact and the archive inside it.
@@ -630,5 +639,5 @@ to recover the embedded PNG. Identical imported bytes share storage.
 ## Compatibility
 
 This is a draft-format implementation of the omega-2d-alpha1 subset.
-Desktop 1.0 RC48 reads the 0.1 through 0.5 samples and RC1–RC47 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
+Desktop 1.0 RC49 reads the 0.1 through 0.5 samples and RC1–RC48 files. Older readers cannot open the new compiler output. See [alpha details](docs/alpha.md), [test results](docs/verification.md)
 and [roadmap](ROADMAP.md). No standard registration or production security claim.

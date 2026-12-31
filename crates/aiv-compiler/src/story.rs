@@ -96,9 +96,25 @@ struct Story {
     #[serde(default)]
     art: Vec<Artwork>,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Reaction {
+    actor: String,
+    at: f64,
+    name: String,
+}
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
+    #[serde(default)]
+    reactions: Vec<Reaction>,
+    #[serde(rename = "lightsAt")]
+    lights_at: Option<f64>,
+    #[serde(rename = "weatherAt")]
+    weather_at: Option<f64>,
+    #[serde(rename = "weatherFrom")]
+    weather_from: Option<world::Weather>,
     sequence: Option<locomotion::ensemble::sequence::Plan>,
     ensemble: Option<locomotion::ensemble::Plan>,
     lens: Option<lens::Lens>,
@@ -167,6 +183,8 @@ struct Layer {
     previous_art: Option<String>,
     #[serde(rename = "crossfadeFrom")]
     crossfade_from: Option<String>,
+    #[serde(rename = "crossfadeAt")]
+    crossfade_at: Option<f64>,
     #[serde(rename = "heldBy")]
     held_by: Option<String>,
     #[serde(rename = "passTo")]
