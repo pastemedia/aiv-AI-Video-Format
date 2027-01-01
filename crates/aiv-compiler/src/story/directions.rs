@@ -375,11 +375,18 @@ impl Shot {
             }
             _ if matches!(
                 verb.as_str(),
-                "moves" | "approaches" | "crosses" | "departs"
+                "moves"
+                    | "approaches"
+                    | "crosses"
+                    | "departs"
+                    | "runs"
+                    | "curves"
+                    | "stops"
+                    | "follows"
             ) && !matches!(kind.as_str(), "title" | "subtitle") =>
             {
                 let mut args = &words[1..];
-                if verb == "moves" {
+                if matches!(verb.as_str(), "moves" | "runs" | "curves") {
                     ensure!(
                         args.first().is_some_and(|s| s.eq_ignore_ascii_case("to")),
                         "use Mira moves to 70% for 3s"
@@ -390,6 +397,16 @@ impl Shot {
                 (Some(name(Some(cmd), "", 0)?), args)
             }
             _ => return Ok(false),
+        };
+        let stop;
+        let args = if kind == "stops" {
+            let [word, duration] = args else {
+                bail!("use Mira stops for 1s")
+            };
+            stop = ["here", *word, *duration];
+            &stop[..]
+        } else {
+            args
         };
         let [value, for_word, duration] = args else {
             bail!("use Walk right for 3s or Formation close for 2s")
@@ -402,12 +419,12 @@ impl Shot {
             .strip_suffix('s')
             .context("use seconds like 2s")?
             .parse()?)?;
-        let value = if matches!(kind.as_str(), "approaches" | "crosses") {
+        let value = if matches!(kind.as_str(), "approaches" | "crosses" | "follows") {
             name(Some(value), "", 0)?
         } else {
             value.to_ascii_lowercase()
         };
-        if kind == "moves" {
+        if matches!(kind.as_str(), "moves" | "curves" | "runs") {
             blocking::percent(&value)?;
         }
         let mut cue = json!({"kind":kind,"at":at as f64/1000.,"duration":duration as f64/1000.,"value":value});

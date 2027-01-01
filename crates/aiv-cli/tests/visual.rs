@@ -2052,13 +2052,72 @@ fn individual_routes_respect_neighbors_and_final_order() {
         "Mira crosses Jo for 4s",
         "Sam approaches Mira for 2s",
         "Mira moves to 50% for 3s",
-        "Mira moves to 90% for 4s",
+        "Mira moves to 70% for 4s",
         "Jo moves to 96% for 2s",
         "Kai approaches gift for 2s",
         "Prop box at 90%\nProp box at 85%",
         "Kai crosses Jo for 3s\nAt 2s Mira approaches Jo for 2s",
         "Kai crosses Jo for 3s\nAt 7s Jo departs right for 3s",
         "Kai crosses Jo for 3s\nAt 3s Formation close for 2s",
+    ] {
+        assert!(compile(route(s)).is_err(), "{s}");
+    }
+}
+#[test]
+fn concurrent_routes_reopen_at_arbitrary_frames() {
+    let load = |id: &str| {
+        Ok(match id {
+            "gift" => include_bytes!("../../../examples/gift.wav").to_vec(),
+            "thanks" => include_bytes!("../../../examples/thanks.wav").to_vec(),
+            _ => panic!("unexpected asset {id}"),
+        })
+    };
+    let (p, plan) =
+        story::compile_with_plan(include_str!("../../../examples/slipstream.json"), load).unwrap();
+    let bytes = p.encode().unwrap();
+    assert_eq!(
+        bytes,
+        story::compile(&plan.unwrap().storyboard, load)
+            .unwrap()
+            .encode()
+            .unwrap()
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("slipstream.aiv");
+    std::fs::write(&file, bytes).unwrap();
+    let q = open(&file).unwrap();
+    for at in [9.9, 1.5, 0., 3., 4.5, 7., 1.75] {
+        let frame = |p: &Project| render(&p.movie, &p.assets, at * 48000., [320, 180]).unwrap();
+        assert_eq!(frame(&p).data(), frame(&q).data());
+    }
+}
+
+#[test]
+fn synchronized_routes_validate_occupancy_and_leader_chains() {
+    compile(serde_json::from_str(include_str!("../../../examples/quick-run.json")).unwrap())
+        .unwrap();
+    let route = |s: &str| json!({"title":"Run","directions":format!("Scene city for 8s\nGroup Mira Kai Jo\nMira asks Kai: Ready?\n{s}\nCamera auto")});
+    let a = compile(route(
+        "Mira follows Kai for 2s\nKai follows Jo for 2s\nJo runs to 88% for 2s",
+    ))
+    .unwrap();
+    let b = compile(route(
+        "Jo runs to 88% for 2s\nKai follows Jo for 2s\nMira follows Kai for 2s",
+    ))
+    .unwrap();
+    assert_eq!(a.source, b.source);
+    compile(route("Mira moves to 90% for 4s")).unwrap();
+    compile(json!({"title":"Four","directions":"Scene forest for 6s\nGroup A B C D\nA asks everyone: Go?\nA follows B for 2s\nB follows C for 2s\nC follows D for 2s\nD runs to 88% for 2s"})).unwrap();
+    for s in [
+        "Mira follows Kai for 2s",
+        "Mira follows Kai for 2s\nKai follows Mira for 2s",
+        "Mira moves to 12% for 2s\nKai follows Mira for 2s\nJo stops for 1s",
+        "Mira runs to 88% for 1s\nMira stops for 1s",
+        "Kai moves to 60% for 3s\nAt 1s Mira runs to 20% for 2s",
+        "Mira curves to 40% for 3s\nKai runs to 40% for 3s",
+        "Prop box at 90%\nJo moves to 90% for 2s",
+        "Mira follows Jo for 2s\nJo moves to 58% for 2s",
+        "Mira stops for 0.2s",
     ] {
         assert!(compile(route(s)).is_err(), "{s}");
     }

@@ -1,0 +1,18 @@
+{
+  "title": "Slipstream",
+  "fps": 24,
+  "voices": {
+    "Stella": [
+      "gift"
+    ],
+    "Pip": [
+      "thanks"
+    ]
+  },
+  "recipes": {
+    "route": "Prop gift at 80%\nStella curves to 50% for 2s\nJo runs to 24% for 2s\nPip moves to 66% for 2s\nAt 2s Pip runs to 94% for 2s\nAt 2s Jo follows Stella for 2s\nAt 2s Stella moves to 55% for 2s\nAt 4s Pip stops for 1s\nAt 5s Pip curves to 68% for 2s\nAt 5s Stella stops for 2s\nAt 5s Jo moves to 15% for 2s\nAt 7s Stella follows Jo for 2s\nAt 7s Jo moves to 8% for 2s",
+    "wish": "At 1.6s Stella surprises Pip: Pip, I saved this star for you.\nPip thanks Stella: For me? Wow. Thank you, Stella!",
+    "shots": "Camera auto"
+  },
+  "directions": "Scene forest at sunset for 10s\nGroup Stella Jo Pip\nUse route\nUse wish\nUse shots"
+}

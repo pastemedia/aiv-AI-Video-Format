@@ -286,6 +286,13 @@ Save the storyboard JSON before applying. To revise the shape, edit the
 coordinates in `d` and `morph` in the JSON and preview again. Keep the
 commands in the same order. See [vector animation](ai.md#vector-animation).
 
+## Preview synchronized movement
+
+Choose **AI story → Run demo → Preview**. Watch Stella and Jo pass each
+other in the first two seconds. At three seconds Pip takes a curved path
+around the gift while Jo follows Stella. Scrub to the pause at 4.5 seconds.
+Choose **Apply storyboard** to inspect the motion paths and shadow layers.
+
 ## Preview crossing paths
 
 Choose **AI story → Path demo → Preview**. Scrub Crosswind to 1.5 seconds

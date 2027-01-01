@@ -99,6 +99,43 @@ and frames active speakers as shot timing permits. Listeners react in
 staggered order. The same costume, gesture and voice settings work across
 the group.
 
+## Simultaneous movement
+
+Use the same start time and duration for each participant. Omit the start
+time for the first group of moves at zero. Try [The detour](../examples/quick-run.json).
+
+```text
+Scene forest at sunset for 6s
+Mira runs to 72% for 2s
+Kai moves to 33% for 2s
+At 2s Mira stops for 1s
+At 3s Kai follows Mira for 2s
+At 3s Mira curves to 85% for 2s
+Mira asks Kai: Coming along?
+Kai reassures Mira: Right behind you.
+Camera group
+```
+
+Mira starts on the left and passes Kai. After a pause Kai follows her to the
+right. The compiler selects a lane for each actor, checks the space between
+keyframes and moves floor shadows with their owners. The first two moves
+can appear in either order. Spoken or silent acting cues define the cast.
+
+- Use `moves to` for walking, `runs to` for longer strides and higher knees,
+  or `curves to` for a deliberate arc. Give a whole percentage from 5% to 95%.
+- A follower must start behind a moving leader. Followers copy horizontal
+  displacement and gait, choosing their own lane. Chains work for up to four
+  actors. A cycle or missing leader is an error.
+- `stops for` holds the current position for a time slot. Omitted actors
+  also stay still. Finish each slot before starting the next.
+- Leave room at both ends. The planner tries a straight path and a small set
+  of curved lanes around performers and stationary floor props. It checks
+  floor space, so silhouettes can overlap. Split a blocked route into shorter
+  moves. Separate approaches, crossings and exits from simultaneous routes.
+- In expanded JSON, use `blocking` kinds `runs`, `moves`, `curves`, `follows`
+  or `stops` with actor, at, duration and value. The value is a percentage,
+  the leader name for follows or `here` for stops.
+
 ## Independent movement
 
 Use these lines inside `directions` with a pair or a Group.
@@ -123,7 +160,7 @@ from 5% to 95%. Approaches stop short of a named performer or a floor prop
 Use `At 7s Kai departs left for 2s` for a final exit from the outer edge
 after reactions. Check the current order after each swap.
 
-Allow one movement at a time, up to 12 per scene. Put formations and group
+Allow up to 12 movement lines per scene. Put formations and group
 walks first. If another performer blocks the route, cross that neighbor
 before continuing. Allow more time for longer walks. Camera auto frames
 the group during individual walks. Camera group tracks them continuously.
@@ -162,8 +199,8 @@ At 8s Exit Pip right for 2s
 - A walk translates everyone by 32% of the canvas width. Alternate
   left and right for return trips. The cast starts wide. Formation
   close reduces spacing by 20%. Formation wide restores it.
-- Order up to 12 movements by start time and keep them separate.
-  Allow at least 0.4 seconds per movement and 0.24 seconds per stride.
+- Order up to 12 movements by start time. Only synchronized routes may overlap.
+  Allow at least 0.4 seconds per movement and 0.24 seconds per walking stride or 0.16 per running stride.
   If a long route exceeds the 128-key leg limit, split it across scenes.
 - `Camera group` pans and zooms with the cast. Use timed `Camera follow`
   or `Camera close` cues for individuals, then return to the group.

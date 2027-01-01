@@ -61,6 +61,7 @@ pub(super) struct Drive {
     pub gaze: Vec<Point>,
     pub arms: [Vec<Point>; 2],
     pub strides: usize,
+    pub runs: Vec<u64>,
     pub walks: Vec<(u64, u64, usize)>,
 }
 fn path(l: &mut Layer, duration: u64, human: bool) -> Result<()> {

@@ -3698,17 +3698,18 @@
         "blocking":{"type":"array","maxItems":12,"items":{
           "type":"object","additionalProperties":false,"required":["kind","at","duration","value"],
           "properties":{
-            "kind":{"enum":["walk","formation","enter","exit","departs","approaches","crosses","moves"]},
+            "kind":{"enum":["walk","formation","enter","exit","departs","approaches","crosses","moves","curves","runs","follows","stops"]},
             "at":{"type":"number","minimum":0,"maximum":86400},
             "duration":{"type":"number","minimum":0.4,"maximum":86400},
             "actor":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
             "value":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,63}$|^([5-9]|[1-8][0-9]|9[0-5])%$"}
           },
           "allOf":[
-            {"if":{"properties":{"kind":{"enum":["enter","exit","departs","approaches","crosses","moves"]}}},"then":{"required":["actor"]},"else":{"not":{"required":["actor"]}}},
+            {"if":{"properties":{"kind":{"enum":["enter","exit","departs","approaches","crosses","moves","curves","runs","follows","stops"]}}},"then":{"required":["actor"]},"else":{"not":{"required":["actor"]}}},
             {"if":{"properties":{"kind":{"const":"formation"}}},"then":{"properties":{"value":{"enum":["close","wide"]}}}},
             {"if":{"properties":{"kind":{"enum":["walk","enter","exit","departs"]}}},"then":{"properties":{"value":{"enum":["left","right"]}}}},
-            {"if":{"properties":{"kind":{"const":"moves"}}},"then":{"properties":{"value":{"pattern":"%$"}}},"else":{"properties":{"value":{"pattern":"^[A-Za-z]"}}}}
+            {"if":{"properties":{"kind":{"const":"stops"}}},"then":{"properties":{"value":{"const":"here"}}}},
+            {"if":{"properties":{"kind":{"enum":["moves","runs","curves"]}}},"then":{"properties":{"value":{"pattern":"%$"}}},"else":{"properties":{"value":{"pattern":"^[A-Za-z]"}}}}
           ]
         }},
         "actingGroup":{

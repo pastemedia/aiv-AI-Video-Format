@@ -1,5 +1,6 @@
 //! Move performers and their floor shadows together on the dialogue clock.
 use super::*;
+mod routes;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -24,11 +25,18 @@ pub(super) fn percent(value: &str) -> Result<u8> {
 }
 
 impl Move {
-    pub(super) fn individual(&self) -> bool {
+    pub(super) fn routed(&self) -> bool {
         matches!(
             self.kind.as_str(),
-            "moves" | "approaches" | "crosses" | "departs"
+            "moves" | "runs" | "curves" | "follows" | "stops"
         )
+    }
+    pub(super) fn individual(&self) -> bool {
+        self.routed()
+            || matches!(
+                self.kind.as_str(),
+                "moves" | "approaches" | "crosses" | "departs"
+            )
     }
 }
 
@@ -86,7 +94,11 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
     let scale = |i: usize| scene.layers[order[i]].scale.unwrap_or(1.);
     let gap = |i, j| 110. * (scale(i) + scale(j));
     let mut individual = false;
+    let mut next = 0;
     for (n, m) in scene.blocking.iter().enumerate() {
+        if n < next {
+            continue;
+        }
         let start = ms(m.at)?;
         let end = start + ms(m.duration)?;
         ensure!(
@@ -95,7 +107,7 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
         );
         previous = end;
         let mut from = positions.clone();
-        let mut passing = None;
+        let mut lanes = vec![routes::Lane::default(); order.len()];
         match m.kind.as_str() {
             "walk" | "formation" => {
                 ensure!(
@@ -120,18 +132,31 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
                     *x = width / 2. + offset + spacing * base;
                 }
             }
-            "moves" | "approaches" | "crosses" => {
+            _ if m.routed() => {
+                individual = true;
+                next = n + 1;
+                while next < scene.blocking.len() && ms(scene.blocking[next].at)? == start {
+                    next += 1;
+                }
+                (positions, lanes) = routes::plan(
+                    scene,
+                    order,
+                    &scene.blocking[n..next],
+                    &from,
+                    width,
+                    end - start,
+                )?;
+            }
+            "approaches" | "crosses" => {
                 individual = true;
                 let i = slot_of(m.actor.as_deref().context("missing mover")?)
                     .context("unknown mover")?;
                 let target = slot_of(&m.value);
                 ensure!(target != Some(i), "choose a different target");
-                if m.kind == "moves" {
-                    positions[i] = width * f64::from(percent(&m.value)?) / 100.;
-                } else if m.kind == "crosses" {
+                if m.kind == "crosses" {
                     let j = target.context("cross with another performer")?;
                     positions.swap(i, j);
-                    passing = Some(order[i].min(order[j]));
+                    lanes[if order[i] < order[j] { i } else { j }].pass = true;
                 } else {
                     let id = format!("object_{}", m.value);
                     let prop = scene.layers.iter().find(|l| l.id.as_ref() == Some(&id));
@@ -211,7 +236,7 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
         for (slot, path) in paths.iter_mut().enumerate() {
             let x = positions[slot];
             if (from[slot] - x).abs() > 0.001 {
-                path.push((start, end, x, passing == Some(order[slot])));
+                path.push((start, end, x, lanes[slot]));
             }
         }
     }
@@ -231,13 +256,14 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             ease: Some("linear".into()),
             ..Default::default()
         };
-        for (a, b, x, pass) in path {
+        for (a, b, x, lane) in path {
             if a > last {
                 keys.push(key(a, point));
             }
-            let cycles = (((point[0] - x).abs() / (96. * scale)).round() as usize).max(1);
+            let stride = if lane.run { 132. } else { 96. };
+            let cycles = (((point[0] - x).abs() / (stride * scale)).round() as usize).max(1);
             ensure!(
-                cycles as u64 * 240 <= b - a,
+                cycles as u64 * (if lane.run { 160 } else { 240 }) <= b - a,
                 "allow more time for {} to walk",
                 actor.character.as_ref().unwrap()
             );
@@ -246,7 +272,22 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             actor.drive.walks.push((a, b, cycles));
             // The back layer takes the far lane. Keep horizontal velocity
             // constant for the foot solver and return to the baseline.
-            if pass {
+            if lane.run {
+                actor.drive.runs.push(a);
+            }
+            if lane.rise != 0. {
+                for k in 1..routes::STEPS {
+                    let t = a + (b - a) * k / routes::STEPS;
+                    let u = (t - a) as f64 / (b - a) as f64;
+                    keys.push(key(
+                        t,
+                        [
+                            point[0] + (x - point[0]) * u,
+                            point[1] + lane.rise * routes::arc(k),
+                        ],
+                    ));
+                }
+            } else if lane.pass {
                 for quarter in [1, 3] {
                     let t = a + (b - a) * quarter / 4;
                     let u = (t - a) as f64 / (b - a) as f64;

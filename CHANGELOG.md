@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0-rc.56
+
+Actors can walk, run, pause, take curved routes and follow each other in
+synchronized groups. The compiler checks lanes against performers and
+stationary floor props. Studio includes the voiced Slipstream demo.
+
 ## 1.0.0-rc.55
 
 Adds individual destinations, adjacent crossings, approaches to performers

@@ -435,7 +435,12 @@ fn gait(
             let ground = anchor(mid)
                 + (anchor(mid + period) - anchor(mid)) * alpha * alpha * (3. - 2. * alpha);
             let x = ((ground - x_at(u)) / actor.scale.unwrap_or(1.)).clamp(-48., 48.);
-            let lift = 18. * (std::f64::consts::PI * alpha).sin();
+            let height = if actor.drive.runs.contains(&begin) {
+                36.
+            } else {
+                18.
+            };
+            let lift = height * (std::f64::consts::PI * alpha).sin();
             let y = (125f64.powi(2) - x * x).sqrt() - lift;
             let d = x.hypot(y).min(125.);
             let knee = ((d * d - 60. * 60. - 65. * 65.) / (2. * 60. * 65.))

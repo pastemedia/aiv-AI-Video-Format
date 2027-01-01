@@ -288,7 +288,12 @@ pub(super) fn prepare(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
         next = at + cue.response + 750;
     }
     for (&i, targets) in order.iter().zip(focus) {
-        if group || scene.blocking.iter().any(|m| m.kind == "crosses") {
+        if group
+            || scene
+                .blocking
+                .iter()
+                .any(|m| m.kind == "crosses" || m.routed())
+        {
             direct_attention(scene, i, &targets, duration)?;
         } else {
             let target = &scene.layers[targets[0].1];
@@ -332,7 +337,10 @@ fn direct_attention(
     }
     let samples = duration.div_ceil(50).min(128);
     let mut gaze = Vec::new();
-    let crossing = scene.blocking.iter().any(|m| m.kind == "crosses");
+    let crossing = scene
+        .blocking
+        .iter()
+        .any(|m| m.kind == "crosses" || m.routed());
     if crossing {
         points.clear();
     }
