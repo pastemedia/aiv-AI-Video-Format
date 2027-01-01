@@ -1,0 +1,54 @@
+[package]
+name = "aiv-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tempfile = "3.26"
+aiv-assets = { path = "../crates/aiv-assets" }
+aiv-audio = { path = "../crates/aiv-audio" }
+aiv-compiler = { path = "../crates/aiv-compiler" }
+aiv-container = { path = "../crates/aiv-container" }
+aiv-language = { path = "../crates/aiv-language" }
+
+[[bin]]
+name = "container_open"
+path = "fuzz_targets/container_open.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "language_parse"
+path = "fuzz_targets/language_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "assets_decode"
+path = "fuzz_targets/assets_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "audio_parse"
+path = "fuzz_targets/audio_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "story_compile"
+path = "fuzz_targets/story_compile.rs"
+test = false
+doc = false
+bench = false

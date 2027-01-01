@@ -91,6 +91,9 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
             .iter()
             .position(|&i| scene.layers[i].character.as_deref() == Some(id))
     };
+    for &idx in order {
+        scalar(2, scene.layers[idx].scale.unwrap_or(1.))?;
+    }
     let scale = |i: usize| scene.layers[order[i]].scale.unwrap_or(1.);
     let gap = |i, j| 110. * (scale(i) + scale(j));
     let mut individual = false;
@@ -172,12 +175,13 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
                                     && l.end.is_none(),
                                 "approach a stationary floor prop"
                             );
+                            let pscale = l.scale.unwrap_or(1.);
+                            scalar(2, pscale)?;
+                            let [pw, ph] = l.size.context("missing prop size")?;
+                            ensure!(pw > 0. && ph > 0., "prop size must be positive");
                             (
                                 l.center.context("place the prop first")?[0],
-                                110. * scale(i)
-                                    + l.size.context("missing prop size")?[0]
-                                        * l.scale.unwrap_or(1.)
-                                        / 2.,
+                                110. * scale(i) + pw * pscale / 2.,
                             )
                         }
                         _ => bail!("unknown or ambiguous destination {}", m.value),
@@ -189,19 +193,25 @@ pub(super) fn stage(scene: &mut Scene, order: &[usize], size: [u32; 2]) -> Resul
                     (positions[i] - from[i]).abs() > 0.001,
                     "actor is already there"
                 );
-                for j in 0..order.len() {
-                    if j == i {
-                        continue;
-                    }
-                    ensure!(
-                        (positions[i] - positions[j]).abs() + 0.001 >= gap(i, j),
-                        "leave more room between performers"
-                    );
-                    if m.kind != "crosses" || Some(j) != target {
+                let moved: &[usize] = match target {
+                    Some(j) if m.kind == "crosses" => &[i, j],
+                    _ => &[i],
+                };
+                for &mover in moved {
+                    for j in 0..order.len() {
+                        if j == mover {
+                            continue;
+                        }
                         ensure!(
-                            (from[i] - from[j]) * (positions[i] - positions[j]) > 0.,
-                            "cross the adjacent performer first"
+                            (positions[mover] - positions[j]).abs() + 0.001 >= gap(mover, j),
+                            "leave more room between performers"
                         );
+                        if m.kind != "crosses" || !moved.contains(&j) {
+                            ensure!(
+                                (from[mover] - from[j]) * (positions[mover] - positions[j]) > 0.,
+                                "cross the adjacent performer first"
+                            );
+                        }
                     }
                 }
             }

@@ -129,6 +129,9 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
         };
         events.push((at + cue.response, reaction));
     }
+    for cue in &scene.reactions {
+        events.push((ms(cue.at)?, face(scene, &cue.actor, true)?));
+    }
     for movement in &scene.blocking {
         if movement.individual() && movement.kind != "departs" {
             let start = ms(movement.at)?;
@@ -138,9 +141,6 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
         } else if matches!(movement.kind.as_str(), "exit" | "departs") {
             events.push((ms(movement.at)?, Wide));
         }
-    }
-    for cue in &scene.reactions {
-        events.push((ms(cue.at)?, face(scene, &cue.actor, true)?));
     }
     ensure!(
         !events.is_empty(),
@@ -166,8 +166,11 @@ fn automatic(scene: &Scene, duration: u64) -> Result<Vec<(u64, Shot)>> {
         }
         let start = if shots.is_empty() { 0 } else { at };
         shots.push((start, shot));
-        let next = events.get(i + 1).map_or(duration, |e| e.0);
-        if next >= at + 1800 && !matches!(shot, Group) {
+        let next = events[i + 1..]
+            .iter()
+            .find(|&&(t, _)| t >= start + 360 && t + 120 <= duration)
+            .map_or(duration, |e| e.0);
+        if next >= at + 1800 && !matches!(shot, Group | Wide) {
             shots.push((at + 1200, Wide));
         }
     }

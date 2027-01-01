@@ -6,11 +6,56 @@ pub(super) mod human;
 mod robot;
 pub(super) use robot::{FACES, asset};
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Component {
-    id: String,
+    pub(super) id: String,
     pub(super) layers: Vec<Layer>,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct PartOverride {
+    pub hidden: Option<bool>,
+    pub asset: Option<String>,
+    pub text: Option<String>,
+    pub color: Option<String>,
+    pub gradient: Option<String>,
+    pub center: Option<[f64; 2]>,
+    pub size: Option<[f64; 2]>,
+    pub pivot: Option<[f64; 2]>,
+    pub rotation: Option<f64>,
+    pub scale: Option<f64>,
+    #[serde(rename = "scaleX")]
+    pub scale_x: Option<f64>,
+    #[serde(rename = "scaleY")]
+    pub scale_y: Option<f64>,
+    #[serde(rename = "shearX")]
+    pub shear_x: Option<f64>,
+    #[serde(rename = "shearY")]
+    pub shear_y: Option<f64>,
+    pub blur: Option<f64>,
+    #[serde(rename = "z3d")]
+    pub z3d: Option<f64>,
+    #[serde(rename = "rotX")]
+    pub rot_x: Option<f64>,
+    #[serde(rename = "rotY")]
+    pub rot_y: Option<f64>,
+    #[serde(rename = "lipSync")]
+    pub lip_sync: Option<anime3d::LipSyncDef>,
+    pub opacity: Option<f64>,
+    pub start: Option<f64>,
+    pub end: Option<f64>,
+    pub depth: Option<i32>,
+    pub blend: Option<String>,
+    pub fx: Option<aiv_ir::Fx>,
+    pub lighting: Option<String>,
+    #[serde(rename = "stepFrames")]
+    pub step_frames: Option<u32>,
+    pub preset: Option<String>,
+    pub keys: Option<Vec<Key>>,
+    #[serde(default)]
+    pub overrides: std::collections::BTreeMap<String, PartOverride>,
 }
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -110,11 +155,290 @@ pub(super) fn validate_components(components: &[Component]) -> Result<()> {
 struct Writer<'a> {
     story: &'a Story,
     artwork: &'a mut human::Artwork,
+    suppressed: &'a mut BTreeSet<String>,
     canvas: [u32; 2],
     duration: u64,
     count: &'a mut usize,
     body: &'a mut String,
     ids: BTreeSet<String>,
+}
+
+fn merge_part_override(target: &mut PartOverride, incoming: &PartOverride) {
+    if incoming.hidden.is_some() {
+        target.hidden = incoming.hidden;
+    }
+    if incoming.asset.is_some() {
+        target.asset = incoming.asset.clone();
+    }
+    if incoming.text.is_some() {
+        target.text = incoming.text.clone();
+    }
+    if incoming.color.is_some() {
+        target.color = incoming.color.clone();
+    }
+    if incoming.gradient.is_some() {
+        target.gradient = incoming.gradient.clone();
+    }
+    if incoming.center.is_some() {
+        target.center = incoming.center;
+    }
+    if incoming.size.is_some() {
+        target.size = incoming.size;
+    }
+    if incoming.pivot.is_some() {
+        target.pivot = incoming.pivot;
+    }
+    if incoming.rotation.is_some() {
+        target.rotation = incoming.rotation;
+    }
+    if incoming.scale.is_some() {
+        target.scale = incoming.scale;
+    }
+    if incoming.scale_x.is_some() {
+        target.scale_x = incoming.scale_x;
+    }
+    if incoming.scale_y.is_some() {
+        target.scale_y = incoming.scale_y;
+    }
+    if incoming.shear_x.is_some() {
+        target.shear_x = incoming.shear_x;
+    }
+    if incoming.shear_y.is_some() {
+        target.shear_y = incoming.shear_y;
+    }
+    if incoming.blur.is_some() {
+        target.blur = incoming.blur;
+    }
+    if incoming.z3d.is_some() {
+        target.z3d = incoming.z3d;
+    }
+    if incoming.rot_x.is_some() {
+        target.rot_x = incoming.rot_x;
+    }
+    if incoming.rot_y.is_some() {
+        target.rot_y = incoming.rot_y;
+    }
+    if incoming.lip_sync.is_some() {
+        target.lip_sync = incoming.lip_sync.clone();
+    }
+    if incoming.opacity.is_some() {
+        target.opacity = incoming.opacity;
+    }
+    if incoming.start.is_some() {
+        target.start = incoming.start;
+    }
+    if incoming.end.is_some() {
+        target.end = incoming.end;
+    }
+    if incoming.depth.is_some() {
+        target.depth = incoming.depth;
+    }
+    if incoming.blend.is_some() {
+        target.blend = incoming.blend.clone();
+    }
+    if incoming.fx.is_some() {
+        target.fx = incoming.fx.clone();
+        target.lighting = None;
+    }
+    if incoming.lighting.is_some() {
+        target.lighting = incoming.lighting.clone();
+        target.fx = None;
+    }
+    if incoming.step_frames.is_some() {
+        target.step_frames = incoming.step_frames;
+    }
+    if incoming.preset.is_some() {
+        target.preset = incoming.preset.clone();
+    }
+    if incoming.keys.is_some() {
+        target.keys = incoming.keys.clone();
+    }
+    for (k, v) in &incoming.overrides {
+        match target.overrides.get_mut(k) {
+            Some(existing) => merge_part_override(existing, v),
+            None => {
+                target.overrides.insert(k.clone(), v.clone());
+            }
+        }
+    }
+}
+
+fn apply_overrides(
+    component_id: &str,
+    base_layers: &[Layer],
+    overrides: &std::collections::BTreeMap<String, PartOverride>,
+    suppressed: &mut BTreeSet<String>,
+) -> Result<Vec<Layer>> {
+    ensure!(
+        overrides.len() <= 64,
+        "component '{component_id}' exceeds maximum 64 overrides"
+    );
+    let mut layers = base_layers.to_vec();
+    let known: BTreeSet<&str> = layers.iter().filter_map(|l| l.id.as_deref()).collect();
+    for target in overrides.keys() {
+        ensure!(
+            known.contains(target.as_str()),
+            "component '{component_id}' override targets unknown part '{target}'"
+        );
+    }
+
+    // Collect hidden layer IDs and any transitive children parented to them.
+    let mut hidden_ids: BTreeSet<String> = overrides
+        .iter()
+        .filter(|(_, ov)| ov.hidden == Some(true))
+        .map(|(k, _)| k.clone())
+        .collect();
+    loop {
+        let mut added = false;
+        for layer in &layers {
+            if let Some(pid) = &layer.parent
+                && hidden_ids.contains(pid)
+                && let Some(id) = &layer.id
+                && hidden_ids.insert(id.clone())
+            {
+                added = true;
+            }
+        }
+        if !added {
+            break;
+        }
+    }
+
+    let mut out = Vec::with_capacity(layers.len());
+    for mut layer in layers.drain(..) {
+        let is_hidden = layer.id.as_ref().is_some_and(|id| hidden_ids.contains(id))
+            || layer
+                .parent
+                .as_ref()
+                .is_some_and(|p| hidden_ids.contains(p));
+        if is_hidden {
+            if let Some(asset) = &layer.asset {
+                suppressed.insert(asset.clone());
+            }
+            continue;
+        }
+        if let Some(part_id) = layer.id.clone()
+            && let Some(ov) = overrides.get(&part_id)
+        {
+            if let Some(asset) = &ov.asset {
+                if let Some(old) = &layer.asset
+                    && old != asset
+                {
+                    suppressed.insert(old.clone());
+                }
+                layer.asset = Some(asset.clone());
+            }
+            if let Some(text) = &ov.text {
+                layer.text = Some(text.clone());
+            }
+            if let Some(color) = &ov.color {
+                layer.color = Some(color.clone());
+            }
+            if let Some(gradient) = &ov.gradient {
+                layer.gradient = Some(gradient.clone());
+            }
+            if let Some(center) = ov.center {
+                layer.center = Some(center);
+            }
+            if let Some(size) = ov.size {
+                layer.size = Some(size);
+            }
+            if let Some(pivot) = ov.pivot {
+                layer.pivot = Some(pivot);
+            }
+            if let Some(rotation) = ov.rotation {
+                layer.rotation = Some(rotation);
+            }
+            if let Some(scale) = ov.scale {
+                layer.scale = Some(scale);
+            }
+            if let Some(v) = ov.scale_x {
+                layer.scale_x = Some(v);
+            }
+            if let Some(v) = ov.scale_y {
+                layer.scale_y = Some(v);
+            }
+            if let Some(v) = ov.shear_x {
+                layer.shear_x = Some(v);
+            }
+            if let Some(v) = ov.shear_y {
+                layer.shear_y = Some(v);
+            }
+            if let Some(v) = ov.blur {
+                layer.blur = Some(v);
+            }
+            if let Some(v) = ov.z3d {
+                layer.z3d = Some(v);
+            }
+            if let Some(v) = ov.rot_x {
+                layer.rot_x = Some(v);
+            }
+            if let Some(v) = ov.rot_y {
+                layer.rot_y = Some(v);
+            }
+            if let Some(v) = &ov.lip_sync {
+                layer.lip_sync = Some(v.clone());
+            }
+            if let Some(v) = ov.opacity {
+                layer.opacity = Some(v);
+            }
+            if let Some(v) = ov.start {
+                layer.start = Some(v);
+            }
+            if let Some(v) = ov.end {
+                layer.end = Some(v);
+            }
+            if let Some(v) = ov.depth {
+                layer.depth = v;
+            }
+            if let Some(v) = &ov.blend {
+                layer.blend = Some(v.clone());
+            }
+            if let Some(v) = ov.step_frames {
+                layer.step_frames = Some(v);
+            }
+            if let Some(v) = &ov.preset {
+                layer.preset = Some(v.clone());
+            }
+            if let Some(preset) = &ov.lighting {
+                ensure!(
+                    ov.fx.is_none(),
+                    "component '{component_id}' override '{part_id}' use lighting or fx, not both"
+                );
+                layer.fx = Some(cinema::lighting_fx(preset).with_context(|| {
+                    format!("component '{component_id}' override '{part_id}'.lighting")
+                })?);
+            } else if let Some(fx) = &ov.fx {
+                layer.fx = Some(fx.clone());
+            }
+            if let Some(keys) = &ov.keys {
+                layer.keys = keys.clone();
+            }
+            if !ov.overrides.is_empty() {
+                ensure!(
+                    layer.kind == "component",
+                    "component '{component_id}' nested overrides on '{part_id}' require kind component"
+                );
+                for (nk, nv) in &ov.overrides {
+                    match layer.overrides.get_mut(nk) {
+                        Some(existing) => merge_part_override(existing, nv),
+                        None => {
+                            layer.overrides.insert(nk.clone(), nv.clone());
+                        }
+                    }
+                }
+            }
+            if cinema::is_group_container(&layer.kind)
+                && (layer.fx.is_some()
+                    || layer.blur.is_some()
+                    || layer.keys.iter().any(|k| k.blur.is_some()))
+            {
+                layer.composite = true;
+            }
+        }
+        out.push(layer);
+    }
+    Ok(out)
 }
 #[derive(Clone, Copy)]
 struct Scope<'a> {
@@ -355,6 +679,10 @@ impl Writer<'_> {
             "component name requires kind component"
         );
         ensure!(
+            l.overrides.is_empty() || l.kind == "component",
+            "overrides require kind component"
+        );
+        ensure!(
             (l.expression.is_none() && l.expressions.is_empty() && l.facial.is_none())
                 || matches!(l.kind.as_str(), "character" | "face"),
             "expressions require character or face"
@@ -491,9 +819,15 @@ impl Writer<'_> {
                     .iter()
                     .find(|c| c.id == key)
                     .with_context(|| format!("unknown component {key}"))?;
+                let overrides = std::mem::take(&mut l.overrides);
                 l.kind = "group".into();
                 self.write(id, &l, copy)?;
-                self.layers(&c.layers, scope, false)
+                if overrides.is_empty() {
+                    self.layers(&c.layers, scope, false)
+                } else {
+                    let expanded = apply_overrides(key, &c.layers, &overrides, self.suppressed)?;
+                    self.layers(&expanded, scope, false)
+                }
             }
             "character" | "face" => {
                 let parts = if l.kind == "character" {
@@ -549,22 +883,28 @@ impl Writer<'_> {
     }
 }
 
+pub(super) struct EmitState<'a> {
+    pub count: &'a mut usize,
+    pub body: &'a mut String,
+    pub artwork: &'a mut human::Artwork,
+    pub suppressed: &'a mut BTreeSet<String>,
+}
+
 pub(super) fn emit(
     story: &Story,
     s: &Scene,
     canvas: [u32; 2],
     duration: u64,
-    count: &mut usize,
-    body: &mut String,
-    artwork: &mut human::Artwork,
+    out: &mut EmitState<'_>,
 ) -> Result<()> {
     let mut writer = Writer {
-        artwork,
+        artwork: out.artwork,
+        suppressed: out.suppressed,
         story,
         canvas,
         duration,
-        count,
-        body,
+        count: out.count,
+        body: out.body,
         ids: BTreeSet::new(),
     };
     if let Some(lens) = &s.lens {
@@ -634,11 +974,15 @@ pub(super) fn compose(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
             "frame needs distinct world-space subjects"
         );
         let mut extent = world::extent(l);
-        let scale = l
-            .keys
-            .iter()
-            .filter_map(|k| k.scale)
-            .fold(l.scale.unwrap_or(1.), f64::max);
+        let init_scale = l.scale.unwrap_or(1.);
+        scalar(2, init_scale)?;
+        let mut scale = init_scale;
+        for k in &l.keys {
+            if let Some(s) = k.scale {
+                scalar(2, s)?;
+                scale = scale.max(s);
+            }
+        }
         if l.rotation.unwrap_or(0.) != 0. || l.keys.iter().any(|k| k.rotation.is_some()) {
             extent = [extent[0].hypot(extent[1]); 2];
         }
@@ -661,7 +1005,9 @@ pub(super) fn compose(scene: &mut Scene, size: [u32; 2]) -> Result<()> {
                 hi[j] = hi[j].max(p[j] + r[j]);
             }
         }
-        let zoom = ((1. - 2. * pad) * (w / (hi[0] - lo[0])).min(h / (hi[1] - lo[1]))).min(3.);
+        let span_x = (hi[0] - lo[0]).max(1.);
+        let span_y = (hi[1] - lo[1]).max(1.);
+        let zoom = ((1. - 2. * pad) * (w / span_x).min(h / span_y)).clamp(0.001, 3.);
         let center = Some(std::array::from_fn(|j| (lo[j] + hi[j]) / 2.));
         if step == 0 {
             camera.center = center;

@@ -1,3 +1,6 @@
+pub mod lint;
+pub mod notes;
+pub mod patch;
 pub mod story;
 use aiv_assets::{Assets, image_size, resolve};
 use aiv_container::{Document, MIB, hash, pack};
@@ -24,12 +27,16 @@ fn load_assets(
 ) -> Result<Assets> {
     let mut assets = resolve(movie, |n| read(n, "png"))?;
     let mut total: usize = assets.values().map(Vec::len).sum();
-    for clip in movie.scenes.iter().flat_map(|s| &s.audio) {
+    for clip in movie
+        .audio
+        .iter()
+        .chain(movie.scenes.iter().flat_map(|s| &s.audio))
+    {
         if !assets.contains_key(&clip.asset) {
             let wav =
                 read(&clip.asset, "wav").with_context(|| format!("missing WAV {}", clip.asset))?;
             total += wav.len();
-            ensure!(total <= 128 * MIB, "asset budget exceeded");
+            ensure!(total <= 384 * MIB, "asset budget exceeded");
             assets.insert(clip.asset.clone(), wav);
         }
     }
@@ -47,10 +54,20 @@ fn load_assets(
                     .as_ref()
                     .map_or(scene.end - scene.start, |s| s.end - s.start + s.offset);
                 ensure!(need <= duration, "video span exceeds footage");
+            } else if let Some(b) = data.filter(|b| aiv_assets::cel::is_cel(b)) {
+                let info = aiv_assets::cel::inspect(b)?;
+                let need = node
+                    .span
+                    .as_ref()
+                    .map_or(scene.end - scene.start, |s| s.end - s.start + s.offset);
+                ensure!(
+                    info.looping || need <= info.duration_ticks,
+                    "cel span exceeds sequence"
+                );
             } else {
                 ensure!(
                     node.span.as_ref().is_none_or(|s| s.offset == 0),
-                    "only video has a source offset"
+                    "only video or cel has a source offset"
                 )
             }
         }
@@ -63,11 +80,13 @@ pub fn compile(folder: &Path) -> Result<Project> {
     let movie = aiv_language::parse(&source)?;
     let assets = load_assets(&movie, |name, ext| {
         let ext = if ext == "png" {
-            let mut found = ["png", "svg", "aivmj"]
+            let mut found = ["png", "svg", "aivmj", "aivcel", "aivmesh", "ttf", "otf"]
                 .into_iter()
                 .filter(|e| folder.join("assets").join(format!("{name}.{e}")).exists());
-            let first = found.next().context("missing image or footage")?;
-            ensure!(found.next().is_none(), "ambiguous image alias");
+            let first = found
+                .next()
+                .context("missing image, mesh, font or footage")?;
+            ensure!(found.next().is_none(), "ambiguous asset alias");
             first
         } else {
             ext
@@ -118,19 +137,32 @@ impl Project {
         let mut assets = BTreeMap::new();
         let mut blobs = vec![];
         let mut vector = false;
+        let mut rich_vector = false;
         let mut video = false;
+        let mut cel = false;
+        let mut mesh = false;
         for (name, data) in &self.assets {
             let digest = hash(data);
-            let font = name.starts_with('@');
+            let builtin_font = name.starts_with('@');
+            let font = builtin_font || aiv_assets::is_font(data);
             let mime = if font {
                 "font/ttf"
             } else if waves.contains_key(name) {
                 "audio/wav"
+            } else if aiv_assets::mesh::is_mesh(data) {
+                mesh = true;
+                "model/x-aiv-mesh"
             } else if aiv_assets::footage::is_video(data) {
                 video = true;
                 "video/x-aiv-mjpeg"
+            } else if aiv_assets::cel::is_cel(data) {
+                cel = true;
+                "video/x-aiv-cel"
             } else if !aiv_assets::is_png(data) {
                 vector = true;
+                if aiv_assets::svg_uses_rich_defs(data) {
+                    rich_vector = true;
+                }
                 "image/svg+xml"
             } else {
                 "image/png"
@@ -145,14 +177,27 @@ impl Project {
                 descriptor["channels"] = json!(w.channels);
                 descriptor["sample_rate"] = json!(48000);
                 descriptor["duration_ticks"] = json!(w.frames().to_string());
+            } else if mime == "model/x-aiv-mesh" {
+                let info = aiv_assets::mesh::inspect(data)?;
+                descriptor["vertices"] = json!(info.vertices);
+                descriptor["triangles"] = json!(info.triangles);
+                descriptor["materials"] = json!(info.materials);
             } else if !font {
                 descriptor["size"] = json!(image_size(data)?);
                 if mime == "video/x-aiv-mjpeg" {
                     descriptor["duration_ticks"] =
                         json!(aiv_assets::footage::inspect(data)?.1.to_string());
                     descriptor["fps"] = json!(30);
+                } else if mime == "video/x-aiv-cel" {
+                    let info = aiv_assets::cel::inspect(data)?;
+                    descriptor["duration_ticks"] = json!(info.duration_ticks.to_string());
+                    descriptor["fps"] = json!(info.fps);
+                    descriptor["frames"] = json!(info.frames);
+                    if info.looping {
+                        descriptor["loop"] = json!(true);
+                    }
                 }
-            } else {
+            } else if builtin_font {
                 descriptor["license"] = json!("OFL-1.1")
             }
             assets.insert(name, descriptor);
@@ -173,6 +218,13 @@ impl Project {
         }
         if vector {
             features.push("svg-basic");
+        }
+        if rich_vector {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use svg-rich"
+            );
+            features.push("svg-rich");
         }
         if animated {
             features.push("transform2d");
@@ -199,6 +251,13 @@ impl Project {
         }
         if video {
             features.push("mjpeg30")
+        }
+        if cel {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use cel_alpha"
+            );
+            features.push("cel_alpha");
         }
         if m.scenes.iter().any(|s| {
             s.transition.is_some()
@@ -243,6 +302,7 @@ impl Project {
         if m.scenes
             .iter()
             .flat_map(|s| &s.audio)
+            .chain(m.audio.iter())
             .any(|a| a.mix.is_some())
         {
             ensure!(
@@ -250,6 +310,74 @@ impl Project {
                 "legacy version cannot use mix_audio"
             );
             features.push("mix_audio");
+        }
+        if m.scenes.iter().flat_map(|s| &s.nodes).any(|n| {
+            n.step_frames.is_some()
+                || n.moves.iter().any(|mv| mv.ease.is_some())
+                || n.tracks.iter().any(|(k, tr)| {
+                    matches!(k.as_str(), "scale_x" | "scale_y" | "shear_x" | "shear_y")
+                        || tr.keys.iter().any(|key| key.ease.is_some())
+                })
+        }) {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use motion2d"
+            );
+            features.push("motion2d");
+        }
+        if m.scenes.iter().any(|s| {
+            s.grade.as_ref().is_some_and(aiv_ir::Grade::uses_cinema)
+                || s.nodes.iter().any(|n| {
+                    n.composite
+                        || n.fx.is_some()
+                        || n.tracks.contains_key("blur")
+                        || matches!(
+                            n.blend.as_deref(),
+                            Some(
+                                "soft-light" | "hard-light" | "darken" | "lighten" | "color-dodge"
+                            )
+                        )
+                })
+        }) {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use precomp2d"
+            );
+            features.push("precomp2d");
+        }
+        if !m.audio.is_empty()
+            || m.scenes
+                .iter()
+                .flat_map(|s| &s.audio)
+                .chain(m.audio.iter())
+                .any(|c| c.mix.as_ref().is_some_and(aiv_ir::Mix::uses_dsp))
+        {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use movie_audio"
+            );
+            features.push("movie_audio");
+        }
+        if m.scenes.iter().any(|s| {
+            s.camera3d.is_some()
+                || s.nodes.iter().any(|n| {
+                    n.tracks.contains_key("z")
+                        || n.tracks.contains_key("rot_x")
+                        || n.tracks.contains_key("rot_y")
+                })
+        }) {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use camera3d"
+            );
+            features.push("camera3d");
+        }
+        if mesh {
+            ensure!(
+                release >= Release::Rc(56),
+                "legacy version cannot use mesh3d"
+            );
+            features.push("mesh3d");
         }
         let manifest = json!({"format":"AIV","version":"1.0","state":"published","profile":"core2d","title":m.title,"required_features":features,"timebase":{"numerator":1,"denominator":48000},"fps":{"numerator":m.fps[0],"denominator":m.fps[1]},"duration_ticks":m.duration.to_string(),"canvas":{"width":m.size[0],"height":m.size[1],"color":"srgb"},"source_chunk":"2","ir_chunk":"3","time_map_chunk":"4","assets":assets,"build":build});
         let map: Vec<_> = m
@@ -272,6 +400,44 @@ impl Project {
     pub fn encode(&self) -> Result<Vec<u8>> {
         pack(&self.parts(env!("CARGO_PKG_VERSION"))?)
     }
+    pub fn encode_with_options(&self, level: i32, optional: &[(&str, Vec<u8>)]) -> Result<Vec<u8>> {
+        for (kind, data) in optional {
+            validate_optional(kind, data)?;
+        }
+        aiv_container::pack_with_options(&self.parts(env!("CARGO_PKG_VERSION"))?, optional, level)
+    }
+}
+pub fn validate_optional(kind: &str, data: &[u8]) -> Result<()> {
+    match kind {
+        "POST" => {
+            ensure!(aiv_assets::is_png(data), "POST chunk must be a PNG image");
+            aiv_assets::validate_image(data)?;
+        }
+        "PROV" => {
+            ensure!(data.len() <= MIB, "PROV chunk budget exceeded");
+            let v: Value = serde_json::from_slice(data).context("PROV chunk must be valid JSON")?;
+            ensure!(v.is_object(), "PROV chunk must be a JSON object");
+        }
+        _ => {}
+    }
+    Ok(())
+}
+/// Read all non-critical extension chunks (such as POST or PROV) from a verified container.
+pub fn optional_chunks(path: &Path) -> Result<Vec<(String, Vec<u8>)>> {
+    let mut doc = Document::open(path)?;
+    let ids: Vec<(String, String)> = doc
+        .entries()
+        .iter()
+        .filter(|e| e.flags == 0)
+        .map(|e| (e.kind.clone(), e.id.clone()))
+        .collect();
+    let mut out = Vec::with_capacity(ids.len());
+    for (kind, id) in ids {
+        let data = doc.read(&id)?;
+        validate_optional(&kind, &data)?;
+        out.push((kind, data));
+    }
+    Ok(out)
 }
 /// Alpha accepts the canonical output of this compiler. Rebuild semantic data
 /// from inert source so that stale or forged instructions cannot reach rendering.
@@ -283,6 +449,7 @@ pub struct CheckedProject {
     pub compiler: String,
     pub features: Value,
     pub rebuilt: Vec<String>,
+    pub warnings: Vec<aiv_language::Diagnostic>,
 }
 /// Recovery only tolerates damage to derived payloads. Always verify source,
 /// manifest, asset references and container structure before returning.
@@ -300,19 +467,28 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
                         | "pcm_audio"
                         | "transform2d"
                         | "svg-basic"
+                        | "svg-rich"
                         | "mjpeg30"
+                        | "cel_alpha"
                         | "timeline2"
                         | "hierarchy2d"
                         | "effects2d"
                         | "composite2d"
                         | "mix_audio"
                         | "vector-styles"
+                        | "motion2d"
+                        | "precomp2d"
+                        | "movie_audio"
+                        | "camera3d"
+                        | "mesh3d"
                 )
             ))),
         "unsupported feature set"
     );
     let source = String::from_utf8(doc.kind("SRCE")?)?;
-    let movie = aiv_language::parse(&source)?;
+    let report = aiv_language::parse_with_diagnostics(&source).map_err(anyhow::Error::new)?;
+    let movie = report.movie;
+    let warnings = report.warnings;
     let mut loaded = std::collections::BTreeSet::new();
     let assets = load_assets(&movie, |n, _| {
         let id = manifest["assets"][n]["chunks"][0]
@@ -351,12 +527,22 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
             _ => ensure!(doc.read(&id)? == *bytes, "stale or invalid {kind}"),
         }
     }
+    let mut seen_known_opt = std::collections::BTreeSet::new();
     for i in 0..doc.entries().len() {
         let e = &doc.entries()[i];
         if !(1..=parts.len()).contains(&e.id.parse::<usize>()?) {
             ensure!(e.flags == 0, "unexpected critical chunk");
             ensure!(!recover, "repair would discard extension chunks");
-            doc.read(&e.id.clone())?;
+            let kind = e.kind.clone();
+            let id = e.id.clone();
+            let data = doc.read(&id)?;
+            if matches!(kind.as_str(), "POST" | "PROV") {
+                ensure!(
+                    seen_known_opt.insert(kind.clone()),
+                    "duplicate optional chunk {kind}"
+                );
+                validate_optional(&kind, &data)?;
+            }
         }
     }
     Ok(CheckedProject {
@@ -364,6 +550,7 @@ pub fn check(path: &Path, recover: bool) -> Result<CheckedProject> {
         compiler: version.into(),
         features: manifest["required_features"].clone(),
         rebuilt,
+        warnings,
     })
 }
 
@@ -398,9 +585,9 @@ pub fn edit(mut p: Project, patch: ColorPatch) -> Result<Project> {
     ensure!(
         !matches!(
             node.shape,
-            aiv_ir::Shape::Image { .. } | aiv_ir::Shape::Group {}
+            aiv_ir::Shape::Image { .. } | aiv_ir::Shape::Mesh { .. } | aiv_ir::Shape::Group {}
         ),
-        "image has no color"
+        "image or mesh has no color"
     );
     let mut offset = 0;
     for (i, line) in p.source.split_inclusive('\n').enumerate() {
@@ -446,6 +633,8 @@ mod compatibility {
         ] {
             assert!(Release::parse(v).is_err());
         }
+        assert!(Release::parse("1.0.0-rc.55").is_ok());
+        assert!(Release::parse("1.0.0-rc.56").is_ok());
         let p = open(Path::new("../../examples/output/focus.aiv")).unwrap();
         assert!(p.parts("0.2.0-alpha").is_err());
         assert!(p.parts("1.0.0-rc.7").is_err());

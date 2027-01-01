@@ -1,11 +1,15 @@
 //! The model supplies data only. Emit ordinary, editable AIV instructions.
 mod acting;
+mod anime3d;
 mod blocking;
 mod choreography;
+mod cinema;
 mod direction;
 mod directions;
+pub mod library;
 mod performance;
 mod puppet;
+pub use cinema::{lighting_fx, style_grade};
 pub use directions::Plan;
 mod effects;
 mod illustration;
@@ -17,6 +21,7 @@ mod physics;
 mod props;
 mod rig;
 mod screenplay;
+pub mod sim;
 mod sound;
 mod templates;
 mod visual;
@@ -33,14 +38,38 @@ struct Artwork {
     svg: Option<String>,
     png: Option<String>,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CelDef {
+    id: String,
+    fps: Option<u32>,
+    size: Option<[u32; 2]>,
+    #[serde(default, rename = "loop")]
+    looping: bool,
+    frames: Vec<String>,
+}
 use std::{collections::BTreeSet, fmt::Write};
 
 pub const PROMPT: &str = include_str!("../../../docs/model-prompt.txt");
+pub const CINEMA_PROMPT: &str = include_str!("../../../docs/cinema-prompt.txt");
+pub const DIRECTIONS_PROMPT: &str = include_str!("../../../docs/directions-prompt.txt");
 pub const SCHEMA: &str = include_str!("../../../spec/schemas/story.json");
 pub const SAMPLE: &str = include_str!("../../../examples/story.json");
+pub const CINEMA_SAMPLE: &str = include_str!("../../../examples/cinema_harbor.json");
+
+pub fn prompt_for(mode: &str) -> Result<&'static str> {
+    match mode.trim().to_ascii_lowercase().as_str() {
+        "full" | "all" | "default" => Ok(PROMPT),
+        "cinema" | "2d" | "movie" => Ok(CINEMA_PROMPT),
+        "directions" | "cast" | "screenplay" => Ok(DIRECTIONS_PROMPT),
+        other => bail!("unknown prompt mode '{other}'. Use full, cinema, or directions"),
+    }
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Story {
+    #[serde(default)]
+    libraries: Vec<String>,
     #[serde(default)]
     profiles: std::collections::BTreeMap<String, rig::human::Style>,
     voices: Option<std::collections::BTreeMap<String, Vec<String>>>,
@@ -52,6 +81,8 @@ struct Story {
     styles: Vec<props::Style>,
     #[serde(skip)]
     processed: BTreeSet<String>,
+    #[serde(skip)]
+    suppressed_art: BTreeSet<String>,
     #[serde(default)]
     tweens: Vec<visual::Tween>,
     #[serde(default)]
@@ -78,6 +109,10 @@ struct Story {
     bpm: Option<f64>,
     #[serde(default, rename = "audioPresets")]
     audio_presets: Vec<sound::Preset>,
+    #[serde(default)]
+    audio: Vec<sound::Cue>,
+    #[serde(skip)]
+    movie_tracks: String,
     size: Option<[u32; 2]>,
     fps: Option<u32>,
     #[serde(rename = "scenes")]
@@ -97,6 +132,20 @@ struct Story {
     routines: Vec<acting::Routine>,
     #[serde(default)]
     art: Vec<Artwork>,
+    #[serde(default)]
+    cels: Vec<CelDef>,
+    #[serde(default)]
+    cloth: Vec<sim::ClothSim>,
+    #[serde(default, rename = "fluidFx")]
+    fluid_fx: Vec<sim::FluidFxSim>,
+    #[serde(default)]
+    meshes: Vec<anime3d::MeshDef>,
+    #[serde(default)]
+    sfx: Vec<anime3d::SfxDef>,
+    #[serde(default)]
+    music: Vec<anime3d::MusicDef>,
+    #[serde(default)]
+    tts: Vec<anime3d::TtsDef>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -146,6 +195,8 @@ struct Scene {
     #[serde(rename = "transitionDuration")]
     transition_duration: Option<f64>,
     camera: Option<rig::Camera>,
+    #[serde(rename = "camera3d")]
+    camera3d: Option<anime3d::Camera3DDef>,
     #[serde(skip)]
     cuts: Vec<(u64, rig::coverage::Shot)>,
     #[serde(default)]
@@ -168,6 +219,10 @@ struct Scene {
     #[serde(skip)]
     clips: Vec<(String, u64, u64)>,
     grade: Option<aiv_ir::Grade>,
+    #[serde(rename = "cinemaStyle")]
+    cinema_style: Option<String>,
+    #[serde(rename = "rackFocus")]
+    rack_focus: Option<cinema::RackFocus>,
     template: Option<String>,
     #[serde(default)]
     values: std::collections::BTreeMap<String, String>,
@@ -272,6 +327,8 @@ struct Layer {
     #[serde(default)]
     fixed: bool,
     component: Option<String>,
+    #[serde(default)]
+    overrides: std::collections::BTreeMap<String, rig::PartOverride>,
     expression: Option<String>,
     action: Option<String>,
     pose: Option<direction::Pose>,
@@ -295,10 +352,18 @@ struct Layer {
     radius: Option<f64>,
     text: Option<String>,
     font: Option<f64>,
+    #[serde(rename = "fontFamily")]
+    font_family: Option<String>,
     typography: Option<aiv_ir::Typography>,
     mask: Option<String>,
     clip: Option<[f64; 4]>,
     blend: Option<String>,
+    #[serde(default)]
+    composite: bool,
+    fx: Option<aiv_ir::Fx>,
+    lighting: Option<String>,
+    #[serde(rename = "stepFrames")]
+    step_frames: Option<u32>,
     color: Option<String>,
     gradient: Option<String>,
     beat: Option<f64>,
@@ -306,6 +371,23 @@ struct Layer {
     end: Option<f64>,
     rotation: Option<f64>,
     scale: Option<f64>,
+    #[serde(rename = "scaleX")]
+    scale_x: Option<f64>,
+    #[serde(rename = "scaleY")]
+    scale_y: Option<f64>,
+    #[serde(rename = "shearX")]
+    shear_x: Option<f64>,
+    #[serde(rename = "shearY")]
+    shear_y: Option<f64>,
+    blur: Option<f64>,
+    #[serde(rename = "z3d")]
+    z3d: Option<f64>,
+    #[serde(rename = "rotX")]
+    rot_x: Option<f64>,
+    #[serde(rename = "rotY")]
+    rot_y: Option<f64>,
+    #[serde(rename = "lipSync")]
+    lip_sync: Option<anime3d::LipSyncDef>,
     opacity: Option<f64>,
     fade: Option<[f64; 2]>,
     #[serde(default)]
@@ -323,6 +405,21 @@ struct Key {
     center: Option<[f64; 2]>,
     rotation: Option<f64>,
     scale: Option<f64>,
+    #[serde(rename = "scaleX")]
+    scale_x: Option<f64>,
+    #[serde(rename = "scaleY")]
+    scale_y: Option<f64>,
+    #[serde(rename = "shearX")]
+    shear_x: Option<f64>,
+    #[serde(rename = "shearY")]
+    shear_y: Option<f64>,
+    blur: Option<f64>,
+    #[serde(rename = "z3d")]
+    z3d: Option<f64>,
+    #[serde(rename = "rotX")]
+    rot_x: Option<f64>,
+    #[serde(rename = "rotY")]
+    rot_y: Option<f64>,
     opacity: Option<f64>,
     ease: Option<String>,
 }
@@ -351,10 +448,38 @@ fn pair([x, y]: [f64; 2]) -> Result<String> {
 fn scalar(index: usize, v: f64) -> Result<String> {
     match index {
         2 => ensure!((0.001..=100.).contains(&v), "scale must be 0.001 to 100"),
+        4 | 5 => ensure!(
+            (-100.0..=100.).contains(&v),
+            "scaleX/scaleY must be -100 to 100"
+        ),
         3 => ensure!((0.0..=1.).contains(&v), "opacity must be 0 to 1"),
+        6 | 7 => ensure!((-10.0..=10.).contains(&v), "shear must be -10 to 10"),
+        8 => ensure!((0.0..=64.).contains(&v), "blur must be 0 to 64"),
+        9 => ensure!(
+            (-50000.0..=50000.0).contains(&v),
+            "z3d must be -50000 to 50000"
+        ),
         _ => (),
     }
     num(v)
+}
+fn valid_ease(ease: &str) -> bool {
+    let low = ease.trim().to_ascii_lowercase();
+    matches!(
+        low.as_str(),
+        "smooth"
+            | "linear"
+            | "hold"
+            | "step"
+            | "ease-in"
+            | "ease-out"
+            | "ease-in-out"
+            | "overshoot"
+            | "bounce"
+    ) || low
+        .strip_prefix("bezier(")
+        .and_then(|s| s.strip_suffix(')'))
+        .is_some_and(|inner| inner.split(',').count() == 4)
 }
 fn positive(v: f64) -> Result<String> {
     ensure!(v > 0., "expected a positive dimension");
@@ -392,16 +517,21 @@ impl Layer {
             "group" => "group",
             "text" => "text",
             "image" => "image",
+            "mesh" => "mesh",
             "circle" => "circle",
             "rect" | "ellipse" | "triangle" | "pill" | "hexagon" | "diamond" | "star" | "light" => {
                 "rect"
             }
             _ => bail!(
-                "unknown kind '{}'. Use a supported shape or text",
+                "unknown kind '{}'. Use a supported shape, mesh, image, group or text",
                 self.kind
             ),
         };
         writeln!(out, "  Object {id} {kind}\n    Center: {pos}")?;
+        if self.composite {
+            ensure!(kind == "group", "composite requires kind group");
+            writeln!(out, "    Composite: true")?;
+        }
         if let Some(v) = &self.typography {
             writeln!(out, "    Typography: {}", serde_json::to_string(v)?)?;
         }
@@ -414,6 +544,12 @@ impl Layer {
         if let Some(v) = &self.blend {
             writeln!(out, "    Blend: {}", aiv_language::id(v)?)?;
         }
+        if let Some(fx) = &self.fx {
+            writeln!(out, "    Fx: {}", serde_json::to_string(fx)?)?;
+        }
+        if let Some(step) = self.step_frames {
+            writeln!(out, "    Step: {step}")?;
+        }
         if let Some(shadow) = &self.shadow {
             shadow.emit(out)?;
         }
@@ -425,35 +561,50 @@ impl Layer {
             writeln!(out, "    Pivot: {}", pair(pivot)?)?;
         }
         ensure!(
-            kind == "text" || (self.text.is_none() && self.font.is_none()),
-            "text and font require kind text"
+            kind == "text"
+                || (self.text.is_none() && self.font.is_none() && self.font_family.is_none()),
+            "text, font, and fontFamily require kind text"
         );
         ensure!(
             kind == "circle" || self.radius.is_none(),
             "radius requires kind circle"
         );
         ensure!(
-            matches!(kind, "rect" | "image") || self.size.is_none(),
+            matches!(kind, "rect" | "image" | "mesh") || self.size.is_none(),
             "use radius for circles and font for text"
         );
         ensure!(
-            kind == "image" || self.asset.is_none(),
-            "asset requires kind image"
+            matches!(kind, "image" | "mesh") || self.asset.is_none(),
+            "asset requires kind image or mesh"
         );
         match kind {
             "group" => ensure!(
                 self.color.is_none() && self.gradient.is_none(),
                 "groups have no fill"
             ),
-            "text" => writeln!(
-                out,
-                "    Text: {}\n    FontSize: {}px",
-                templates::text(
-                    self.text.as_deref().context("missing text")?,
-                    self.typography.is_some()
-                )?,
-                positive(self.font.unwrap_or(48.))?
-            )?,
+            "text" => {
+                writeln!(
+                    out,
+                    "    Text: {}\n    FontSize: {}px",
+                    templates::text(
+                        self.text.as_deref().context("missing text")?,
+                        self.typography.is_some()
+                    )?,
+                    positive(self.font.unwrap_or(48.))?
+                )?;
+                if let Some(fam) = &self.font_family {
+                    let trimmed = fam.trim();
+                    if let Some(tail) = trimmed.strip_prefix('@') {
+                        ensure!(
+                            matches!(tail, "Latin" | "Bengali" | "Devanagari" | "MeeteiMayek"),
+                            "unsupported built-in font @{tail}"
+                        );
+                        writeln!(out, "    Font: @{tail}")?;
+                    } else {
+                        writeln!(out, "    Font: {}", aiv_language::id(trimmed)?)?;
+                    }
+                }
+            }
             "circle" => writeln!(
                 out,
                 "    Radius: {}px",
@@ -462,12 +613,12 @@ impl Layer {
             _ => {
                 let [w, h] = self.size.context("missing size [width,height]")?;
                 writeln!(out, "    Size: {},{}", positive(w)?, positive(h)?)?;
-                if kind == "image" {
+                if matches!(kind, "image" | "mesh") {
                     let alias = self.asset.as_deref().context("missing asset alias")?;
                     ensure!(alias.len() <= 64, "asset alias exceeds 64 bytes");
                     ensure!(
                         self.color.is_none() && self.gradient.is_none(),
-                        "image layers take their colors from the artwork"
+                        "image and mesh layers take their colors from the asset"
                     );
                     let alias = painted.get(alias).map_or(alias, String::as_str);
                     writeln!(out, "    Asset: {}", aiv_language::id(alias)?)?;
@@ -476,7 +627,7 @@ impl Layer {
                 }
             }
         }
-        if !matches!(kind, "image" | "group") {
+        if !matches!(kind, "image" | "mesh" | "group") {
             writeln!(
                 out,
                 "    Color: {}",
@@ -498,14 +649,27 @@ impl Layer {
             scalar(1, self.rotation.unwrap_or(0.))?,
             scalar(2, self.scale.unwrap_or(1.))?,
             scalar(3, alpha)?,
+            scalar(4, self.scale_x.unwrap_or(1.))?,
+            scalar(5, self.scale_y.unwrap_or(1.))?,
+            scalar(6, self.shear_x.unwrap_or(0.))?,
+            scalar(7, self.shear_y.unwrap_or(0.))?,
+            scalar(8, self.blur.unwrap_or(0.))?,
+            scalar(9, self.z3d.unwrap_or(0.))?,
+            scalar(10, self.rot_x.unwrap_or(0.))?,
+            scalar(11, self.rot_y.unwrap_or(0.))?,
         ];
-        for (j, key) in ["Rotation", "Scale", "Opacity"].iter().enumerate() {
+        let prop_names = [
+            "Rotation", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur", "Z",
+            "RotX", "RotY",
+        ];
+        let prop_defaults = ["0", "1", "1", "1", "1", "0", "0", "0", "0", "0", "0"];
+        for (j, key) in prop_names.iter().enumerate() {
             let value = if j == 2 && fi > 0 {
                 "0"
             } else {
                 &values[j + 1]
             };
-            if value != ["0", "1", "1"][j] {
+            if value != prop_defaults[j] {
                 writeln!(out, "    {key}: {value}")?;
             }
         }
@@ -524,8 +688,12 @@ impl Layer {
                 end - fo
             )?;
         }
-        let mut times = [start; 4];
+        let mut times = [start; 12];
         let mut previous = start;
+        let cmd_names = [
+            "Move", "Rotate", "Scale", "Opacity", "ScaleX", "ScaleY", "ShearX", "ShearY", "Blur",
+            "Z", "RotX", "RotY",
+        ];
         for (index, k) in self.keys.iter().enumerate() {
             let time = start + ms(k.at)?;
             ensure!(
@@ -535,8 +703,8 @@ impl Layer {
             previous = time;
             let ease = k.ease.as_deref().unwrap_or("smooth");
             ensure!(
-                matches!(ease, "smooth" | "linear"),
-                "keys[{index}].ease must be smooth or linear"
+                valid_ease(ease),
+                "keys[{index}].ease must be a supported curve"
             );
             ensure!(
                 self.fade.is_none() || k.opacity.is_none(),
@@ -547,6 +715,14 @@ impl Layer {
                 k.rotation.map(|v| scalar(1, v)).transpose()?,
                 k.scale.map(|v| scalar(2, v)).transpose()?,
                 k.opacity.map(|v| scalar(3, v)).transpose()?,
+                k.scale_x.map(|v| scalar(4, v)).transpose()?,
+                k.scale_y.map(|v| scalar(5, v)).transpose()?,
+                k.shear_x.map(|v| scalar(6, v)).transpose()?,
+                k.shear_y.map(|v| scalar(7, v)).transpose()?,
+                k.blur.map(|v| scalar(8, v)).transpose()?,
+                k.z3d.map(|v| scalar(9, v)).transpose()?,
+                k.rot_x.map(|v| scalar(10, v)).transpose()?,
+                k.rot_y.map(|v| scalar(11, v)).transpose()?,
             ];
             ensure!(
                 next.iter().any(Option::is_some),
@@ -562,9 +738,7 @@ impl Layer {
                 writeln!(
                     out,
                     "  {} {id} from {} to {value} from {}ms to {time}ms ease {ease}",
-                    ["Move", "Rotate", "Scale", "Opacity"][j],
-                    values[j],
-                    times[j]
+                    cmd_names[j], values[j], times[j]
                 )?;
                 values[j] = value;
                 times[j] = time;
@@ -583,21 +757,14 @@ fn name(id: Option<&str>, prefix: &str, index: usize) -> Result<String> {
     }
 }
 
-fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
-    ensure!(input.len() <= 1024 * 1024, "storyboard exceeds 1 MiB");
-    let text = input.trim();
-    let text = if let Some(s) = text.strip_prefix("```") {
-        let (tag, body) = s.split_once('\n').context("expected fenced JSON")?;
-        ensure!(
-            matches!(tag.trim(), "" | "json" | "JSON"),
-            "expected a JSON code block"
-        );
-        body.trim_end()
-            .strip_suffix("```")
-            .context("missing closing fence")?
-    } else {
-        text
-    };
+fn parse_with_limit(input: &str, max_bytes: usize) -> Result<(Story, Option<Plan>)> {
+    ensure!(
+        input.len() <= max_bytes,
+        "storyboard exceeds {} MiB",
+        max_bytes / (1024 * 1024)
+    );
+    let extracted = cinema::extract_input(input)?;
+    let text = extracted.as_str();
     // Plain Cast scripts and JSON directions share the same parser and plan.
     let wrapped;
     let text = if directions::is_cast(text) {
@@ -628,13 +795,26 @@ fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
             "voices requires Cast or paired dialogue directions"
         );
         ensure!(story.objects.is_none(), "objects require Scene directions");
+        ensure!(
+            story.devices.is_empty() || story.screenplay.is_none(),
+            "devices require Scene directions"
+        );
         ensure!(story.recipes.is_none(), "recipes require directions");
         Ok((story, None))
     }
 }
 
+fn parse(input: &str) -> Result<(Story, Option<Plan>)> {
+    parse_with_limit(input, 1024 * 1024)
+}
+
 pub fn expand(input: &str) -> Result<String> {
-    source(&mut parse(input)?.0, &mut Assets::new(), &mut |_| {
+    let (mut story, _) = parse(input)?;
+    ensure!(
+        story.libraries.is_empty(),
+        "libraries require compile_with_libraries or aiv story --library/--assets"
+    );
+    source(&mut story, &mut Assets::new(), &mut |_| {
         bail!("voice or video requires compile with local assets")
     })
 }
@@ -650,9 +830,28 @@ pub fn compile(
 /// Return the reviewed, expanded storyboard alongside its compiled project.
 pub fn compile_with_plan(
     input: &str,
-    mut load: impl FnMut(&str) -> Result<Vec<u8>>,
+    load: impl FnMut(&str) -> Result<Vec<u8>>,
 ) -> Result<(super::Project, Option<Plan>)> {
-    let (mut story, mut plan) = parse(input)?;
+    compile_with_libraries(input, &[], load, |name| {
+        bail!("library '{name}' requires --library, --assets, or compile_with_libraries")
+    })
+}
+
+/// Compile a storyboard with optional external Show Bible libraries (`extra_libraries`
+/// plus any `"libraries": [...]` declared inside the storyboard JSON).
+pub fn compile_with_libraries(
+    input: &str,
+    extra_libraries: &[(&str, &str)],
+    mut load: impl FnMut(&str) -> Result<Vec<u8>>,
+    load_library: impl FnMut(&str) -> Result<String>,
+) -> Result<(super::Project, Option<Plan>)> {
+    let merged = library::resolve_and_merge(input, extra_libraries, load_library)?;
+    let max_bytes = if merged.used_libraries {
+        library::MAX_MERGED_STORY_BYTES
+    } else {
+        1024 * 1024
+    };
+    let (mut story, mut plan) = parse_with_limit(&merged.json, max_bytes)?;
     let mut voices = Assets::new();
     let source = source(&mut story, &mut voices, &mut load)?;
     if let Some(plan) = plan.as_mut() {
@@ -672,11 +871,21 @@ pub fn compile_with_plan(
         }
         plan.storyboard = serde_json::to_string_pretty(&board)?;
         ensure!(
-            plan.storyboard.len() <= 1024 * 1024,
-            "expanded storyboard exceeds 1 MiB"
+            plan.storyboard.len() <= max_bytes,
+            "expanded storyboard exceeds {} MiB",
+            max_bytes / (1024 * 1024)
         );
     }
     let movie = aiv_language::parse(&source)?;
+    let referenced_images: BTreeSet<String> = movie
+        .scenes
+        .iter()
+        .flat_map(|s| &s.nodes)
+        .filter_map(|n| match &n.shape {
+            aiv_ir::Shape::Image { asset, .. } => Some(asset.clone()),
+            _ => None,
+        })
+        .collect();
     let mut inline = Assets::new();
     for (i, art) in story.art.into_iter().enumerate() {
         let alias = aiv_language::id(&art.id).with_context(|| format!("art[{i}].id"))?;
@@ -709,6 +918,65 @@ pub fn compile_with_plan(
             "duplicate artwork {alias}"
         );
     }
+    ensure!(story.cels.len() <= 32, "maximum 32 cel sequences");
+    let mut cel_used = BTreeSet::new();
+    for (i, cel) in story.cels.into_iter().enumerate() {
+        let alias = aiv_language::id(&cel.id).with_context(|| format!("cels[{i}].id"))?;
+        ensure!(
+            alias.len() <= 64
+                && !story.generated.contains_key(&alias)
+                && !inline.contains_key(&alias),
+            "cels[{i}] duplicate or oversized alias {alias}"
+        );
+        ensure!(
+            !cel.frames.is_empty() && cel.frames.len() <= aiv_assets::cel::MAX_FRAMES,
+            "cels[{i}] needs 1..=3600 frames"
+        );
+        // Skip expensive rasterization/encoding for unused Show Bible cel sequences.
+        if merged.library_cels.contains(&alias) && !referenced_images.contains(&alias) {
+            continue;
+        }
+        let mut raw_frames = Vec::with_capacity(cel.frames.len());
+        for (fi, entry) in cel.frames.iter().enumerate() {
+            let trimmed = entry.trim();
+            let bytes = if trimmed.starts_with('<') {
+                aiv_assets::svg(trimmed.as_bytes())
+                    .with_context(|| format!("cels[{i}].frames[{fi}] invalid SVG"))?;
+                trimmed.as_bytes().to_vec()
+            } else if let Some(found) =
+                inline.get(story.painted.get(trimmed).map_or(trimmed, String::as_str))
+            {
+                cel_used.insert(
+                    story
+                        .painted
+                        .get(trimmed)
+                        .map_or(trimmed, String::as_str)
+                        .to_owned(),
+                );
+                found.clone()
+            } else {
+                let decoded = STANDARD.decode(trimmed).with_context(|| {
+                    format!("cels[{i}].frames[{fi}] invalid art alias or base64 PNG")
+                })?;
+                ensure!(
+                    aiv_assets::is_png(&decoded),
+                    "cels[{i}].frames[{fi}] expected PNG bytes"
+                );
+                decoded
+            };
+            raw_frames.push(bytes);
+        }
+        let cel_size = match cel.size {
+            Some(sz) => sz,
+            None => aiv_assets::image_size(&raw_frames[0])?,
+        };
+        let cel_fps = cel.fps.unwrap_or(12);
+        let refs: Vec<&[u8]> = raw_frames.iter().map(Vec::as_slice).collect();
+        let encoded =
+            aiv_assets::cel::encode_frames_mixed(&refs, cel_size, [cel_fps, 1], cel.looping)
+                .with_context(|| format!("cels[{i}] encode"))?;
+        story.generated.insert(alias, encoded);
+    }
     let assets = super::load_assets(&movie, |alias, ext| {
         if ext == "wav" {
             return voices.remove(alias).context("missing voice");
@@ -723,6 +991,12 @@ pub fn compile_with_plan(
             Some(b) => b,
             None => load(alias)?,
         };
+        if aiv_assets::cel::is_cel(&bytes)
+            || aiv_assets::mesh::is_mesh(&bytes)
+            || aiv_assets::is_font(&bytes)
+        {
+            return Ok(bytes);
+        }
         let still = aiv_assets::still_image(bytes)?;
         ensure!(still.len() <= 64 * 1024 * 1024, "image exceeds 64 MiB");
         Ok(still)
@@ -731,6 +1005,9 @@ pub fn compile_with_plan(
     for frame in story.media.iter().flat_map(media::Clip::frames) {
         inline.remove(story.painted.get(frame).unwrap_or(frame));
     }
+    for alias in &cel_used {
+        inline.remove(alias);
+    }
     for alias in story.rigs.iter().filter_map(|r| r.image.as_ref()) {
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
@@ -738,6 +1015,12 @@ pub fn compile_with_plan(
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
     for alias in &story.processed {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
+    }
+    for alias in &merged.library_art {
+        inline.remove(story.painted.get(alias).unwrap_or(alias));
+    }
+    for alias in &story.suppressed_art {
         inline.remove(story.painted.get(alias).unwrap_or(alias));
     }
     ensure!(inline.is_empty(), "unused artwork {:?}", inline.keys());
@@ -797,8 +1080,17 @@ fn source(
     );
     let mut body = String::new();
     let mut clock = 0;
+    let viseme_map = anime3d::prepare_generated_assets(story, voices)?;
     locomotion::ensemble::sequence::time_voices(story, voices, load)?;
+    for (index, s) in story.scenes.iter().enumerate() {
+        ensure!(
+            ms(s.duration).with_context(|| format!("scenes[{index}].duration"))? > 0,
+            "scenes[{index}] duration must be positive"
+        );
+    }
     templates::expand(story)?;
+    cinema::prepare(story)?;
+    anime3d::apply_lip_sync(story, &viseme_map)?;
     locomotion::ensemble::prepare(story, size)?;
     choreography::prepare(story, size)?;
     sound::timing(story)?;
@@ -817,6 +1109,7 @@ fn source(
     props::apply_changes(story)?;
     media::prepare(story, size, load)?;
     let mut artwork = std::collections::BTreeMap::new();
+    let mut suppressed = BTreeSet::new();
     rig::validate_components(&story.components)?;
     puppet::prepare(story, load)?;
     lens::prepare(story, size)?;
@@ -843,6 +1136,10 @@ fn source(
         )?;
         if let Some(g) = &s.grade {
             writeln!(body, "  Grade: {}", serde_json::to_string(g)?)?;
+        }
+        if let Some(cam) = &s.camera3d {
+            anime3d::emit_camera3d(&mut body, cam, duration, size[1])
+                .with_context(|| format!("scenes[{index}].camera3d"))?;
         }
         if let Some(tr) = &s.transition {
             ensure!(
@@ -881,14 +1178,18 @@ fn source(
             s,
             size,
             duration,
-            &mut count,
-            &mut body,
-            &mut artwork,
+            &mut rig::EmitState {
+                count: &mut count,
+                body: &mut body,
+                artwork: &mut artwork,
+                suppressed: &mut suppressed,
+            },
         )
         .map_err(|e| anyhow::anyhow!("scenes[{index}].{e:#}"))?;
         writeln!(body, "End")?;
         clock += duration;
     }
+    story.suppressed_art.extend(suppressed);
     story
         .art
         .extend(artwork.into_iter().map(|(id, svg)| Artwork {
@@ -897,9 +1198,10 @@ fn source(
             png: None,
         }));
     Ok(format!(
-        "AIV 1.0\nTitle: {}\nSize: {}x{}\nFPS: {fps}\nDuration: {clock}ms\n{body}",
+        "AIV 1.0\nTitle: {}\nSize: {}x{}\nFPS: {fps}\nDuration: {clock}ms\n{}{body}",
         quoted(&story.title)?,
         size[0],
-        size[1]
+        size[1],
+        story.movie_tracks
     ))
 }

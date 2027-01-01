@@ -26,11 +26,12 @@ including canonical recompilation and comparison. The --strict flag also decodes
 version-specific. Files are capped at 256 MiB decoded, assets at 128 MiB,
 and each blob at 64 MiB. Larger data needs future segmentation.
 
-JSON output is available for inspect and validate. Exit 0 indicates success.
+JSON output is available for compile, optimize, inspect, repair, benchmark, story and validate. Exit 0 indicates success.
 The CLI groups errors into input (2), validation (3), unsupported features
-(4), I/O (5), encoding (6) and resource limits (7). The current parser
-reports the source line and column 1. The color patch replaces one RGB
-token by scene and object ID. Changing the source invalidates older patches.
+(4), I/O (5), encoding (6) and resource limits (7). The parser reports 1-based
+source lines and columns with typo suggestions and structured JSON diagnostics.
+The color patch replaces one RGB token by scene and object ID. Changing the
+source invalidates older patches.
 
 FFmpeg receives raw RGBA frames over stdin with an exact rational rate.
 MP4 export uses an external encoder. The player reads AIV directly.
@@ -204,3 +205,80 @@ and falling to zero over 8640 samples. The highest simultaneous envelope
 wins. Multiply each receiving clip by one minus its duck value times the
 envelope. A voice cannot duck itself. These functions depend only on the
 local sample index. Seeking requires no prior mixer state.
+
+## Optional chunks, optimization and headless builds
+
+- **Optional `POST` and `PROV` chunks** (`flags = 0`, non-critical): pass
+  `--poster` on `aiv compile` or `aiv optimize` to embed a midpoint poster PNG
+  (scaled to fit within 640×360), and `--provenance FILE` to embed a bounded
+  UTF-8 JSON object (≤ 1 MiB). Inspect provenance with
+  `aiv inspect FILE --provenance` and extract the poster with
+  `aiv extract FILE --poster --out poster.png`. Existing validators ignore
+  unknown optional chunks while checking their SHA-256 digests.
+- **Re-compression presets**: `aiv optimize FILE --preset fast|balanced|max --out OUT`
+  validates the input, preserves optional chunks, and re-packs with zstd levels
+  3, 9, or 19.
+- **Headless CLI build**: the native SDL2 player is gated behind the default-on
+  `player` feature in `aiv-cli`. Build without SDL2 using
+  `cargo build -p aiv-cli --no-default-features --locked`.
+- **Cross-frame renderer cache & fuzzing**: `aiv_render_cpu::Cache` and
+  `render_cached` reuse decoded PNGs and parsed SVG trees across frames with
+  content-fingerprinted invalidation. Standalone `cargo-fuzz` targets live in
+  `fuzz/`, paired with deterministic conformance and seeded mutation tests in
+  `crates/aiv-cli/tests/conformance.rs`.
+
+## Cinema 2D extensions in desktop RC56
+
+Five optional required features unlock movie-grade 2D animation while preserving
+byte-exact compatibility for all RC1–RC55 documents:
+
+- **`motion2d`**: adds `ScaleX`, `ScaleY`, `ShearX`, `ShearY` properties and
+  animation tracks for full 2×2 affine squash-and-stretch and skew, extended
+  easing curves (`hold`, `step`, `ease-in`, `ease-out`, `ease-in-out`,
+  `overshoot`, `bounce`, and `bezier(x1,y1,x2,y2)`), and per-node/group frame
+  quantization (`Step: N` for authentic animation on 2s or 3s).
+- **`precomp2d`**: adds `Composite: true` on `group` objects to render nested
+  subtrees into isolated offscreen buffers (up to depth 8) with unified group
+  opacity, shadows, masks, clips, extended linear-light blend modes
+  (`soft-light`, `hard-light`, `darken`, `lighten`, `color-dodge`), animated
+  `Blur` tracks, per-node/group `Fx` (`blur`, `glow`, directional alpha-locked
+  `rim` light and `shade` cel shadow, `outline`, `tint`), and scene-wide
+  cinematic `Grade` (`bloom`, `bloom_threshold`, `bloom_radius`, `temperature`,
+  `tint`, and presets `ghibli`, `cinema`, `moonlight`, `golden`, `anime`).
+- **`svg-rich`**: extends `svg-basic` with strictly inert local `<defs>`,
+  `<linearGradient>`, `<radialGradient>`, `<stop>`, and `<clipPath>` referenced
+  only via verified local `url(#id)` fragments. External URLs, scripts, styles,
+  `<use>`, `<image>`, and `<foreignObject>` remain rejected.
+- **`cel_alpha`**: adds `video/x-aiv-cel` (`AIVCEL01`, `.aivcel`) lossless RGBA
+  PNG flipbook sequences with arbitrary rational FPS, looping flag, up to 3600
+  frames and 1920×1080 dimensions, random-access cached decoding, and `aiv pack-cel`.
+- **`movie_audio`**: allows top-level movie-scoped `Clip` tracks that span scene
+  cuts cleanly (musical score, ambient beds, J/L-cuts, cross-scene voice ducking)
+  and deterministic stateless DSP in `mix` (`reverb`, `lowpass`, `highpass`,
+  `compress`). Safe cinema budgets raise decoded document cap to 512 MiB, asset
+  bytes to 384 MiB, and total image pixels to 256 megapixels.
+- **`camera3d`**: adds native 3D perspective camera (`Camera3D: {...}` + animated
+  `Cam3D` tracks for `x`, `y`, `z`, `yaw`, `pitch`, `roll`, `fov`, `dof_focus`,
+  `dof_strength`) and per-node 3D plane transforms (`Z`, `RotX`, `RotY` +
+  animated tracks). Layers sort by camera-space depth, project with full 3×3
+  homography warping for 2.5D tilted planes, and apply distance-based Depth-of-Field
+  blur while preserving byte-exact 2D output when omitted.
+- **`mesh3d`**: adds `Object <id> mesh` and inert `model/x-aiv-mesh` (`AIVMESH1`,
+  `.aivmesh`) 3D cel/toon triangle meshes (up to 16,384 vertices, 32,768 triangles,
+  16 toon materials, 16 MiB cap). Rendered deterministically on CPU with a per-pixel
+  Z-buffer, 2-band anime cel shading, rim light, and silhouette/crease ink outlines.
+  Built-in anime presets (`pirate-ship`, `island`, `sword`, `treasure-chest`,
+  `lantern`, `cube`, `sphere`, `cylinder`, `cone`, `torus`) and Wavefront `.obj`
+  imports are available in storyboards (`meshes`), CLI (`aiv gen mesh`), MCP
+  (`aiv_gen_mesh`), and Studio.
+- **Built-in offline anime generators (baked into standard `.aivcel` / 48 kHz WAV)**:
+  - Deterministic Verlet cloth/hair (`cloth`) and cel-shaded anime fluid/FX
+    simulators (`fluidFx`: `fire`, `smoke`, `water-splash`, `haki-aura`,
+    `speed-lines`, `slash-smear`) bake into lossless `.aivcel` assets.
+  - Procedural anime SFX (`sfx` / `aiv gen sfx`, 14 presets) and BPM-locked
+    multi-track background score synthesizer (`music` / `aiv gen music`, 5 moods)
+    bake into 48 kHz stereo PCM16 WAV.
+  - Offline Text-to-Speech (`tts` / `aiv gen tts`, supporting local `piper` /
+    `espeak-ng` with 100% offline deterministic Klatt formant fallback) produces
+    48 kHz stereo WAV plus automatic anime mouth lip-sync visemes (`closed|A|E|I|O|U`)
+    driving `lipSync` mouth layers.

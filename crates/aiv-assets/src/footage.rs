@@ -25,7 +25,9 @@ fn header(data: &[u8]) -> Result<[u32; 2]> {
     d.read_info()?;
     let info = d.info().context("missing JPEG header")?;
     ensure!(
-        info.pixel_format == PixelFormat::RGB24 && info.width <= 1280 && info.height <= 720,
+        info.pixel_format == PixelFormat::RGB24
+            && (1..=1280).contains(&info.width)
+            && (1..=720).contains(&info.height),
         "unsupported video dimensions or colors"
     );
     Ok([info.width.into(), info.height.into()])
@@ -68,13 +70,20 @@ pub fn encode(frames: Vec<Vec<u8>>) -> Result<Vec<u8>> {
     Ok(data)
 }
 pub fn frame(data: &[u8], tick: u64) -> Result<Pixmap> {
-    let i = (tick / 1600) as usize;
+    ensure!(is_video(data) && data.len() <= LIMIT, "invalid video table");
+    let i = usize::try_from(tick / 1600)
+        .ok()
+        .context("video frame out of range")?;
     ensure!(i < word(data, 8)? && i < 900, "video frame out of range");
     let bytes = jpeg(data, i)?;
     let [w, h] = header(bytes)?;
     let mut decoder = Decoder::new(bytes);
     decoder.set_max_decoding_buffer_size(1280 * 720 * 4);
     let rgb = decoder.decode()?;
+    ensure!(
+        rgb.len() == (w * h) as usize * 3,
+        "inconsistent video frame dimensions"
+    );
     let mut pix = Pixmap::new(w, h).context("frame allocation")?;
     for (d, s) in pix.data_mut().chunks_exact_mut(4).zip(rgb.chunks_exact(3)) {
         d[..3].copy_from_slice(s);

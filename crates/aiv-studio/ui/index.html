@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="studio.css" />
     <script defer src="studio.js"></script>
     <script defer src="workspace.js"></script>
+    <script defer src="director.js"></script>
   </head>
   <body>
     <header>
@@ -25,6 +26,10 @@
       <i></i><button id="undo" data-i="undo" title="Undo (Ctrl+Z)"></button
       ><button id="redo" data-i="redo" title="Redo"></button> <b id="title"></b
       ><small id="dirty"></small>
+      <span id="watchBadge" class="pill syncPill" hidden>LIVE SYNC</span>
+      <button id="lintBadge" class="pill lintPill" title="Inspect spatial, rig, and audio lint checks">
+        Lint
+      </button>
       <div class="grow"></div>
       <button id="story">AI story</button>
       <button id="project" data-i="props">Project</button
@@ -35,7 +40,7 @@
         hidden
         type="file"
         id="asset"
-        accept=".png,.jpg,.jpeg,.svg,.wav,.mp4,.m4v,.mov,.webm,.mkv"
+        accept=".png,.jpg,.jpeg,.svg,.wav,.aivmj,.aivcel,.aivmesh,.ttf,.otf,.mp4,.m4v,.mov,.webm,.mkv"
       />
     </header>
     <main>
@@ -53,6 +58,7 @@
             <option>Circle</option>
             <option>Rect</option>
             <option>Image</option>
+            <option>Mesh</option>
             <option>Group</option>
           </select>
         </div>
@@ -68,7 +74,7 @@
           ><button
             id="import"
             data-i="import"
-            title="Import PNG, JPEG, SVG, WAV, MP4, MOV, WebM or MKV"
+            title="Import PNG, JPEG, SVG, WAV, AIVCEL, AIVMESH, TTF/OTF, MP4, MOV, WebM or MKV"
           >
             Import
           </button>
@@ -79,13 +85,26 @@
         <div class="row strip">
           <span id="size"></span>
           <div class="grow"></div>
+          <button id="pinMode" title="Click or drag a box on the frame to pin a Director Note for AI">
+            Pin Note
+          </button>
+          <button id="autoKey" title="Auto-keyframe moves and rotations at the current playhead">
+            Auto-Key
+          </button>
+          <button id="onionBtn" title="Toggle onion skinning (previous frame cyan, next frame magenta)">
+            Onion
+          </button>
+          <button id="sheetBtn" title="Render a 6-panel contact sheet with rig & safe-margin overlays">
+            Sheet
+          </button>
           <button id="clean" data-i="eye" title="Toggle selection outline">
             Preview</button
           ><button id="fullscreen" data-i="full" title="Fullscreen"></button>
         </div>
         <div id="stage">
           <div id="paper">
-            <canvas></canvas>
+            <canvas id="stageCanvas"></canvas>
+            <canvas id="onion" aria-hidden="true"></canvas>
             <div id="hits"></div>
           </div>
         </div>
@@ -109,10 +128,14 @@
       </section>
       <aside id="right">
         <div class="tabs">
-          <button id="props" class="active" data-i="props">Properties</button
+          <button id="props" class="active" data-i="props">Props</button
+          ><button id="notesTab">Notes <span id="notesCount"></span></button
+          ><button id="bibleTab">Bible</button
           ><button id="code" data-i="code">Source</button>
         </div>
         <div id="inspector"></div>
+        <div id="notesPanel" hidden></div>
+        <div id="biblePanel" hidden></div>
         <div id="sourcePanel" hidden>
           <div class="row">
             <small>video.txt</small>

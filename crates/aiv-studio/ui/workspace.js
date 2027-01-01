@@ -222,17 +222,36 @@ function arrange(op, id, length) {
   const result = output.concat(a.slice(cursor));
   return sheet.open ? commit(result, opts) : edit(join(result), opts);
 }
-function audioSheet(index) {
+function audioSheet(index, isMovie = false) {
   if (guard()) return;
-  const clip = scene.audio[index],
-    a = lines(),
-    [start, stop] = range(a);
-  let i = start;
-  for (let k = 0; ++i < stop;)
-    if (/^\s*clip\s/i.test(a[i]) && k++ === index) break;
-  if (i === stop)
+  const clip = isMovie ? m.audio[index] : scene.audio[index],
+    a = lines();
+  let i = -1;
+  if (isMovie) {
+    let depth = 0;
+    let k = 0;
+    for (let lineIdx = 0; lineIdx < a.length; lineIdx++) {
+      const t = code(a[lineIdx]).trim();
+      if (/^scene\s/i.test(t) || /^object\s/i.test(t)) depth++;
+      else if (/^end$/i.test(t) && depth > 0) depth--;
+      else if (depth === 0 && /^clip\s/i.test(t) && k++ === index) {
+        i = lineIdx;
+        break;
+      }
+    }
+  } else {
+    const [start, stop] = range(a);
+    let k = 0;
+    for (let lineIdx = start + 1; lineIdx < stop; lineIdx++) {
+      if (/^\s*clip\s/i.test(a[lineIdx]) && k++ === index) {
+        i = lineIdx;
+        break;
+      }
+    }
+  }
+  if (i < 0)
     return fail(Error("Audio source changed. Reselect the scene."));
-  dialog("Audio · " + clip.asset);
+  dialog((isMovie ? "Movie Audio · " : "Audio · ") + clip.asset);
   const row = () => el("div", fields, undefined, "row");
   let r = row();
   const from = field(r, "Start (s)", fmt(clip.start / 48000)),
@@ -246,6 +265,14 @@ function audioSheet(index) {
   r = row();
   const pan = field(r, "Pan", clip.mix?.pan ?? 0),
     duck = field(r, "Duck", clip.mix?.duck ?? 0);
+  r = row();
+  const reverb = field(r, "Reverb (0–1)", clip.mix?.reverb ?? 0),
+    compress = field(r, "Compress (0–1)", clip.mix?.compress ?? 0);
+  r = row();
+  const lowpass = field(r, "Lowpass Hz (opt)", clip.mix?.lowpass ?? "", "number"),
+    highpass = field(r, "Highpass Hz (opt)", clip.mix?.highpass ?? "", "number");
+  lowpass.required = false;
+  highpass.required = false;
   const role = choice("Voice trigger", [
       ["off", "Off"],
       ["on", "On"],
@@ -257,12 +284,9 @@ function audioSheet(index) {
   role.value = clip.mix?.voice ? "on" : "off";
   loop.value = clip.mix?.loop ? "on" : "off";
   message(
-    "Pan −1 left to 1 right. Duck 0–1 lowers this track during voice clips.",
-  );
-  message(
     "Source length " +
-      fmt(doc.durations[clip.asset] / 48000) +
-      " s · Gain 0 mutes the clip, 1 is original volume.",
+      fmt((doc.durations[clip.asset] || 0) / 48000) +
+      " s · Gain 0–4 · Pan −1..1 · Duck 0–1 · Reverb/Compress 0–1 · Lowpass 80–20000 Hz · Highpass 20–12000 Hz.",
   );
   action("Remove", () => {
     const b = a.slice();
@@ -279,8 +303,32 @@ function audioSheet(index) {
     () => {
       const time = (x) => ms(Math.round(numberValue(x) * 48000)),
         b = a.slice();
+      const mixObj = {
+        pan: numberValue(pan),
+        duck: numberValue(duck),
+        voice: role.value === "on",
+        loop: loop.value === "on",
+      };
+      const rev = numberValue(reverb);
+      const comp = numberValue(compress);
+      if (rev > 0) mixObj.reverb = rev;
+      if (comp > 0) mixObj.compress = comp;
+      if (lowpass.value.trim() !== "") mixObj.lowpass = Number(lowpass.value);
+      if (highpass.value.trim() !== "") mixObj.highpass = Number(highpass.value);
+      const hasMix =
+        clip.mix ||
+        mixObj.pan ||
+        mixObj.duck ||
+        mixObj.voice ||
+        mixObj.loop ||
+        mixObj.reverb ||
+        mixObj.compress ||
+        mixObj.lowpass !== undefined ||
+        mixObj.highpass !== undefined;
+      const indent = isMovie ? "" : "  ";
       b[i] =
-        "  Clip " +
+        indent +
+        "Clip " +
         clip.asset +
         " from " +
         time(from) +
@@ -294,22 +342,12 @@ function audioSheet(index) {
         time(fadeIn) +
         " " +
         time(fadeOut) +
-        (clip.mix ||
-        numberValue(pan) ||
-        numberValue(duck) ||
-        role.value === "on" ||
-        loop.value === "on"
-          ? " mix " +
-            JSON.stringify({
-              pan: numberValue(pan),
-              duck: numberValue(duck),
-              voice: role.value === "on",
-              loop: loop.value === "on",
-            })
-          : "") +
+        (hasMix ? " mix " + JSON.stringify(mixObj) : "") +
         a[i].slice(code(a[i]).trimEnd().length);
       return commit(b, {
-        frame: atTick(scene.start + Math.round(numberValue(from) * 48000)),
+        frame: atTick(
+          (isMovie ? 0 : scene.start) + Math.round(numberValue(from) * 48000),
+        ),
       });
     },
     true,
@@ -327,6 +365,10 @@ $("export").onclick = () => {
   const type = choice("Format", [
     ["mp4", "MP4 · H.264 video"],
     ["wav", "WAV · Stereo PCM"],
+    ["fcpxml", "FCPXML 1.10 · Final Cut / Resolve / Premiere"],
+    ["otio", "OTIO · OpenTimelineIO (NLE / VFX)"],
+    ["bible.json", "Show Bible · Reusable library (.json)"],
+    ["sheet.png", "Contact Sheet · 6-panel debug grid (.png)"],
     ["txt", "TXT · Editable source"],
   ]);
   type.options[1].disabled = !doc.audio;
@@ -351,6 +393,14 @@ $("export").onclick = () => {
           " fps" +
           (doc.audio ? " · AAC stereo" : " · Silent"),
         wav: "Full mix at 48 kHz, including fades and scene gaps.",
+        fcpxml:
+          "Apple FCPXML 1.10 timeline with exact scene ranges, transitions, and audio clips for Final Cut Pro, DaVinci Resolve, and Premiere Pro.",
+        otio:
+          "OpenTimelineIO JSON timeline for Pixar/VFX pipelines, Resolve, Nuke Studio, and Flame.",
+        "bible.json":
+          "Portable Show Bible JSON with all reusable characters, props, art assets, and cel animations for future episodes.",
+        "sheet.png":
+          "6-panel visual contact sheet PNG with bounding boxes, rig pivots, and 5% title-safe margins.",
         txt: "Source only. Save AIV to include assets.",
       }[type.value],
     );
@@ -411,6 +461,14 @@ $("export").onclick = () => {
           blob = await (await api("movie/" + revision)).blob();
         } else if (type.value === "wav") {
           blob = await (await api("audio/" + revision)).blob();
+        } else if (type.value === "fcpxml" || type.value === "otio") {
+          blob = await (
+            await api("export-nle/" + revision + "/" + type.value)
+          ).blob();
+        } else if (type.value === "bible.json") {
+          blob = await (await api("library/" + revision + "/export")).blob();
+        } else if (type.value === "sheet.png") {
+          blob = await (await api("sheet/" + revision + "/overlay")).blob();
         } else blob = new Blob([doc.source], { type: "text/plain" });
         const a = document.createElement("a");
         a.download =
@@ -450,12 +508,25 @@ async function assetSheet(name) {
     const info = await (await api("info/" + revision + "/" + name)).json();
     if (guard() || doc.revision !== revision || sheet.open) return;
     dialog(name);
-    const kind = info.duration ? "Video" : info.ticks ? "Audio" : "Image";
+    const kind =
+      info.vertices !== undefined
+        ? "3D Mesh"
+        : info.ext === "ttf" || info.ext === "otf"
+          ? "Font"
+          : info.ext === "aivcel"
+            ? "Cel Flipbook"
+            : info.duration
+              ? "Video"
+              : info.ticks
+                ? "Audio"
+                : "Image";
     const uses = m.scenes.filter(
       (s) =>
-        s.nodes.some((n) => shape(n)?.asset === name) ||
-        s.audio?.some((c) => c.asset === name),
+        s.nodes.some(
+          (n) => shape(n)?.asset === name || shape(n)?.font === name,
+        ) || s.audio?.some((c) => c.asset === name),
     );
+    const movieAudioUsed = (m.audio || []).some((c) => c.asset === name);
     el(
       "p",
       fields,
@@ -463,6 +534,8 @@ async function assetSheet(name) {
         kind,
         info.ext.toUpperCase(),
         info.size?.join(" × "),
+        info.triangles ? `${info.triangles} tris` : "",
+        info.frames ? `${info.frames} frames` : "",
         info.duration || info.ticks
           ? fmt((info.duration || info.ticks) / 48000) + " s"
           : "",
@@ -471,8 +544,12 @@ async function assetSheet(name) {
         .join(" · "),
     );
     message(
-      uses.length
-        ? "Used in " + uses.map((s) => s.id).join(", ")
+      uses.length || movieAudioUsed
+        ? "Used in " +
+            [
+              ...(movieAudioUsed ? ["movie audio"] : []),
+              ...uses.map((s) => s.id),
+            ].join(", ")
         : "Unused. Save AIV includes referenced assets only.",
     );
     action("Copy alias", async () => {
@@ -488,14 +565,16 @@ async function assetSheet(name) {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     });
-    action(
-      "Add to scene",
-      () => {
-        sheet.close();
-        placeAsset(name, info);
-      },
-      true,
-    ).disabled = !scene;
+    if (info.ext !== "ttf" && info.ext !== "otf") {
+      action(
+        "Add to scene",
+        () => {
+          sheet.close();
+          placeAsset(name, info);
+        },
+        true,
+      ).disabled = !scene;
+    }
   } catch (e) {
     fail(e);
   }
@@ -566,6 +645,11 @@ $("patchFile").onchange = (e) => {
 const attachments = new Map();
 let storyDraft = "",
   storyBrief = "";
+window.resetStoryDraft = () => {
+  attachments.clear();
+  storyDraft = "";
+  storyBrief = "";
+};
 $("story").onclick = async () => {
   if (guard()) return;
   dialog("AI storyboard");
@@ -576,7 +660,7 @@ $("story").onclick = async () => {
   el(
     "p",
     left,
-    "Attach images, silent video layers or a 48 kHz PCM16 WAV track. Copy the brief and file names into your model. Files stay local. Use script accepts Name: speech or a script starting with “Cast Nia and Bo”. Try Use directions with “In the forest, Mira walks right and Jay waits. Then Jay waves.”",
+    "Attach images, cel flipbooks, 3D meshes, custom fonts, Show Bible JSON libraries, video clips, or 48 kHz WAV tracks. Copy the prompt into ChatGPT, Gemini, or Claude, then paste the JSON reply.",
   );
   const brief = el("textarea", left);
   brief.setAttribute("aria-label", "Video brief");
@@ -589,9 +673,19 @@ $("story").onclick = async () => {
   upload.type = "file";
   upload.id = "storyImages";
   upload.multiple = true;
-  upload.accept = ".png,.jpg,.jpeg,.svg,.wav,.aivmj,.mp4,.mov,.mkv,.webm";
+  upload.accept =
+    ".png,.jpg,.jpeg,.svg,.wav,.aivmj,.aivcel,.aivmesh,.ttf,.otf,.json,.mp4,.mov,.mkv,.webm";
   const tools = el("div", left, undefined, "row");
   const list = el("div", left, undefined, "storyFiles");
+  const promptMode = el("select", tools);
+  promptMode.setAttribute("aria-label", "Prompt mode");
+  for (const [val, lbl] of [
+    ["cinema-prompt.txt", "Cinema 2D/3D prompt"],
+    ["directions-prompt.txt", "Directions / Cast prompt"],
+    ["prompt.txt", "Full specification prompt"],
+  ]) {
+    el("option", promptMode, lbl).value = val;
+  }
   button(tools, "Use directions", () => {
     const directions = brief.value.trim();
     if (!directions)
@@ -661,9 +755,17 @@ $("story").onclick = async () => {
               id +
               (/\.wav$/i.test(file.name)
                 ? " (WAV)"
-                : /\.(mp4|webm|mov|mkv|aivmj)$/i.test(file.name)
-                  ? " (video)"
-                  : " (asset)"),
+                : /\.aivmesh$/i.test(file.name)
+                  ? " (3D mesh)"
+                  : /\.aivcel$/i.test(file.name)
+                    ? " (cel flipbook)"
+                    : /\.(ttf|otf)$/i.test(file.name)
+                      ? " (font)"
+                      : /\.json$/i.test(file.name)
+                        ? " (Show Bible library)"
+                        : /\.(mp4|webm|mov|mkv|aivmj)$/i.test(file.name)
+                          ? " (video)"
+                          : " (asset)"),
           )
           .join(", ") +
         ". Use these names exactly as indicated."
@@ -687,6 +789,18 @@ $("story").onclick = async () => {
     "copy",
   );
   let template = "";
+  const loadPromptTemplate = async () => {
+    prompt.disabled = true;
+    try {
+      const r = await fetch(promptMode.value);
+      if (!r.ok) throw Error("Missing model prompt");
+      template = await r.text();
+      prompt.disabled = false;
+    } catch (e) {
+      if (layout.isConnected) message(e.message, true);
+    }
+  };
+  promptMode.onchange = loadPromptTemplate;
   prompt.disabled = true;
   el("h3", right, "2   Paste the JSON reply");
   const reply = el("textarea", right);
@@ -708,24 +822,9 @@ $("story").onclick = async () => {
     file.value = "";
   };
   button(row, "Open JSON", () => file.click(), "folder");
-  button(row, "Try example", async () => {
-    const r = await fetch("story.json");
-    if (!r.ok) return message("Example unavailable", true);
-    reply.value = await r.text();
-    reply.oninput();
-  });
-  button(row, "SVG demo", async () => {
-    const response = await fetch("flight.json");
-    if (!response.ok) return message("Example unavailable", true);
-    reply.value = await response.text();
-    reply.oninput();
-  });
-  button(row, "Character demo", async () => {
-    const response = await fetch("hello.json");
-    if (!response.ok) return message("Example unavailable", true);
-    reply.value = await response.text();
-    reply.oninput();
-  });
+  button(row, "Try example", () => loadStoryDemo("story", []));
+  button(row, "SVG demo", () => loadStoryDemo("flight", []));
+  button(row, "Character demo", () => loadStoryDemo("hello", []));
   async function loadStoryDemo(name, voices, videos = []) {
     const assets = [
       ...voices.map((id) => [id, ".wav", "audio/wav"]),
@@ -838,9 +937,11 @@ $("story").onclick = async () => {
   const saveReply = button(row, "Save reply", () => {
     const a = document.createElement("a");
     const r = reply.value.trim();
-    const raw = r.startsWith("```")
-      ? r.slice(r.indexOf("\n") + 1, -3).trim()
-      : r;
+    const nl = r.indexOf("\n");
+    const raw =
+      r.startsWith("```") && r.endsWith("```") && nl !== -1
+        ? r.slice(nl + 1, -3).trim()
+        : r;
     a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
     a.download = "story.json";
     a.click();
@@ -864,6 +965,7 @@ $("story").onclick = async () => {
     const active = () =>
       token === generation && layout.isConnected && sheet.open;
     message("Checking storyboard…");
+    check.disabled = true;
     apply.disabled = true;
     try {
       const files = Object.create(null);
@@ -890,11 +992,7 @@ $("story").onclick = async () => {
       [image.width, image.height] = data.preview;
       image
         .getContext("2d")
-        .putImageData(
-          new ImageData(new Uint8ClampedArray(bytes), ...data.preview),
-          0,
-          0,
-        );
+        .putImageData(new ImageData(bytes, ...data.preview), 0, 0);
       if (data.plan?.corrections.length) {
         const fixes = el("details", preview);
         el(
@@ -931,6 +1029,8 @@ $("story").onclick = async () => {
       diagnostic = e.message;
       repair.hidden = false;
       message(diagnostic, true);
+    } finally {
+      if (active()) check.disabled = false;
     }
   });
   const apply = action(
@@ -961,12 +1061,5 @@ $("story").onclick = async () => {
     message(hint);
   };
   reply.oninput();
-  try {
-    const r = await fetch("prompt.txt");
-    if (!r.ok) throw Error("Missing model prompt");
-    template = await r.text();
-    prompt.disabled = false;
-  } catch (e) {
-    if (layout.isConnected) message(e.message, true);
-  }
+  await loadPromptTemplate();
 };

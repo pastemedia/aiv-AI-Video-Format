@@ -28,6 +28,7 @@ pub fn split_svg(source: &str) -> Result<([f64; 2], Vec<Group>)> {
         .rfind("</")
         .context("missing closing svg")?..root.range().end];
     let mut groups = vec![];
+    let mut seen = std::collections::BTreeSet::new();
     let mut bytes = 0;
     for n in nodes {
         ensure!(
@@ -35,6 +36,7 @@ pub fn split_svg(source: &str) -> Result<([f64; 2], Vec<Group>)> {
             "use up to 32 named top-level g elements"
         );
         let id = n.attribute("id").context("rig group needs id")?.to_owned();
+        ensure!(seen.insert(id.clone()), "duplicate rig group {id}");
         let part = &source[n.range()];
         bytes += prefix.len() + part.len() + suffix.len();
         ensure!(bytes <= 4 * 1024 * 1024, "split SVG budget exceeded");
@@ -54,6 +56,7 @@ pub fn split_svg(source: &str) -> Result<([f64; 2], Vec<Group>)> {
 /// at the top and side edges. The tent profile keeps every row monotone.
 pub fn bend_frames(data: &[u8], bend: f64, budget: &mut u32) -> Result<([u32; 2], Vec<Vec<u8>>)> {
     ensure!(bend > 0. && bend <= 0.3, "bend must be in (0, 0.3]");
+    ensure!(!footage::is_video(data), "expected a still image");
     let [w, h] = image_size(data)?;
     let cost = w * h * 8;
     ensure!(
@@ -82,8 +85,8 @@ pub fn bend_frames(data: &[u8], bend: f64, budget: &mut u32) -> Result<([u32; 2]
         }
         for y in 0..h {
             let v = (y as f64 + 0.5) * 8. / h as f64;
-            let row = v as usize;
-            let t = v.fract();
+            let row = (v as usize).min(7);
+            let t = (v - row as f64).clamp(0.0, 1.0);
             let lerp = |a: f64, b: f64| a + (b - a) * t;
             let mut x = 0;
             for col in 0..4 {
@@ -94,8 +97,13 @@ pub fn bend_frames(data: &[u8], bend: f64, budget: &mut u32) -> Result<([u32; 2]
                 let diagonal = lerp(a, d);
                 while x < w && (x as f64 + 0.5) < lerp(b, d) {
                     let dx = x as f64 + 0.5 - diagonal;
-                    let u = t + dx / if dx < 0. { d - c } else { b - a };
-                    let sx = (((col as f64 + u) * w as f64 / 4.) as u32).min(w - 1);
+                    let denom = if dx < 0. { d - c } else { b - a };
+                    let u = if denom.abs() > 1e-9 {
+                        t + dx / denom
+                    } else {
+                        t
+                    };
+                    let sx = (((col as f64 + u).clamp(0.0, 4.0) * w as f64 / 4.) as u32).min(w - 1);
                     dst.pixels_mut()[(y * w + x) as usize] = src.pixels()[(y * w + sx) as usize];
                     x += 1;
                 }

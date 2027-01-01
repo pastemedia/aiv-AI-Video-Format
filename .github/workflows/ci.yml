@@ -18,6 +18,8 @@ jobs:
       - run: rustup show
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - run: cargo clippy -p aiv-cli --no-default-features --locked --all-targets -- -D warnings
+      - run: cargo test -p aiv-cli --no-default-features --locked --test conformance --test hardening
       - run: cargo test --workspace --locked --release
       - run: cargo build --release --locked
       - name: Package and seek offline sample
@@ -25,6 +27,14 @@ jobs:
         run: |
           target/release/aiv compile examples/sunrise --out sunrise.aiv
           target/release/aiv validate sunrise.aiv --strict --json
+          mkdir -p opt
+          printf '{"tool":"aiv-ci","profile":"core2d"}\n' > opt/prov.json
+          target/release/aiv compile examples/sunrise --poster --provenance opt/prov.json --out opt/sunrise.aiv --json
+          target/release/aiv validate opt/sunrise.aiv --strict --json
+          target/release/aiv inspect opt/sunrise.aiv --provenance
+          target/release/aiv extract opt/sunrise.aiv --poster --out opt/poster.png
+          target/release/aiv optimize opt/sunrise.aiv --preset balanced --out opt/sunrise.aiv --force --json
+          target/release/aiv validate opt/sunrise.aiv --strict --json
           target/release/aiv render sunrise.aiv --at 5s --out frame.png
           target/release/aiv validate examples/output/sunrise.aiv --strict
           target/release/aiv edit sunrise.aiv --patch examples/sunrise/red.json --out red.aiv
@@ -42,10 +52,14 @@ jobs:
           target/release/aiv validate art.aiv --strict
           target/release/aiv story examples/hello.json --out rig.aiv --json
           target/release/aiv validate rig.aiv --strict --json
+          target/release/aiv story examples/quick-character.json --out quick-character.aiv --json
+          target/release/aiv validate quick-character.aiv --strict --json
           target/release/aiv story examples/stella.json --assets examples --out voice.aiv --json
           target/release/aiv validate voice.aiv --strict --json
           target/release/aiv story examples/gift.json --assets examples --out dialogue.aiv --json
           target/release/aiv validate dialogue.aiv --strict --json
+          target/release/aiv story examples/quick-dialogue.json --out quick-dialogue.aiv --json
+          target/release/aiv validate quick-dialogue.aiv --strict --json
           target/release/aiv story examples/lanterns.json --out effects.aiv --json
           target/release/aiv validate effects.aiv --strict --json
           target/release/aiv story examples/quick-effects.json --out short.aiv --json
@@ -224,6 +238,7 @@ jobs:
           .ci/bin/pip install playwright==1.55.0 jsonschema zstandard
           .ci/bin/python tests/studio_browser.py
           for file in examples/output/*.aiv; do .ci/bin/python tests/check_sample.py "$file"; done
+          .ci/bin/python tests/check_sample.py opt/sunrise.aiv
       - name: Local Studio round trip
         run: python3 tests/studio_session.py
       - name: Native player smoke test
@@ -255,7 +270,7 @@ jobs:
           if-no-files-found: error
   prerelease:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-rc.56'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.0.0-rc.')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -272,8 +287,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp examples/output/{sunrise,sync,orbit,timeline,solar,flight,hello,stella,gift,lanterns,atlas,radio,snowline,tide,encore,reunion,delivery,tarn,journey,replay,ripple,signal,beacon,ramble,lagoon,gust,ferry,ascent,vigil,avenue,parade,glance,compass,hurdles,arrival,together,relay,glow,keepsake,chime,summit,crew,roundtable,afterhours,rendezvous,crossing,parcel,keyring,nightshift,firefly,cascade,spotlight,kindness,starlight,starparty,promenade,crosswind,slipstream}.{aiv,mp4} packages/
-          cp examples/output/focus.aiv packages/
-          (cd packages && sha256sum focus.aiv Omega-AIV-* sunrise.* sync.* orbit.* timeline.* solar.* flight.* hello.* stella.* gift.* lanterns.* atlas.* radio.* snowline.* tide.* encore.* reunion.* delivery.* tarn.* journey.* replay.* ripple.* signal.* beacon.* ramble.* lagoon.* gust.* ferry.* ascent.* vigil.* avenue.* parade.* glance.* compass.* hurdles.* arrival.* together.* relay.* glow.* keepsake.* chime.* summit.* crew.* roundtable.* afterhours.* rendezvous.* crossing.* parcel.* keyring.* nightshift.* firefly.* cascade.* spotlight.* kindness.* starlight.* starparty.* promenade.* crosswind.* slipstream.* > SHA256SUMS)
+          cp examples/output/*.aiv examples/output/*.mp4 packages/
+          (cd packages && sha256sum Omega-AIV-* *.aiv *.mp4 > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Omega AIV $GITHUB_REF_NAME" --notes-file docs/release-notes.md packages/*
